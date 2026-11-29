@@ -10,11 +10,10 @@ This lab tests Arknights: Endfield on the app's ARM Wine runtime.
 
 ## Current state
 
-- **Runtime changed.** The lab runs the app's installed ARM runtime, `Runtimes/arm-1.0.2`: Wine 11.22, DXMT 0.80, a builtin `winemetal`, and a KosmicKrisp build newer than the catalog runtime's. Pass it with `--runtime`.
-- **DXMT works, and the intro plays.** A `dxmt-d3d11` run on that runtime reaches the game, renders (device utilization up to 100%, `recoveryCount` 0), and plays the intro. DXMT does not compile shaders; the game starts immediately. The same backend failed on the catalog runtime because that runtime has no DXMT or `winemetal`.
-- **Vulkan stalls after the first in-game frame.** On the newer KosmicKrisp the game starts, plays music and dialogue, and the window stays on the first in-game frame. The log ends with `AGX: exceeded compiled variants footprint limit`, the render thread is stuck in `CAMetalLayer nextDrawable`, and `Alloc system memory` grows from 3 GB to 65 GB. See the findings below.
-- **DLSS is not available in alpha-4.** The game runs on the alpha-4 Mullion D3D11 and Streamline initializes, but the runtime's `nvngx.dll` reports D3D11 and D3D12 features as unsupported. The launcher therefore offers FSR3 only. See the findings below.
-- **Still open.** The intro result on DXMT is not recorded yet. Two Vulkan runs froze WindowServer; the recorder and `collect` now keep the evidence.
+Vulkan is required; forcing D3D11 (DXMT) loses in-game features, and MoltenVK shows the same problems.
+On a Mac mini M4 (16 GB, macOS 27.2.1), Vulkan reaches gameplay for a few frames on the local KosmicKrisp build from `kk-endfield`.
+A GPU hang follows: kernel `AGX: Channel error 2`, then a Metal timeout after about 15.5 s.
+The next step finds the hanging encoder and shader using new KosmicKrisp debug tooling: encoder status, encoder ledger, GPU breadcrumbs, shader dumps, and a skip switch.
 
 ## Safety
 
@@ -36,9 +35,20 @@ Each finding lists its source. Verify a finding before you rely on it.
 - **Runtime DXMT payload.** The app's ARM runtime ships `DXMT/x64` with `d3d10core.dll`, `d3d11.dll`, and `dxgi.dll`, plus a builtin `winemetal` (`lib/wine/aarch64-windows/winemetal.dll` and `lib/wine/aarch64-unix/winemetal.so`). The catalog `wine-11-22-arm64-v0-7-2-alpha-2` runtime has neither, so `dxmt-d3d11` cannot start there. DXMT has no D3D12. The `vkd3d-kk` backend uses Wine's builtin `d3d12.dll` (vkd3d) on KosmicKrisp instead. Expect the DXIL error there.
 - **UnityPlayer 1114.** A native DXMT `d3d11.dll` loaded against a missing or different `winemetal` fails its DLL initialization. Unity reports that as error 1114, "unityplayer.dll fehlt oder ist beschädigt". Use a runtime that bundles `winemetal`, and refresh the prefix DLLs after a runtime change.
 - **Freeze evidence.** `collect` on the 23:01 `vulkan-mvk` run found kernel `IOGPUCommandDescriptor::prepare` faults for `Endfield.exe` from 23:01:26 to 23:15:27, with negative `remainingBytes` and `maxWired` 12,713,115,648. WindowServer froze at 23:16. A process RSS guard alone may not catch GPU-side memory.
-- **KosmicKrisp frame stall.** The 23:40 `vulkan-kk` run on `arm-1.0.2` rendered the first in-game frame and then stalled. The last log line was `AGX: exceeded compiled variants footprint limit`. A `sample` of the game process shows the render thread in `libvulkan_kosmickrisp` → `-[CAMetalLayer nextDrawable]` → `allocate_drawable_texture` → `-[AGXG16GFamilyDevice newTextureWithDescriptor:iosurface:plane:]`. `Alloc system memory` rose from 3 GB to 65 GB while `In use` stayed near 1 GB. The collected log also has `IOGPUCommandDescriptor::prepare` faults at 23:46:50 to 23:47:28, including an unsigned underflow in `wiring delta`. The sample is saved beside the run record as `<run>-sample.txt`.
-- **Intro video.** The intro plays on DXMT. It stays black on both Vulkan drivers. The video path is therefore not the bug; the Vulkan present path is.
-- **Shader compilation is Vulkan-only.** DXMT starts the game without a shader compile. The Vulkan path compiles shaders for a long time (about 13 minutes in the reported run) and then hits the AGX compiled-variants limit.
+- **Vulkan decision.** Vulkan is required. Forcing D3D11 (DXMT) loses in-game features, and MoltenVK shows the same problems. KosmicKrisp work continues.
+- **Old freeze: prepare fault.** The kernel `IOGPUCommandDescriptor::prepare` fault showed preparedBytes and requiredBytes differing by exactly one 3008x1692 drawable (20,676,608 bytes). It froze WindowServer.
+- **Cause 1: swapchain recreation.** Mesa WSI creates the new swapchain before destroying the old one. Both share the CAMetalLayer residency set, so destroying the old one detached the set the new one needed. Fix: refcount attach and detach per queue and set.
+- **Cause 2: layer set mutated in flight.** Core Animation mutates the layer residency set while work is in flight; a fourth drawable appears with three swapchain images. Fix: do not attach the layer set to the queue. Each presented drawable goes into a small set owned by its command buffer. The prepare fault and WindowServer freezes stopped after this.
+- **Earlier patches.** Patches 0001-0005 keep the allocation cap on macOS 27, commit only on change, add tracing, add a BO recycle cache, and use per-command-buffer residency sets. The BO cache cut residency commits from about 1300 to 53.
+- **First gameplay and drawable pile-up.** The game reached gameplay for 2-3 frames with heavy whole-Mac lag. After a GPU timeout it kept presenting, and CAMetalLayer allocated a new drawable per acquire (+2.9 GB in 5 s). Fix: return `VK_ERROR_DEVICE_LOST` from submit, acquire, and present after loss.
+- **Frame latency cap.** A one-frame cap, modeled on DXMT local patch 0005, is set by `LMISXH_AKMOCL_KK_MAX_FRAME_LATENCY` (default 1).
+- **Memory pressure rejected.** DXMT runs under equal or worse pressure (about 85 MB free, 4-5 GB compressed, 5.6-7.1 GB GPU alloc) without problems. A queue-attached device residency set (`LMISXH_AKMOCL_KK_RESIDENCY=queue|cmdbuf`) did not change the outcome.
+- **Current blocker: GPU hang.** Every recent run logs kernel `AGX: Channel error 2`. Metal then reports `kIOGPUCommandBufferCallbackErrorTimeout` after about 15.5 s, and the device is lost. One command buffer hangs on the GPU. The 15.5 s start delay of the next one was queueing behind it, not memory paging. Whole-Mac lag and the dead Cmd+Q are symptoms: WindowServer cannot composite while the GPU is hung. Suspects: a NIR-to-MSL shader miscompile, an out-of-bounds or bad-address access, or a GPU-side wait that never resolves.
+- **Lab guard.** The guard ends the prefix on the first `AGX: Channel error` kernel line (GuardKind `gpu-hang`). The `--gpu-limit-gb` brake was used at 7 GB.
+- **Surface count.** The real swapchain surface is min=3 max=3 (Player.log `HGSwapchain Adjust: request minImageCount=3 (surface min=3 max=3 ...)`).
+- **No upstream report.** Research on 2026-11-29 found no Endfield or KosmicKrisp report of this fault. Apple documents that residency sets may change while the GPU runs; changes apply on commit.
+- **Intro video.** The intro plays on DXMT and stays black on Vulkan. The video path is therefore not the bug; the Vulkan present path is.
+- **Shader compilation is Vulkan-only.** DXMT starts the game without a shader compile. The Vulkan path compiles shaders before gameplay; about 13 minutes in the reported run.
 - **NVAPI and NGX are alpha-4 only.** The catalog release `wine-11-22-arm64-v0-7-2-alpha-4` (2026-11-24) ships `lib/wine/aarch64-windows/nvapi64.dll` and `nvngx.dll` and provides D3D10/11 through Mullion. Alpha-3 has neither file, and `runtime.lock.json` pins alpha-3, so the installed `arm-1.0.2` cannot start DLSS. The catalog is at `https://web.aws.riverfog7.com/files/wine/catalog.json`.
 - **DLSS is unsupported in alpha-4's NGX.** The runtime's `nvngx.dll` contains `NVSDK_NGX_D3D11_GetFeatureRequirements: unsupported feature` and the D3D12 equivalent. `patches/dxmt/local/0002-nvngx-Report-unsupported-features-correctly.patch` returns `FEATURE_NOT_SUPPORTED` on purpose. Streamline initializes now, so the missing loader is fixed, but the game hides DLSS because the driver says it cannot run it. Alpha-4's DXVK D3D9 path also needs `VK_DRIVER_FILES`; without it, DXVK fails and the game crashes in `EndfieldBase.dll`.
 - **Platform.** Endfield ships only on the ARM runtime. It needs macOS 27 or later.
@@ -80,7 +90,7 @@ Peak disk is the installed size plus about two parts. That is about 133 GB for 1
 
 Safety rules:
 
-- The installer connects only to `launcher.gryphline.com` and `beyond.hg-cdn.com` over https. It rejects other hosts, ports, and redirects.
+- The installer connects only to `launcher.gryphline.com`, `launcher.hg-cdn.com` (the launcher zip), and `beyond.hg-cdn.com` over https. It rejects other hosts, ports, and redirects.
 - It rejects absolute paths, drive letters, `..`, empty components, and symlink entries.
 - It never follows a symlink under `<lab>/game`. It writes only under the lab root.
 - It supports stored and deflate entries only.
@@ -214,12 +224,31 @@ uv run --locked python experiments/endfield/lab.py --help
 uv run --locked python experiments/endfield/lab.py launch --help
 ```
 
-Create the lab prefix. Add `--force` to recreate an existing prefix:
+The game folder comes from, in order: the `ENDFIELD_GAME_DIR` environment variable, the file `<lab>/state/game-dir`, then `<lab>/game`. Every command uses it. `prefix --game-dir PATH` writes the state file.
+
+Create the lab prefix. Add `--force` to recreate an existing prefix. The prefix links `G:` to the game folder. It fails when an external game folder is missing, for example when the volume is not mounted:
 
 ```sh
 uv run --locked python experiments/endfield/lab.py prefix --dry-run
-uv run --locked python experiments/endfield/lab.py prefix
+uv run --locked python experiments/endfield/lab.py prefix \
+  --runtime "$HOME/Library/Application Support/com.lumisxh.arknights-client/Runtimes/arm-1.0.2" \
+  --game-dir /Volumes/ExtStorage/Games/Endfield
 ```
+
+Recreate the prefix with these commands, in this order:
+
+1. `prefix`
+2. `launcher`
+3. `build-helpers`
+4. `launch`
+
+The `launcher` command installs the GRYPHLINK launcher into the prefix. It calls `GET https://launcher.gryphline.com/api/launcher/get_latest`, downloads the zip, checks its MD5 and size, and extracts it. It does not run the launcher's UI. The client will do the same:
+
+```sh
+uv run --locked python experiments/endfield/lab.py launcher
+```
+
+Rerun the command to replace the installed version. The command prints the `Games.exe` path. The zip keeps `Games.exe` next to its Qt DLLs and plugins, so the lab copies the whole zip.
 
 Print the install plan. This reads the manifest and the ZIP central directory only. It downloads no parts:
 
@@ -311,13 +340,17 @@ Options:
 
 - `--backend`: `dxmt-d3d11`, `mullion-d3d11`, `vkd3d-kk`, `vulkan-kk`, or `vulkan-mvk`. `mullion-d3d11` uses the runtime's builtin D3D11, NVAPI, and NGX, and needs alpha-4 or newer. It still points `VK_DRIVER_FILES` at the runtime's KosmicKrisp ICD, because alpha-4's DXVK D3D9 path creates a Vulkan instance. `vulkan-mvk` uses a lab-only MoltenVK from `<lab>/toolchains/moltenvk-*/` (KhronosGroup release, `icd.d/MoltenVK_icd.json` with an absolute library path and without `is_portability_driver`). The ARM Wine does not enumerate portability drivers, so the loader skips MoltenVK while that flag is set. On 2026-11-22 `vulkan-kk` hung the M4 GPU ("firmware-detected lockup") when the game loaded its world.
 - `--parent`: `direct`, `launcher`, or `stepministrator`. Only `direct` adds the renderer flag for `--backend`. With `stepministrator`, pass `-force-d3d11` or `-force-vulkan` after `--` to select the renderer.
-- `--prefix NAME`: prefix directory under the lab root. Default: `prefix`. Use one directory name; separators and `..` are rejected. Used by `prefix`, `launch`, and `build-helpers`.
+- `--prefix NAME`: prefix directory under the lab root. Default: `prefix`. Use one directory name; separators and `..` are rejected. Used by `prefix`, `launcher`, `launch`, and `build-helpers`.
 - `--runtime PATH`: use a patched runtime, for example `<lab>/runtimes/<name>`. For `dxmt-d3d11`, use a runtime that bundles DXMT. The catalog `wine-11-22-arm64-v0-7-2-alpha-2` runtime has no DXMT or `winemetal`, so that backend cannot start there. The app's arm runtime (`Runtimes/arm-1.0.2`) has both.
 - `--debug`: `default`, `ace`, or `vulkan`.
 - `--wine-debug RAW`: set a raw `WINEDEBUG` value. It overrides `--debug`.
 - `--env K=V`: add an environment entry. Repeat it for more entries.
+- `--boot-config K=V`: override a Unity key in `Endfield_Data/boot.config` for this run. Repeat it for more keys. Example: `--boot-config enable-pso-warmup=0`. The lab restores the original file after the run.
 - `--launcher-exe` and `--games-exe`: change the Windows paths of the official tools.
-- `--memory-limit-gb GB`: end the lab's Wine processes when their summed resident memory exceeds this limit. Default: 12. Use `0` to disable. A run at about 22.8 GB on a 16 GB Mac hung the GPU and froze the display. The guard decision and any kill also go into the run record.
+- `--memory-limit-gb GB`: end the lab's Wine processes when their summed resident memory exceeds this limit. Default: 12. Use `0` to disable. A run at about 22.8 GB on a 16 GB Mac hung the GPU and froze the display.
+- `--gpu-limit-gb GB`: end the run when the IOAccelerator `Alloc system memory` counter exceeds this limit. Default: 10. Use `0` to disable. The healthy DXMT run peaked at 4.9 GB.
+- `--vk-diagnostics`: set `VK_LOADER_DEBUG=error,warn`, `MVK_CONFIG_LOG_LEVEL=2`, and add `warn+vulkan` to `WINEDEBUG`. It never adds `+vulkan`, which traces every call and writes gigabytes.
+- `--vk-driver ICD_JSON`: use only this Vulkan ICD file for the run, instead of the runtime's. Vulkan backends only. Example: `--vk-driver ~/Library/Application\ Support/EndfieldLab/drivers/kk-main/share/vulkan/icd.d/kosmickrisp_mesa_icd.aarch64.json`. The run record stores the path under `vkDriver`.
 - `--retina` / `--no-retina`: set `HKCU\Software\Wine\Mac Driver\RetinaMode` before the launch. Without either flag the lab leaves the value unchanged. Retina renders at the backing scale, so the GPU load and memory grow.
 - `kill`: end the game and every process in the lab prefix. Run it over SSH when the display freezes: `uv run --locked python experiments/endfield/lab.py kill --prefix prefix-mf`. It uses the runtime of the running Wine processes, so it works without `--runtime` and when the pinned runtime is not installed.
 - `collect RUN`: copy the host crash reports and the system log for a finished run. See [Collect host reports](#collect-host-reports).
@@ -338,7 +371,7 @@ The `prefix` command:
 
 1. Runs `wineboot.exe -u` in a new prefix.
 2. Copies `DXMT/x64/*.dll` from the runtime into `drive_c/windows/system32`.
-3. Links `dosdevices/g:` to `<lab>/game`.
+3. Links `dosdevices/g:` to the game folder.
 
 The prefix environment reuses the launch base environment. This keeps `HOME` inside the prefix.
 
@@ -365,7 +398,13 @@ Each line is one JSON object. It holds a UTC timestamp, the elapsed seconds, the
 
 The recorder flushes and fsyncs every line, so a freeze and a hard reboot keep the record up to the last second.
 
-The memory guard reads the same `ps` sample. When the game passes `--memory-limit-gb`, the record gets a `guard-kill` line before the lab ends the game. The warning also prints in the terminal.
+The guard has three triggers. The first one that fires ends the run:
+
+- **Memory.** The summed Wine resident memory from the `ps` sample passes `--memory-limit-gb`.
+- **GPU allocation.** A separate loop reads `Alloc system memory` every 250 ms. The record line keeps the latest value. It passes `--gpu-limit-gb`.
+- **Kernel fault.** The lab runs `log stream` for the whole run. A kernel line that names `IOGPUCommandDescriptor`, or an IOGPU out-of-memory or "exceeded" message, fires at once. A kernel line that contains `AGX: Channel error` fires at once as `gpu-hang`.
+
+The record gets a `guard-kill` line with the trigger (`kind`, `value`, `limit`) before the lab ends the game. The warning also prints in the terminal. The lab sends SIGKILL to the Endfield, Games, and PlatformProcess Wine processes, then runs `wineserver -k` and waits for the prefix. The lab always stops the `log stream` process at the end of the run.
 
 `launch` fsyncs the Wine log about once per second. The log keeps its tail through a hard reboot.
 
@@ -425,12 +464,10 @@ For a SwiftUI launcher:
 
 In order:
 
-1. **30-minute DXMT session.** DXMT does not compile shaders, so the second launch starts immediately. Run 30 minutes of gameplay to meet the exit criterion.
-2. **DLSS on a newer NGX.** Alpha-4 reports DLSS as unsupported. Ask the maintainer which runtime or Mullion build shows DLSS, compare the `nvngx.dll` hash with alpha-4's `2c7e7c10…`, and test that build with `mullion-d3d11`.
-3. **Lower shader load on Vulkan.** Set the game's lowest graphics quality and start `vulkan-kk` again. If the frame advances, the AGX compiled-variants limit is the trigger.
-3. **Add a GPU allocation guard.** The memory guard sums Wine RSS only; this run grew `gpu.Alloc system memory` without moving RSS. Kill above about 10 GB, below the 12.7 GB wired limit.
-4. **Retest MoltenVK.** `vulkan-mvk` on `arm-1.0.2` shows whether the stall is KosmicKrisp-specific or shared by both Vulkan drivers.
-5. **Source KosmicKrisp build.** Test a Mesa newer than `arm-1.0.2` from the external builder. The target is pipeline variant caching, not only the Metal OOM path (`0db4e290`).
+1. **Evidence run with the debug tooling.** Run `vulkan-kk` with encoder status, encoder ledger, GPU breadcrumbs, and shader dumps. Identify the hanging encoder and shader.
+2. **Confirm with the shader skip switch.** Skip the suspect shader and check whether the `AGX: Channel error` stops.
+3. **Fix the translation bug.** Read the dumped SPIR-V, NIR, and MSL for the suspect shader. Fix the bug in KosmicKrisp.
+4. **Later: async pipeline compilation.** Try DXMT's skip-unready-draws idea, then reduce lag.
 
 ## Test plan
 
@@ -475,3 +512,9 @@ The lab moves into the client only when all of these pass:
 | 2026-11-26 | arm-1.0.2 | vulkan-kk | stepministrator | In-game audio; window frozen on the first in-game frame | `AGX: exceeded compiled variants footprint limit` was the last log line. The render thread stuck in `CAMetalLayer nextDrawable`; GPU allocation 3 → 65 GB while in-use stayed near 1 GB. The guard did not fire because Wine RSS stayed near 3 GB. |
 | 2026-11-26 | arm-1.0.2 | dxmt-d3d11 | stepministrator | In-game; the intro plays | The saved record covers 308 s. Device utilization up to 100%, Wine 7.7 GB peak, GPU allocation 4.9 GB peak, `recoveryCount` 0, guard silent. DXMT does not compile shaders; the game starts immediately. |
 | 2026-11-26 | alpha-4 (external) | mullion-d3d11 | stepministrator | Game starts; DLSS hidden | Streamline initializes. `nvngx.dll` reports D3D11/D3D12 features as unsupported, so only FSR3 is offered. Needs `VK_DRIVER_FILES` for alpha-4's DXVK D3D9 path. |
+| 2026-11-29 | arm-1.0.2 + local KK (kk-endfield) | vulkan-kk | stepministrator | Mac froze | 13:46Z, patch 0005. Kernel prepare fault: prepared 20.6 MB below required. |
+| 2026-11-29 | arm-1.0.2 + local KK (kk-endfield) | vulkan-kk | stepministrator | WindowServer died; hard restart | 16:39Z, layer tracing. The trace showed the layer set detached after swapchain recreation. |
+| 2026-11-29 | arm-1.0.2 + local KK (kk-endfield) | vulkan-kk | stepministrator | Guard kill; no freeze | 16:47Z, refcount fix. Kernel prepare fault: prepared 20,545,536 bytes above required. |
+| 2026-11-29 | arm-1.0.2 + local KK (kk-endfield) | vulkan-kk | stepministrator | Gameplay for 2-3 frames; GPU timeout | 16:56Z, drawable residency per command buffer. No prepare fault. Drawable pile-up. Guard GPU-alloc kill at 7 GB. |
+| 2026-11-29 | arm-1.0.2 + local KK (kk-endfield) | vulkan-kk | stepministrator | GPU timeout; heavy lag; Cmd+Q dead | 17:26Z, device-lost, latency cap, stall trace. GPU timeout after 15.5 s. Guard GPU-alloc kill. Cmd+Q did not respond. |
+| 2026-11-29 | arm-1.0.2 + local KK (kk-endfield) | vulkan-kk | stepministrator | GPU timeout (AGX channel error 2) | 17:39Z, queue residency mode. Guard GPU-alloc kill. |

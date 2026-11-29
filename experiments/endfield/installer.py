@@ -20,7 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -29,7 +29,12 @@ import zipstream
 from zipstream import CentralDirectory, Entry, ZipError
 
 ALLOWED_HOSTS = frozenset(
-    {"launcher.gryphline.com", "beyond.hg-cdn.com", "gl-utils-public.hg-cdn.com"}
+    {
+        "launcher.gryphline.com",
+        "launcher.hg-cdn.com",
+        "beyond.hg-cdn.com",
+        "gl-utils-public.hg-cdn.com",
+    }
 )
 API_URL = "https://launcher.gryphline.com/api/proxy/batch_proxy"
 APP_CODE = "YDUTE5gscDZ229CW"
@@ -435,6 +440,29 @@ class Extractor:
             raise InstallError(f"{remaining} entries were not extracted")
 
 
+GAME_DIR_ENVIRONMENT = "ENDFIELD_GAME_DIR"
+GAME_DIR_STATE_FILE = "game-dir"
+
+
+def resolve_game_dir(lab: Path, environ: Mapping[str, str]) -> Path:
+    """Return the game folder: the environment, else `<lab>/state/game-dir`, else `<lab>/game`."""
+    override = environ.get(GAME_DIR_ENVIRONMENT)
+    if override:
+        return Path(override).expanduser()
+    state_file = lab / "state" / GAME_DIR_STATE_FILE
+    if state_file.is_file():
+        saved = state_file.read_text(encoding="utf-8").strip()
+        if saved:
+            return Path(saved).expanduser()
+    return lab / "game"
+
+
+def save_game_dir(lab: Path, game: Path) -> None:
+    state_file = lab / "state" / GAME_DIR_STATE_FILE
+    state_file.parent.mkdir(parents=True, exist_ok=True)
+    state_file.write_text(f"{game}\n", encoding="utf-8")
+
+
 @dataclass(frozen=True, slots=True)
 class Paths:
     lab: Path
@@ -449,7 +477,7 @@ class Paths:
 
     @property
     def game(self) -> Path:
-        return self.lab / "game"
+        return resolve_game_dir(self.lab, os.environ)
 
     def plan_file(self, version: str) -> Path:
         return self.state / f"plan-{version}.json"

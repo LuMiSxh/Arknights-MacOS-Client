@@ -19,14 +19,19 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.parse
 import urllib.request
 import xml.parsers.expat
+import zipfile
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from pathlib import Path, PureWindowsPath
+from enum import StrEnum
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from typing import Any
 
 REPOSITORY_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPOSITORY_DIR / "scripts"))
@@ -51,6 +56,11 @@ GAME_EXECUTABLE = r"G:\Endfield.exe"
 DEFAULT_LAUNCHER_EXECUTABLE = r"C:\Program Files\GRYPHLINK\Launcher.exe"
 # Versioned folder: update when the launcher self-updates (or pass --games-exe).
 DEFAULT_GAMES_EXECUTABLE = r"C:\Program Files\GRYPHLINK\1.6.0\Games.exe"
+LAUNCHER_LATEST_URL = "https://launcher.gryphline.com/api/launcher/get_latest"
+GRYPHLINK_WINDOWS_DIRECTORY = PureWindowsPath(r"C:\Program Files\GRYPHLINK")
+GRYPHLINK_PREFIX_DIRECTORY = Path("drive_c/Program Files/GRYPHLINK")
+LAUNCHER_STARTER = "Games.exe"
+GRYPHLINK_VERSION = re.compile(r"\d+(\.\d+)+")
 FIXED_GAME_ARGUMENTS = ("-launcher_lang=en-us", "-launcher_sub_channel=6")
 WINE_DEBUG_PRESETS = {
     "default": "-all,err+all",
@@ -62,6 +72,32 @@ PARENTS = ("direct", "launcher", "stepministrator")
 # resident on a 16 GB Mac froze WindowServer; the guard ends the game before that.
 GUARDED_PROCESS_NAMES = frozenset({GAME_PROCESS_NAME, f"{GAME_PROCESS_NAME}.exe"})
 DEFAULT_MEMORY_LIMIT_GB = 12.0
+# The healthy DXMT run peaked at 4.9 GB. The Vulkan hang grew to 65 GB in minutes.
+DEFAULT_GPU_LIMIT_GB = 10.0
+GPU_SAMPLE_SECONDS = 0.25
+GPU_ALLOC_KEY = "Alloc system memory"
+# Windows executables that die with the game; they get SIGKILL because a GPU hang leaves
+# them unresponsive to a polite exit.
+KILL_COMMAND_MARKERS = ("endfield.exe", "games.exe", "platformprocess.exe")
+GPU_HANG_MARKER = "AGX: Channel error"
+KERNEL_LOG_ARGV = [
+    "/usr/bin/log",
+    "stream",
+    "--style",
+    "ndjson",
+    "--predicate",
+    'process == "kernel" AND ('
+    'eventMessage CONTAINS "IOGPU" '
+    f'OR eventMessage CONTAINS "{GPU_HANG_MARKER}")',
+]
+KERNEL_FAULT_MARKER = "IOGPUCommandDescriptor"
+KERNEL_FAULT_OOM_MARKERS = ("out of memory", "exceeded")
+VK_DIAGNOSTICS_ENV = {
+    "VK_LOADER_DEBUG": "error,warn",
+    "MVK_CONFIG_LOG_LEVEL": "2",
+}
+# Never +vulkan: it traces every call and writes gigabytes.
+VK_DIAGNOSTICS_WINEDEBUG = "warn+vulkan"
 # The record must survive a hard reboot after a freeze, so each line is fsynced.
 RECORD_INTERVAL_SECONDS = 1.0
 LOG_SYNC_SECONDS = 1.0
@@ -218,6 +254,14 @@ class ProcessSample:
 
 
 @dataclass(frozen=True, slots=True)
+class GuardLimits:
+    """Byte limits for the guard; 0 disables a limit."""
+
+    memory: int
+    gpu: int
+
+
+@dataclass(frozen=True, slots=True)
 class GuardDecision:
     """The memory guard's view of one `ps` sample."""
 
@@ -239,6 +283,94 @@ class GuardDecision:
             "pids": self.pids,
             "overLimit": self.over_limit,
         }
+
+
+class GuardKind(StrEnum):
+    MEMORY = "memory"
+    GPU_ALLOC = "gpu-alloc"
+    KERNEL_FAULT = "kernel-fault"
+    GPU_HANG = "gpu-hang"
+
+
+@dataclass(frozen=True, slots=True)
+class GuardTrigger:
+    """Why the guard ends the run: the kind, the observed value, and the limit if any."""
+
+    kind: GuardKind
+    value: int | str
+    limit: int | None
+
+    def message(self) -> str:
+        match self.kind:
+            case GuardKind.MEMORY:
+                return (
+                    f"the lab's Wine processes use {_gb(self.value)} GB, over the "
+                    f"{_gb(self.limit)} GB limit; ending the prefix"
+                )
+            case GuardKind.GPU_ALLOC:
+                return (
+                    f"GPU allocated memory is {_gb(self.value)} GB, over the "
+                    f"{_gb(self.limit)} GB limit; ending the prefix"
+                )
+            case GuardKind.KERNEL_FAULT:
+                return f"the kernel logged an IOGPU fault ({self.value}); ending the prefix"
+            case GuardKind.GPU_HANG:
+                return (
+                    f"the kernel logged an AGX GPU channel error ({self.value}); "
+                    "ending the prefix"
+                )
+
+    def as_record(self) -> dict[str, object]:
+        return {"kind": self.kind, "value": self.value, "limit": self.limit}
+
+
+def _gb(value: int | str | None) -> str:
+    return f"{int(value or 0) / 1024**3:.1f}"
+
+
+def memory_trigger(guard: GuardDecision) -> GuardTrigger | None:
+    if guard.over_limit and guard.resident is not None:
+        return GuardTrigger(GuardKind.MEMORY, guard.resident, guard.limit)
+    return None
+
+
+def gpu_alloc_trigger(alloc: int | None, limit: int) -> GuardTrigger | None:
+    if limit > 0 and alloc is not None and alloc > limit:
+        return GuardTrigger(GuardKind.GPU_ALLOC, alloc, limit)
+    return None
+
+
+def _kernel_message(line: str) -> str | None:
+    """Return the `eventMessage` of one `log stream --style ndjson` line, if it has one."""
+    try:
+        entry = json.loads(line)
+    except ValueError:
+        return None
+    message = entry.get("eventMessage") if isinstance(entry, dict) else None
+    return message if isinstance(message, str) else None
+
+
+def kernel_fault_trigger(line: str) -> GuardTrigger | None:
+    """Match one `log stream --style ndjson` line that reports an IOGPU fault or OOM."""
+    message = _kernel_message(line)
+    if message is None:
+        return None
+    lowered = message.lower()
+    if KERNEL_FAULT_MARKER in message or (
+        "iogpu" in lowered and any(m in lowered for m in KERNEL_FAULT_OOM_MARKERS)
+    ):
+        # Keep the full line: the byte counts at its end explain the fault.
+        return GuardTrigger(GuardKind.KERNEL_FAULT, message, None)
+    return None
+
+
+def gpu_hang_trigger(line: str) -> GuardTrigger | None:
+    """Match one `log stream --style ndjson` line that reports an AGX GPU channel error."""
+    message = _kernel_message(line)
+    if message is not None and GPU_HANG_MARKER in message:
+        # The first channel error precedes about 15 s of whole-Mac lag, so end on it.
+        return GuardTrigger(GuardKind.GPU_HANG, message, None)
+    return None
 
 
 def utc_stamp() -> str:
@@ -304,7 +436,7 @@ def base_environment(lab: Path, prefix: Path, runtime: Path) -> dict[str, str]:
 def host_path(windows_path: str, prefix: Path, lab: Path) -> Path:
     """Map a path on the prefix's C: drive or the lab's G: (game folder) drive."""
     windows = PureWindowsPath(windows_path)
-    roots = {"C:": prefix / "drive_c", "G:": lab / "game"}
+    roots = {"C:": prefix / "drive_c", "G:": installer.Paths(lab).game}
     root = roots.get(windows.drive.upper())
     if root is None:
         fail(f"Windows path must be on drive C: or G:: {windows_path}")
@@ -407,6 +539,7 @@ def run_prefix(args: argparse.Namespace) -> None:
     lab = lab_root()
     runtime = resolve_runtime(args.runtime)
     prefix = lab / args.prefix
+    game = args.game_dir.expanduser() if args.game_dir else installer.Paths(lab).game
     system32 = prefix / "drive_c/windows/system32"
     dosdevices_link = prefix / "dosdevices/g:"
     env = base_environment(lab, prefix, runtime) | {
@@ -420,13 +553,17 @@ def run_prefix(args: argparse.Namespace) -> None:
         print(f"argv: {shlex.join(argv)}")
         for dll in dlls:
             print(f"copy: {dll} -> {system32 / dll.name}")
-        print(f"symlink: {dosdevices_link} -> {lab / 'game'}")
+        print(f"symlink: {dosdevices_link} -> {game}")
+        if not game.is_dir():
+            warning(f"game directory is missing: {game} (a real run stops here)")
         return
+    if prefix.exists() and not args.force:
+        fail(f"prefix already exists: {prefix} (pass --force to recreate it)")
+    ensure_game_dir(game, lab)
+    if args.game_dir:
+        installer.save_game_dir(lab, game)
     if prefix.exists():
-        if not args.force:
-            fail(f"prefix already exists: {prefix} (pass --force to recreate it)")
         shutil.rmtree(prefix)
-    (lab / "game").mkdir(parents=True, exist_ok=True)
     log = lab / "logs" / f"{utc_stamp()}-prefix.log"
     code = run_logged(argv, env, lab, log)
     if code:
@@ -435,22 +572,42 @@ def run_prefix(args: argparse.Namespace) -> None:
     for dll in dlls:
         shutil.copy2(dll, system32 / dll.name)
     dosdevices_link.parent.mkdir(parents=True, exist_ok=True)
-    dosdevices_link.symlink_to(lab / "game")
+    dosdevices_link.symlink_to(game)
     success(f"prefix ready: {prefix}")
+
+
+def ensure_game_dir(game: Path, lab: Path) -> None:
+    """Create the lab's own game folder; never invent an external (unmounted) one."""
+    if game == lab / "game":
+        game.mkdir(parents=True, exist_ok=True)
+    elif not game.is_dir():
+        fail(
+            f"game directory does not exist: {game} (mount the volume or fix the path)"
+        )
 
 
 def launch_plan(
     args: argparse.Namespace, lab: Path, prefix: Path, runtime: Path
 ) -> LaunchPlan:
     wine = str(runtime / "bin/wine64")
-    game_directory = lab / "game"
+    game_directory = installer.Paths(lab).game
     game_executable = host_path(GAME_EXECUTABLE, prefix, lab)
     override, renderer_argument = BACKENDS[args.backend]
     env = base_environment(lab, prefix, runtime) | {
         "WINEDEBUG": args.wine_debug or WINE_DEBUG_PRESETS[args.debug],
         "WINEDLLOVERRIDES": override,
     }
-    if args.backend == "vulkan-mvk":
+    if args.vk_diagnostics:
+        env |= VK_DIAGNOSTICS_ENV
+        env["WINEDEBUG"] += f",{VK_DIAGNOSTICS_WINEDEBUG}"
+    if args.vk_driver is not None:
+        if args.backend not in VULKAN_BACKENDS:
+            fail(f"--vk-driver needs a Vulkan backend, not {args.backend}")
+        driver = args.vk_driver.expanduser()
+        if not driver.is_file():
+            fail(f"--vk-driver ICD file does not exist: {driver}")
+        env["VK_DRIVER_FILES"] = str(driver.resolve())
+    elif args.backend == "vulkan-mvk":
         icds = sorted(lab.glob(MOLTENVK_ICD_GLOB))
         if not icds:
             fail(f"no MoltenVK ICD matches {lab / MOLTENVK_ICD_GLOB}")
@@ -492,6 +649,57 @@ def missing_message(path: Path, helper: Path) -> str:
     return f"missing: {path}{hint}"
 
 
+BOOT_CONFIG_BACKUP = "boot.config.orig"
+
+
+def apply_boot_overrides(text: str, overrides: Sequence[tuple[str, str]]) -> str:
+    values = dict(overrides)
+    lines: list[str] = []
+    seen: set[str] = set()
+    for line in text.splitlines():
+        key, separator, _ = line.partition("=")
+        if separator and key in values:
+            seen.add(key)
+            lines.append(f"{key}={values[key]}")
+        else:
+            lines.append(line)
+    lines.extend(f"{key}={value}" for key, value in values.items() if key not in seen)
+    return "\n".join(lines) + "\n"
+
+
+def boot_config_file(game: Path) -> Path:
+    return game / "Endfield_Data" / "boot.config"
+
+
+def restore_interrupted_boot_config(game: Path, backup: Path) -> None:
+    if not backup.is_file():
+        return
+    boot_config_file(game).write_bytes(backup.read_bytes())
+    backup.unlink()
+    warning(f"restored boot.config from an interrupted run: {boot_config_file(game)}")
+
+
+@contextlib.contextmanager
+def boot_config_overridden(
+    game: Path, backup: Path, overrides: Sequence[tuple[str, str]]
+) -> Iterator[None]:
+    if not overrides:
+        yield
+        return
+    path = boot_config_file(game)
+    original = path.read_bytes()
+    if not backup.exists():
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        backup.write_bytes(original)
+    text = apply_boot_overrides(original.decode("utf-8"), overrides)
+    path.write_bytes(text.encode("utf-8"))
+    try:
+        yield
+    finally:
+        path.write_bytes(original)
+        backup.unlink(missing_ok=True)
+
+
 def run_launch(args: argparse.Namespace) -> None:
     lab = lab_root()
     runtime = resolve_runtime(args.runtime)
@@ -515,6 +723,11 @@ def run_launch(args: argparse.Namespace) -> None:
         print(f"log: {log}")
         print(f"sidecar: {sidecar}")
         print(f"record: {record_path}")
+        print(f"game: {installer.Paths(lab).game}")
+        print(
+            f"guard: memory {args.memory_limit_gb:g} GB, GPU alloc "
+            f"{args.gpu_limit_gb:g} GB, kernel IOGPU fault watch on"
+        )
         if args.backend == "dxmt-d3d11":
             for dll in dxmt_dlls(runtime):
                 print(
@@ -527,6 +740,9 @@ def run_launch(args: argparse.Namespace) -> None:
         return
     if problems:
         fail("; ".join(problems))
+    game = installer.Paths(lab).game
+    backup = installer.Paths(lab).state / BOOT_CONFIG_BACKUP
+    restore_interrupted_boot_config(game, backup)
     if args.backend == "dxmt-d3d11":
         changed = sync_dxmt(prefix, runtime)
         if changed:
@@ -545,16 +761,22 @@ def run_launch(args: argparse.Namespace) -> None:
         "env": plan.env,
         "record": str(record_path),
         "retina": args.retina,
+        "bootConfig": dict(args.boot_config),
+        "vkDriver": plan.env.get("VK_DRIVER_FILES") if args.vk_driver else None,
     }
     log.parent.mkdir(parents=True, exist_ok=True)
     sidecar.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    limit = int(args.memory_limit_gb * 1024**3) if args.memory_limit_gb > 0 else 0
-    recorder = RunRecorder(record_path, limit, plan.env, runtime)
-    recorder.start()
-    try:
-        code = run_logged(plan.argv, plan.env, plan.cwd, log)
-    finally:
-        recorder.close()
+    limits = GuardLimits(
+        memory=int(args.memory_limit_gb * 1024**3) if args.memory_limit_gb > 0 else 0,
+        gpu=int(args.gpu_limit_gb * 1024**3) if args.gpu_limit_gb > 0 else 0,
+    )
+    with boot_config_overridden(game, backup, args.boot_config):
+        recorder = RunRecorder(record_path, limits, plan.env, runtime)
+        try:
+            recorder.start()
+            code = run_logged(plan.argv, plan.env, plan.cwd, log)
+        finally:
+            recorder.close()
     # With the launcher parent, wine returns when the launcher stub exits, while the game
     # may still run. The other parents return only after the game has exited.
     if args.parent != "launcher":
@@ -597,7 +819,7 @@ def is_game_process(sample: ProcessSample) -> bool:
     if not is_wine_process(sample):
         return False
     command = sample.command.lower()
-    return any(exe.lower() in command for exe in GUARDED_PROCESS_NAMES)
+    return any(marker in command for marker in KILL_COMMAND_MARKERS)
 
 
 def game_usage(ps_output: str) -> tuple[list[int], int]:
@@ -741,34 +963,71 @@ class RunRecorder:
     """Write one JSON line per second with host memory, GPU, and guard state.
 
     A freeze forces a hard reboot, so every line is flushed and fsynced before the next
-    sample. The memory guard reads the same `ps` sample as the record.
+    sample. Three triggers end the run: Wine resident memory (the `ps` sample of the
+    record), IOAccelerator allocation (sampled every 250 ms, because it can grow by
+    gigabytes per second), and an IOGPU fault in the kernel log.
     """
 
     def __init__(
-        self, path: Path, limit: int, env: dict[str, str], runtime: Path
+        self, path: Path, limits: GuardLimits, env: dict[str, str], runtime: Path
     ) -> None:
-        self.limit = limit
+        self.limits = limits
+        self.limit = limits.memory
         self.env = env
         self.runtime = runtime
         self.started = time.monotonic()
         self.stopped = threading.Event()
         self.guard_fired = False
         self.table_written = False
+        self.gpu: dict[str, int] | None = None
+        self.kernel_log: subprocess.Popen[str] | None = None
         self.lock = threading.Lock()
         path.parent.mkdir(parents=True, exist_ok=True)
         self.file = path.open("w", encoding="utf-8", buffering=1)
 
     def start(self) -> None:
-        threading.Thread(target=self.run, daemon=True).start()
+        self.kernel_log = subprocess.Popen(
+            KERNEL_LOG_ARGV,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            errors="replace",
+        )
+        for target in (self.run, self.run_gpu, self.run_kernel_log):
+            threading.Thread(target=target, daemon=True).start()
 
     def close(self) -> None:
         self.stopped.set()
+        if self.kernel_log is not None:
+            self.kernel_log.terminate()
+            try:
+                self.kernel_log.wait(timeout=SAMPLE_TIMEOUT_SECONDS)
+            except subprocess.TimeoutExpired:
+                self.kernel_log.kill()
+                self.kernel_log.wait()
         with self.lock:
             self.file.close()
 
     def run(self) -> None:
         while not self.stopped.wait(RECORD_INTERVAL_SECONDS):
             self.sample()
+
+    def run_gpu(self) -> None:
+        while not self.stopped.wait(GPU_SAMPLE_SECONDS):
+            self.gpu = sample_gpu_statistics()
+            trigger = gpu_alloc_trigger(
+                (self.gpu or {}).get(GPU_ALLOC_KEY), self.limits.gpu
+            )
+            if trigger is not None:
+                self.terminate(trigger)
+
+    def run_kernel_log(self) -> None:
+        stream = self.kernel_log.stdout if self.kernel_log else None
+        for line in stream or ():
+            trigger = kernel_fault_trigger(line) or gpu_hang_trigger(line)
+            if trigger is not None:
+                self.terminate(trigger)
+                return
 
     def sample(self) -> None:
         processes, guard, table = self.processes(sample_stdout(PS_ARGV))
@@ -779,7 +1038,7 @@ class RunRecorder:
             "vm": sample_vm_stat(),
             "swap": sample_swap_usage(),
             "pressure": sample_memory_pressure(),
-            "gpu": sample_gpu_statistics(),
+            "gpu": self.gpu,
             "guard": guard.as_record(),
         }
         # One table per run shows how `ps` names the game without growing every line.
@@ -787,8 +1046,9 @@ class RunRecorder:
             entry["processTable"] = table
             self.table_written = True
         self.write(entry)
-        if guard.over_limit and not self.guard_fired:
-            self.terminate(guard)
+        trigger = memory_trigger(guard)
+        if trigger is not None:
+            self.terminate(trigger, guard.pids)
 
     def processes(
         self, ps_output: str | None
@@ -825,23 +1085,26 @@ class RunRecorder:
             self.file.flush()
             os.fsync(self.file.fileno())
 
-    def terminate(self, guard: GuardDecision) -> None:
-        self.guard_fired = True
-        assert guard.resident is not None
-        message = (
-            f"the lab's Wine processes use {guard.resident / 1024**3:.1f} GB, over the "
-            f"{self.limit / 1024**3:.1f} GB limit; ending the prefix"
-        )
-        warning(message)
+    def terminate(self, trigger: GuardTrigger, pids: list[int] | None = None) -> None:
+        with self.lock:
+            if self.guard_fired:
+                return
+            self.guard_fired = True
+        if pids is None:
+            ps_output = sample_stdout(PS_ARGV)
+            pids = game_usage(ps_output)[0] if ps_output else []
+        warning(trigger.message())
         self.write(
             {
                 "timestamp": iso_timestamp(),
                 "event": "guard-kill",
-                "message": message,
-                "guard": guard.as_record(),
+                "message": trigger.message(),
+                "trigger": trigger.as_record(),
+                "gpu": self.gpu,
+                "pids": pids,
             }
         )
-        end_game(guard.pids, self.env, self.runtime)
+        end_game(pids, self.env, self.runtime)
 
 
 def runtime_from_processes(ps_output: str) -> Path | None:
@@ -923,7 +1186,7 @@ def run_background(args: argparse.Namespace) -> None:
 
 
 def game_path(args: argparse.Namespace, lab: Path) -> Path:
-    return args.game.expanduser() if args.game else lab / "game"
+    return args.game.expanduser() if args.game else installer.Paths(lab).game
 
 
 def url_host(url: str | None) -> str:
@@ -1064,6 +1327,102 @@ def run_build_helpers(args: argparse.Namespace) -> None:
     success(f"built {stepministrator}")
 
 
+@dataclass(frozen=True, slots=True)
+class LauncherRelease:
+    version: str
+    url: str
+    md5: str
+    size: int
+
+
+def launcher_latest_url() -> str:
+    query = {
+        "appcode": updates.LAUNCHER_APP_CODE,
+        "channel": installer.CHANNEL,
+        "sub_channel": installer.CHANNEL,
+        "target_app": "Official",
+    }
+    return f"{LAUNCHER_LATEST_URL}?{urllib.parse.urlencode(query)}"
+
+
+def parse_launcher_latest(document: dict[str, Any]) -> LauncherRelease:
+    """Read a launcher/get_latest response. Validate the URL, MD5, and version."""
+    try:
+        version = str(document["version"])
+        url = installer.validate_url(str(document["zip_package_url"]))
+        md5 = str(document["md5"]).lower()
+        size = int(document["package_size"])
+    except (KeyError, TypeError, ValueError) as error:
+        raise installer.InstallError(f"unexpected launcher shape: {error!r}") from error
+    if not GRYPHLINK_VERSION.fullmatch(version):
+        raise installer.InstallError(f"unsafe launcher version: {version!r}")
+    if not updates.MD5_PATTERN.match(md5):
+        raise installer.InstallError("launcher response has an invalid MD5")
+    return LauncherRelease(version=version, url=url, md5=md5, size=size)
+
+
+def fetch_launcher_latest() -> LauncherRelease:
+    url = launcher_latest_url()
+
+    def attempt() -> dict[str, Any]:
+        with installer.http_open(
+            url, headers={"Accept": "application/json"}
+        ) as response:
+            return json.load(response)
+
+    return parse_launcher_latest(installer.with_retries(attempt))
+
+
+def safe_zip_member(name: str) -> bool:
+    member = PurePosixPath(name)
+    return not (member.is_absolute() or ".." in member.parts or "\\" in name)
+
+
+def check_launcher_zip(names: Sequence[str]) -> None:
+    """Refuse a zip with a member that could escape its folder, or without Games.exe."""
+    unsafe = [name for name in names if not safe_zip_member(name)]
+    if unsafe:
+        raise installer.InstallError(f"unsafe paths in the launcher zip: {unsafe[:3]}")
+    if LAUNCHER_STARTER not in names:
+        raise installer.InstallError(f"the launcher zip has no {LAUNCHER_STARTER}")
+
+
+def install_launcher(archive: Path, target: Path) -> None:
+    """Extract the launcher zip into target, replacing any earlier copy of that version."""
+    with zipfile.ZipFile(archive) as launcher:
+        check_launcher_zip(launcher.namelist())
+        staged = target.with_name(f".{target.name}.new")
+        if staged.exists():
+            shutil.rmtree(staged)
+        staged.parent.mkdir(parents=True, exist_ok=True)
+        launcher.extractall(staged)
+    if target.exists():
+        shutil.rmtree(target)
+    staged.rename(target)
+
+
+def run_launcher(args: argparse.Namespace) -> None:
+    lab = lab_root()
+    prefix = lab / args.prefix
+    if not prefix.is_dir():
+        fail(f"prefix missing: {prefix} (run prefix first)")
+    downloads = installer.Paths(lab).downloads
+    downloads.mkdir(parents=True, exist_ok=True)
+    try:
+        release = fetch_launcher_latest()
+        with tempfile.TemporaryDirectory(dir=downloads, prefix="gryphlink-") as fresh:
+            archive = updates.download_verified(
+                release.url, release.md5, release.size, Path(fresh)
+            )
+            install_launcher(
+                archive, prefix / GRYPHLINK_PREFIX_DIRECTORY / release.version
+            )
+    except (installer.InstallError, zipfile.BadZipFile) as error:
+        fail(str(error))
+    games = GRYPHLINK_WINDOWS_DIRECTORY / release.version / LAUNCHER_STARTER
+    success(f"launcher ready: {games}")
+
+
 def require_mf_url(url: str) -> None:
     parts = urllib.parse.urlsplit(url)
     if parts.scheme != "https" or parts.hostname != MF_HOST or parts.port is not None:
@@ -1125,7 +1484,7 @@ def clone_prefix(source: Path, target: Path) -> None:
 
 def point_game_drive(prefix: Path, lab: Path) -> None:
     link = prefix / "dosdevices/g:"
-    game = lab / "game"
+    game = installer.Paths(lab).game
     if link.is_symlink() and link.readlink() == game:
         return
     link.unlink(missing_ok=True)
@@ -1263,7 +1622,7 @@ def prefix_name(value: str) -> str:
 
 def add_game_argument(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
-        "--game", type=Path, help="game directory (default: <lab>/game)"
+        "--game", type=Path, help="game directory (default: see `prefix --game-dir`)"
     )
 
 
@@ -1448,6 +1807,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--force", action="store_true", help="delete and recreate an existing prefix"
     )
     prefix.add_argument(
+        "--game-dir",
+        type=Path,
+        metavar="PATH",
+        help="game folder for G:; saved to <lab>/state/game-dir for every command "
+        "(default: ENDFIELD_GAME_DIR, the saved folder, or <lab>/game)",
+    )
+    prefix.add_argument(
         "--dry-run", action="store_true", help="print the steps without running them"
     )
 
@@ -1510,6 +1876,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     add_prefix_argument(build)
 
+    launcher = commands.add_parser(
+        "launcher", help="install the GRYPHLINK launcher into the prefix"
+    )
+    add_prefix_argument(launcher)
+
     launch = commands.add_parser("launch", help="start the game once")
     launch.add_argument("--backend", required=True, choices=sorted(BACKENDS))
     launch.add_argument("--parent", required=True, choices=PARENTS)
@@ -1533,6 +1904,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="extra environment entry; repeat for more",
     )
     launch.add_argument(
+        "--boot-config",
+        action="append",
+        default=[],
+        type=env_pair,
+        metavar="KEY=VALUE",
+        help="override a Unity key in Endfield_Data/boot.config for this run; "
+        "repeat for more",
+    )
+    launch.add_argument(
         "--launcher-exe",
         default=DEFAULT_LAUNCHER_EXECUTABLE,
         help="Windows path of the official launcher (launcher parent)",
@@ -1549,6 +1929,27 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="GB",
         help="end the lab's Wine processes above this summed resident memory; "
         f"0 disables (default: {DEFAULT_MEMORY_LIMIT_GB:g})",
+    )
+    launch.add_argument(
+        "--gpu-limit-gb",
+        type=float,
+        default=DEFAULT_GPU_LIMIT_GB,
+        metavar="GB",
+        help="end the run when IOAccelerator 'Alloc system memory' exceeds this; "
+        f"0 disables (default: {DEFAULT_GPU_LIMIT_GB:g})",
+    )
+    launch.add_argument(
+        "--vk-diagnostics",
+        action="store_true",
+        help="low-noise Vulkan logging: VK_LOADER_DEBUG, MVK_CONFIG_LOG_LEVEL, "
+        "and WINEDEBUG warn+vulkan",
+    )
+    launch.add_argument(
+        "--vk-driver",
+        type=Path,
+        metavar="ICD_JSON",
+        help="use only this Vulkan ICD file instead of the runtime's "
+        "(Vulkan backends only)",
     )
     retina = launch.add_mutually_exclusive_group()
     retina.add_argument(
@@ -1607,6 +2008,8 @@ def main() -> None:
         run_install(args)
     elif args.command == "build-helpers":
         run_build_helpers(args)
+    elif args.command == "launcher":
+        run_launcher(args)
     elif args.command == "kill":
         run_kill(args)
     elif args.command == "collect":
