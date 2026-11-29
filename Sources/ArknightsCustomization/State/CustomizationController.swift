@@ -164,9 +164,11 @@ package final class CustomizationController {
 		setHeroBackground(image.map { HeroBackground.image($0) }, themeCacheKey: themeCacheKey)
 	}
 
-	func setHeroBackground(_ background: HeroBackground?, themeCacheKey: String?) {
-		guard heroBackground == nil || activeThemeCacheKey != themeCacheKey else { return }
+	@discardableResult
+	func setHeroBackground(_ background: HeroBackground?, themeCacheKey: String?) -> Bool {
+		guard heroBackground == nil || activeThemeCacheKey != themeCacheKey else { return false }
 		activeThemeCacheKey = themeCacheKey
 		heroBackground = background
+		return true
 	}
 }

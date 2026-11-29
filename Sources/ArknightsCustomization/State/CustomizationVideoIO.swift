@@ -28,14 +28,15 @@ package enum CustomizationVideoIO {
 		container(of: url) != nil
 	}
 
-	// The poster is the first frame, which is also the frame a paused video shows.
+	// The poster is the first frame: the placeholder until the player layer draws, and the still
+	// when the video cannot play.
 	@concurrent
-	static func makePoster(of url: URL) async throws -> Data {
+	static func makePoster(of url: URL, maximumEdge: Int) async throws -> Data {
 		try await validate(url)
 		let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
 		generator.appliesPreferredTrackTransform = true
-		let posterEdge = CGFloat(AppConstants.Artwork.videoPosterMaximumDimension)
-		generator.maximumSize = CGSize(width: posterEdge, height: posterEdge)
+		let edge = CGFloat(maximumEdge)
+		generator.maximumSize = CGSize(width: edge, height: edge)
 		let (frame, _) = try await generator.image(at: .zero)
 		return try jpegData(of: frame, source: url)
 	}
