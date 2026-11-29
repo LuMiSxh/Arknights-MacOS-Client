@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - A crash while the launcher prepared the game for launch could lose an original game file. The launcher now keeps the backup until the file is back in place.
+- Accent buttons, such as **Check Now** in the version details, stay readable on light backgrounds with pale artwork colors.
 
 ## [1.0.2] - 2026-11-25
 
