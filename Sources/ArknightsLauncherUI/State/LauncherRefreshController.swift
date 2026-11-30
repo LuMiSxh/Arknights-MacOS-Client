@@ -300,19 +300,16 @@ final class LauncherRefreshController {
 			guard isCurrentBrandingAssetLoad(token, region: region) else { return }
 			customization.officialLogo = NSImage(cgImage: logo, size: .zero)
 		}
-		guard
-			customization.customArtworkGeneration == customArtworkGeneration,
-			!customization.hasPersistedCustomArtwork
-		else { return }
+		guard canApplyBrandingArtwork(customArtworkGeneration, region: region) else { return }
 		if let artworkData,
 			let decodedArtwork = await CustomizationImageIO.decodeImage(artworkData),
 			let artworkCacheKey = artworkCache.cacheKey(for: branding)
 		{
 			guard
 				isCurrentBrandingAssetLoad(token, region: region),
-				customization.customArtworkGeneration == customArtworkGeneration,
-				!customization.hasPersistedCustomArtwork
+				canApplyBrandingArtwork(customArtworkGeneration, region: region)
 			else { return }
+			log.debug(.customization, "branding-artwork-applied", ["server": region.rawValue])
 			customization.setHeroArtwork(
 				NSImage(cgImage: decodedArtwork, size: .zero),
 				themeCacheKey: CustomizationController.officialThemeCacheKey(
@@ -325,5 +322,21 @@ final class LauncherRefreshController {
 
 	private func isCurrentBrandingAssetLoad(_ token: TaskSlot.Token, region: GameRegion) -> Bool {
 		brandingSlot.owns(token) && installation.region == region && !Task.isCancelled
+	}
+
+	private func canApplyBrandingArtwork(_ generation: UInt64, region: GameRegion) -> Bool {
+		guard customization.customArtworkGeneration == generation else {
+			log.debug(
+				.customization, "branding-artwork-skipped-stale",
+				["server": region.rawValue])
+			return false
+		}
+		guard !customization.hasPersistedCustomArtwork else {
+			log.debug(
+				.customization, "branding-artwork-skipped-custom",
+				["server": region.rawValue])
+			return false
+		}
+		return true
 	}
 }

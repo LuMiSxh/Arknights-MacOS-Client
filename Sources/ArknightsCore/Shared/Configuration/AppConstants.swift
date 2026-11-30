@@ -323,6 +323,10 @@ package enum AppConstants {
 	package enum Artwork {
 		package static let launcherMaximumBytes = 25 * 1_024 * 1_024
 		package static let videoMaximumBytes = 200 * 1_024 * 1_024
+		// The poster is the placeholder until the player layer draws, and the still when the video
+		// cannot play. Its long edge is a floor: the controller raises it to the largest display's
+		// backing size, so the still is not upscaled.
+		package static let videoPosterMinimumDimension = 2_560
 		package static let officialLogoMaximumBytes = 2 * 1_024 * 1_024
 		// Measured 2026-11-04: the largest official wallpaper, "The Masses' Travels", is
 		// 13,280 x 7,470 px (99.2 MP, 16.4 MiB). Limits add about 10% and round to gallery limits.

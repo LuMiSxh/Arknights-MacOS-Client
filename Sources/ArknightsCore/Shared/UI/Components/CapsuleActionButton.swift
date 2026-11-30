@@ -21,7 +21,7 @@ package enum CapsuleActionTone {
 	/// HUD foreground for an enabled control. Its surface is a tint, so it uses the text inks.
 	package func foregroundColor(in theme: LauncherTheme) -> Color {
 		switch self {
-		case .accent: theme.accentFill
+		case .accent: theme.accentInk
 		case .neutral: theme.textPrimary
 		case .warning: theme.warningInk
 		case .danger: theme.dangerText
@@ -40,7 +40,7 @@ package enum CapsuleActionTone {
 	package func disabledColor(for contrast: ColorSchemeContrast, theme: LauncherTheme) -> Color {
 		let opacity = LauncherVisuals.Control.disabledForegroundOpacity(for: contrast)
 		switch self {
-		case .accent: return theme.accentFill.opacity(opacity)
+		case .accent: return theme.accentInk.opacity(opacity)
 		case .neutral: return theme.textTertiary
 		case .warning: return theme.warningInk.opacity(opacity)
 		case .danger: return theme.dangerText.opacity(opacity)
