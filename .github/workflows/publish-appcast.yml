@@ -89,5 +89,7 @@ jobs:
           # rerun after a failure here swaps nothing, redeploys, and then cleans up.
           # Dispatching from main runs the deploy under the Pages environment's branch rules.
           gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref "$DEFAULT_BRANCH"
-          gh release delete-asset "$RELEASE_TAG" appcast-staged.xml appcast-base.txt \
-            --repo "$GITHUB_REPOSITORY" --yes
+          # `gh release delete-asset` takes one asset per call.
+          for asset in appcast-staged.xml appcast-base.txt; do
+            gh release delete-asset "$RELEASE_TAG" "$asset" --repo "$GITHUB_REPOSITORY" --yes
+          done
