@@ -2,7 +2,16 @@
 
 import SwiftUI
 
-package struct AdaptiveSegmentedControl<Option: Hashable, Label: View>: View {
+/// On macOS 15, SwiftUI calls a `ForEach` content closure off the main thread while it lays
+/// containers out, and a main-actor closure traps in the Swift 6 runtime there. This control
+/// therefore finishes every segment on the main actor, in `body`, and hands the content
+/// closure only the finished array. The closure is `@Sendable`, so calling it from any thread
+/// is legal, and the selection mutation stays in `Button`'s `@MainActor` action.
+///
+/// Technical debt for macOS 15 only (reported on 15.8.3, #145): once the launcher stops
+/// supporting macOS 15, build the segments straight in the `ForEach` content closure again
+/// and delete this workaround.
+package struct AdaptiveSegmentedControl<Option: Hashable & Sendable, Label: View>: View {
 	@Binding private var selection: Option
 	@Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -30,37 +39,11 @@ package struct AdaptiveSegmentedControl<Option: Hashable, Label: View>: View {
 
 	@ViewBuilder
 	package var body: some View {
+		let segments = makeSegments()
+
 		HStack(spacing: LauncherTokens.Spacing.compact) {
-			ForEach(options.indices, id: \.self) { index in
-				let option = options[index]
-				let isSelected = selection == option
-				Button {
-					select(option)
-				} label: {
-					segmentContent(option, index: index)
-						.font(.callout.weight(.medium))
-						.foregroundStyle(isSelected ? theme.accentInk : theme.textSecondary)
-						.launcherAnimation(.state, value: isSelected)
-						.frame(maxWidth: .infinity, maxHeight: .infinity)
-						.padding(.horizontal, LauncherTokens.ControlPadding.segmentHorizontal)
-						.padding(.vertical, LauncherTokens.ControlPadding.segmentVertical)
-						.contentShape(Capsule())
-				}
-				.buttonStyle(SegmentPressStyle())
-				.keyboardFocusIndicator(in: Capsule())
-				.background {
-					if isSelected {
-						Color.clear
-							.adaptiveGlassEffect(
-								tint: theme.accentGlassTint,
-								borderTint: theme.accentGlassStroke,
-								in: Capsule(),
-								showsBorder: true
-							)
-							.matchedGeometryEffect(id: "thumb", in: thumbNamespace)
-					}
-				}
-				.accessibilityAddTraits(isSelected ? .isSelected : [])
+			ForEach(segments.indices, id: \.self) { @Sendable index in
+				segments[index]
 			}
 		}
 		.fixedSize()
@@ -69,6 +52,14 @@ package struct AdaptiveSegmentedControl<Option: Hashable, Label: View>: View {
 		.overlay { Capsule().stroke(theme.trackStroke, lineWidth: 1) }
 		.disabled(isDisabled)
 		.opacity(effectiveDisabled ? 0.4 : 1)
+	}
+
+	private func makeSegments() -> [some View] {
+		options.indices.map { index in
+			let option = options[index]
+			let isSelected = selection == option
+			return segment(option: option, index: index, isSelected: isSelected)
+		}
 	}
 
 	private func select(_ option: Option) {
@@ -83,7 +74,7 @@ package struct AdaptiveSegmentedControl<Option: Hashable, Label: View>: View {
 
 	/// Icons appear only when every option has one; otherwise the label stands alone.
 	@ViewBuilder
-	private func segmentContent(_ option: Option, index: Int) -> some View {
+	private func segmentContent(_ option: Option, index: Int, isSelected: Bool) -> some View {
 		HStack(spacing: LauncherTokens.Spacing.compact) {
 			if systemImages.count == options.count {
 				SwiftUI.Label {
@@ -95,12 +86,46 @@ package struct AdaptiveSegmentedControl<Option: Hashable, Label: View>: View {
 			} else {
 				label(option)
 			}
-			if differentiateWithoutColor && selection == option {
+			if differentiateWithoutColor && isSelected {
 				Image(systemName: "checkmark")
 					.font(.caption2.weight(.medium))
 					.accessibilityHidden(true)
 			}
 		}
+		.font(.callout.weight(.medium))
+		.foregroundStyle(isSelected ? theme.accentInk : theme.textSecondary)
+		.launcherAnimation(.state, value: isSelected)
+		.frame(maxWidth: .infinity, maxHeight: .infinity)
+		.padding(.horizontal, LauncherTokens.ControlPadding.segmentHorizontal)
+		.padding(.vertical, LauncherTokens.ControlPadding.segmentVertical)
+		.contentShape(Capsule())
+	}
+
+	@ViewBuilder
+	private func segment(option: Option, index: Int, isSelected: Bool) -> some View {
+		Button {
+			select(option)
+		} label: {
+			segmentContent(option, index: index, isSelected: isSelected)
+		}
+		.buttonStyle(SegmentPressStyle())
+		.keyboardFocusIndicator(in: Capsule())
+		.background {
+			if isSelected {
+				selectedThumb.matchedGeometryEffect(id: "thumb", in: thumbNamespace)
+			}
+		}
+		.accessibilityAddTraits(isSelected ? .isSelected : [])
+	}
+
+	private var selectedThumb: some View {
+		Color.clear
+			.adaptiveGlassEffect(
+				tint: theme.accentGlassTint,
+				borderTint: theme.accentGlassStroke,
+				in: Capsule(),
+				showsBorder: true
+			)
 	}
 
 	private var effectiveDisabled: Bool {
@@ -126,4 +151,13 @@ private struct SegmentPressStyle: ButtonStyle {
 			.launcherAnimation(
 				configuration.isPressed ? .press : .release, value: configuration.isPressed)
 	}
+}
+
+#Preview("Selection") {
+	AdaptiveSegmentedControl(
+		selection: .constant("second"), options: ["first", "second", "third"]
+	) { option in
+		Text(option.capitalized)
+	}
+	.padding()
 }

@@ -165,7 +165,7 @@ private struct GameWindowMeasurePanel: View {
 }
 
 /// The aspect ratios of the official client that the measure window can lock to.
-private enum LockedRatio: CaseIterable {
+private nonisolated enum LockedRatio: CaseIterable {
 	case free, widescreen, tenToSixteen, fourToThree
 
 	var title: String {
