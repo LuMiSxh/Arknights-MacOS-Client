@@ -48,7 +48,7 @@ To open the app data folder, go to **Settings → Storage → Logs and data**. C
 | `chromium.log`                                                                | The sign-in window                     |
 | `sdklogs/<publisher>/`                                                        | Publisher SDK logs (see below)         |
 
-Logs can contain private paths, URLs, account IDs, or access keys. Do not attach them directly. If a maintainer asks for logs, choose **Help → Save Diagnostics…**. The launcher saves the file to Downloads. The file includes:
+Logs can contain private paths, URLs, account IDs, or access keys. Do not attach them directly. To share logs in a problem report, choose **Help → Save Diagnostics…**. The launcher saves the file to Downloads. The file includes:
 
 - The launcher log and its previous session, and the game runtime and Unity logs from the last three game sessions.
 - `environment.json` with app, system, time zone, runtime, game, and settings details, and the last five launcher failures.

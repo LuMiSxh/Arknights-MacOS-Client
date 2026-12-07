@@ -26,7 +26,6 @@ package enum IssueReportURL {
 	package static let appVersion: String = Bundle.main.shortVersionString ?? "Development"
 
 	package static func build(
-		runtimeName: String?,
 		code: SupportCode? = nil,
 		context: SupportContext? = nil,
 		source: IssueReportSource
@@ -38,21 +37,30 @@ package enum IssueReportURL {
 			URLQueryItem(name: "version", value: appVersion),
 			URLQueryItem(name: "environment", value: environment),
 		]
-		if let runtimeName {
-			items.append(URLQueryItem(name: "runtime", value: runtimeName))
-		}
 		if let code {
 			items.append(URLQueryItem(name: "code", value: code.rawValue))
 		}
 		if let context {
 			items.append(URLQueryItem(name: "operation", value: context.operation.rawValue))
 			if let region = context.region {
-				items.append(URLQueryItem(name: "region", value: region.rawValue))
+				items.append(URLQueryItem(name: "region", value: formOption(for: region)))
 			}
 		}
 		items.append(URLQueryItem(name: "source", value: source.rawValue))
 		components.queryItems = items
 		return StaticURL.url(components)
+	}
+
+	/// The issue form's Server dropdown drops a prefill that is not one of its option labels.
+	static func formOption(for region: SupportRegion) -> String {
+		switch region {
+		case .global: "Global"
+		case .japan: "Japan"
+		case .korea: "Korea"
+		case .taiwan: "Taiwan"
+		case .china: "China"
+		case .chinaBilibili: "China (Bilibili)"
+		}
 	}
 
 	/// The macOS, chip, and memory line that a report carries. The diagnostics bundle shares it.
