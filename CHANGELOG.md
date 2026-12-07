@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Help → Save Diagnostics…** now redacts account IDs, access keys, tokens, nicknames, device IDs, and email addresses from the logs, and leaves out logs that are not text. Review the file before you attach it.
 - The problem report form asks for the server and a diagnostics file up front. It no longer asks for the runtime version, runtime lane, or Wine prefix state, because the diagnostics file holds them.
 
 ### Fixed

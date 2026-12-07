@@ -59,7 +59,7 @@ Logs can contain private paths, URLs, account IDs, or access keys. Do not attach
 
 The file never holds save data, the game's event logs, or settings databases.
 
-The launcher redacts your home folder, user name, and URL queries. It does not remove account IDs or access keys. Review the file before you attach it.
+The launcher redacts your home folder, user name, and URL queries. It also replaces the values of account, device, and credential keys, such as `uid`, `token`, `nickname`, and `cookie`, with `<redacted>`. It replaces bearer tokens, JWTs, and email addresses too, and leaves out any log that is not text. A secret without a known key name can remain, and IP addresses stay. Review the file before you attach it.
 
 ## What cleanup removes
 

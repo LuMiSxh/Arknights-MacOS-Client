@@ -132,7 +132,7 @@ body:
     id: diagnostics
     attributes:
       label: Diagnostics bundle
-      description: Choose Help → Save Diagnostics… in the menu bar and drag the zip into **What happened?**. Review it first, because it can contain account IDs and access keys. Choose Could not create one when the save fails.
+      description: Choose Help → Save Diagnostics… in the menu bar and drag the zip into **What happened?**. The app redacts account IDs, access keys, and tokens, but it cannot find every secret, so review it first. Choose Could not create one when the save fails.
       options:
         - Attached
         - Not attached yet

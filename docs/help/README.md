@@ -29,7 +29,7 @@ The launcher opens a GitHub issue with the launcher version, macOS version, chip
 
 Attach a diagnostics file to the report. Choose **Help → Save Diagnostics…** or **Settings → Help → Diagnostics → Save…**. The launcher saves a zip file to Downloads.
 
-The file lists your app, system, game, and settings details in `environment.json`. It also holds the launcher log, the last three game sessions' logs, the five most recent launcher failures, the SDK and crash reporter logs, macOS crash reports from the last 7 days, and the pinned runtime version. It does not hold save data. Nothing is uploaded. Review the file before you attach it to the issue. It can contain account IDs and access keys.
+The file lists your app, system, game, and settings details in `environment.json`. It also holds the launcher log, the last three game sessions' logs, the five most recent launcher failures, the SDK and crash reporter logs, macOS crash reports from the last 7 days, and the pinned runtime version. It does not hold save data. Nothing is uploaded. The launcher replaces account IDs, access keys, tokens, nicknames, and email addresses with `<redacted>`. It cannot find every secret. Review the file before you attach it to the issue.
 
 > [!WARNING]
 > GitHub issues are public. Never post passwords, tokens, or payment details.

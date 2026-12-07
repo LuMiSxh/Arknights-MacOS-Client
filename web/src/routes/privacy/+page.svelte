@@ -148,9 +148,12 @@
 		also lists your app, system, display, game, and runtime settings, your
 		time zone, and your five most recent launcher failures with their
 		support codes. It never holds save data. The app redacts your home
-		folder, your user name, and URL queries from the text files. The app
-		does not upload the file. The file leaves your Mac only when you send it
-		yourself, for example as an attachment to an issue or a message.
+		folder, your user name, URL queries, and the values of account, device,
+		and credential keys such as IDs, tokens, and nicknames from the text
+		files. It cannot find every secret, so review the file before you share
+		it. The app does not upload the file. The file leaves your Mac only when
+		you send it yourself, for example as an attachment to an issue or a
+		message.
 	</p>
 	<p>
 		On this website, the Report an issue footer link opens the public GitHub

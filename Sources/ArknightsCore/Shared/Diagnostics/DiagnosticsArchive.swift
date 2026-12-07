@@ -185,9 +185,13 @@ package struct DiagnosticsArchive: Sendable {
 
 		The archive does not contain save data, the game's event logs, or settings databases.
 		The archive is not uploaded anywhere.
-		The app redacts your home folder path, your user name, and URL query strings in text files.
-		The files can still contain other file paths, server names, and account details.
-		SDK logs can contain account IDs and access keys that redaction does not remove.
+		The app redacts these in text files: your home folder path, your user name, URL query strings,
+		and the values of keys that name an account, device, or credential (for example uid, token,
+		nickname, machine GUID, sign, session, cookie, and authorization). It also redacts bearer
+		tokens, JWTs, and email addresses. Each redacted value reads `<redacted>`.
+		The app leaves out any log that is not text.
+		Redaction matches key names, so a secret without a known key name can remain.
+		The files can still contain other file paths, server names, and IP addresses.
 		Review the archive before you share it.
 		"""
 	}
