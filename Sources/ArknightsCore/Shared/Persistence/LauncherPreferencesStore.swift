@@ -127,7 +127,14 @@ package struct LauncherPreferencesStore {
 		static let screenshotDirectory = Name.screenshotDirectory.rawValue
 		static let batterySaverFrameRateLimit = Name.batterySaverFrameRateLimit.rawValue
 		static let seenAnnouncementIDs = Name.seenAnnouncementIDs.rawValue
-		static let gameLaunchOptions = Name.gameLaunchOptions.rawValue
+		/// Arknights keeps the original `gameLaunchOptions` name; Endfield gets its own.
+		static func gameLaunchOptions(for game: Game) -> String {
+			switch game {
+			case .arknights: Name.gameLaunchOptions.rawValue
+			case .endfield: "endfield.gameLaunchOptions"
+			}
+		}
+		static let gameLaunchOptions = gameLaunchOptions(for: .arknights)
 		/// One default-on switch per runtime patch, stored as `runtimePatch.<patch>`.
 		package static func runtimePatchEnabled(_ patch: RuntimePatch) -> ScalarKey<Bool> {
 			ScalarKey("runtimePatch.\(patch.rawValue)", default: true)
@@ -163,7 +170,9 @@ package struct LauncherPreferencesStore {
 				debugLoggingEnabled,
 				RawKey(screenshotShortcut, resettable: true),
 				RawKey(screenshotDirectory, resettable: true),
-				RawKey(gameLaunchOptions, resettable: true),
+			]
+			+ Game.allCases.map { RawKey(gameLaunchOptions(for: $0), resettable: true) }
+			+ [
 				RawKey(batterySaverFrameRateLimit, resettable: true),
 				RawKey(acknowledgedACEWarningRegions, resettable: true),
 				RawKey(launcherAppearance, resettable: true),
@@ -222,8 +231,10 @@ package struct LauncherPreferencesStore {
 			forKey: Key.seenAnnouncementIDs)
 	}
 
-	func launchOptions(log: LauncherLog? = nil) -> GameLaunchOptions {
-		guard let data = defaults.data(forKey: Key.gameLaunchOptions) else { return .default }
+	func launchOptions(for game: Game, log: LauncherLog? = nil) -> GameLaunchOptions {
+		guard let data = defaults.data(forKey: Key.gameLaunchOptions(for: game)) else {
+			return .default
+		}
 		do {
 			return try JSONDecoder().decode(GameLaunchOptions.self, from: data)
 		} catch {
@@ -232,9 +243,9 @@ package struct LauncherPreferencesStore {
 		}
 	}
 
-	package func setLaunchOptions(_ options: GameLaunchOptions) throws {
+	package func setLaunchOptions(_ options: GameLaunchOptions, for game: Game) throws {
 		let data = try JSONEncoder().encode(options)
-		defaults.set(data, forKey: Key.gameLaunchOptions)
+		defaults.set(data, forKey: Key.gameLaunchOptions(for: game))
 	}
 
 	package func installDirectory(for region: GameRegion, default defaultURL: URL) -> URL {

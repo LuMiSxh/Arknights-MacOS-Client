@@ -14,7 +14,7 @@ package final class LauncherPreferencesController {
 				to: Self.launchOptionsSummary(launchOptions)
 			) {
 				do {
-					try store.setLaunchOptions(launchOptions)
+					try store.setLaunchOptions(launchOptions, for: .arknights)
 				} catch {
 					log?.warning(.settings, "launch-options-save-failed", error: error)
 				}
@@ -260,7 +260,7 @@ package final class LauncherPreferencesController {
 		automaticallyChecksLauncherUpdates = store.value(Key.automaticLauncherUpdates)
 		automaticallyChecksGameUpdates = store.value(Key.automaticGameUpdates)
 		announcementsEnabled = store.value(Key.announcementsEnabled)
-		launchOptions = store.launchOptions(log: log)
+		launchOptions = store.launchOptions(for: .arknights, log: log)
 		showsServerResetCountdown = store.value(Key.showsServerResetCountdown)
 		showsGameVersion = store.value(Key.showsGameVersion)
 		showsBranding = store.value(Key.showsBranding)
