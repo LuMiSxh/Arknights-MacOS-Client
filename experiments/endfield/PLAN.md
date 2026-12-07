@@ -14,7 +14,7 @@ Endfield stays unreachable in release builds until 1.1.0.
 - Endfield changes ship with normal client releases. There is no Endfield-only build.
 - Endfield runs only on the ARM runtime lane, so it needs Apple Silicon and macOS 26.5 or later.
 - On other Macs, setup shows Endfield greyed out with the note "Requires macOS 26.5 or later".
-- Endfield uses DXMT with D3D11 (`-force-d3d11`). Never ship the Vulkan path.
+- Endfield uses Vulkan on patched KosmicKrisp (`Arknights-MacOS-Runtime` `feat/kosmickrisp-patch-series`). D3D11 (DXMT) loses in-game features.
 - FSR3 is the upscaler. DLSS waits until a runtime's NGX reports support.
 - `stepministrator` starts the game. The official launcher chain does not ship.
 - The repositories stay under the current user account. There is no organization move.
@@ -79,7 +79,7 @@ Goal: build the Endfield path dormant, one reviewable change per release.
 ### Runtime repository
 
 - Build `stepministrator` in the runtime CI with MinGW. Publish it with the runtime release and pin its SHA-256.
-- Pin the ARM lane to a runtime with the alpha-3 line (`arm-1.0.2` or later). The client still pins `arm-1.0.1`.
+- Package the patched KosmicKrisp driver (`patches/kosmickrisp/0001`–`0012` on `feat/kosmickrisp-patch-series`) into the ARM runtime lane. `v1.0.5-rc1` already pins `alpha-5` and DXMT `0.80-438-g0060b56`.
 - Leave the loader bundle named `Arknights.app` for now.
 
 ### Endfield installer
@@ -94,9 +94,9 @@ Goal: build the Endfield path dormant, one reviewable change per release.
 
 ### Endfield launch and session
 
-- Build the Endfield `LaunchProfile`: the `stepministrator` helper, `Games.exe` started suspended as the parent, and `Endfield.exe -force-d3d11`.
-- Use the DXMT environment.
-- `PlatformProcess.exe` outlives the game and holds the prefix. End it during prefix shutdown.
+- Build the Endfield `LaunchProfile`: the `stepministrator` helper, `Games.exe` started suspended as the parent, and `Endfield.exe` on Vulkan (no `-force-d3d11`).
+- Point `VK_DRIVER_FILES` at the runtime's patched KosmicKrisp ICD.
+- `PlatformProcess.exe` and `CefViewWing.exe` outlive the game and hold the prefix or cache FDs. End both during prefix shutdown.
 - Do not treat game exit as Idle until the prefix-wide shutdown finishes.
 - Add Endfield log and crash-report names. Add support codes for the Endfield installer and launch failures.
 - Fetch Endfield background media with `get_main_bg_image` (see `media.py`).
@@ -130,7 +130,7 @@ Recommendation: attach a frozen `appcast.xml` to every later release that lists 
 
 - Endfield fixes ride the 1.1.x releases.
 - Add an `Endfield.app` loader variant, built and signed in the runtime CI.
-- Revisit DLSS when a runtime's NGX reports D3D11 support.
+- Revisit DLSS when a runtime's NGX reports support.
 - Fix the small jump at the loop point of the Endfield video, if it shows.
 
 ## Findings from Yaagl Endfield OS
@@ -171,7 +171,9 @@ Arknights already runs on DXMT, so several findings apply to both games. Check e
 
 ## Open risks
 
+- Ground-texture glitching (FG off) and FSR3 Frame Generation darkening/flickering remain open in KosmicKrisp.
+- Patched KosmicKrisp (`0001`–`0012`) is not yet built and bundled by the runtime CI.
 - No `AVPlayer` test of the Endfield video yet. Only `ffprobe` was run.
 - ACE has not been tested in a production prefix.
-- Peak memory, about 7.7 GB for Wine plus 5 GB GPU, is close to the limit on 16 GB Macs.
+- Vulkan footprint on `alpha-5` with patches `0001`–`0012` is about 27 GB (about 4 GB swap) on a 16 GB Mac, down from 47 GB, but still heavy.
 - The Endfield video has no hash in the API response.

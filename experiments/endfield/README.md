@@ -11,10 +11,9 @@ This lab tests Arknights: Endfield on the app's ARM Wine runtime.
 ## Current state
 
 Vulkan is required; forcing D3D11 (DXMT) loses in-game features, and MoltenVK shows the same problems.
-On a Mac mini M4 (16 GB, macOS 27.2.1), `vulkan-kk` reaches and sustains gameplay at about 50 FPS (FSR3 Frame Generation off) using the `v1.0.5-rc1` (`alpha-5`) ARM runtime and the local KosmicKrisp build from `kk-endfield` (patches `0001`–`0012` on `Arknights-MacOS-Runtime` branch `feat/kosmickrisp-patch-series`).
-The `AGX: Channel error 2` GPU hang is fixed.
-Warm shader compilation takes about 1 minute (down from 7–8 minutes), and process footprint dropped from 47 GB to 27 GB.
-Two visual bugs remain: ground-texture glitching (even with Frame Generation off) and darkening or flickering with FSR3 Frame Generation enabled.
+On a Mac mini M4 (16 GB, macOS 27.2.1), `vulkan-kk` reaches and sustains gameplay using the `v1.0.5-rc1` (`alpha-5`) ARM runtime and the local KosmicKrisp build from `kk-endfield` (patches `0001`–`0011` on `Arknights-MacOS-Runtime` branch `feat/kosmickrisp-patch-series`).
+The `AGX: Channel error 2` GPU hang, FSR3 Frame Generation dark-frame flicker (patch `0009`, `MTL_MATH_MODE_RELAXED`), and flickering black terrain triangles (patch `0010`, aligned non-packed global vector loads and stores) are fixed.
+Patch `0011` deduplicates and compresses serialized MSL in `VkPipelineCache`, shrinking `vulkan_pso_cache.bin` from 3.23 GiB (failed `fwrite`) to 935 MiB so warm launches skip the shader warmup screen. Process footprint dropped from 47 GB to 27 GB.
 
 ## Safety
 
@@ -46,7 +45,7 @@ Each finding lists its source. Verify a finding before you rely on it.
 - **Memory pressure rejected.** DXMT runs under equal or worse pressure (about 85 MB free, 4-5 GB compressed, 5.6-7.1 GB GPU alloc) without problems. A queue-attached device residency set (`LMISXH_AKMOCL_KK_RESIDENCY=queue|cmdbuf`) did not change the outcome.
 - **Resolved blocker: GPU hang.** Runs logged kernel `AGX: Channel error 2`, then `kIOGPUCommandBufferCallbackErrorTimeout` after about 15.5 s. Cause: KosmicKrisp lowered `nir_scope_device` workgroup barriers as threadgroup-only in Metal, and left global and image atomics unfenced across threadgroups. Fix: patches `0006` (device-scope barriers) and `0010` (atomic device-memory fences).
 - **Shader caches and `alpha-5`.** Patch `0011` keeps compiled NIR/MSL shaders in the Mesa disk cache across runs. Patch `0012` isolates named Vulkan apps into per-app Metal shader caches and marks Metal's `libraries.data` and `libraries.list` FDs `FD_CLOEXEC`. Apple Metal opens those files without `FD_CLOEXEC`, so `PlatformProcess.exe` and `CefViewWing.exe` inherited them across `fork`/`exec` and caused Metal to create extra 192 MB cache shards. On `alpha-5`, DXMT's `dxgi.dll` sets `dxmt/Endfield.exe/com.apple.metal` before Vulkan loads, and patch `0012` still marks its active cache FDs `FD_CLOEXEC`. With `alpha-5` (`v1.0.5-rc1`) and patches `0001`–`0012`, warm load dropped from 7–8 minutes to about 1 minute (one 192 MB shard, 100% AIR cache hit; the final 1% is PSO/AGX compilation), footprint fell from 47 GB to 27 GB, and in-world FPS rose from ~40 to ~50 FPS.
-- **Remaining visual bugs.** Ground textures glitch even with FSR3 Frame Generation off. Enabling FSR3 Frame Generation causes darkening and flickering.
+- **Resolved visual bugs.** FSR3 Frame Generation dark-frame flicker was fixed by patch `0009` (`MTL_MATH_MODE_RELAXED`), which stops LLVM `ninf` from folding `SrgbToLinear` multiply by `-INFINITY` to `poison`. Flickering black right-triangles on terrain snow were fixed by patch `0010` (aligned non-packed Metal vectors for naturally-aligned `load_global`/`store_global`), which stops Metal from splitting coherent `uint2` work-queue accesses into torn 32-bit operations.
 - **Stray `CefViewWing.exe`.** `CefViewWing.exe` can stay alive after the game exits and hold prefix or cache FDs open. Kill it when cleaning up between runs.
 - **Lab guard.** The guard ends the prefix on the first `AGX: Channel error` kernel line (GuardKind `gpu-hang`). The `--gpu-limit-gb` brake was used at 7 GB.
 - **Surface count.** The real swapchain surface is min=3 max=3 (Player.log `HGSwapchain Adjust: request minImageCount=3 (surface min=3 max=3 ...)`).
@@ -468,10 +467,9 @@ For a SwiftUI launcher:
 
 In order:
 
-1. **Audit and fix ground-texture glitching.** Check cross-encoder Metal barrier visibility (`MTL_VISIBILITY_OPTION_RESOURCE_ALIAS` vs `MTL_VISIBILITY_OPTION_DEVICE`) and image synchronization in KosmicKrisp.
-2. **Audit and fix FSR3 Frame Generation darkening and flickering.** Inspect `wsi_common_metal.c` frame-latency cap, double-present, and synchronization.
-3. **Evaluate rebasing `kk-endfield` onto newer Mesa `main`.** Combine any rebase with the visual fixes so the Mesa disk cache rebuilds only once.
-4. **Soak test and async pipeline compilation.** Run a 30-minute session for the exit criteria, then test DXMT's skip-unready-draws idea for PSO hitches.
+1. **Investigate patch `0008` Metal cache path log.** Patch `0011` resolved warm shader warmup (deduplicating non-VS MSL and compressing serialized MSL with zlib level 1 shrank `vulkan_pso_cache.bin` from 3.23 GiB to 935 MiB so Unity saves it cleanly and skips the warmup screen). Still inspect why patch `0008` logs `kk: failed to set Metal shader cache path to 'kk/<exe>/com.apple.metal' (active: '.../C/dxmt/<exe>/com.apple.metal')` when DXMT initializes Metal before KosmicKrisp overrides it.
+2. **Evaluate rebasing `kk-endfield` onto newer Mesa `main`.** Combine any rebase with the visual fixes so the Mesa disk cache rebuilds only once.
+3. **Soak test and async pipeline compilation.** Run a 30-minute session for the exit criteria, then test DXMT's skip-unready-draws idea for PSO hitches.
 
 ## Test plan
 
