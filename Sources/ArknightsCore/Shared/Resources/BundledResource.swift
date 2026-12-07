@@ -58,6 +58,7 @@ package struct BundledResource: Hashable, Sendable {
 }
 
 extension BundledResource {
+	package static let appIcon = BundledResource(file: "AppIcon.icns", origin: .app)
 	package static let projectLicense = BundledResource(file: "LICENSE", origin: .app)
 	package static let changelog = BundledResource(file: "CHANGELOG.md", origin: .app)
 	package static let thirdPartyNotices = BundledResource(

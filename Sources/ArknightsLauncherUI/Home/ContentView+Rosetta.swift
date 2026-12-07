@@ -18,7 +18,7 @@ extension ContentView {
 
 	func performRecoveryAction(_ action: RecoveryAction, _ failure: LauncherFailurePresentation) {
 		adoptPresentedFailure(failure)
-		let disposition = model.performRecoveryAction(action, failureID: failure.id)
+		let disposition = model.actions.performRecoveryAction(action, failureID: failure.id)
 		switch disposition {
 		case .repairConfirmationRequired:
 			presentation.dismissCurrent()

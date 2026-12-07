@@ -34,6 +34,7 @@ extension RuntimeArchive {
 		defer { compression_stream_destroy(&stream) }
 
 		var reachedEnd = false
+		var totalWritten: Int64 = 0
 		while true {
 			if stream.src_size == 0, !reachedEnd {
 				var count = 0
@@ -53,6 +54,11 @@ extension RuntimeArchive {
 			let status = compression_stream_process(&stream, flags)
 			let produced = xzBufferSize - stream.dst_size
 			if produced > 0 {
+				totalWritten += Int64(produced)
+				if totalWritten > maxDecompressedBytes {
+					throw RuntimeArchiveError.decompressionFailed(
+						"archive exceeds maximum decompressed size")
+				}
 				try writeAll(
 					UnsafeRawBufferPointer(start: outputBuffer, count: produced), to: output)
 			}

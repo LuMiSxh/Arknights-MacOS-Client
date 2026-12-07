@@ -25,6 +25,10 @@ package final class LauncherLifecycleStore {
 	private func applyActivity(_ newValue: LauncherActivity) {
 		guard state.activity != newValue else { return }
 		state.activity = newValue
+		notifyActivityObservers()
+	}
+
+	private func notifyActivityObservers() {
 		for observer in Array(activityObservers.values) {
 			observer()
 		}
@@ -95,11 +99,15 @@ package final class LauncherLifecycleStore {
 	}
 
 	package func beginLauncherUpdate() {
+		guard !isLauncherUpdatePending else { return }
 		isLauncherUpdatePending = true
+		notifyActivityObservers()
 	}
 
 	package func finishLauncherUpdate() {
+		guard isLauncherUpdatePending else { return }
 		isLauncherUpdatePending = false
+		notifyActivityObservers()
 	}
 
 	@discardableResult

@@ -20,7 +20,11 @@ from lib.common import (
     run_main,
 )
 from lib.console import info, success, warning
-from lib.project_config import ProjectConfiguration, load_project_configuration
+from lib.project_config import (
+    ASSET_CATALOG,
+    ProjectConfiguration,
+    load_project_configuration,
+)
 
 DEFAULT_ICON_COMPOSER = Path(
     "/Applications/Icon Composer.app/Contents/Executables/ictool"
@@ -110,7 +114,7 @@ def generate(
     compiled = build_directory / f"{icon_name}.compiled"
     dynamic = build_directory / f"{icon_name}.dynamic"
     output_icns = project / "Resources" / icon_filename
-    output_assets = project / "Resources/Assets.car"
+    output_assets = project / ASSET_CATALOG
     for path in (catalog, compiled, dynamic):
         remove_path(path)
     for path in (iconset, compiled, dynamic):

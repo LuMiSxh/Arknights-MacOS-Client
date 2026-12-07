@@ -32,6 +32,7 @@ from lib.common import fail
 from lib.http import HttpError
 from lib.http import fetch as http_fetch
 from lib.licenses import (
+    NOTICES_DOCUMENT,
     Component,
     load_client_components,
     read_json,
@@ -42,7 +43,6 @@ from lib.project_config import RUNTIME_CONFIG
 REPOSITORY = "LuMiSxh/Arknights-MacOS-Runtime"
 REPOSITORY_URL = f"https://github.com/{REPOSITORY}"
 RELEASES_API = f"https://api.github.com/repos/{REPOSITORY}/releases?per_page=100"
-NOTICES_DOCUMENT = Path("docs/legal/third-party-notices.md")
 BLOCK_NAMESPACE = "runtime"
 TAG_PATTERN = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?$")
 MAXIMUM_ASSET_BYTES = 8 * 1_024 * 1_024

@@ -24,11 +24,16 @@ flowchart TB
 	Root --> Lifecycle[LauncherLifecycleStore]
 	Root --> Install[InstallationController]
 	Root --> Game[GameSessionController]
+	Root --> RuntimeSel[RuntimeSelectionController]
+	Root --> EnvRefresh[GameEnvironmentRefreshController]
 	Root --> Refresh[LauncherRefreshController]
 	Root --> Communication[LauncherCommunicationController]
 	Root --> Settings[LauncherPreferencesController]
 	Root --> Customization[CustomizationController]
 	Root --> Presence[DiscordPresenceController]
+	Root --> Playtime[PlaytimeStatisticsController]
+	Root --> Reminders[ResetReminderController]
+	Root --> Screenshots[GameScreenshotController]
 	Root --> Storage[StorageMaintenanceController]
 	Root --> StorageOverview[StorageOverviewController]
 	Install -->|exclusive activity| Lifecycle
@@ -58,14 +63,19 @@ Each long-lived state and each asynchronous task has one feature owner:
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `LauncherLifecycleStore`          | Exclusive activity, refresh state, launch readiness, status, failure UI                                                                        |
 | `InstallationController`          | Region, install directory, installed state, resumable install/update/repair tasks, progress, removal                                           |
-| `GameSessionController`           | Runtime discovery, prefix maintenance, launch options, Wine processes, Game Mode, diagnostics                                                  |
-| `IntelTranslationController`      | Rosetta preflight, installation, recovery state, launch eligibility                                                                            |
-| `LauncherRefreshController`       | Concurrent configuration and branding refreshes, stale-result rejection, region transitions                                                    |
-| `CustomizationController`         | Artwork, Dynamic Theme, launcher and game icons, presets                                                                                       |
-| `BackgroundMusicController`       | Playlist parsing, playback, Now Playing metadata, fades, music-link presentation. Created in `ArknightsClientApp`, not in `LauncherViewModel`. |
-| `LauncherCommunicationController` | Launcher releases, announcements, Yostar notices, popup order                                                                                  |
-| `DiscordPresenceController`       | Discord Rich Presence intent, local IPC connection, bounded reconnects                                                                         |
-| `LauncherPreferencesController`   | Persisted settings and the region-aware server-reset timer                                                                                     |
+| `GameSessionController`            | Runtime discovery, prefix maintenance, launch options, Wine processes, Game Mode, diagnostics                                                  |
+| `RuntimeSelectionController`       | Pinned runtime lane selection, override persistence, runtime download/install/removal                                                          |
+| `GameEnvironmentRefreshController` | Background Wine prefix refresh after runtime installation, yielding to game launches                                                           |
+| `IntelTranslationController`       | Rosetta preflight, installation, recovery state, launch eligibility                                                                            |
+| `LauncherRefreshController`        | Concurrent configuration and branding refreshes, stale-result rejection, region transitions                                                    |
+| `CustomizationController`          | Artwork, Dynamic Theme, launcher and game icons, presets                                                                                       |
+| `BackgroundMusicController`        | Playlist parsing, playback, Now Playing metadata, fades, music-link presentation. Created in `ArknightsClientApp`, not in `LauncherViewModel`. |
+| `LauncherCommunicationController`  | Launcher releases, announcements, Yostar notices, popup order                                                                                  |
+| `DiscordPresenceController`        | Discord Rich Presence intent, local IPC connection, bounded reconnects                                                                         |
+| `PlaytimeStatisticsController`     | Per-server playtime recording and summary statistics                                                                                           |
+| `ResetReminderController`          | Daily server-reset notification scheduling and authorization state                                                                             |
+| `GameScreenshotController`         | Global screenshot hotkey registration and game-window capture                                                                                  |
+| `LauncherPreferencesController`    | Persisted settings and the region-aware server-reset timer                                                                                     |
 | `StorageMaintenanceController`    | Targeted DXMT, browser, and gallery cache cleanup                                                                                              |
 | `StorageOverviewController`       | Async usage measurement for installations, runtime data, caches, logs                                                                          |
 
@@ -101,15 +111,15 @@ number. The compiler rejects a cycle.
 
 | No. | Target                      | Contains                                                                                                                                       | Depends on             | Linked products    |
 | --- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------ |
-| 1   | `ArknightsInfrastructure`   | Feature-independent I/O, transfer building blocks, and Discord IPC (`FileSystem`, `Network`, `Progress`, `Presence`)                            | none                   | none               |
-| 2   | `ArknightsCore`             | Cross-feature lifecycle state (`Core`), shared domain, configuration, persistence, diagnostics, UI contracts (`Shared`), and SwiftPM resources | 1                      | none               |
-| 3   | `ArknightsCustomization`    | Artwork, icons, preset gallery                                                                                                                 | 1, 2                   | none               |
-| 4   | `ArknightsGameInstallation` | Installation, manifests, game-file compatibility components                                                                                    | 1, 2                   | none               |
-| 5   | `ArknightsGameRuntime`      | Wine runtime, Intel translation, playtime, storage                                                                                             | 1, 2, 4                | none               |
-| 6   | `ArknightsPresence`         | Discord Rich Presence state, local IPC transport adapter                                                                                       | 1, 2                   | none               |
-| 7   | `ArknightsAudio`            | Background playback, Now Playing, settings, HUD controls                                                                                       | 2, 3                   | `YouTubePlayerKit` |
-| 8   | `ArknightsOnboarding`       | Resumable flow, progress persistence, step views                                                                                               | 2, 3, 4, 5             | none               |
-| 9   | `ArknightsLauncherUI`       | Composition (`LauncherViewModel`), home, Settings, documents, popups, launcher updates                                                         | 1, 2, 3, 4, 5, 6, 7, 8 | `Sparkle`          |
+| 1   | `ArknightsInfrastructure`   | Feature-independent I/O, transfer building blocks, hotkeys, notifications, process helpers, and Discord IPC (`FileSystem`, `HotKey`, `Network`, `Notifications`, `Presence`, `Process`, `Progress`) | none                   | none               |
+| 2   | `ArknightsCore`             | Cross-feature lifecycle state (`Core`), shared domain, configuration, persistence, diagnostics, UI contracts (`Shared`), and SwiftPM resources                                                      | 1                      | none               |
+| 3   | `ArknightsCustomization`    | Artwork, icons, preset gallery                                                                                                                                                                      | 1, 2                   | none               |
+| 4   | `ArknightsGameInstallation` | Installation, manifests, game-file compatibility components                                                                                                                                         | 1, 2                   | none               |
+| 5   | `ArknightsGameRuntime`      | Wine runtime, Intel translation, playtime, screenshots (`Capture`), storage                                                                                                                         | 1, 2, 4                | none               |
+| 6   | `ArknightsPresence`         | Discord Rich Presence state, local IPC transport adapter                                                                                                                                            | 1, 2                   | none               |
+| 7   | `ArknightsAudio`            | Background playback, Now Playing, settings, HUD controls                                                                                                                                            | 2, 3                   | `YouTubePlayerKit` |
+| 8   | `ArknightsOnboarding`       | Resumable flow, progress persistence, step views                                                                                                                                                    | 2, 3, 4, 5             | none               |
+| 9   | `ArknightsLauncherUI`       | Composition (`LauncherViewModel`), home, Settings, documents, popups, reminders, launcher updates                                                                                                   | 1, 2, 3, 4, 5, 6, 7, 8 | `Sparkle`          |
 | 10  | `ArknightsClient`           | The executable. It holds only the app entry point, AppDelegate, menus, and scenes                                                              | 2, 7, 8, 9             | none               |
 
 Each library target has an `Arknights<Name>Tests` target. `ArknightsClientTests` holds only

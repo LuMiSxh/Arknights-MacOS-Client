@@ -169,7 +169,7 @@ extension LauncherViewModel: LauncherActions {
 			gameSession.canLaunch
 		else { return false }
 		launch()
-		return gameSession.isGameActive
+		return gameSession.isLaunchPendingOrActive
 	}
 
 	// MARK: - Files and settings

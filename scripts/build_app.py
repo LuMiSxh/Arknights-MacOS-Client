@@ -29,7 +29,11 @@ from lib.common import (
 )
 from lib.console import info, success, warning
 from lib.licenses import stage_bundle
-from lib.project_config import ProjectConfiguration, load_project_configuration
+from lib.project_config import (
+    INFO_PLIST,
+    ProjectConfiguration,
+    load_project_configuration,
+)
 from lib.swift_build import run_swift_build
 
 SPARKLE_FRAMEWORK_NAME = "Sparkle.framework"
@@ -157,7 +161,7 @@ def validate_inputs(configuration: ProjectConfiguration) -> None:
         )
     )
     project = configuration.project_directory
-    require_file(project / "Resources/Info.plist")
+    require_file(project / INFO_PLIST)
     for source, _ in app_resources(configuration):
         if not source.exists():
             fail(f"required resource not found: {source}")
@@ -196,9 +200,7 @@ def build(
         macos.mkdir(parents=True)
         resources.mkdir(parents=True)
         copy_file(binary, macos / project_configuration.product.executable_name, 0o755)
-        configure_info_plist(
-            project / "Resources/Info.plist", staged_app / "Contents/Info.plist"
-        )
+        configure_info_plist(project / INFO_PLIST, staged_app / "Contents/Info.plist")
         stage_app_resources(project_configuration, resources)
 
         helper_root = project / BUILD_DIR.relative_to(PROJECT_DIR) / "helpers"

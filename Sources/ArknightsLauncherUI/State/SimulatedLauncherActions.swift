@@ -200,5 +200,56 @@ import ArknightsCore
 			model.updateDeveloperSimulation { $0.rosettaMissing = false }
 			return .available
 		}
+
+		@discardableResult
+		func performRecoveryAction(
+			_ action: RecoveryAction,
+			failureID: UUID
+		) -> RecoveryActionDisposition {
+			guard action == .retry else {
+				return model.performRecoveryAction(action, failureID: failureID)
+			}
+			guard let failure = model.lifecycle.state.presentation.failure, failure.id == failureID,
+				!failure.isBusy, failure.actions.contains(action)
+			else { return .ignored }
+			if failure.context.operation == .intelTranslationPreflight,
+				model.lifecycle.activity != .idle
+			{
+				return .ignored
+			}
+			guard model.lifecycle.consumeFailure(id: failureID) != nil else { return .ignored }
+			model.log.info(
+				.app, "recovery-selected", ["action": action.rawValue, "result": "simulated"])
+			model.updateDeveloperSimulation {
+				$0.failure = .none
+				switch failure.context.operation {
+				case .configurationRefresh, .intelTranslationPreflight:
+					$0.lifecycle = .ready
+				case .install, .update, .repair:
+					$0.lifecycle = .installing
+				default:
+					$0.lifecycle = .launching
+				}
+			}
+			return .completed
+		}
+
+		func confirmRepair(failureID: UUID) {
+			guard let failure = model.lifecycle.state.presentation.failure, failure.id == failureID,
+				failure.actions.contains(.repair),
+				failure.context.region == model.installation.region.supportRegion,
+				model.installation.isInstalled, model.installation.canInstall,
+				model.lifecycle.consumeFailure(id: failureID) != nil
+			else { return }
+			model.log.info(
+				.app, "recovery-selected",
+				["action": RecoveryAction.repair.rawValue, "result": "simulated"])
+			model.updateDeveloperSimulation {
+				$0.failure = .none
+				$0.lifecycle = .installing
+				$0.hasPartialDownload = false
+				$0.updateAvailable = true
+			}
+		}
 	}
 #endif

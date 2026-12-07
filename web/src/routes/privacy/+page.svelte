@@ -113,8 +113,9 @@
 			artwork presets.
 		</li>
 		<li>
-			<code>raw.githubusercontent.com</code>: fallback avatar images and
-			the wallpaper tag list for artwork presets.
+			<code>raw.githubusercontent.com</code>: fallback character data,
+			fallback avatar images, and the wallpaper tag list for artwork
+			presets.
 		</li>
 		<li><code>api.github.com</code>: launcher announcements.</li>
 		<li>

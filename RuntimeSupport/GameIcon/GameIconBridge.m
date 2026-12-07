@@ -122,12 +122,12 @@ static id load_custom_game_icon(void) {
 static void set_application_icon_image(id application, SEL selector, id image) {
 	@autoreleasepool {
 		SetApplicationIconImageIMP original;
-		id resolved = load_custom_game_icon();
-		if (resolved == nil)
-			resolved = image;
 		pthread_mutex_lock(&icon_setter_lock);
+		id resolved = load_custom_game_icon();
 		original = original_set_application_icon_image;
 		pthread_mutex_unlock(&icon_setter_lock);
+		if (resolved == nil)
+			resolved = image;
 		if (original != NULL)
 			original(application, selector, resolved);
 	}
@@ -199,7 +199,8 @@ static void leave_dock(void *context) {
 			    activation_policy_prohibited);
 		}
 	}
-	dispatch_semaphore_signal(exit_policy_done);
+	if (exit_policy_done != NULL)
+		dispatch_semaphore_signal(exit_policy_done);
 }
 
 /* Removes the game's Dock tile before exit so macOS does not record it as a recent app. This is
@@ -209,6 +210,8 @@ static void leave_dock_at_exit(void) {
 		leave_dock(NULL);
 		return;
 	}
+	if (exit_policy_done == NULL)
+		return;
 	dispatch_async_f(dispatch_get_main_queue(), NULL, leave_dock);
 	if (dispatch_semaphore_wait(
 	        exit_policy_done, dispatch_time(DISPATCH_TIME_NOW, exit_main_thread_timeout_ns)) != 0) {

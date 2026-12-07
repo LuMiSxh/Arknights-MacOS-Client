@@ -408,7 +408,12 @@ package final class BackgroundMusicController {
 			return
 		}
 		let trimmed = settings.launcherMusicURL.trimmingCharacters(in: .whitespacesAndNewlines)
-		if let url = URL(string: trimmed) { openURL(url) }
+		if let url = URL(string: trimmed),
+			url.scheme?.lowercased() == "https",
+			!(url.host ?? "").isEmpty
+		{
+			openURL(url)
+		}
 	}
 
 }

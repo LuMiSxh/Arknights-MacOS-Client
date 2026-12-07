@@ -18,7 +18,7 @@ text: Only the developer reads your message. Use the form for private messages, 
 Use the form for:
 
 - A private message that you do not want to post in public.
-- An offer to test a feature, such as the Taiwan server.
+- An offer to test an upcoming feature or update.
 - Feedback that you do not want to share in public.
 
 ## When to report a problem
@@ -36,7 +36,7 @@ The form asks for:
 
 - A topic. Choose the topic that fits your message.
 - Your message.
-- Optional test device details: server, chip, Mac type, macOS version, and when you are available.
+- Optional test device details: server, chip, Mac type, macOS version, whether you used Canary before, and when you are available.
 - A contact handle: your Discord name or your email address.
 - Your consent.
 

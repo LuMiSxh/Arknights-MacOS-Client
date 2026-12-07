@@ -81,6 +81,17 @@ package protocol LauncherDiagnosticsActions {
 	func saveDiagnostics() async
 }
 
+/// Actions that recover from presented failures.
+@MainActor
+package protocol LauncherRecoveryActions {
+	@discardableResult
+	func performRecoveryAction(
+		_ action: RecoveryAction,
+		failureID: UUID
+	) -> RecoveryActionDisposition
+	func confirmRepair(failureID: UUID)
+}
+
 /// Every action the launcher UI can trigger. Views call these rather than the controllers,
 /// because each one carries policy: the ACE warning and the guards that keep checks from
 /// firing during a storage migration. `LauncherViewModel` drives the real controllers.
@@ -91,7 +102,8 @@ package protocol LauncherActions:
 	LauncherInstallationActions,
 	LauncherUpdateActions,
 	LauncherSettingsActions,
-	LauncherDiagnosticsActions
+	LauncherDiagnosticsActions,
+	LauncherRecoveryActions
 {}
 
 extension LauncherUpdateActions {

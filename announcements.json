@@ -3,7 +3,7 @@
 	"announcements": [
 		{
 			"id": "survey-results-2026-11",
-			"enabled": true,
+			"enabled": false,
 			"title": "Thank you for the survey",
 			"body": "Thank you to everyone who answered the survey.\n\nThe post covers:\n\n- What you told me about your Mac, your problems, and your wishes\n- What changes in version 1.0.0, such as the resizable game window and the battery saver\n- The new ARM64 runtime by riverfog7, which used about 43% less CPU in my tests\n- Where I need help: guides, translations, and testing\n\nVersion 1.0.0 is not out yet.",
 			"actionTitle": "Read the post",
@@ -15,7 +15,7 @@
 		},
 		{
 			"id": "survey-2026-10",
-			"enabled": true,
+			"enabled": false,
 			"title": "Help shape the future of Arknights Client",
 			"body": "I want to know how Arknights Client works on your Mac. Your answers help me shape the future development of the app.\n\nThe survey asks about:\n\n- Your Mac, display setup, and macOS version\n- Performance and problems\n- Updates and features you want\n\nThe survey is anonymous and takes about 4 minutes. It does not ask for your name or email address. The launcher sends no data to the survey.\n\nPlease answer only once. This message appears only once.",
 			"actionTitle": "Open survey",
