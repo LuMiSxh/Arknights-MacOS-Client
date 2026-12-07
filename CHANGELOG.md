@@ -11,6 +11,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Starting the game from the Dock menu or a daily reset reminder notification no longer forces the main launcher window open.
+- Switching servers or clearing cached artwork while custom background artwork is set now still loads the official server logo.
+- Pausing a game download no longer flickers back to downloading when an in-flight progress update arrives.
+- Background launcher update checks and game environment refreshes now resume cleanly after a launcher update gate finishes.
+- Hardened runtime archive extraction, download verification, external links in notices and update dialogs, and game-window bridge synchronization.
+
 ## [1.0.4] - 2026-12-05
 
 ### Fixed
