@@ -299,7 +299,7 @@ extension RuntimeSettingsPage {
 
 	/// The game reason is in the page banner. Panels show the rest.
 	var panelChangesReason: String? {
-		gameSession.isGameActive ? nil : runtimeChangesReason
+		lifecycle.activity.isGameActive ? nil : runtimeChangesReason
 	}
 
 	var runtimeOtherLane: RuntimeLane {

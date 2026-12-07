@@ -44,7 +44,7 @@ struct LauncherSettingsView: View {
 				isDeveloperMode: isDeveloperMode,
 				activeGame: dependencies.activeGame,
 				lifecycle: dependencies.lifecycle,
-				installation: arknights.installation,
+				game: dependencies.game,
 				runtimeSelection: dependencies.runtimeSelection,
 				selectionNamespace: railSelection
 			)
@@ -78,7 +78,6 @@ struct LauncherSettingsView: View {
 						UpdatesSettingsPage(
 							settings: dependencies.settings,
 							communication: dependencies.communication,
-							installation: arknights.installation,
 							lifecycle: dependencies.lifecycle,
 							appVersion: IssueReportURL.appVersion,
 							actions: dependencies.actions,
@@ -86,24 +85,20 @@ struct LauncherSettingsView: View {
 						)
 					case .shell(.runtime):
 						RuntimeSettingsPage(
-							gameSession: arknights.gameSession,
 							runtimeSelection: dependencies.runtimeSelection,
 							intelTranslation: dependencies.intelTranslation,
 							lifecycle: dependencies.lifecycle,
-							actions: dependencies.actions,
-							runtime: arknights.gameSession.installedRuntime
+							actions: dependencies.actions
 						) {
 							runtimeGamePanels
 						}
 					case .shell(.help):
 						HelpSettingsPage(
-							region: arknights.installation.region,
 							settings: dependencies.settings,
 							actions: dependencies.actions,
 							maintenance: dependencies.actions,
 							openProblemReport: openProblemReport,
-							installation: arknights.installation,
-							gameSession: arknights.gameSession,
+							game: dependencies.game,
 							lifecycle: dependencies.lifecycle,
 							restartOnboarding: restartOnboarding
 						)
@@ -111,7 +106,7 @@ struct LauncherSettingsView: View {
 						AboutSettingsPage(
 							launcherIconManager: dependencies.launcherIconManager,
 							branding: dependencies.branding,
-							revealApplication: arknights.storage.revealApplication,
+							revealApplication: dependencies.revealApplication,
 							presentedDocument: $presentedDocument
 						)
 					#if DEBUG
@@ -186,7 +181,7 @@ struct LauncherSettingsView: View {
 		case .servers:
 			InstallationSettingsPage(
 				installation: arknights.installation,
-				gameSession: arknights.gameSession,
+				game: arknights,
 				lifecycle: dependencies.lifecycle,
 				actions: dependencies.actions,
 				maintenance: dependencies.actions
@@ -272,7 +267,7 @@ private struct SettingsNavigationRail: View {
 	let isDeveloperMode: Bool
 	let activeGame: Game
 	let lifecycle: LauncherLifecycleStore
-	let installation: InstallationController
+	let game: (any ActiveGameContext)?
 	let runtimeSelection: RuntimeSelectionController
 	let selectionNamespace: Namespace.ID
 
@@ -307,7 +302,7 @@ private struct SettingsNavigationRail: View {
 
 			SettingsOperationStrip(
 				lifecycle: lifecycle,
-				installation: installation,
+				game: game,
 				runtimeSelection: runtimeSelection
 			)
 			.padding(.horizontal, LauncherTokens.Spacing.panel)

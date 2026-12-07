@@ -27,8 +27,10 @@ package final class GameSessionController {
 	}
 	/// nil until discovery finishes. Settings reads it to explain a fallback before a launch.
 	package internal(set) var metalFXSpatialUpscalingSupported: Bool?
-	/// nil until discovery finishes or when no runtime is installed. Settings → About reads it.
-	package internal(set) var installedRuntime: InstalledRuntimeDetails?
+	/// Receives the details of the discovered runtime, or nil when none is installed. The shell
+	/// owns the Wine runtime, so the composition root points this at `RuntimeSelectionController`.
+	@ObservationIgnored package var onInstalledRuntimeChanged: (InstalledRuntimeDetails?) -> Void =
+		{ _ in }
 	package var isGameActive: Bool { lifecycle.activity.isGameActive }
 	var activeGameSessionID: UUID? { lifecycle.activity.activeGameSessionID }
 	package var canStopGame: Bool { Self.canStopGame(for: lifecycle.activity) }

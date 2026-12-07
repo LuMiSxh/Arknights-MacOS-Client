@@ -51,6 +51,9 @@ extension LauncherViewModel {
 		runtimeSelection.onRuntimeInstalled = { [weak self] in
 			self?.environmentRefresh.requestRefresh()
 		}
+		arknights.gameSession.onInstalledRuntimeChanged = { [weak self] details in
+			self?.runtimeSelection.installedRuntime = details
+		}
 		arknights.gameSession.yieldMaintenanceToLaunch = { [weak self] in
 			await self?.environmentRefresh.cancelAndWait()
 		}

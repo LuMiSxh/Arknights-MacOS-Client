@@ -3,6 +3,7 @@
 import ArknightsCore
 import ArknightsGameInstallation
 import ArknightsGameRuntime
+import Foundation
 import Observation
 
 /// The Arknights side of the launcher: server installs, the game session, and the features that
@@ -31,4 +32,13 @@ package final class ArknightsGame {
 		self.playtimeStatistics = playtimeStatistics
 		self.preferences = preferences
 	}
+}
+
+extension ArknightsGame: ActiveGameContext {
+	var downloadProgress: DownloadProgress? { installation.progress }
+	var publisherName: String { installation.region.publisherName }
+	var publisherContactURL: URL { SupportLinks.contact(for: installation.region) }
+
+	func rebuildGameEnvironment() { gameSession.forcePrefixMigration() }
+	func deleteGameEnvironment() { gameSession.deleteWinePrefix() }
 }

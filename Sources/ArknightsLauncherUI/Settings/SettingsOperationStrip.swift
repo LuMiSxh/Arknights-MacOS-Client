@@ -69,12 +69,12 @@ enum SettingsOperationStripPresentation {
 struct SettingsOperationStrip: View {
 	@Environment(\.launcherTheme) private var theme
 	let lifecycle: LauncherLifecycleStore
-	let installation: InstallationController
+	let game: (any ActiveGameContext)?
 	let runtimeSelection: RuntimeSelectionController
 
 	var body: some View {
 		let status = lifecycle.state.presentation.status
-		let progress = installation.progress
+		let progress = game?.downloadProgress
 		let gameText =
 			SettingsOperationStripPresentation.text(status: status, progress: progress)
 			?? lifecycle.activity.lockReason

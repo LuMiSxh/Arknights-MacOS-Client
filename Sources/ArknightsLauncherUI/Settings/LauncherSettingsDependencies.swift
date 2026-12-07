@@ -9,6 +9,9 @@ import ArknightsGameRuntime
 struct LauncherSettingsDependencies {
 	let activeGame: Game
 	let arknights: ArknightsGame
+	/// The active game's shell interface. `nil` while the active game has no module yet.
+	let game: (any ActiveGameContext)?
+	let revealApplication: () -> Void
 	let settings: LauncherPreferencesController
 	let customization: CustomizationController
 	let communication: LauncherCommunicationController
@@ -29,6 +32,8 @@ extension LauncherViewModel {
 		LauncherSettingsDependencies(
 			activeGame: activeGame,
 			arknights: arknights,
+			game: activeGame == .arknights ? arknights : nil,
+			revealApplication: arknights.storage.revealApplication,
 			settings: settings,
 			customization: customization,
 			communication: communication,
