@@ -198,8 +198,8 @@ static void install_draw_rect_hook(void) {
 		pthread_mutex_unlock(&swizzle_lock);
 		return;
 	}
-	original_draw_rect = (void (*)(id, SEL, NSRect))method_setImplementation(
-	    method, (IMP)draw_wine_content_view);
+	original_draw_rect =
+	    (void (*)(id, SEL, NSRect))method_setImplementation(method, (IMP)draw_wine_content_view);
 	pthread_mutex_unlock(&swizzle_lock);
 }
 
