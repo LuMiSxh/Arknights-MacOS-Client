@@ -30,7 +30,7 @@ struct LauncherPreferencesStoreTests {
 			forKey: "gameLaunchOptions"
 		)
 
-		let options = store.launchOptions()
+		let options = store.launchOptions(for: .arknights)
 
 		#expect(options.displayMode == .borderlessWindow)
 		#expect(options.resolution == GameLaunchOptions.default.resolution)

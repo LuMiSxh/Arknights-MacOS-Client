@@ -137,6 +137,15 @@ package struct AppPaths: Sendable {
 		"\(publisher.rawValue)-\(lane.rawValue)"
 	}
 
+	/// Endfield environments carry an `endfield-` prefix, so they never collide with the
+	/// Gryphline Arknights environment.
+	private static func environmentDirectoryName(
+		for server: EndfieldServer,
+		lane: RuntimeLane
+	) -> String {
+		"endfield-" + environmentDirectoryName(for: server.publisher, lane: lane)
+	}
+
 	private static func userDomainDirectory(
 		_ directory: FileManager.SearchPathDirectory,
 		_ fileManager: FileManager
@@ -214,6 +223,20 @@ package struct AppPaths: Sendable {
 	package func gameInstall(for region: GameRegion) -> URL {
 		applicationSupportRoot.appending(
 			path: "Games/\(region.serverIdentifier)",
+			directoryHint: .isDirectory
+		)
+	}
+
+	package func endfieldGameInstall(for server: EndfieldServer) -> URL {
+		applicationSupportRoot.appending(
+			path: "Games/\(server.serverIdentifier)",
+			directoryHint: .isDirectory
+		)
+	}
+
+	package func endfieldWinePrefix(for server: EndfieldServer, lane: RuntimeLane) -> URL {
+		applicationSupportRoot.appending(
+			path: "Environments/\(Self.environmentDirectoryName(for: server, lane: lane))",
 			directoryHint: .isDirectory
 		)
 	}
