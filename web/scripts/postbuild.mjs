@@ -83,6 +83,48 @@ function publicPages() {
 	return buildFiles('html').filter((path) => !path.endsWith('/spa.html'));
 }
 
+// Redirect pages are the only pages with a refresh meta tag. They stay out of the sitemap and the page checks.
+function isRedirectPage(path) {
+	return elements(readFileSync(path, 'utf8'), 'meta').some(
+		(element) => attribute(element, 'http-equiv') === 'refresh'
+	);
+}
+
+function assertRedirectPage(path) {
+	const page = relative(build, path),
+		html = readFileSync(path, 'utf8');
+	const refresh = elements(html, 'meta').find(
+		(element) => attribute(element, 'http-equiv') === 'refresh'
+	);
+	const target = /url=(\S+)/.exec(attribute(refresh, 'content') ?? '')?.[1];
+	const canonical = elements(html, 'link').find(
+		(element) => attribute(element, 'rel') === 'canonical'
+	);
+	assert.ok(target, `${page}: refresh target is missing`);
+	// The refresh URL is relative to the page, so resolve it against the page route.
+	const targetPath = new URL(target, `https://build.invalid${routeFor(path)}`)
+		.pathname;
+	assert.equal(
+		attribute(canonical, 'href'),
+		`${siteUrl}${targetPath.slice(basePath.length)}`,
+		`${page}: canonical must name the refresh target`
+	);
+	assert.ok(
+		existsSync(
+			resolve(build, targetPath.slice(basePath.length + 1), 'index.html')
+		),
+		`${page}: refresh target is not a built page`
+	);
+	assert.ok(
+		elements(html, 'meta').some(
+			(element) =>
+				attribute(element, 'name') === 'robots' &&
+				/\bnoindex\b/.test(attribute(element, 'content') ?? '')
+		),
+		`${page}: redirect must be noindex`
+	);
+}
+
 function assertSearchIndex() {
 	const indexPath = resolve(build, 'search-index.json');
 	assert.ok(existsSync(indexPath), 'search index asset is missing');
@@ -164,7 +206,7 @@ function assertPages(pages, routes) {
 
 // prettier-ignore
 function writeDiscoveryFiles() {
-	const pages = publicPages(), routes = new Set(pages.filter((path) => !path.endsWith('/404.html')).map(routeFor));
+	const pages = publicPages().filter((path) => !isRedirectPage(path)), routes = new Set(pages.filter((path) => !path.endsWith('/404.html')).map(routeFor));
 	const locations = [...routes].sort().map((route) => `  <url><loc>${siteUrl}${route.slice(basePath.length)}</loc></url>`).join('\n');
 	writeFileSync(resolve(build, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`, 'utf8');
 	writeFileSync(resolve(build, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locations}\n</urlset>\n`, 'utf8');
@@ -187,7 +229,9 @@ async function writeShareCard() {
 }
 
 async function assertBuildOutput() {
-	const pages = publicPages();
+	const all = publicPages();
+	for (const path of all.filter(isRedirectPage)) assertRedirectPage(path);
+	const pages = all.filter((path) => !isRedirectPage(path));
 	const routes = new Set(
 		pages.filter((path) => !path.endsWith('/404.html')).map(routeFor)
 	);

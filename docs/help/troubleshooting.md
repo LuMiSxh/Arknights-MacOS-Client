@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Fixes for launcher, sign-in, graphics, and start problems
+description: Fixes for launcher, runtime, graphics, and start problems
 order: 20
 ---
 
@@ -32,12 +32,6 @@ Follow [Rosetta 2](runtime.md#rosetta-2). On a macOS 27 beta, also turn off [Leg
 
 Do not move or rename partly downloaded files or change the installation location during a download.
 
-## A server shows “Not installed”
-
-1. Select the server in **Settings → Installation**.
-2. Choose **Settings → Installation → Location → Change… → Locate Existing Installation…** and select the folder that directly contains `Arknights.exe`.
-3. If the server still shows **Not installed**, run **Repair**.
-
 ## An update or repair does not finish
 
 When no other download runs, choose **Settings → Installation → Verify Files**. If it reports damaged or missing files, choose **Repair**.
@@ -48,31 +42,12 @@ When no other download runs, choose **Settings → Installation → Verify Files
 - **No game window appears:** Quit any leftover Arknights process and try again. If the launcher shows an error code, follow its page.
 - **The game closes right away:** After an update, start it once more. If it keeps closing, try another installed server. Then [report the problem](README.md#report-a-problem).
 
-## Sign-in or Notices stay blank
-
-Sign-in opens in a different place by server:
-
-- **Global, Japan, Korea, and China:** a sign-in window inside the game.
-- **China (Bilibili):** the login window of Bilibili.
-- **Taiwan:** the default browser of your Mac. Look for a new window or tab.
-
-An in-game window can take up to 90 seconds after first start, an update, or cache clearing.
-
-1. Wait 90 seconds. Do not press sign-in again.
-2. Check your connection and the Mac date and time.
-3. For Global, Japan, Korea, or China, quit the game. Choose **Settings → Storage → Clear Caches**, then restart.
-4. If the window stays blank, [report the problem](README.md#report-a-problem) with the server.
-
-If the window works but your sign-in is rejected or the account is locked, contact your [publisher](README.md#publisher-support-routing).
-
-## The game cannot connect
-
-Allow **Arknights Client** in **System Settings → Privacy & Security → Local Network**, then restart the game. If the account or game service also fails outside the launcher, contact your [publisher](README.md#publisher-support-routing).
+For sign-in, Notices, or server problems, see [Arknights troubleshooting](ak/troubleshooting.md).
 
 ## Graphics, window, or performance problems
 
 1. If **Override in-game display settings** (**Settings → Game → Display**) is off, turn it on. You can also change the display settings in the game.
-2. Set **Rendering** to **MetalFX** in **Settings → Game → Display**. See [Display](display.md#display).
+2. Set **Rendering** to **MetalFX** in **Settings → Game → Display**. See [Display](ak/display.md#display).
 3. Pick **Compact**, a smaller **Window size**, a lower fullscreen **Resolution**, or **Fullscreen**. Fullscreen can skip a macOS compositing pass.
 4. If fullscreen looks grainy, set **Resolution** to **Native**.
 

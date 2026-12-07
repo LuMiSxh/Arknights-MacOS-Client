@@ -113,7 +113,7 @@
 		<PublisherCards {servers} />
 		<p class="section-note">
 			The publisher handles accounts and payments.
-			<a href={`${resolve('/help/')}#publisher-support-routing`}
+			<a href={`${resolve('/help/ak/')}#publisher-support-routing`}
 				>See publisher support</a
 			>.
 		</p>

@@ -115,4 +115,4 @@ Launcher 1.0.0 replaced these codes. Open the page for the new code.
 
 The publisher and payment provider handle account, payment, and billing problems. They also handle server and in-game service problems.
 
-Use the [publisher support routing table](../README.md#publisher-support-routing) to find the right contact.
+Use the [publisher support routing table](../ak/README.md#publisher-support-routing) to find the right contact.

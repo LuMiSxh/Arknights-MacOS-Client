@@ -3,6 +3,17 @@ description: Report a launcher, runtime, or game compatibility problem.
 labels:
   - bug
 body:
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game
+      description: Select the game that has the problem. Choose Launcher only when no game is involved.
+      options:
+        - Arknights
+        - Launcher only
+    validations:
+      required: true
+
   - type: input
     id: version
     attributes:

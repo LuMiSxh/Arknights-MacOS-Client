@@ -54,6 +54,7 @@ toc: true
 - Public error codes come from `scripts/config/support-codes.json`. Do not edit the generated code pages, the generated tables in `docs/help/errors/README.md`, or `docs/help/errors/registry.json`. Each active code has one page at `/help/errors/<lowercase-code>/`.
 - The site validates `audience` but does not group pages by it. The footer links the Development section under **Contributors**.
 - A `draft: true` file fails the production build.
+- A moved page keeps its old URL through `web/src/lib/content/loader/redirects.ts`. Add one entry for each move.
 - Use `README.md` for a directory landing page. It maps to the directory route. Do not add `index.md`. Without a README, the build lists the visible children.
 - Use relative Markdown links with the `.md` suffix. The build validates local targets and heading anchors. Update link fragments when you rename a heading. External links use only `https:` or `mailto:`.
 - Use GitHub alert markers (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) in blockquotes. The launcher shows them as labeled text, so meaning must not depend on color. Use one marker per point. Do not nest alerts.
@@ -64,6 +65,9 @@ toc: true
 Use these terms in user help. Keep one term for each concept.
 
 - **Server**: a publisher server, such as Global, Japan, or China. User help says "server", not "region".
+- **Game**: an Arknights or Endfield title that the launcher installs and starts. User help names the game when the choice matters.
+- **Shell**: the launcher parts that no game owns, such as updates, storage, runtime, and settings. Shell pages stay at the top of `docs/help/`.
+- **`ak` and `ef`**: the game slugs for Arknights and Endfield. Game-only help lives in `docs/help/ak/` and `docs/help/ef/`, and the website serves it at `/help/ak/` and `/help/ef/`. `ef` stays empty until Endfield ships.
 - **Game environment**: the Wine prefix that runs the game. On the first mention on each page, write "game environment (Wine prefix)". Then write "game environment".
 - **Runtime**: the files that run the game. User help names the architecture when the choice matters.
 - **Lane**: one runtime architecture and its artifact. Use this term in developer documentation only, not in user help.

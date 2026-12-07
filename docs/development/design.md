@@ -281,7 +281,7 @@ For a UI change, use the debug simulator and check an empty region, an installed
 - Before a lane change in Settings, show the runtime switch warning, but only when a game environment exists. It states that the runtimes use separate game environments, that the game may treat the switch as a fresh install and ask for sign-in and resources again, and that the switch can add a download. Apply it in both directions.
 - Apply each choice at once, with the same actions as Settings. The user reopens the assistant from Settings → Help → Troubleshooting.
 - When a release requires a rerun, open with a **Why setup is required** panel that explains why. The rerun reuses the current server, runtime, location, and preferences, and downloads nothing unless one of them changes. Hide Skip Setup until the user finishes; first runs stay skippable.
-- End with a plain statement that the launcher is an unofficial community project. Route launcher, game compatibility, and embedded-browser reports to the pre-filled GitHub form. Route account, payment, and game-service issues through the [publisher support routing table](../help/README.md#publisher-support-routing).
+- End with a plain statement that the launcher is an unofficial community project. Route launcher, game compatibility, and embedded-browser reports to the pre-filled GitHub form. Route account, payment, and game-service issues through the [publisher support routing table](../help/ak/README.md#publisher-support-routing).
 
 ## Artwork
 

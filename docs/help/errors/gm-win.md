@@ -21,7 +21,7 @@ Possible causes:
 ## What you can do
 
 1. Wait until other large downloads and first-run macOS work finish.
-2. If the game window is visible and only the sign-in or Notices window is blank, see [Sign-in or Notices stay blank](../troubleshooting.md#sign-in-or-notices-stay-blank).
+2. If the game window is visible and only the sign-in or Notices window is blank, see [Sign-in or Notices stay blank](../ak/troubleshooting.md#sign-in-or-notices-stay-blank).
 
 Select **Retry** after you finish these steps. Retry repeats the failed operation. It keeps valid downloads and game files.
 
