@@ -5,7 +5,7 @@ import ArknightsGameRuntime
 import SwiftUI
 
 struct GamePerformanceSettingsPanel: View {
-	@Bindable var settings: LauncherPreferencesController
+	@Bindable var preferences: ArknightsPreferences
 	/// Game Mode and the Metal HUD lock while a game runs.
 	let isLocked: Bool
 	/// The frame rate also locks during storage migration.
@@ -13,7 +13,7 @@ struct GamePerformanceSettingsPanel: View {
 	@Environment(\.simulatesMissingXcode) private var simulatesMissingXcode
 	@State private var isXcodeInstalled = GamePolicyControl.isAvailable()
 
-	private var options: GameLaunchOptions { settings.launchOptions }
+	private var options: GameLaunchOptions { preferences.launchOptions }
 	private var launcherDisplayControl: Bool { !options.usesGameSettings }
 	private var isGameModeAvailable: Bool { isXcodeInstalled && !simulatesMissingXcode }
 
@@ -24,7 +24,7 @@ struct GamePerformanceSettingsPanel: View {
 				detail: frameRateDetail
 			) {
 				AdaptiveSegmentedControl(
-					selection: $settings.launchOptions.frameRateLimit,
+					selection: $preferences.launchOptions.frameRateLimit,
 					options: GameFrameRateLimit.allCases,
 					isDisabled: isFrameRateLocked || !launcherDisplayControl
 				) { limit in
@@ -40,7 +40,7 @@ struct GamePerformanceSettingsPanel: View {
 			) {
 				SettingsToggle(
 					"Game Mode",
-					isOn: $settings.launchOptions.usesGameMode
+					isOn: $preferences.launchOptions.usesGameMode
 				)
 				// A saved choice stays switchable off after Xcode is removed.
 				.disabled(
@@ -56,7 +56,7 @@ struct GamePerformanceSettingsPanel: View {
 			) {
 				SettingsToggle(
 					"Metal Performance HUD",
-					isOn: $settings.launchOptions.usesMetalPerformanceHUD
+					isOn: $preferences.launchOptions.usesMetalPerformanceHUD
 				)
 				.disabled(isLocked || !launcherDisplayControl)
 			}

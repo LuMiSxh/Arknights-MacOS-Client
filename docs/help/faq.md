@@ -82,7 +82,7 @@ No. It is optional and off by default. It needs the full Xcode app. Without Xcod
 
 Contact your publisher.
 
-See [Publisher support routing](README.md#publisher-support-routing).
+See [Publisher support routing](ak/README.md#publisher-support-routing).
 
 ## How do I change the game volume in a per-app volume tool?
 

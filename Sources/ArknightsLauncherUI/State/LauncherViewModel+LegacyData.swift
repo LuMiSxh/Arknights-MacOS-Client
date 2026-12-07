@@ -52,7 +52,7 @@ extension LauncherViewModel {
 			LegacyDataEraser.removeInstallPathKeys(userDefaults: preferences.defaults)
 			legacyDataDeletionTask = nil
 			lifecycle.clearFailure()
-			installation.reloadInstallDirectory()
+			arknights.installation.reloadInstallDirectory()
 			_ = await completeStartupAfterLegacyDataDeletion()
 		}
 	}

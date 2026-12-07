@@ -65,6 +65,29 @@ func runtimeLanesUseSeparateWinePrefixes() throws {
 }
 
 @Test
+func endfieldLocationsAreSeparateFromEveryArknightsLocation() throws {
+	let temporary = try TemporaryDirectory("AppPathsEndfieldTests")
+	defer { temporary.remove() }
+	let paths = AppPaths(
+		applicationSupportDirectory: temporary.url.appending(path: "Support"),
+		cachesDirectory: temporary.url.appending(path: "Caches"),
+		libraryDirectory: temporary.url.appending(path: "Library"),
+		runtimeSelection: RuntimeSelection(override: .arm)
+	)
+	let support = paths.applicationSupportRoot
+
+	#expect(
+		paths.endfieldGameInstall(for: .global)
+			== support.appending(path: "Games/endfield-global", directoryHint: .isDirectory))
+	#expect(
+		paths.endfieldWinePrefix(for: .global, lane: .arm)
+			== support.appending(
+				path: "Environments/endfield-gryphline-arm", directoryHint: .isDirectory))
+	#expect(paths.gameInstall(for: .global).lastPathComponent == "global")
+	#expect(paths.winePrefix(for: .gryphline).lastPathComponent == "gryphline-arm")
+}
+
+@Test
 func runtimeStorePathsUseTheirDocumentedNames() throws {
 	let temporary = try TemporaryDirectory("AppPathsRuntimeTests")
 	defer { temporary.remove() }

@@ -4,46 +4,27 @@ import ArknightsCore
 import ArknightsGameRuntime
 import SwiftUI
 
-struct IntegrationSettingsPage: View {
+private let timingOptions: [(value: ResetReminderTiming, title: String)] = [
+	(.off, "Off"),
+	(.atReset, "At reset"),
+	(.minutes15, "15 minutes before"),
+	(.minutes30, "30 minutes before"),
+	(.minutes60, "1 hour before"),
+	(.minutes120, "2 hours before"),
+]
+
+private let musicURLMinimumWidth: CGFloat = 220
+private let musicURLIdealWidth: CGFloat = 252
+private let musicURLMaximumWidth: CGFloat = 280
+private let volumeSliderWidth: CGFloat = 140
+private let volumeLabelMinimumWidth: CGFloat = 36
+
+struct IntegrationSettingsPage<ReminderGameRows: View>: View {
 	@Environment(\.launcherTheme) private var theme
 	@Bindable var settings: LauncherPreferencesController
 	let reminders: ResetReminderController
 	let screenshots: GameScreenshotController
-
-	private static let timingOptions: [(value: ResetReminderTiming, title: String)] = [
-		(.off, "Off"),
-		(.atReset, "At reset"),
-		(.minutes15, "15 minutes before"),
-		(.minutes30, "30 minutes before"),
-		(.minutes60, "1 hour before"),
-		(.minutes120, "2 hours before"),
-	]
-
-	private static let musicURLMinimumWidth: CGFloat = 220
-	private static let musicURLIdealWidth: CGFloat = 252
-	private static let musicURLMaximumWidth: CGFloat = 280
-	private static let volumeSliderWidth: CGFloat = 140
-	private static let volumeLabelMinimumWidth: CGFloat = 36
-
-	private var regionsSummary: String {
-		let selected = reminders.availableRegions.filter(settings.resetReminderRegions.contains)
-		switch selected.count {
-		case 0: return "None"
-		case 1: return selected[0].displayName
-		default: return "\(selected.count) servers"
-		}
-	}
-
-	private func regionBinding(_ region: GameRegion) -> Binding<Bool> {
-		Binding(
-			get: { settings.resetReminderRegions.contains(region) },
-			set: { isOn in
-				var regions = settings.resetReminderRegions.filter { $0 != region }
-				if isOn { regions.append(region) }
-				settings.resetReminderRegions = regions
-			}
-		)
-	}
+	@ViewBuilder let reminderGameRows: ReminderGameRows
 
 	var body: some View {
 		SettingsPage(
@@ -57,23 +38,12 @@ struct IntegrationSettingsPage: View {
 				) {
 					GlassMenuPicker(
 						selection: $settings.resetReminderTiming,
-						options: Self.timingOptions
+						options: timingOptions
 					)
 					.accessibilityLabel("Daily reset reminder")
 				}
 				if settings.resetReminderTiming != .off {
-					SettingsHairline()
-					SettingsActionRow(
-						title: "Servers",
-						detail: "Sets which installed servers get a reminder."
-					) {
-						GlassActionMenu(title: regionsSummary, systemImage: "server.rack") {
-							ForEach(reminders.availableRegions) { region in
-								Toggle(region.displayName, isOn: regionBinding(region))
-							}
-						}
-						.accessibilityLabel("Servers")
-					}
+					reminderGameRows
 				}
 				if reminders.isAccessDenied {
 					SettingsHairline()
@@ -109,9 +79,9 @@ struct IntegrationSettingsPage: View {
 							systemImage: "link",
 						)
 						.frame(
-							minWidth: Self.musicURLMinimumWidth,
-							idealWidth: Self.musicURLIdealWidth,
-							maxWidth: Self.musicURLMaximumWidth
+							minWidth: musicURLMinimumWidth,
+							idealWidth: musicURLIdealWidth,
+							maxWidth: musicURLMaximumWidth
 						)
 					}
 					SettingsHairline()
@@ -127,7 +97,7 @@ struct IntegrationSettingsPage: View {
 								value: $settings.launcherMusicVolume,
 								range: 0...1,
 								step: 0.05,
-								width: Self.volumeSliderWidth
+								width: volumeSliderWidth
 							)
 							.accessibilityLabel("Volume")
 							.accessibilityValue(
@@ -146,7 +116,7 @@ struct IntegrationSettingsPage: View {
 							)
 							.font(LauncherTokens.Typography.progressCaption)
 							.foregroundStyle(theme.textSecondary)
-							.frame(minWidth: Self.volumeLabelMinimumWidth, alignment: .trailing)
+							.frame(minWidth: volumeLabelMinimumWidth, alignment: .trailing)
 						}
 					}
 					SettingsHairline()

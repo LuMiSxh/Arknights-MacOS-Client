@@ -7,7 +7,6 @@ import SwiftUI
 struct UpdatesSettingsPage: View {
 	@Bindable var settings: LauncherPreferencesController
 	let communication: LauncherCommunicationController
-	let installation: InstallationController
 	let lifecycle: LauncherLifecycleStore
 	let appVersion: String
 	private static let announcementsTitle = "Announcements"
@@ -111,17 +110,20 @@ struct UpdatesSettingsPage: View {
 		return "Version \(appVersion)"
 	}
 
+	private var readiness: LauncherReadinessState { lifecycle.state.readiness }
+
 	private var versionText: String {
-		(installation.installedVersion ?? installation.configuration?.gameLatestVersion).map {
-			"Version \($0)"
-		} ?? "—"
+		(readiness.installPresence.installedVersion ?? readiness.configuration?.gameLatestVersion)
+			.map {
+				"Version \($0)"
+			} ?? "—"
 	}
 
 	private var gameStatusText: String {
 		if lifecycle.state.refresh.isChecking {
 			return "Checking…"
 		}
-		if installation.isGameUpdateAvailable {
+		if readiness.isGameUpdateAvailable {
 			return "Update available"
 		}
 		return versionText

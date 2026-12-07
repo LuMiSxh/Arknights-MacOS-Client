@@ -1,27 +1,29 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import ArknightsCore
+
 /// Sidebar group. The caption labels the group in the settings rail.
 enum SettingsGroup: CaseIterable {
-	case arknights
+	case game
 	case launcher
-	case general
+	case support
 
-	var caption: String? {
+	func caption(for activeGame: Game) -> String {
 		switch self {
-		case .arknights: "Arknights"
+		case .game:
+			switch activeGame {
+			case .arknights: "Arknights"
+			case .endfield: "Endfield"
+			}
 		case .launcher: "Launcher"
-		case .general: "Support"
+		case .support: "Support"
 		}
 	}
 }
 
-// Selection is view state only and is never persisted.
-enum SettingsSection: String, CaseIterable, Identifiable {
-	case game
-	case servers
+/// Pages that belong to the launcher shell, whichever game is active.
+enum ShellSettingsSection {
 	case runtime
-	case storage
-	case statistics
 	case appearance
 	case integration
 	case updates
@@ -31,28 +33,23 @@ enum SettingsSection: String, CaseIterable, Identifiable {
 		case developer
 	#endif
 
-	static let initial = SettingsSection.game
-
-	var id: String { rawValue }
-
 	var group: SettingsGroup {
 		switch self {
-		case .game, .servers, .runtime, .storage, .statistics: .arknights
+		case .runtime: .game
 		case .appearance, .integration, .updates: .launcher
-		default: .general
+		case .help, .about: .support
+		#if DEBUG
+			case .developer: .support
+		#endif
 		}
 	}
 
 	var title: String {
 		switch self {
-		case .game: "Game"
+		case .runtime: "Runtime"
 		case .appearance: "Appearance"
 		case .integration: "Integration"
 		case .updates: "Updates"
-		case .servers: "Installation"
-		case .runtime: "Runtime"
-		case .storage: "Storage"
-		case .statistics: "Playtime"
 		case .help: "Help"
 		case .about: "About"
 		#if DEBUG
@@ -63,19 +60,97 @@ enum SettingsSection: String, CaseIterable, Identifiable {
 
 	var systemImage: String {
 		switch self {
-		case .game: "gamecontroller"
+		case .runtime: "cpu"
 		case .appearance: "paintbrush"
 		case .integration: "puzzlepiece.extension"
 		case .updates: "arrow.trianglehead.2.clockwise"
-		case .servers: "globe"
-		case .runtime: "cpu"
-		case .storage: "internaldrive"
-		case .statistics: "chart.bar.xaxis"
 		case .help: "lifepreserver"
 		case .about: "info.circle"
 		#if DEBUG
 			case .developer: "hammer"
 		#endif
+		}
+	}
+}
+
+/// Pages that only exist while Arknights is the active game.
+enum ArknightsSettingsSection {
+	case game
+	case servers
+	case storage
+	case statistics
+
+	var title: String {
+		switch self {
+		case .game: "Game"
+		case .servers: "Installation"
+		case .storage: "Storage"
+		case .statistics: "Playtime"
+		}
+	}
+
+	var systemImage: String {
+		switch self {
+		case .game: "gamecontroller"
+		case .servers: "globe"
+		case .storage: "internaldrive"
+		case .statistics: "chart.bar.xaxis"
+		}
+	}
+}
+
+/// A page in the settings rail. A game section carries its game's type, so it cannot appear for
+/// another game. Selection is view state only and is never persisted.
+enum SettingsSection: Hashable, Identifiable {
+	case shell(ShellSettingsSection)
+	case arknights(ArknightsSettingsSection)
+
+	static let initial = SettingsSection.arknights(.game)
+
+	/// The rail in display order: the active game's pages first, with the shared Runtime page
+	/// among them, then the launcher and support pages.
+	static func rail(for game: Game, isDeveloperMode: Bool) -> [SettingsSection] {
+		let gamePages: [SettingsSection] =
+			switch game {
+			case .arknights:
+				[
+					.arknights(.game), .arknights(.servers), .shell(.runtime),
+					.arknights(.storage), .arknights(.statistics),
+				]
+			case .endfield:
+				[.shell(.runtime)]
+			}
+		let shellPages: [SettingsSection] = [
+			.shell(.appearance), .shell(.integration), .shell(.updates), .shell(.help),
+			.shell(.about),
+		]
+		#if DEBUG
+			return gamePages + shellPages + (isDeveloperMode ? [.shell(.developer)] : [])
+		#else
+			return gamePages + shellPages
+		#endif
+	}
+
+	var id: Self { self }
+
+	var group: SettingsGroup {
+		switch self {
+		case .shell(let section): section.group
+		case .arknights: .game
+		}
+	}
+
+	var title: String {
+		switch self {
+		case .shell(let section): section.title
+		case .arknights(let section): section.title
+		}
+	}
+
+	var systemImage: String {
+		switch self {
+		case .shell(let section): section.systemImage
+		case .arknights(let section): section.systemImage
 		}
 	}
 }

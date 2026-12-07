@@ -153,6 +153,8 @@ package final class RuntimeSelectionController {
 	package internal(set) var laneOverride: RuntimeLane?
 	package internal(set) var availableLanes: [RuntimeLane]
 	package internal(set) var installingLane: RuntimeLane?
+	/// What the active runtime reports about itself. nil until discovery finishes or when none is installed.
+	package var installedRuntime: InstalledRuntimeDetails?
 	package internal(set) var installProgress: RuntimeInstallProgress?
 	/// The lane whose download the user paused. The partial archive stays on disk, so installing
 	/// the lane again resumes it. Cleared when the next install starts.

@@ -86,7 +86,7 @@ extension LauncherViewModel {
 				migration.installDirectoriesToUpdate,
 				replacing: persistedInstallDirectories
 			)
-			installation.reloadInstallDirectory()
+			arknights.installation.reloadInstallDirectory()
 			StartupTimeline.shared.endStep("preferences")
 			if let activityLease { lifecycle.end(activityLease) }
 			if migration.requiresLegacyDataNotice {
@@ -105,7 +105,7 @@ extension LauncherViewModel {
 				return false
 			}
 			StartupTimeline.shared.beginStep("runtime refresh")
-			gameSession.refreshRuntime()
+			arknights.gameSession.refreshRuntime()
 			StartupTimeline.shared.endStep("runtime refresh")
 			return await runStartupWork(initialArtwork: initialArtwork)
 		}
@@ -113,7 +113,7 @@ extension LauncherViewModel {
 
 	private func startInitialArtworkRestore() -> Task<Void, Never> {
 		StartupTimeline.shared.beginStep("initial artwork")
-		let region = installation.region
+		let region = arknights.installation.region
 		return Task { [customization] in
 			await customization.restoreInitialArtwork(for: region)
 			StartupTimeline.shared.endStep("initial artwork")
@@ -157,7 +157,7 @@ extension LauncherViewModel {
 	func completeStartupAfterLegacyDataDeletion() async -> Bool {
 		// The view awaits this task before starting setup; the notice ended the first one.
 		startupTask = Task { true }
-		gameSession.refreshRuntime()
+		arknights.gameSession.refreshRuntime()
 		let result = await runStartupWork()
 		legacyDataDeletionCompleted = true
 		return result
@@ -204,7 +204,7 @@ extension LauncherViewModel {
 			await initialArtwork.value
 		} else {
 			StartupTimeline.shared.beginStep("initial artwork")
-			await customization.restoreInitialArtwork(for: installation.region)
+			await customization.restoreInitialArtwork(for: arknights.installation.region)
 			StartupTimeline.shared.endStep("initial artwork")
 		}
 		customization.markInitialArtworkLoadComplete()
@@ -214,7 +214,7 @@ extension LauncherViewModel {
 		StartupTimeline.shared.endStep("custom app icon")
 
 		StartupTimeline.shared.beginStep("installed state")
-		await installation.updateInstalledState().value
+		await arknights.installation.updateInstalledState().value
 		StartupTimeline.shared.endStep("installed state")
 
 		StartupTimeline.shared.beginStep("intel translation")
@@ -238,11 +238,11 @@ extension LauncherViewModel {
 		}
 		if startupOptions.launchOnStart {
 			StartupTimeline.shared.beginStep("launch request")
-			gameSession.launch()
+			arknights.gameSession.launch()
 			StartupTimeline.shared.endStep("launch request")
-		} else if startupOptions.installOnLaunch, installation.canInstall {
+		} else if startupOptions.installOnLaunch, arknights.installation.canInstall {
 			StartupTimeline.shared.beginStep("installation request")
-			installation.startInstallation(
+			arknights.installation.startInstallation(
 				launchAfterCompletion: startupOptions.launchAfterInstall)
 			StartupTimeline.shared.endStep("installation request")
 		}

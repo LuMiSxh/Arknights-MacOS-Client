@@ -21,7 +21,7 @@
         "Turn off any VPN, proxy, DNS filter, or network security tool.",
         "Try another network."
       ],
-      "report": "In the report, say whether another network behaved differently. Do not add account details, response bodies, or private URLs. If the official service also fails, see [publisher support routing](../README.md#publisher-support-routing).",
+      "report": "In the report, say whether another network behaved differently. Do not add account details, response bodies, or private URLs. If the official service also fails, see [publisher support routing](../ak/README.md#publisher-support-routing).",
       "legacy": ["VIRGA"]
     },
     {
@@ -85,7 +85,7 @@
         "A proxy or network filter changed the download."
       ],
       "steps": ["Check that the connection is stable.", "Check that no proxy rewrites downloads."],
-      "report": "In the report, say whether Retry and Repair both failed. If the official client also cannot download the file, see [publisher support routing](../README.md#publisher-support-routing).",
+      "report": "In the report, say whether Retry and Repair both failed. If the official client also cannot download the file, see [publisher support routing](../ak/README.md#publisher-support-routing).",
       "legacy": ["PEBBLE"]
     },
     {
@@ -109,7 +109,7 @@
         "Wait for the publisher to publish a corrected file list. Then check again later.",
         "Do not bypass this check or create the rejected path by hand."
       ],
-      "report": "In the report, say whether the official client also rejects the release. If it does, see [publisher support routing](../README.md#publisher-support-routing).",
+      "report": "In the report, say whether the official client also rejects the release. If it does, see [publisher support routing](../ak/README.md#publisher-support-routing).",
       "legacy": ["GABBRO"]
     },
     {
@@ -429,7 +429,7 @@
       ],
       "steps": [
         "Wait until other large downloads and first-run macOS work finish.",
-        "If the game window is visible and only the sign-in or Notices window is blank, see [Sign-in or Notices stay blank](../troubleshooting.md#sign-in-or-notices-stay-blank)."
+        "If the game window is visible and only the sign-in or Notices window is blank, see [Sign-in or Notices stay blank](../ak/troubleshooting.md#sign-in-or-notices-stay-blank)."
       ],
       "report": "In the report, say whether this was the first launch after an update and whether a second attempt differed.",
       "legacy": ["NARWHAL"]

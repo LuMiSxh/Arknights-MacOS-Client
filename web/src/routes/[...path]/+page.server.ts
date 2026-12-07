@@ -4,7 +4,8 @@ import {
 	contentAtRoute,
 	contentEntries,
 	contentNeighbors,
-	getContent
+	getContent,
+	redirectTarget
 } from '$lib/content/loader/index.js';
 
 export const prerender = true;
@@ -19,6 +20,8 @@ export function entries() {
 
 export function load({ params }: { params: { path?: string } }) {
 	const route = `/${params.path ?? ''}/`.replace(/\/{2,}/g, '/');
+	const target = redirectTarget(route);
+	if (target) return { redirect: target };
 	const content = contentAtRoute(route);
 	if (!content) error(404, 'Documentation page not found');
 	const { byRoute } = getContent();

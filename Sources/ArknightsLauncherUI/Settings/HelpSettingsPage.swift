@@ -7,13 +7,11 @@ import ArknightsGameRuntime
 import SwiftUI
 
 struct HelpSettingsPage: View {
-	let region: GameRegion
 	@Bindable var settings: LauncherPreferencesController
 	let actions: any LauncherDiagnosticsActions
 	let maintenance: any LauncherSettingsActions
 	let openProblemReport: () -> Void
-	let installation: InstallationController
-	let gameSession: GameSessionController
+	let game: (any ActiveGameContext)?
 	let lifecycle: LauncherLifecycleStore
 	let restartOnboarding: () -> Void
 	@State private var confirmation: InstallationConfirmation?
@@ -71,20 +69,23 @@ struct HelpSettingsPage: View {
 
 				SettingsHairline()
 
-				SettingsActionRow(
-					title: "Account and payment",
-					detail:
-						"Contact \(region.publisherName) for account, payment, or game-event problems."
-				) {
-					CapsuleActionButton(
-						title: "Contact \(region.publisherName)…",
-						systemImage: "arrow.up.right.square",
-						tone: .neutral, presentation: .compact,
-						action: contactPublisher
-					)
-				}
+				if let game {
+					SettingsActionRow(
+						title: "Account and payment",
+						detail:
+							"Contact \(game.publisherName) for account, payment, or game-event problems."
+					) {
+						CapsuleActionButton(
+							title: "Contact \(game.publisherName)…",
+							systemImage: "arrow.up.right.square",
+							tone: .neutral, presentation: .compact
+						) {
+							NSWorkspace.shared.open(game.publisherContactURL)
+						}
+					}
 
-				SettingsHairline()
+					SettingsHairline()
+				}
 
 				SettingsActionRow(
 					title: "Contact the developer",
@@ -112,7 +113,7 @@ struct HelpSettingsPage: View {
 						tone: .neutral, presentation: .compact,
 						action: restartOnboarding
 					)
-					.disabled(gameSession.isGameActive)
+					.disabled(lifecycle.activity.isGameActive)
 				}
 				SettingsHairline()
 				SettingsActionRow(
@@ -122,55 +123,55 @@ struct HelpSettingsPage: View {
 				) {
 					SettingsToggle("Debug logging", isOn: $settings.debugLoggingEnabled)
 				}
-				SettingsHairline()
-				InstallationDestructiveRow(
-					title: "Rebuild game environment",
-					detail: InstallationConfirmation.rebuildDetail,
-					help:
-						"Recreates the game environment. Your game files stay installed.",
-					buttonTitle: "Rebuild…",
-					systemImage: "arrow.triangle.2.circlepath",
-					isDisabled: !installation.canModifyGameFiles,
-					confirming: .rebuildEnvironment,
-					confirmation: $confirmation
-				)
+				if game != nil {
+					SettingsHairline()
+					InstallationDestructiveRow(
+						title: "Rebuild game environment",
+						detail: InstallationConfirmation.rebuildDetail,
+						help:
+							"Recreates the game environment. Your game files stay installed.",
+						buttonTitle: "Rebuild…",
+						systemImage: "arrow.triangle.2.circlepath",
+						isDisabled: lifecycle.activity != .idle,
+						confirming: .rebuildEnvironment,
+						confirmation: $confirmation
+					)
+				}
 			}
 
 			DangerZonePanel {
 				if let reason = lifecycle.activity.lockReason {
 					SettingsFootnote(reason)
 				}
-				InstallationDestructiveRow(
-					title: "Delete game environment",
-					detail: "Signs you out of every sign-in provider. Game files stay.",
-					help:
-						"Deletes the game environment shared by this publisher’s servers.",
-					buttonTitle: "Delete Environment…",
-					systemImage: "trash",
-					isDisabled: !installation.canModifyGameFiles,
-					confirming: .deleteEnvironment,
-					confirmation: $confirmation
-				)
-				SettingsHairline()
+				if game != nil {
+					InstallationDestructiveRow(
+						title: "Delete game environment",
+						detail: "Signs you out of every sign-in provider. Game files stay.",
+						help:
+							"Deletes the game environment shared by this publisher’s servers.",
+						buttonTitle: "Delete Environment…",
+						systemImage: "trash",
+						isDisabled: lifecycle.activity != .idle,
+						confirming: .deleteEnvironment,
+						confirmation: $confirmation
+					)
+					SettingsHairline()
+				}
 				InstallationDestructiveRow(
 					title: "Reset launcher settings",
 					detail: InstallationConfirmation.settingsResetDetail,
 					buttonTitle: "Reset All Settings…",
 					systemImage: "arrow.counterclockwise",
-					isDisabled: gameSession.isGameActive || lifecycle.activity != .idle,
+					isDisabled: lifecycle.activity.isGameActive || lifecycle.activity != .idle,
 					confirming: .resetSettings,
 					confirmation: $confirmation
 				)
 			}
 		}
-		.installationConfirmation($confirmation, gameSession: gameSession, actions: maintenance)
+		.installationConfirmation($confirmation, game: game, actions: maintenance)
 	}
 
 	private func reportLauncherProblem() {
 		openProblemReport()
-	}
-
-	private func contactPublisher() {
-		NSWorkspace.shared.open(SupportLinks.contact(for: region))
 	}
 }

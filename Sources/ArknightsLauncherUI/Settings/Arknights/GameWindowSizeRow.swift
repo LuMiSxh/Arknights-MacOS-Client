@@ -12,7 +12,7 @@ func isCustomWindowSize(_ size: GameDisplaySize, on screen: GameScreenMetrics?) 
 // Windowed sizes are macOS points; the launcher converts them into the game's pixel resolution.
 /// Width and height fields for a custom window size, plus the entry to the measuring window.
 struct CustomWindowSizeRow: View {
-	@Bindable var settings: LauncherPreferencesController
+	@Bindable var preferences: ArknightsPreferences
 	let isDisabled: Bool
 	@State private var widthText = ""
 	@State private var heightText = ""
@@ -52,15 +52,15 @@ struct CustomWindowSizeRow: View {
 			.onSubmit { applyTypedSize() }
 		}
 		.onAppear { showStoredSize() }
-		.onChange(of: settings.launchOptions.windowSize) { _, _ in
+		.onChange(of: preferences.launchOptions.windowSize) { _, _ in
 			hint = nil
 			showStoredSize()
 		}
 	}
 
 	private func showStoredSize() {
-		widthText = String(settings.launchOptions.windowSize.width)
-		heightText = String(settings.launchOptions.windowSize.height)
+		widthText = String(preferences.launchOptions.windowSize.width)
+		heightText = String(preferences.launchOptions.windowSize.height)
 	}
 
 	/// Applies both fields together. Invalid input restores the stored size and shows the limits.
@@ -75,18 +75,18 @@ struct CustomWindowSizeRow: View {
 			return
 		}
 		hint = nil
-		settings.launchOptions.windowSize = size
+		preferences.launchOptions.windowSize = size
 	}
 }
 
 /// The window size picker for `GameDisplaySettingsPanel`.
 struct GameWindowSizeRow: View {
-	@Bindable var settings: LauncherPreferencesController
+	@Bindable var preferences: ArknightsPreferences
 	let screen: GameScreenMetrics?
 	let isDisabled: Bool
 	@Binding var showsCustomSize: Bool
 
-	private var options: GameLaunchOptions { settings.launchOptions }
+	private var options: GameLaunchOptions { preferences.launchOptions }
 
 	private enum WindowSizeSelection: Hashable {
 		case choice(GameWindowSizeChoice)
@@ -135,9 +135,9 @@ struct GameWindowSizeRow: View {
 				switch selection {
 				case .choice(let choice):
 					guard let screen else { return }
-					settings.launchOptions.windowSize = choice.size(on: screen)
+					preferences.launchOptions.windowSize = choice.size(on: screen)
 				case .exact(let size):
-					settings.launchOptions.windowSize = size
+					preferences.launchOptions.windowSize = size
 				case .custom:
 					break
 				}

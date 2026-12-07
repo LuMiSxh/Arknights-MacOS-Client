@@ -15,7 +15,7 @@ private struct ACEWarningConfirmationModifier: ViewModifier {
 		content.confirmationDialog(
 			"ACE Anti-Cheat client",
 			isPresented: Binding(
-				get: { model.pendingACEWarningRegion != nil },
+				get: { model.arknights.pendingACEWarningRegion != nil },
 				set: { isPresented in
 					if !isPresented { model.actions.cancelACEWarning() }
 				}

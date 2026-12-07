@@ -14,17 +14,37 @@ extension RuntimeInstaller {
 
 	func verifySignatures(pin: PinnedRuntime, at runtimeRoot: URL) throws {
 		guard pin.lane == .arm else { return }
-		let loaderURLs = pin.interface.loaderPaths.map { runtimeRoot.appending(path: $0) }
-		let existingLoader = loaderURLs.first { FileManager.default.fileExists(atPath: $0.path) }
-		guard let loaderURL = existingLoader else {
+		for loaderURL in try Self.loaderBundlesToVerify(interface: pin.interface, at: runtimeRoot) {
+			try verifyDeveloperID(
+				url: loaderURL,
+				requirement: Self.armDesignatedRequirement,
+				teamIdentifier: Self.armTeamIdentifier,
+				identifier: Self.armIdentifier
+			)
+		}
+	}
+
+	/// The first existing Arknights loader bundle, plus `Arknights Endfield.app` when the interface
+	/// declares `bin/Endfield`. A declared bundle that is missing fails the install. The Endfield
+	/// bundle is a verbatim copy of the loader, so it shares the pinned identity.
+	static func loaderBundlesToVerify(
+		interface: RuntimeManifest.Interface,
+		at runtimeRoot: URL,
+		fileManager: FileManager = .default
+	) throws -> [URL] {
+		let candidates = interface.loaderPaths.map { runtimeRoot.appending(path: $0) }
+		guard let loader = candidates.first(where: { fileManager.fileExists(atPath: $0.path) })
+		else {
 			throw RuntimeInstallError.invalidInterface("the ARM interface has no loader bundle")
 		}
-		try verifyDeveloperID(
-			url: loaderURL,
-			requirement: Self.armDesignatedRequirement,
-			teamIdentifier: Self.armTeamIdentifier,
-			identifier: Self.armIdentifier
-		)
+		guard interface.declaresEndfield else { return [loader] }
+		guard let endfieldPath = interface.endfieldLoaderPath,
+			fileManager.fileExists(atPath: runtimeRoot.appending(path: endfieldPath).path)
+		else {
+			throw RuntimeInstallError.invalidInterface(
+				"the ARM interface declares Endfield but has no Endfield loader bundle")
+		}
+		return [loader, runtimeRoot.appending(path: endfieldPath)]
 	}
 
 	private func verifyDeveloperID(

@@ -5,7 +5,7 @@ import ArknightsGameInstallation
 import SwiftUI
 
 struct StatusHUDPill: View {
-	let settings: LauncherPreferencesController
+	let preferences: ArknightsPreferences
 	let installation: InstallationController
 	let canSwitchRegion: Bool
 	let accentColor: Color
@@ -15,7 +15,7 @@ struct StatusHUDPill: View {
 	@Environment(\.launcherTheme) private var theme
 
 	var body: some View {
-		if Self.shows(for: settings) {
+		if Self.shows(for: preferences) {
 			// Countdowns show whole minutes, so redrawing on minute boundaries keeps them exact.
 			TimelineView(.everyMinute) { context in
 				pill(now: context.date)
@@ -24,8 +24,8 @@ struct StatusHUDPill: View {
 	}
 
 	/// Shared with the Home HUD so the pill and its row spacing appear together.
-	static func shows(for settings: LauncherPreferencesController) -> Bool {
-		settings.showsServerResetCountdown
+	static func shows(for preferences: ArknightsPreferences) -> Bool {
+		preferences.showsServerResetCountdown
 	}
 
 	private func pill(now: Date) -> some View {

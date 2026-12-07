@@ -18,12 +18,12 @@ struct GameLaunchYieldTests {
 		let lifecycle = model.lifecycle
 		let lease = try #require(lifecycle.begin(.maintaining(.updatingGameEnvironments)))
 		let yielded = Signal()
-		model.gameSession.yieldMaintenanceToLaunch = {
+		model.arknights.gameSession.yieldMaintenanceToLaunch = {
 			lifecycle.end(lease)
 			yielded.fire()
 		}
 
-		model.gameSession.launch()
+		model.arknights.gameSession.launch()
 		await yielded.wait()
 		// The launch ran past the yield: with no game installed it reports that and ends.
 		await waitForCondition { lifecycle.state.presentation.failure != nil }
@@ -38,13 +38,13 @@ struct GameLaunchYieldTests {
 		let model = makeModel(api: api, installer: ControllableInstaller())
 		await api.waitForBrandingRequest()
 		var yielded = false
-		model.gameSession.yieldMaintenanceToLaunch = { yielded = true }
+		model.arknights.gameSession.yieldMaintenanceToLaunch = { yielded = true }
 		_ = try #require(model.lifecycle.begin(.maintaining(.clearingCache)))
 
-		model.gameSession.launch()
+		model.arknights.gameSession.launch()
 
 		#expect(!yielded)
-		#expect(!model.gameSession.isLaunchPendingOrActive)
+		#expect(!model.arknights.gameSession.isLaunchPendingOrActive)
 		await api.resolveBranding()
 	}
 }

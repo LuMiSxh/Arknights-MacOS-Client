@@ -4,7 +4,7 @@ import ArknightsCore
 import SwiftUI
 
 struct GameCompatibilitySettingsPanel: View {
-	@Bindable var settings: LauncherPreferencesController
+	@Bindable var preferences: ArknightsPreferences
 	let isLocked: Bool
 
 	var body: some View {
@@ -16,7 +16,7 @@ struct GameCompatibilitySettingsPanel: View {
 					"Controls how Wine translates Windows thread waits. MSYNC uses macOS Mach synchronization and gave steadier frame pacing in our tests. ESYNC uses Wine’s older event-based path and remains the compatibility fallback."
 			) {
 				AdaptiveSegmentedControl(
-					selection: $settings.launchOptions.synchronizationMode,
+					selection: $preferences.launchOptions.synchronizationMode,
 					options: WineSynchronizationMode.allCases,
 					isDisabled: isLocked
 				) { mode in

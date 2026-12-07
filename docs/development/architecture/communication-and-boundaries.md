@@ -208,6 +208,6 @@ The embedded browser stays an official game helper. The compatibility components
 payment, or page contents.
 
 Route account, payment, and service issues to the publisher's official support. See the
-[publisher support routing table](../../help/README.md#publisher-support-routing). Route launcher,
+[publisher support routing table](../../help/ak/README.md#publisher-support-routing). Route launcher,
 runtime, and packaging issues to the repository issue form. Before you share a log, remove account
 identifiers and local paths.

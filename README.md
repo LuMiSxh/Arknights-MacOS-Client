@@ -45,7 +45,7 @@ Global, Japan, Korea, Taiwan, China, and China (Bilibili) are supported by defau
 
 ## Support
 
-The publisher of your server handles account, payment, and in-game problems. See the [Help section](https://lumisxh.github.io/Arknights-MacOS-Client/help/) and [publisher support routing](https://lumisxh.github.io/Arknights-MacOS-Client/help/#publisher-support-routing).
+The publisher of your server handles account, payment, and in-game problems. See the [Help section](https://lumisxh.github.io/Arknights-MacOS-Client/help/) and [publisher support routing](https://lumisxh.github.io/Arknights-MacOS-Client/help/ak/#publisher-support-routing).
 
 ## Development
 

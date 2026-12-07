@@ -6,6 +6,8 @@ struct RuntimePins: Equatable, Sendable {
 	var wineCommit: String?
 	var dxmtVersion: String?
 	var dxmtCommit: String?
+	var mesaVersion: String?
+	var mesaCommit: String?
 }
 
 /// What the installed runtime reports about itself. Settings → About shows it.
@@ -16,6 +18,8 @@ package struct InstalledRuntimeDetails: Equatable, Sendable {
 	package let wineCommit: String?
 	package let dxmtVersion: String?
 	package let dxmtCommit: String?
+	package let mesaVersion: String?
+	package let mesaCommit: String?
 	package let hardwareCursor: Bool
 	package let metalFXSpatialUpscaling: Bool
 	package let nativeFullscreenSpace: Bool
@@ -32,6 +36,8 @@ package struct InstalledRuntimeDetails: Equatable, Sendable {
 		wineCommit = pins.wineCommit
 		dxmtVersion = pins.dxmtVersion
 		dxmtCommit = pins.dxmtCommit
+		mesaVersion = pins.mesaVersion
+		mesaCommit = pins.mesaCommit
 		hardwareCursor = features.hardwareCursor
 		metalFXSpatialUpscaling = features.metalFXSpatialUpscaling
 		nativeFullscreenSpace = features.nativeFullscreenSpace

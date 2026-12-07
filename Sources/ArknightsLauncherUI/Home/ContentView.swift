@@ -68,8 +68,7 @@ package struct ContentView: View {
 				LauncherHUDView(
 					lifecycle: model.lifecycle,
 					settings: model.settings,
-					installation: model.installation,
-					gameSession: model.gameSession,
+					arknights: model.arknights,
 					runtimeSelection: model.runtimeSelection,
 					intelTranslation: model.intelTranslation,
 					communication: model.communication,
@@ -115,7 +114,7 @@ package struct ContentView: View {
 				OnboardingView(
 					preferences: model.settings,
 					customization: model.customization,
-					installation: model.installation,
+					installation: model.arknights.installation,
 					runtimeSelection: model.runtimeSelection,
 					lifecycle: model.lifecycle,
 					presetCatalog: model.presetCatalog,
@@ -187,7 +186,7 @@ package struct ContentView: View {
 				)
 			}
 			.aceWarningConfirmation(model: model)
-			.installDirectoryConfirmation(model.installation)
+			.installDirectoryConfirmation(model.arknights.installation)
 			.onAppear {
 				StartupTimeline.shared.mark("window appeared")
 				registerOpenSettings(requestSettings)
@@ -197,7 +196,7 @@ package struct ContentView: View {
 				}
 				registerQuitDismissal(dismissPresentationForQuit)
 			}
-			.onChange(of: model.gameSession.canLaunch, initial: true) { _, canLaunch in
+			.onChange(of: model.arknights.gameSession.canLaunch, initial: true) { _, canLaunch in
 				if canLaunch { StartupTimeline.shared.mark("home interactive") }
 			}
 			// `initial` presents a failure raised during launcher start, such as RT-BND.
@@ -327,7 +326,8 @@ package struct ContentView: View {
 		HStack(alignment: .top) {
 			if model.settings.showsBranding {
 				ArknightsWordmark(
-					logo: model.customization.officialLogo, region: model.installation.region
+					logo: model.customization.officialLogo,
+					region: model.arknights.installation.region
 				).padding(.top, LauncherTokens.Layout.homeTopBarTopPadding)
 					.environment(\.colorScheme, brandingColorScheme)
 					.launcherAnimation(.state, value: brandingColorScheme)
@@ -407,13 +407,13 @@ package struct ContentView: View {
 	private func startOnboardingIfNeeded() async {
 		guard await model.waitForStartup(), model.canStartOnboarding else { return }
 		if model.onboardingShouldRefreshInstalledState {
-			await model.installation.updateInstalledState().value
+			await model.arknights.installation.updateInstalledState().value
 		}
 		await onboarding.startIfNeeded(
 			isDeveloperMode: model.isDeveloperMode,
 			isOnboardingPreview: model.isOnboardingPreview,
 			simulatesRequiredSetup: model.isRequiredOnboardingPreview,
-			gameIsInstalled: model.installation.isInstalled,
+			gameIsInstalled: model.arknights.installation.isInstalled,
 			checkForUpdates: { await model.actions.launcherUpdateCheckForOnboarding() },
 			checkIntelTranslation: { await model.actions.refreshIntelTranslationForUI() })
 		if onboarding.isPresented { presentation.removeRosettaPreflightFailures() }
@@ -430,10 +430,10 @@ package struct ContentView: View {
 		presentation.dismissCurrent()
 		Task {
 			if model.onboardingShouldRefreshInstalledState {
-				await model.installation.updateInstalledState().value
+				await model.arknights.installation.updateInstalledState().value
 			}
 			await onboarding.restart(
-				gameIsInstalled: model.installation.isInstalled,
+				gameIsInstalled: model.arknights.installation.isInstalled,
 				checkForUpdates: { await model.actions.launcherUpdateCheckForOnboarding() },
 				checkIntelTranslation: { await model.actions.refreshIntelTranslationForUI() })
 		}

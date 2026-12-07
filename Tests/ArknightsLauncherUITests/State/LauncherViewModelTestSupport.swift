@@ -12,7 +12,7 @@ import Testing
 
 @MainActor
 func waitForDownloadToStop(_ model: LauncherViewModel) async {
-	await waitForCondition { !model.installation.isDownloading }
+	await waitForCondition { !model.arknights.installation.isDownloading }
 }
 
 @MainActor

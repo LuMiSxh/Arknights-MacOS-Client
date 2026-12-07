@@ -42,8 +42,9 @@ struct LauncherSettingsView: View {
 			SettingsNavigationRail(
 				selection: $selectedSection,
 				isDeveloperMode: isDeveloperMode,
+				activeGame: dependencies.activeGame,
 				lifecycle: dependencies.lifecycle,
-				installation: dependencies.installation,
+				game: dependencies.game,
 				runtimeSelection: dependencies.runtimeSelection,
 				selectionNamespace: railSelection
 			)
@@ -53,94 +54,63 @@ struct LauncherSettingsView: View {
 			ZStack(alignment: .bottomTrailing) {
 				Group {
 					switch selectedSection {
-					case .game:
-						GameSettingsPage(
-							settings: dependencies.settings,
-							gameSession: dependencies.gameSession,
-							lifecycle: dependencies.lifecycle
-						)
-					case .appearance:
+					case .arknights(let section):
+						arknightsPage(section)
+					case .shell(.appearance):
 						AppearanceSettingsPage(
 							settings: dependencies.settings,
 							customization: dependencies.customization,
 							lifecycle: dependencies.lifecycle,
 							presetCatalog: dependencies.presetCatalog,
 							actions: dependencies.actions
-						)
-					case .integration:
+						) {
+							homeScreenGameRows
+						}
+					case .shell(.integration):
 						IntegrationSettingsPage(
 							settings: dependencies.settings,
 							reminders: dependencies.reminders,
 							screenshots: dependencies.screenshots
-						)
-					case .updates:
+						) {
+							reminderGameRows
+						}
+					case .shell(.updates):
 						UpdatesSettingsPage(
 							settings: dependencies.settings,
 							communication: dependencies.communication,
-							installation: dependencies.installation,
 							lifecycle: dependencies.lifecycle,
 							appVersion: IssueReportURL.appVersion,
 							actions: dependencies.actions,
 							checkLauncherUpdates: requestLauncherUpdateCheck
 						)
-					case .servers:
-						InstallationSettingsPage(
-							settings: dependencies.settings,
-							installation: dependencies.installation,
-							gameSession: dependencies.gameSession,
-							lifecycle: dependencies.lifecycle,
-							actions: dependencies.actions,
-							maintenance: dependencies.actions
-						)
-					case .runtime:
+					case .shell(.runtime):
 						RuntimeSettingsPage(
-							settings: dependencies.settings,
-							gameSession: dependencies.gameSession,
 							runtimeSelection: dependencies.runtimeSelection,
 							intelTranslation: dependencies.intelTranslation,
 							lifecycle: dependencies.lifecycle,
-							actions: dependencies.actions,
-							runtime: dependencies.gameSession.installedRuntime
-						)
-					case .storage:
-						StorageOverviewPage(
-							controller: dependencies.storageOverview,
-							actions: StorageOverviewActions(
-								clearGameCaches: dependencies.storage.clearGameCache,
-								clearGalleryCache: dependencies.storage.clearPresetGalleryCache,
-								revealLogs: dependencies.storage.revealLogs,
-								revealApplicationSupport: dependencies.storage
-									.revealApplicationSupport
-							)
-						)
-					case .statistics:
-						PlaytimeStatisticsPage(
-							controller: dependencies.playtimeStatistics,
-							regions: GameRegion.allCases.filter {
-								dependencies.installation.isRegionInstalled($0)
-							}
-						)
-					case .help:
+							actions: dependencies.actions
+						) {
+							runtimeGamePanels
+						}
+					case .shell(.help):
 						HelpSettingsPage(
-							region: dependencies.installation.region,
 							settings: dependencies.settings,
 							actions: dependencies.actions,
 							maintenance: dependencies.actions,
 							openProblemReport: openProblemReport,
-							installation: dependencies.installation,
-							gameSession: dependencies.gameSession,
+							game: dependencies.game,
 							lifecycle: dependencies.lifecycle,
 							restartOnboarding: restartOnboarding
 						)
-					case .about:
+					case .shell(.about):
 						AboutSettingsPage(
 							launcherIconManager: dependencies.launcherIconManager,
 							branding: dependencies.branding,
-							revealApplication: dependencies.storage.revealApplication,
+							revealApplication: dependencies.revealApplication,
 							presentedDocument: $presentedDocument
 						)
 					#if DEBUG
-						case .developer:
+						case .shell(.developer):
 							if let developerSimulation {
 								DeveloperSettingsPage(
 									simulation: developerSimulation
@@ -197,6 +167,74 @@ struct LauncherSettingsView: View {
 		}
 	}
 
+	private var arknights: ArknightsGame { dependencies.arknights }
+
+	@ViewBuilder
+	private func arknightsPage(_ section: ArknightsSettingsSection) -> some View {
+		switch section {
+		case .game:
+			GameSettingsPage(
+				preferences: arknights.preferences,
+				gameSession: arknights.gameSession,
+				lifecycle: dependencies.lifecycle
+			)
+		case .servers:
+			InstallationSettingsPage(
+				installation: arknights.installation,
+				game: arknights,
+				lifecycle: dependencies.lifecycle,
+				actions: dependencies.actions,
+				maintenance: dependencies.actions
+			)
+		case .storage:
+			StorageOverviewPage(
+				controller: dependencies.storageOverview,
+				actions: StorageOverviewActions(
+					clearGameCaches: arknights.storage.clearGameCache,
+					clearGalleryCache: arknights.storage.clearPresetGalleryCache,
+					revealLogs: arknights.storage.revealLogs,
+					revealApplicationSupport: arknights.storage.revealApplicationSupport
+				)
+			)
+		case .statistics:
+			PlaytimeStatisticsPage(
+				controller: arknights.playtimeStatistics,
+				regions: GameRegion.allCases.filter {
+					arknights.installation.isRegionInstalled($0)
+				}
+			)
+		}
+	}
+
+	/// The active game's rows in the Appearance page. Each slot is empty for a game without one.
+	@ViewBuilder private var homeScreenGameRows: some View {
+		switch dependencies.activeGame {
+		case .arknights: ArknightsServerCountdownRow(preferences: arknights.preferences)
+		case .endfield: EmptyView()
+		}
+	}
+
+	@ViewBuilder private var reminderGameRows: some View {
+		switch dependencies.activeGame {
+		case .arknights:
+			ArknightsResetReminderRegionsRow(
+				preferences: arknights.preferences, reminders: dependencies.reminders)
+		case .endfield: EmptyView()
+		}
+	}
+
+	@ViewBuilder private var runtimeGamePanels: some View {
+		switch dependencies.activeGame {
+		case .arknights:
+			ArknightsRuntimeSettingsPanels(
+				preferences: arknights.preferences,
+				lane: dependencies.runtimeSelection.selectedLane,
+				isLocked: arknights.gameSession.isGameActive
+			)
+		case .endfield: EmptyView()
+		}
+	}
+
 	private var simulatesMissingXcode: Bool {
 		#if DEBUG
 			developerSimulation?.wrappedValue.xcodeMissing ?? false
@@ -227,8 +265,9 @@ private struct SettingsNavigationRail: View {
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Binding var selection: SettingsSection
 	let isDeveloperMode: Bool
+	let activeGame: Game
 	let lifecycle: LauncherLifecycleStore
-	let installation: InstallationController
+	let game: (any ActiveGameContext)?
 	let runtimeSelection: RuntimeSelectionController
 	let selectionNamespace: Namespace.ID
 
@@ -240,10 +279,8 @@ private struct SettingsNavigationRail: View {
 					let sections = visibleSections.filter { $0.group == group }
 					if !sections.isEmpty {
 						VStack(alignment: .leading, spacing: 2) {
-							if let caption = group.caption {
-								NavigationRailCaption(text: caption)
-									.padding(.horizontal, LauncherTokens.Spacing.control)
-							}
+							NavigationRailCaption(text: group.caption(for: activeGame))
+								.padding(.horizontal, LauncherTokens.Spacing.control)
 							ForEach(sections) { section in
 								NavigationRailRow(
 									title: section.title,
@@ -265,7 +302,7 @@ private struct SettingsNavigationRail: View {
 
 			SettingsOperationStrip(
 				lifecycle: lifecycle,
-				installation: installation,
+				game: game,
 				runtimeSelection: runtimeSelection
 			)
 			.padding(.horizontal, LauncherTokens.Spacing.panel)
@@ -286,10 +323,6 @@ private struct SettingsNavigationRail: View {
 	}
 
 	private var visibleSections: [SettingsSection] {
-		#if DEBUG
-			SettingsSection.allCases.filter { $0 != .developer || isDeveloperMode }
-		#else
-			SettingsSection.allCases
-		#endif
+		SettingsSection.rail(for: activeGame, isDeveloperMode: isDeveloperMode)
 	}
 }

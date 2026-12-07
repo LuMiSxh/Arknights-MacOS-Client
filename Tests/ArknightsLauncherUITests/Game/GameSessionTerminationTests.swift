@@ -15,7 +15,7 @@ struct GameSessionTerminationTests {
 	func cleanupRetainsPrefixOwnershipUntilStopSucceeds() async {
 		let fixture = await makeFixture(region: .japan, maxStopAttempts: 1)
 		let cleanup = Task {
-			await fixture.model.gameSession.stopAndFinishGameSession(
+			await fixture.model.arknights.gameSession.stopAndFinishGameSession(
 				using: fixture.runtime,
 				sessionID: fixture.sessionID,
 				processIdentifier: 42,
@@ -30,7 +30,7 @@ struct GameSessionTerminationTests {
 
 		await fixture.runtime.waitForStop(attempt: 1)
 		let duplicateCleanup = Task {
-			await fixture.model.gameSession.stopAndFinishGameSession(
+			await fixture.model.arknights.gameSession.stopAndFinishGameSession(
 				using: fixture.runtime,
 				sessionID: fixture.sessionID,
 				processIdentifier: 42,
@@ -58,10 +58,10 @@ struct GameSessionTerminationTests {
 	@Test(.timeLimit(.minutes(1)))
 	func failedStopRetriesTheSameSessionAndRetainsRecoveryAfterAnotherFailure() async {
 		let fixture = await makeFixture(region: .korea)
-		fixture.model.gameSession.runtimeSessionControllerProvider = { fixture.runtime }
-		fixture.model.gameSession.stopGame()
+		fixture.model.arknights.gameSession.runtimeSessionControllerProvider = { fixture.runtime }
+		fixture.model.arknights.gameSession.stopGame()
 		await fixture.runtime.waitForStop(attempt: 1)
-		let firstCleanup = fixture.model.gameSession.session?.monitorTask
+		let firstCleanup = fixture.model.arknights.gameSession.session?.monitorTask
 		await fixture.runtime.failStop(attempt: 1)
 		await firstCleanup?.value
 
@@ -77,16 +77,16 @@ struct GameSessionTerminationTests {
 			fixture.model.lifecycle.state.presentation.failure?.actions.contains(.retry) == true)
 		#expect(await fixture.runtime.stopAttemptCount() == 1)
 
-		#expect(fixture.model.gameSession.retryRuntimeFailure(id: fixture.sessionID))
-		#expect(!fixture.model.gameSession.retryRuntimeFailure(id: fixture.sessionID))
+		#expect(fixture.model.arknights.gameSession.retryRuntimeFailure(id: fixture.sessionID))
+		#expect(!fixture.model.arknights.gameSession.retryRuntimeFailure(id: fixture.sessionID))
 		await fixture.runtime.waitForStop(attempt: 2)
 		let retryCount = await fixture.runtime.stopAttemptCount()
 		#expect(retryCount == 2)
-		let retryCleanup = fixture.model.gameSession.session?.monitorTask
+		let retryCleanup = fixture.model.arknights.gameSession.session?.monitorTask
 		#expect(
 			await fixture.runtime.stopDirectories() == [
-				fixture.model.installation.paths.winePrefix(for: .korea),
-				fixture.model.installation.paths.winePrefix(for: .korea),
+				fixture.model.arknights.installation.paths.winePrefix(for: .korea),
+				fixture.model.arknights.installation.paths.winePrefix(for: .korea),
 			])
 		await fixture.runtime.failStop(attempt: 2)
 		await retryCleanup?.value
@@ -111,8 +111,8 @@ private func makeFixture(region: GameRegion, maxStopAttempts: Int = .max) async 
 	let api = BlockingBrandingAPI()
 	let model = makeModel(api: api, installer: ControllableInstaller())
 	await api.waitForBrandingRequest()
-	if model.installation.region != region {
-		_ = model.installation.selectRegion(region)
+	if model.arknights.installation.region != region {
+		_ = model.arknights.installation.selectRegion(region)
 	}
 	let sessionID = UUID()
 	model.beginTestGameSession(

@@ -97,8 +97,8 @@ extension PointerAnswer {
 
 extension LauncherPreferencesController {
 	var pointerAnswer: PointerAnswer {
-		get { PointerAnswer(usesHardwareCursor: usesHardwareCursor) }
-		set { usesHardwareCursor = newValue.usesHardwareCursor }
+		get { PointerAnswer(usesHardwareCursor: arknights.usesHardwareCursor) }
+		set { arknights.usesHardwareCursor = newValue.usesHardwareCursor }
 	}
 }
 
@@ -183,13 +183,13 @@ extension LauncherPreferencesController {
 		get {
 			var shown = Set<LauncherInfoAnswer>()
 			if showsGameVersion { shown.insert(.gameVersion) }
-			if showsServerResetCountdown { shown.insert(.serverTime) }
+			if arknights.showsServerResetCountdown { shown.insert(.serverTime) }
 			if showsBranding { shown.insert(.branding) }
 			return shown
 		}
 		set {
 			showsGameVersion = newValue.contains(.gameVersion)
-			showsServerResetCountdown = newValue.contains(.serverTime)
+			arknights.showsServerResetCountdown = newValue.contains(.serverTime)
 			showsBranding = newValue.contains(.branding)
 		}
 	}

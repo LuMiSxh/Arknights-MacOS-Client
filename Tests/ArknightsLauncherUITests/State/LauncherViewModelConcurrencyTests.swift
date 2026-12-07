@@ -20,11 +20,11 @@ struct LauncherViewModelConcurrencyTests {
 		await api.waitForBrandingRequest()
 		model.lifecycle.simulateActivity(.runningGame(sessionID: UUID(), processIdentifier: 42))
 
-		model.installation.repairGame()
+		model.arknights.installation.repairGame()
 
-		#expect(!model.installation.canInstall)
-		#expect(!model.installation.canModifyGameFiles)
-		#expect(model.gameSession.isGameActive)
+		#expect(!model.arknights.installation.canInstall)
+		#expect(!model.arknights.installation.canModifyGameFiles)
+		#expect(model.arknights.gameSession.isGameActive)
 		#expect(await installer.installationCount() == 0)
 		await api.resolveBranding()
 	}
@@ -36,20 +36,20 @@ struct LauncherViewModelConcurrencyTests {
 		let model = makeModel(api: api, installer: installer)
 
 		await api.waitForBrandingRequest()
-		model.installation.installOrUpdate()
+		model.arknights.installation.installOrUpdate()
 		await installer.waitForInstallationStart()
 		await installer.sendProgress()
 
-		#expect(model.installation.isDownloading)
+		#expect(model.arknights.installation.isDownloading)
 		#expect(model.lifecycle.activity.isInstalling)
-		#expect(model.installation.progress?.downloadedBytes == 50)
+		#expect(model.arknights.installation.progress?.downloadedBytes == 50)
 
 		await api.resolveBranding()
 		await Task.yield()
 
-		#expect(model.installation.isDownloading)
+		#expect(model.arknights.installation.isDownloading)
 		#expect(model.lifecycle.activity.isInstalling)
-		#expect(model.installation.progress?.downloadedBytes == 50)
+		#expect(model.arknights.installation.progress?.downloadedBytes == 50)
 
 		await installer.completeSuccessfully()
 		await waitForDownloadToStop(model)
@@ -62,17 +62,17 @@ struct LauncherViewModelConcurrencyTests {
 		let model = makeModel(api: api, installer: installer)
 
 		await api.waitForBrandingRequest()
-		model.installation.installOrUpdate()
+		model.arknights.installation.installOrUpdate()
 		await installer.waitForInstallationStart()
 
-		model.installation.installOrUpdate()
+		model.arknights.installation.installOrUpdate()
 		#expect(await installer.installationCount() == 1)
 
-		model.installation.cancelDownload()
+		model.arknights.installation.cancelDownload()
 		await installer.waitForCancellationRequest()
-		model.installation.installOrUpdate()
+		model.arknights.installation.installOrUpdate()
 		#expect(await installer.installationCount() == 1)
-		#expect(model.installation.isDownloading)
+		#expect(model.arknights.installation.isDownloading)
 
 		await installer.acknowledgeCancellation()
 		await waitForDownloadToStop(model)

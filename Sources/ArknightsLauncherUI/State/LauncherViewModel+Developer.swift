@@ -13,36 +13,36 @@ import ArknightsGameRuntime
 			let simulation = simulation.normalized()
 			developerSimulation = simulation
 
-			if installation.region != simulation.selectedRegion {
+			if arknights.installation.region != simulation.selectedRegion {
 				lifecycle.simulateActivity(.idle)
-				_ = installation.selectRegion(simulation.selectedRegion)
+				_ = arknights.installation.selectRegion(simulation.selectedRegion)
 			}
 			for region in GameRegion.allCases {
-				installation.setRegionInstalled(
+				arknights.installation.setRegionInstalled(
 					region, simulation.installedRegions.contains(region))
 			}
 
 			communication.resetPopupQueueForDeveloper()
-			installation.cancelInstalledStateRefresh()
-			installation.configuration = Self.developerConfiguration
-			installation.progress = simulation.downloadProgress
+			arknights.installation.cancelInstalledStateRefresh()
+			arknights.installation.configuration = Self.developerConfiguration
+			arknights.installation.progress = simulation.downloadProgress
 			if let version = simulation.installedVersion {
-				installation.installPresence = .installed(version: version)
+				arknights.installation.installPresence = .installed(version: version)
 			} else if simulation.hasPartialDownload {
-				installation.installPresence = .partialDownload
+				arknights.installation.installPresence = .partialDownload
 			} else {
-				installation.installPresence = .absent
+				arknights.installation.installPresence = .absent
 			}
-			installation.isGameUpdateAvailable = simulation.updateAvailable
+			arknights.installation.isGameUpdateAvailable = simulation.updateAvailable
 			runtimeSelection.simulate(simulatedRuntime(for: simulation.runtime))
-			gameSession.runtimeName = "Wine 11.16 + DXMT 0.80-199"
+			arknights.gameSession.runtimeName = "Wine 11.16 + DXMT 0.80-199"
 			communication.launcherUpdateVersion = simulation.launcherUpdateVersion
 			communication.launcherUpdateStatus = simulation.launcherUpdateStatus
 			communication.isCheckingLauncherUpdates = false
 			lifecycle.state.refresh = .idle
 			lifecycle.simulateActivity(simulatedActivity(for: simulation))
 			lifecycle.setStatus(simulation.status, clearsFailure: simulation.failure == .none)
-			settings.showsServerResetCountdown = simulation.showStatusPill
+			settings.arknights.showsServerResetCountdown = simulation.showStatusPill
 			settings.showsGameVersion = simulation.showVersionPill
 			settings.showsPlayingMusic = simulation.showMusicPill
 			settings.usesDynamicTheme = simulation.usesDynamicTheme
@@ -71,18 +71,18 @@ import ArknightsGameRuntime
 		}
 
 		func loadDeveloperArtwork() async {
-			let region = installation.region
+			let region = arknights.installation.region
 			if await customization.loadCustomArtwork() { return }
 			let artworkCache = customization.artworkCache
 			do {
 				let currentBranding = try await api.branding(region: region)
-				guard isDeveloperMode, installation.region == region else { return }
+				guard isDeveloperMode, arknights.installation.region == region else { return }
 				refreshController.branding = currentBranding
 				do {
 					let logoData = try await artworkCache.officialLogoData(for: region)
 					var logo: CGImage?
 					if let logoData { logo = await CustomizationImageIO.decodeImage(logoData) }
-					guard installation.region == region else { return }
+					guard arknights.installation.region == region else { return }
 					customization.officialLogo = logo.map { NSImage(cgImage: $0, size: .zero) }
 				} catch {
 					log.warning(.customization, "developer-logo-load-failed", error: error)
@@ -94,7 +94,7 @@ import ArknightsGameRuntime
 					), let decoded = await CustomizationImageIO.decodeImage(imageData),
 						let artworkCacheKey = artworkCache.cacheKey(for: currentBranding)
 					{
-						guard installation.region == region else { return }
+						guard arknights.installation.region == region else { return }
 						customization.setHeroArtwork(
 							NSImage(cgImage: decoded, size: .zero),
 							themeCacheKey: CustomizationController.officialThemeCacheKey(
@@ -116,7 +116,7 @@ import ArknightsGameRuntime
 			guard let operation = simulation.failure.operation else {
 				if lifecycle.state.presentation.failure?.context.operation
 					!= .intelTranslationPreflight
-					|| !installation.isInstalled
+					|| !arknights.installation.isInstalled
 				{
 					lifecycle.clearFailure()
 				}
@@ -132,7 +132,7 @@ import ArknightsGameRuntime
 				isConfiguration
 				? LauncherError.invalidResponse
 				: GameRuntimeError.runtimeExited(
-					status: 1, log: gameSession.paths.runtimeLogFile(for: region))
+					status: 1, log: arknights.gameSession.paths.runtimeLogFile(for: region))
 			lifecycle.state.presentation.failure = LauncherFailurePresentation(
 				id: isSameFailure ? existingFailure?.id ?? UUID() : UUID(),
 				message: launcherUserMessage(for: error),

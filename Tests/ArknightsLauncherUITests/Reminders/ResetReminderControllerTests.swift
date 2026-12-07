@@ -101,7 +101,9 @@ private final class Harness {
 			now: { now }
 		)
 		box = self
-		settings.onResetReminderChanged = { [controller] in controller.preferencesDidChange() }
+		let changed: () -> Void = { [controller] in controller.preferencesDidChange() }
+		settings.onResetReminderChanged = changed
+		settings.arknights.onResetReminderChanged = changed
 	}
 
 	func cleanUp() {
@@ -142,7 +144,7 @@ private func fireDates(_ scheduler: FakeScheduler, region: GameRegion) -> [Date]
 	) async {
 		let harness = Harness(scheduler: FakeScheduler(), now: now)
 		defer { harness.cleanUp() }
-		harness.settings.resetReminderRegions = [.global]
+		harness.settings.arknights.resetReminderRegions = [.global]
 		harness.settings.resetReminderTiming = timing
 		await harness.settle()
 
@@ -153,7 +155,7 @@ private func fireDates(_ scheduler: FakeScheduler, region: GameRegion) -> [Date]
 	@Test func turningOffRemovesEveryPendingRequest() async {
 		let harness = Harness(scheduler: FakeScheduler(), now: now)
 		defer { harness.cleanUp() }
-		harness.settings.resetReminderRegions = [.global, .japan]
+		harness.settings.arknights.resetReminderRegions = [.global, .japan]
 		harness.settings.resetReminderTiming = .minutes30
 		await harness.settle()
 		#expect(harness.scheduler.pending.count == 14)
@@ -166,16 +168,16 @@ private func fireDates(_ scheduler: FakeScheduler, region: GameRegion) -> [Date]
 	@Test func deselectingOrUninstallingAServerRemovesOnlyItsRequests() async {
 		let harness = Harness(scheduler: FakeScheduler(), now: now)
 		defer { harness.cleanUp() }
-		harness.settings.resetReminderRegions = [.global, .japan]
+		harness.settings.arknights.resetReminderRegions = [.global, .japan]
 		harness.settings.resetReminderTiming = .minutes30
 		await harness.settle()
 
-		harness.settings.resetReminderRegions = [.global]
+		harness.settings.arknights.resetReminderRegions = [.global]
 		await harness.settle()
 		#expect(fireDates(harness.scheduler, region: .japan).isEmpty)
 		#expect(fireDates(harness.scheduler, region: .global).count == 7)
 
-		harness.settings.resetReminderRegions = [.global, .japan]
+		harness.settings.arknights.resetReminderRegions = [.global, .japan]
 		await harness.settle()
 		harness.installed = [.japan]
 		harness.controller.installedRegionsDidChange()
@@ -201,12 +203,12 @@ private func fireDates(_ scheduler: FakeScheduler, region: GameRegion) -> [Date]
 		let scheduler = FakeScheduler(holdsFirstRead: true)
 		let harness = Harness(scheduler: scheduler, now: now)
 		defer { harness.cleanUp() }
-		harness.settings.resetReminderRegions = [.global]
+		harness.settings.arknights.resetReminderRegions = [.global]
 		harness.settings.resetReminderTiming = .minutes60
 		// The change above started a pass that now waits inside the first pending read.
 		#expect(await scheduler.firstReadReached.wait(timeout: .seconds(10)))
 
-		harness.settings.resetReminderRegions = [.japan]
+		harness.settings.arknights.resetReminderRegions = [.japan]
 		await harness.settle()
 		scheduler.releaseFirstRead.fire()
 		await harness.settle()

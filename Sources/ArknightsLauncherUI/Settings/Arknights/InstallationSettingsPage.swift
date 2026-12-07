@@ -8,9 +8,8 @@ import SwiftUI
 struct InstallationSettingsPage: View {
 	@Environment(\.launcherTheme) var theme
 
-	@Bindable var settings: LauncherPreferencesController
 	let installation: InstallationController
-	let gameSession: GameSessionController
+	let game: ArknightsGame
 	let lifecycle: LauncherLifecycleStore
 	let actions: any LauncherInstallationActions
 	let maintenance: any LauncherSettingsActions
@@ -132,7 +131,7 @@ struct InstallationSettingsPage: View {
 					SettingsFootnote("Install the game before you uninstall it.")
 				}
 			}
-			.installationConfirmation($confirmation, gameSession: gameSession, actions: maintenance)
+			.installationConfirmation($confirmation, game: game, actions: maintenance)
 		}
 	}
 

@@ -41,11 +41,11 @@ enum InstallationConfirmation {
 		}
 	}
 
-	func perform(gameSession: GameSessionController, actions: any LauncherSettingsActions) {
+	func perform(game: (any ActiveGameContext)?, actions: any LauncherSettingsActions) {
 		switch self {
-		case .rebuildEnvironment: gameSession.forcePrefixMigration()
+		case .rebuildEnvironment: game?.rebuildGameEnvironment()
 		case .resetSettings: actions.resetAllLauncherSettings()
-		case .deleteEnvironment: gameSession.deleteWinePrefix()
+		case .deleteEnvironment: game?.deleteGameEnvironment()
 		case .uninstallGame: actions.uninstallGame()
 		}
 	}
@@ -82,7 +82,7 @@ extension View {
 	/// Shows the dialog for `confirmation` and runs its action when the user confirms.
 	func installationConfirmation(
 		_ confirmation: Binding<InstallationConfirmation?>,
-		gameSession: GameSessionController,
+		game: (any ActiveGameContext)?,
 		actions: any LauncherSettingsActions
 	) -> some View {
 		confirmationDialog(
@@ -97,7 +97,7 @@ extension View {
 		) {
 			Button(confirmation.wrappedValue?.confirmTitle ?? "", role: .destructive) {
 				if let request = confirmation.wrappedValue {
-					request.perform(gameSession: gameSession, actions: actions)
+					request.perform(game: game, actions: actions)
 				}
 			}
 			Button("Cancel", role: .cancel) {}

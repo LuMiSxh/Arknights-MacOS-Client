@@ -5,7 +5,7 @@ import SwiftUI
 
 /// One switch per runtime patch. Turning a patch off asks first, because it can break the game.
 struct RuntimePatchSettingsPanel: View {
-	@Bindable var settings: LauncherPreferencesController
+	@Bindable var preferences: ArknightsPreferences
 	let lane: RuntimeLane
 	let isLocked: Bool
 	@State private var pendingTurnOff: RuntimePatch?
@@ -34,9 +34,9 @@ struct RuntimePatchSettingsPanel: View {
 					title: "Restore Defaults", systemImage: "arrow.counterclockwise",
 					tone: .neutral, presentation: .compact
 				) {
-					settings.disabledRuntimePatches = []
+					preferences.disabledRuntimePatches = []
 				}
-				.disabled(isLocked || settings.disabledRuntimePatches.isEmpty)
+				.disabled(isLocked || preferences.disabledRuntimePatches.isEmpty)
 			}
 		}
 		.confirmationDialog(
@@ -49,7 +49,7 @@ struct RuntimePatchSettingsPanel: View {
 			presenting: pendingTurnOff
 		) { patch in
 			Button("Turn Off \(patch.label)", role: .destructive) {
-				settings.disabledRuntimePatches.insert(patch)
+				preferences.disabledRuntimePatches.insert(patch)
 			}
 			Button("Cancel", role: .cancel) {}
 		} message: { _ in
@@ -62,10 +62,10 @@ struct RuntimePatchSettingsPanel: View {
 	/// Turning a patch on needs no warning. Turning it off waits for the confirmation.
 	private func binding(for patch: RuntimePatch) -> Binding<Bool> {
 		Binding(
-			get: { !settings.disabledRuntimePatches.contains(patch) },
+			get: { !preferences.disabledRuntimePatches.contains(patch) },
 			set: { isOn in
 				if isOn {
-					settings.disabledRuntimePatches.remove(patch)
+					preferences.disabledRuntimePatches.remove(patch)
 				} else {
 					pendingTurnOff = patch
 				}

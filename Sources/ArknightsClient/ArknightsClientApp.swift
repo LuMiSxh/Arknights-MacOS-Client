@@ -185,7 +185,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		let menu = NSMenu()
 		menu.autoenablesItems = false
 		if let model {
-			let installedRegions = model.installation.installedRegions
+			let installedRegions = model.arknights.installation.installedRegions
 			for region in installedRegions {
 				let item = NSMenuItem(
 					title: "Play \(region.displayName)",
@@ -407,7 +407,7 @@ struct ArknightsClientApp: App {
 				}
 				Button("Contact Publisher Support…") {
 					NSWorkspace.shared.open(
-						SupportLinks.contact(for: model.installation.region))
+						SupportLinks.contact(for: model.arknights.installation.region))
 				}
 			}
 		}

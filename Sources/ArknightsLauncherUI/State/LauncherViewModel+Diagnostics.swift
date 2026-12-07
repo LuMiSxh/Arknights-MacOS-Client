@@ -15,9 +15,9 @@ extension LauncherViewModel {
 		defer { isSavingDiagnostics = false }
 		do {
 			let log = log
-			await storage.refreshSDKLogs()
-			let publisher = installation.region.publisher
-			let runtimeLog = paths.runtimeLogFile(for: installation.region)
+			await arknights.storage.refreshSDKLogs()
+			let publisher = arknights.installation.region.publisher
+			let runtimeLog = paths.runtimeLogFile(for: arknights.installation.region)
 			let archive = try await DiagnosticsArchive(
 				logFiles: [
 					paths.launcherLogFile,

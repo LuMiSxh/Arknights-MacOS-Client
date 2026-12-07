@@ -14,6 +14,7 @@ import { renderSourceDocuments, validateLinks } from './links.js';
 import type { SourceDocument } from './model.js';
 import { changelogPath } from './paths.js';
 import { readLatestRelease } from './release.js';
+import { redirects, validateRedirects } from './redirects.js';
 import { siteRoute, slugify } from './routes.js';
 import { readSources } from './sources.js';
 import { buildDirectory, createDirectory, directoryFor } from './tree.js';
@@ -125,6 +126,7 @@ function loadIndex(): ContentIndex {
 	for (const document of allSources)
 		validateLinks(document, sourceRoutes, renderedBySource);
 	const rootDirectory = buildDirectory(root, renderedBySource, byRoute);
+	validateRedirects(byRoute);
 	const directories = [...byRoute.values()].filter(
 		(node) => node.kind === 'directory'
 	);
@@ -145,9 +147,13 @@ export function getContent(): ContentIndex {
 }
 
 export function contentEntries(): string[] {
-	return [...getContent().byRoute.keys()].filter(
+	return [...getContent().byRoute.keys(), ...redirects.keys()].filter(
 		(route) => route !== '/changelog/'
 	);
+}
+
+export function redirectTarget(route: string): SiteRoute | undefined {
+	return redirects.get(siteRoute(route.endsWith('/') ? route : `${route}/`));
 }
 
 export function contentAtRoute(route: string): ContentNode | undefined {

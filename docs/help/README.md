@@ -12,23 +12,10 @@ Find the page for your task or problem.
 - The launcher shows a code such as `IN-DLD` → [Error codes](errors/README.md)
 - File locations and cleanup → [Storage](storage.md)
 - Show your session on Discord → [Discord presence](discord-presence.md)
-- Get a notification before the daily reset → [Daily reset reminder](daily-reset-reminder.md)
 - Save a picture of the game window → [Screenshots](screenshots.md)
 - Supported macOS versions, or override the game runtime → [Game runtime](runtime.md)
-- Change rendering, window size, or frame rate → [Display and performance](display.md)
+- Arknights sign-in, display, daily reset, or publisher contacts → [Arknights](ak/README.md)
 - General questions → [FAQ](faq.md)
-
-## Publisher support routing
-
-The publisher of your server handles accounts, payments, game servers, and in-game data.
-
-| Server                  | Contact                                                       |
-| ----------------------- | ------------------------------------------------------------- |
-| Global, Japan, or Korea | [Yostar Support](https://account.yo-star.com/contact)         |
-| Taiwan                  | [Gryphline Support](https://www.gryphline.com/en-us/contacts) |
-| China, China (Bilibili) | [Hypergryph Support](https://user.hypergryph.com/support)     |
-
-For an unexpected charge, first contact the payment provider on the transaction.
 
 ## Report a problem
 

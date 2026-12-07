@@ -162,3 +162,26 @@ def test_runtime_index_http_sources_load_as_https(tmp_path: Path) -> None:
     assert problems == []
     assert legal is not None
     assert legal.components[0].source == "https://example.org/lib"
+
+
+@pytest.mark.parametrize(
+    ("repository", "expected"),
+    [
+        (
+            "https://gitlab.winehq.org/wine/wine",
+            "https://gitlab.winehq.org/wine/wine/-/tree/aef7195d4f0eb45087c1d3c2baa596595efe6d96",
+        ),
+        (
+            "https://gitlab.freedesktop.org/mesa/mesa",
+            "https://gitlab.freedesktop.org/mesa/mesa/-/tree/aef7195d4f0eb45087c1d3c2baa596595efe6d96",
+        ),
+        (
+            "https://github.com/3Shain/dxmt",
+            "https://github.com/3Shain/dxmt/tree/aef7195d4f0eb45087c1d3c2baa596595efe6d96",
+        ),
+    ],
+)
+def test_tree_url_uses_each_forge_tree_path(repository: str, expected: str) -> None:
+    commit = "aef7195d4f0eb45087c1d3c2baa596595efe6d96"
+
+    assert licenses.tree_url(repository, commit) == expected

@@ -68,19 +68,19 @@ extension LauncherViewModel: LauncherActions {
 	// MARK: - Installation
 
 	package func installOrUpdate() {
-		installation.installOrUpdate()
+		arknights.installation.installOrUpdate()
 	}
 
 	package func repairGame() {
-		installation.repairGame()
+		arknights.installation.repairGame()
 	}
 
 	package func verifyGameFiles() {
-		installation.verifyGameFiles()
+		arknights.installation.verifyGameFiles()
 	}
 
 	package func cancelDownload() {
-		installation.cancelDownload()
+		arknights.installation.cancelDownload()
 	}
 
 	// MARK: - Update and announcement checks
@@ -116,39 +116,39 @@ extension LauncherViewModel: LauncherActions {
 	// MARK: - Launching and stopping
 
 	package func launch() {
-		let region = installation.region
+		let region = arknights.installation.region
 		if Self.shouldPresentACEWarning(
 			for: region,
 			acknowledged: preferences.hasAcknowledgedACEWarning(for: region)
 		) {
-			pendingACEWarningRegion = region
+			arknights.pendingACEWarningRegion = region
 			return
 		}
-		gameSession.launch()
+		arknights.gameSession.launch()
 	}
 
 	package func confirmACEWarningAndLaunch() {
-		guard let region = pendingACEWarningRegion else { return }
-		guard installation.region == region, region.requiresACEWarning else {
-			pendingACEWarningRegion = nil
+		guard let region = arknights.pendingACEWarningRegion else { return }
+		guard arknights.installation.region == region, region.requiresACEWarning else {
+			arknights.pendingACEWarningRegion = nil
 			return
 		}
 		preferences.markACEWarningAcknowledged(for: region)
-		pendingACEWarningRegion = nil
-		gameSession.launch()
+		arknights.pendingACEWarningRegion = nil
+		arknights.gameSession.launch()
 	}
 
 	package func cancelACEWarning() {
-		pendingACEWarningRegion = nil
+		arknights.pendingACEWarningRegion = nil
 	}
 
 	package func stopGame() {
-		gameSession.stopGame()
+		arknights.gameSession.stopGame()
 	}
 
 	package func stopGameForApplicationTermination() {
 		environmentRefresh.cancelForApplicationTermination()
-		gameSession.stopGameForApplicationTermination()
+		arknights.gameSession.stopGameForApplicationTermination()
 	}
 
 	package func launchFromDock(region: GameRegion) async -> Bool {
@@ -156,35 +156,37 @@ extension LauncherViewModel: LauncherActions {
 		guard await waitForStartup() else { return false }
 		await refreshController.waitForCurrentRefresh()
 		guard canRequestDockLaunch else { return false }
-		await installation.updateInstalledState().value
-		guard canRequestDockLaunch, installation.isRegionInstalled(region) else { return false }
-		if installation.region != region {
+		await arknights.installation.updateInstalledState().value
+		guard canRequestDockLaunch, arknights.installation.isRegionInstalled(region) else {
+			return false
+		}
+		if arknights.installation.region != region {
 			guard refreshController.selectRegion(region) else { return false }
 			await refreshController.waitForCurrentRefresh()
 		}
 		guard
-			installation.region == region,
-			installation.isInstalled,
-			!installation.isGameUpdateAvailable,
-			gameSession.canLaunch
+			arknights.installation.region == region,
+			arknights.installation.isInstalled,
+			!arknights.installation.isGameUpdateAvailable,
+			arknights.gameSession.canLaunch
 		else { return false }
 		launch()
-		return gameSession.isLaunchPendingOrActive
+		return arknights.gameSession.isLaunchPendingOrActive
 	}
 
 	// MARK: - Files and settings
 
 	package func chooseInstallDirectory() {
-		installation.chooseInstallDirectory()
+		arknights.installation.chooseInstallDirectory()
 	}
 
 	package func locateExistingInstallation() {
-		installation.locateExistingInstallation()
+		arknights.installation.locateExistingInstallation()
 	}
 
 	package func resetAllLauncherSettings() {
 		guard lifecycle.activity == .idle,
-			settings.resetToDefaults(canModifyLaunchOptions: !gameSession.isGameActive)
+			settings.resetToDefaults(canModifyLaunchOptions: !arknights.gameSession.isGameActive)
 		else {
 			return
 		}
@@ -192,12 +194,12 @@ extension LauncherViewModel: LauncherActions {
 	}
 
 	package func uninstallGame() {
-		installation.uninstallGame()
+		arknights.installation.uninstallGame()
 	}
 
 	package func resetArtwork() {
 		customization.resetArtwork(
-			isDownloading: installation.isDownloading,
+			isDownloading: arknights.installation.isDownloading,
 			restartRefresh: { [weak refreshController] in
 				refreshController?.startRefresh()
 			}
@@ -219,12 +221,12 @@ extension LauncherViewModel: LauncherActions {
 			return false
 		}
 		if runtimeSelection.selectedLane != previous {
-			gameSession.refreshRuntime()
+			arknights.gameSession.refreshRuntime()
 			intelTranslation.runtimeLaneDidChange()
 		}
 		let installed = await runtimeSelection.install(lane: lane)
 		if installed, runtimeSelection.selectedLane == lane {
-			gameSession.refreshRuntime()
+			arknights.gameSession.refreshRuntime()
 			intelTranslation.runtimeLaneDidChange()
 			_ = await intelTranslation.refreshAvailability(force: true)
 		}
@@ -239,7 +241,7 @@ extension LauncherViewModel: LauncherActions {
 	package func selectRuntimeOverride(_ lane: RuntimeLane?) -> Bool {
 		do {
 			try runtimeSelection.select(override: lane)
-			gameSession.refreshRuntime()
+			arknights.gameSession.refreshRuntime()
 			intelTranslation.runtimeLaneDidChange()
 			Task { [weak self] in
 				_ = await self?.intelTranslation.refreshAvailability(force: true)
@@ -266,7 +268,7 @@ extension LauncherViewModel: LauncherActions {
 	package func removeSelectedRuntime() async -> Bool {
 		do {
 			try await runtimeSelection.removeSelectedLane()
-			gameSession.refreshRuntime()
+			arknights.gameSession.refreshRuntime()
 			return true
 		} catch {
 			log.error(.runtime, "remove-failed", error: error)

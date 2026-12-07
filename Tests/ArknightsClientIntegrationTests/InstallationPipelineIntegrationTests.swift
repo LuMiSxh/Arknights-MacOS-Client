@@ -55,29 +55,29 @@ struct InstallationPipelineIntegrationTests {
 			arguments: []
 		)
 		_ = await model.waitForStartup()
-		let configuration = try #require(model.installation.configuration)
+		let configuration = try #require(model.arknights.installation.configuration)
 
 		let onboardingStore = OnboardingProgressStore(defaults: environment.defaults)
 		let onboarding = OnboardingCoordinator(store: onboardingStore)
 		await onboarding.startIfNeeded(
 			isDeveloperMode: false,
 			isOnboardingPreview: false,
-			gameIsInstalled: model.installation.isInstalled,
+			gameIsInstalled: model.arknights.installation.isInstalled,
 			checkForUpdates: { .current },
 			checkIntelTranslation: { .available }
 		)
 		#expect(onboarding.isPresented)
 
-		model.installation.startInstallation(launchAfterCompletion: false)
-		await model.installation.waitForCurrentInstallation()
+		model.arknights.installation.startInstallation(launchAfterCompletion: false)
+		await model.arknights.installation.waitForCurrentInstallation()
 
 		let payloadURL = installDirectory.appending(path: "Arknights.exe")
 		let expectedPayload = try LocalFixtureNetwork.fixture(
 			named: "fixture-payload", extension: "bin")
 		#expect(configuration.gameLatestVersion == "1.2.3")
 		#expect(configuration.executableName == "Arknights.exe")
-		#expect(model.installation.isInstalled)
-		#expect(model.installation.installedVersion == "1.2.3")
+		#expect(model.arknights.installation.isInstalled)
+		#expect(model.arknights.installation.installedVersion == "1.2.3")
 		#expect(try Data(contentsOf: payloadURL) == expectedPayload)
 		#expect(
 			!FileManager.default.fileExists(atPath: payloadURL.appendingPathExtension("part").path))
@@ -114,9 +114,9 @@ struct InstallationPipelineIntegrationTests {
 		)
 		#expect(secondResult.downloadedFiles == 0)
 		#expect(secondResult.downloadedBytes == 0)
-		await model.installation.updateInstalledState().value
+		await model.arknights.installation.updateInstalledState().value
 		#expect(
-			model.installation.isInstalled,
+			model.arknights.installation.isInstalled,
 			"The persisted installation must be discoverable after refresh"
 		)
 		let apiRequests = network.recorder.recordedRequests().filter {

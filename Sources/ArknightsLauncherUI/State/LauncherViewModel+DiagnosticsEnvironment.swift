@@ -10,9 +10,9 @@ extension LauncherViewModel {
 	///
 	/// Nothing here touches the network. A fact that cannot be read is logged and left out.
 	func diagnosticsEnvironment() async -> DiagnosticsEnvironment {
-		let region = installation.region
+		let region = arknights.installation.region
 		let lane = runtimeSelection.selectedLane
-		let installDirectory = installation.installDirectory
+		let installDirectory = arknights.installation.installDirectory
 		let prefixDirectory = paths.winePrefix(for: region, lane: lane)
 		let log = log
 
@@ -45,25 +45,27 @@ extension LauncherViewModel {
 				displays: GameScreenList.system().screens.map(\.diagnosticsDisplay)),
 			runtime: .init(
 				selectedLane: lane.rawValue,
-				name: gameSession.runtimeName,
+				name: arknights.gameSession.runtimeName,
 				installedVersions: installedVersions,
-				metalFXSpatialUpscaling: gameSession.metalFXSpatialUpscalingSupported.map {
+				metalFXSpatialUpscaling: arknights.gameSession.metalFXSpatialUpscalingSupported.map
+				{
 					$0 ? "supported" : "unsupported"
 				} ?? "unknown",
 				pinnedPrefixRevision: runtimeSelection.pinnedRuntime(for: lane)?.prefixRevision,
 				prefixMigrations: migrations),
 			game: .init(
 				server: region.rawValue,
-				installedVersion: installation.installedVersion,
-				latestKnownVersion: installation.configuration?.gameLatestVersion,
-				updateAvailable: installation.isGameUpdateAvailable,
+				installedVersion: arknights.installation.installedVersion,
+				latestKnownVersion: arknights.installation.configuration?.gameLatestVersion,
+				updateAvailable: arknights.installation.isGameUpdateAvailable,
 				installLocation: installDirectory.standardizedFileURL
 					== paths.gameInstall(for: region).standardizedFileURL ? "managed" : "custom",
 				volume: .containing(installDirectory),
 				installState: installState,
-				installedServers: installation.installedRegions.map(\.rawValue).sorted()),
+				installedServers: arknights.installation.installedRegions.map(\.rawValue).sorted()),
 			settings: .init(
-				options: settings.launchOptions, usesHardwareCursor: settings.usesHardwareCursor),
+				options: settings.arknights.launchOptions,
+				usesHardwareCursor: settings.arknights.usesHardwareCursor),
 			recentFailures: recentFailures
 		)
 	}

@@ -16,22 +16,22 @@ struct GameLaunchOwnershipTests {
 		let model = makeModel(api: api, installer: ControllableInstaller())
 		await api.waitForBrandingRequest()
 
-		model.gameSession.launch()
-		let pendingID = try #require(model.gameSession.pendingLaunchID)
-		model.gameSession.launch()
-		model.gameSession.launch()
+		model.arknights.gameSession.launch()
+		let pendingID = try #require(model.arknights.gameSession.pendingLaunchID)
+		model.arknights.gameSession.launch()
+		model.arknights.gameSession.launch()
 
-		#expect(model.gameSession.pendingLaunchID == pendingID)
+		#expect(model.arknights.gameSession.pendingLaunchID == pendingID)
 		// The game is not installed, so the one launch ends with a single failure for its ID.
 		await waitForCondition { model.lifecycle.state.presentation.failure?.id == pendingID }
-		#expect(model.gameSession.session == nil)
+		#expect(model.arknights.gameSession.session == nil)
 		#expect(model.lifecycle.activity == .idle)
 
 		// A session that already owns the launcher ignores further launches.
 		let owned = LauncherActivity.runningGame(sessionID: UUID(), processIdentifier: 7)
 		model.beginTestGameSession(owned)
-		model.gameSession.launch()
-		#expect(model.gameSession.pendingLaunchID == nil)
+		model.arknights.gameSession.launch()
+		#expect(model.arknights.gameSession.pendingLaunchID == nil)
 		#expect(model.lifecycle.activity == owned)
 		await api.resolveBranding()
 	}
@@ -46,8 +46,8 @@ struct GameLaunchOwnershipTests {
 		model.beginTestGameSession(activity)
 		let runtime = ControlledLaunchRuntime(blocksWait: true)
 
-		model.gameSession.monitorGamePrefix(using: runtime, sessionID: sessionID)
-		let monitor = model.gameSession.session?.monitorTask
+		model.arknights.gameSession.monitorGamePrefix(using: runtime, sessionID: sessionID)
+		let monitor = model.arknights.gameSession.session?.monitorTask
 		await runtime.waitStarted.wait()
 		#expect(model.lifecycle.activity == activity)
 
@@ -55,7 +55,7 @@ struct GameLaunchOwnershipTests {
 		await monitor?.value
 
 		#expect(model.lifecycle.activity == .idle)
-		#expect(model.gameSession.session == nil)
+		#expect(model.arknights.gameSession.session == nil)
 		await api.resolveBranding()
 	}
 
@@ -68,7 +68,7 @@ struct GameLaunchOwnershipTests {
 		model.beginTestGameSession(.runningGame(sessionID: sessionID, processIdentifier: 42))
 		let runtime = ControlledLaunchRuntime()
 		let owner = Task {
-			await model.gameSession.stopAndFinishGameSession(
+			await model.arknights.gameSession.stopAndFinishGameSession(
 				using: runtime, sessionID: sessionID, processIdentifier: 42, region: .global)
 		}
 		await runtime.stopStarted.wait()

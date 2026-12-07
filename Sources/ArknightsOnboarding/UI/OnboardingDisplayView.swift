@@ -83,11 +83,11 @@ struct OnboardingDisplayView: View {
 
 	/// The screen the game opens on, which sets the window size presets.
 	private var gameScreen: GameScreenMetrics? {
-		GameScreenList.system().resolve(preferences.launchOptions.display)?.metrics
+		GameScreenList.system().resolve(preferences.arknights.launchOptions.display)?.metrics
 	}
 
 	private var answers: GameDisplayAnswers {
-		GameDisplayAnswers(preferences.launchOptions, screen: gameScreen)
+		GameDisplayAnswers(preferences.arknights.launchOptions, screen: gameScreen)
 	}
 
 	private func answerBinding<Value>(
@@ -99,8 +99,8 @@ struct OnboardingDisplayView: View {
 				guard let value, let screen = gameScreen else { return }
 				var updated = answers
 				updated[keyPath: keyPath] = value
-				preferences.launchOptions = updated.applied(
-					to: preferences.launchOptions, screen: screen)
+				preferences.arknights.launchOptions = updated.applied(
+					to: preferences.arknights.launchOptions, screen: screen)
 			}
 		)
 	}
@@ -118,13 +118,13 @@ struct OnboardingDisplayView: View {
 	// is only recommended alongside untouched display defaults.
 	private func applyRecommendedAnswers() {
 		guard let screen = gameScreen else { return }
-		let options = preferences.launchOptions
+		let options = preferences.arknights.launchOptions
 		if options == .default {
-			preferences.launchOptions = GameDisplayAnswers.recommended.applied(
+			preferences.arknights.launchOptions = GameDisplayAnswers.recommended.applied(
 				to: options, screen: screen)
 			preferences.pointerAnswer = .recommended
 		} else if options.usesGameSettings {
-			preferences.launchOptions = answers.applied(to: options, screen: screen)
+			preferences.arknights.launchOptions = answers.applied(to: options, screen: screen)
 		}
 	}
 }

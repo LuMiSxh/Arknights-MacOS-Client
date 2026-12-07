@@ -12,8 +12,8 @@ extension GameSessionController {
 		let region = installation.region
 		let lane = currentRuntimeLane()
 		let profile = LaunchProfile.arknights(configuration: installation.configuration)
-		let usesBatterySaver = settings.batterySaverEnabled
-		let launchOptions = settings.launchOptions.yieldingToGameSettings()
+		let usesBatterySaver = settings.arknights.batterySaverEnabled
+		let launchOptions = settings.arknights.launchOptions.yieldingToGameSettings()
 		let request = LaunchRequest(
 			id: UUID(),
 			region: region,
@@ -25,12 +25,13 @@ extension GameSessionController {
 				? launchOptions.applyingBatterySaver(
 					metalFXSupported: metalFXSpatialUpscalingSupported ?? false)
 				: launchOptions,
-			frameRateCap: settings.launchOptions.frameRateCap(
-				batterySaverLimit: usesBatterySaver ? settings.batterySaverFrameRateLimit : nil),
+			frameRateCap: settings.arknights.launchOptions.frameRateCap(
+				batterySaverLimit: usesBatterySaver
+					? settings.arknights.batterySaverFrameRateLimit : nil),
 			usesBatterySaver: usesBatterySaver,
-			disabledRuntimePatches: settings.disabledRuntimePatches,
+			disabledRuntimePatches: settings.arknights.disabledRuntimePatches,
 			usesDebugLogging: settings.debugLoggingEnabled,
-			usesHardwareCursor: settings.usesHardwareCursor,
+			usesHardwareCursor: settings.arknights.usesHardwareCursor,
 
 			requestedAt: .now
 		)

@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Settings → Runtime → Technical details** shows a Mesa row with its version and commit when the installed runtime ships Mesa.
+
 ### Fixed
 
 - Starting the game from the Dock menu or a daily reset reminder notification no longer forces the main launcher window open.

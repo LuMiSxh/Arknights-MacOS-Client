@@ -13,16 +13,17 @@ extension GameSessionController {
 			let runtime = try discoverRuntime()
 			runtimeName = runtime.displayName
 			metalFXSpatialUpscalingSupported = runtime.features.metalFXSpatialUpscaling
-			installedRuntime = InstalledRuntimeDetails(
-				name: runtime.displayName,
-				pins: runtime.pins,
-				features: runtime.features,
-				architecture: runtime.runtimeArchitecture
-			)
+			onInstalledRuntimeChanged(
+				InstalledRuntimeDetails(
+					name: runtime.displayName,
+					pins: runtime.pins,
+					features: runtime.features,
+					architecture: runtime.runtimeArchitecture
+				))
 		} catch {
 			runtimeName = nil
 			metalFXSpatialUpscalingSupported = false
-			installedRuntime = nil
+			onInstalledRuntimeChanged(nil)
 			var path: URL?
 			if case .missingRuntime(let url)? = error as? WineRuntimeDiscoveryError {
 				path = url
