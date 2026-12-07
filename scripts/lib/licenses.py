@@ -106,11 +106,12 @@ def read_json(path: Path) -> Any:
         fail(f"unable to read {path}: {error}")
 
 
+GITLAB_HOSTS = frozenset({"gitlab.winehq.org", "gitlab.freedesktop.org"})
+
+
 def tree_url(repository: str, commit: str) -> str:
     """Return the browsable source tree URL of a commit."""
-    tree = (
-        "/-/tree/" if urlparse(repository).hostname == "gitlab.winehq.org" else "/tree/"
-    )
+    tree = "/-/tree/" if urlparse(repository).hostname in GITLAB_HOSTS else "/tree/"
     return f"{repository}{tree}{commit}"
 
 

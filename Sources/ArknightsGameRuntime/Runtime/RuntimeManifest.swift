@@ -36,10 +36,24 @@ package struct RuntimeManifest: Codable, Sendable {
 		/// Candidate Developer ID loader bundles inside the prepared runtime tree, first match wins.
 		/// `wine.app` is the legacy name, used by runtimes pinned before the rename to `Arknights.app`.
 		package var loaderPaths: [String] {
-			let components = macDriver.split(separator: "/")
-			guard components.count > 1 else { return [] }
-			let directory = components.dropLast().joined(separator: "/")
+			guard let directory = loaderDirectory else { return [] }
 			return [directory + "/Arknights.app", directory + "/wine.app"]
+		}
+
+		/// True when the runtime ships the Endfield launcher link, so `Arknights Endfield.app` must exist.
+		var declaresEndfield: Bool { executables.contains(Self.endfieldExecutable) }
+
+		/// The verbatim duplicate of the loader bundle that Endfield launches through.
+		var endfieldLoaderPath: String? {
+			loaderDirectory.map { $0 + "/Arknights Endfield.app" }
+		}
+
+		static let endfieldExecutable = "bin/Endfield"
+
+		private var loaderDirectory: String? {
+			let components = macDriver.split(separator: "/")
+			guard components.count > 1 else { return nil }
+			return components.dropLast().joined(separator: "/")
 		}
 
 		/// The DXMT files that must exist for the declared destinations and libraries.
@@ -56,11 +70,13 @@ package struct RuntimeManifest: Codable, Sendable {
 		package let wine: String?
 		package let dxmt: String?
 		package let moltenvk: String?
+		package let mesa: String?
 	}
 
 	package struct Provenance: Codable, Sendable, Equatable {
 		package let wineCommit: String?
 		package let dxmtCommit: String?
+		package let mesaCommit: String?
 	}
 
 	package let prefixRevision: Int
