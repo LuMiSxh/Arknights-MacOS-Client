@@ -9,8 +9,7 @@ import SwiftUI
 struct LauncherHUDView: View {
 	let lifecycle: LauncherLifecycleStore
 	let settings: LauncherPreferencesController
-	let installation: InstallationController
-	let gameSession: GameSessionController
+	let arknights: ArknightsGame
 	let runtimeSelection: RuntimeSelectionController
 	let intelTranslation: IntelTranslationController
 	let communication: LauncherCommunicationController
@@ -45,12 +44,12 @@ struct LauncherHUDView: View {
 	private var controlBar: some View {
 		HUDProgressSurface(
 			lifecycle: lifecycle,
-			installation: installation,
+			installation: arknights.installation,
 			runtimeSelection: runtimeSelection
 		) {
 			controlBarContent
 		}
-		.animation(stateAnimation, value: installation.isDownloading)
+		.animation(stateAnimation, value: arknights.installation.isDownloading)
 		.animation(stateAnimation, value: communication.shouldShowLauncherUpdateButton)
 		.animation(stateAnimation, value: lifecycle.state.presentation.failure?.id)
 		.launcherTheme(accent: accentColor)
@@ -62,10 +61,10 @@ struct LauncherHUDView: View {
 		HStack(spacing: LauncherTokens.Spacing.panel) {
 			LauncherActivityStatusView(
 				lifecycle: lifecycle,
-				installation: installation,
+				installation: arknights.installation,
 				runtimeSelection: runtimeSelection
 			)
-			.id(installation.isDownloading ? "download-progress" : "launcher-status")
+			.id(arknights.installation.isDownloading ? "download-progress" : "launcher-status")
 			.transition(.opacity)
 			.frame(maxWidth: .infinity, alignment: .leading)
 
@@ -95,8 +94,8 @@ struct LauncherHUDView: View {
 
 				LauncherPrimaryActionView(
 					presentation: LauncherPrimaryActionPresentation(
-						installation: installation,
-						gameSession: gameSession,
+						installation: arknights.installation,
+						gameSession: arknights.gameSession,
 						intelTranslation: intelTranslation,
 						runtimeSelection: runtimeSelection,
 						lifecycle: lifecycle,
@@ -137,8 +136,8 @@ struct LauncherHUDView: View {
 						if hasVersionPill {
 							VersionHUDPill(
 								lifecycle: lifecycle,
-								installation: installation,
-								gameSession: gameSession,
+								installation: arknights.installation,
+								gameSession: arknights.gameSession,
 								checkGameUpdates: actions.checkGameUpdates,
 								isExpanded: expandedBinding(for: .version)
 							)
@@ -147,8 +146,8 @@ struct LauncherHUDView: View {
 						}
 						if hasStatusPill {
 							StatusHUDPill(
-								settings: settings,
-								installation: installation,
+								preferences: arknights.preferences,
+								installation: arknights.installation,
 								canSwitchRegion: canSwitchRegion,
 								accentColor: accentColor,
 								selectRegion: actions.selectRegion,
@@ -176,11 +175,11 @@ struct LauncherHUDView: View {
 	}
 
 	private var hasVersionPill: Bool {
-		settings.showsGameVersion && installation.gameVersionText != nil
+		settings.showsGameVersion && arknights.installation.gameVersionText != nil
 	}
 
 	private var hasStatusPill: Bool {
-		StatusHUDPill.shows(for: settings)
+		StatusHUDPill.shows(for: arknights.preferences)
 	}
 
 	private var stateAnimation: Animation? {

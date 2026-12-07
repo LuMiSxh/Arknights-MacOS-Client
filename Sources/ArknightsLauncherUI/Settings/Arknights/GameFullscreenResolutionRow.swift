@@ -5,11 +5,11 @@ import SwiftUI
 
 /// The fullscreen resolution picker for `GameDisplaySettingsPanel`.
 struct GameFullscreenResolutionRow: View {
-	@Bindable var settings: LauncherPreferencesController
+	@Bindable var preferences: ArknightsPreferences
 	let nativeFullscreenSize: GameDisplaySize?
 	let isDisabled: Bool
 
-	private var options: GameLaunchOptions { settings.launchOptions }
+	private var options: GameLaunchOptions { preferences.launchOptions }
 
 	private static let nativeResolution = "Native"
 
@@ -46,7 +46,9 @@ struct GameFullscreenResolutionRow: View {
 	private var fullscreenResolution: Binding<GameFullscreenResolution> {
 		Binding(
 			get: { options.fullscreenResolution },
-			set: { settings.launchOptions.selectFullscreen($0, native: nativeFullscreenSize) }
+			set: {
+				preferences.launchOptions.selectFullscreen($0, native: nativeFullscreenSize)
+			}
 		)
 	}
 

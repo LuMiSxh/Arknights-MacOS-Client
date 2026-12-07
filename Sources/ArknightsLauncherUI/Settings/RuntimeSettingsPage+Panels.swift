@@ -5,6 +5,8 @@ import ArknightsGameInstallation
 import ArknightsGameRuntime
 import SwiftUI
 
+private let commitPrefixLength = 12
+
 extension RuntimeSettingsPage {
 	// MARK: - Panels
 
@@ -44,8 +46,6 @@ extension RuntimeSettingsPage {
 		}
 	}
 
-	private static let commitPrefixLength = 12
-
 	@ViewBuilder private var detailRows: some View {
 		if let runtime {
 			SettingsActionRow(title: "Version") {
@@ -83,7 +83,7 @@ extension RuntimeSettingsPage {
 					SettingsActionRow(
 						title: "Wine",
 						detail: runtime.wineCommit.map {
-							"Commit \($0.prefix(Self.commitPrefixLength))"
+							"Commit \($0.prefix(commitPrefixLength))"
 						}
 					) {
 						valueText(runtime.wineVersion ?? "—")
@@ -92,7 +92,7 @@ extension RuntimeSettingsPage {
 					SettingsActionRow(
 						title: "DXMT",
 						detail: runtime.dxmtCommit.map {
-							"Commit \($0.prefix(Self.commitPrefixLength))"
+							"Commit \($0.prefix(commitPrefixLength))"
 						}
 					) {
 						valueText(runtime.dxmtVersion ?? "—")
@@ -102,7 +102,7 @@ extension RuntimeSettingsPage {
 						SettingsActionRow(
 							title: "Mesa",
 							detail: runtime.mesaCommit.map {
-								"Commit \($0.prefix(Self.commitPrefixLength))"
+								"Commit \($0.prefix(commitPrefixLength))"
 							}
 						) {
 							valueText(mesaVersion)

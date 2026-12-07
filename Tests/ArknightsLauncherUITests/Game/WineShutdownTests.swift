@@ -206,7 +206,7 @@ func terminationDuringLaunchPreventsWineProcessesFromSpawning(
 		region: .global,
 		spawnGate: spawnGate
 	)
-	#expect(model.gameSession.sessionLease != nil)
+	#expect(model.arknights.gameSession.sessionLease != nil)
 	let launch = Task {
 		try await fixture.runtime.launch(
 			gameExecutable: fixture.gameExecutable,
@@ -231,9 +231,9 @@ func terminationDuringLaunchPreventsWineProcessesFromSpawning(
 		await api.resolveBranding()
 		return
 	}
-	model.gameSession.prepareForApplicationTermination()
+	model.arknights.gameSession.prepareForApplicationTermination()
 	launch.cancel()
-	#expect(model.gameSession.applicationTerminationRequested)
+	#expect(model.arknights.gameSession.applicationTerminationRequested)
 	#expect(
 		model.lifecycle.activity
 			== .stoppingGame(sessionID: sessionID, processIdentifier: nil)

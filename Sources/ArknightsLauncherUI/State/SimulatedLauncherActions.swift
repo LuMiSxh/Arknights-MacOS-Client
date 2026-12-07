@@ -110,7 +110,7 @@ import ArknightsCore
 		}
 
 		func launch() {
-			guard model.gameSession.canLaunch,
+			guard model.arknights.gameSession.canLaunch,
 				model.lifecycle.state.presentation.failure?.blocksGameLaunch != true
 			else { return }
 			model.updateDeveloperSimulation {
@@ -157,7 +157,7 @@ import ArknightsCore
 		func resetAllLauncherSettings() {
 			guard model.lifecycle.activity == .idle,
 				model.settings.resetToDefaults(
-					canModifyLaunchOptions: !model.gameSession.isGameActive)
+					canModifyLaunchOptions: !model.arknights.gameSession.isGameActive)
 			else {
 				return
 			}
@@ -237,8 +237,8 @@ import ArknightsCore
 		func confirmRepair(failureID: UUID) {
 			guard let failure = model.lifecycle.state.presentation.failure, failure.id == failureID,
 				failure.actions.contains(.repair),
-				failure.context.region == model.installation.region.supportRegion,
-				model.installation.isInstalled, model.installation.canInstall,
+				failure.context.region == model.arknights.installation.region.supportRegion,
+				model.arknights.installation.isInstalled, model.arknights.installation.canInstall,
 				model.lifecycle.consumeFailure(id: failureID) != nil
 			else { return }
 			model.log.info(

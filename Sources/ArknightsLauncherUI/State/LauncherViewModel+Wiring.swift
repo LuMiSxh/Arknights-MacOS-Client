@@ -11,13 +11,15 @@ extension LauncherViewModel {
 	/// Wires the callback channels between the controllers. Kept out of `init` so the
 	/// construction order stays readable.
 	func wireCallbacks() {
-		storage.onStorageOverviewChanged = { [weak self] in
+		arknights.storage.onStorageOverviewChanged = { [weak self] in
 			self?.storageOverview.refreshNow()
 		}
-		settings.onResetReminderChanged = { [weak self] in
+		let resetReminderChanged: () -> Void = { [weak self] in
 			self?.reminders.preferencesDidChange()
 		}
-		installation.onInstalledRegionsChanged = { [weak self] in
+		settings.onResetReminderChanged = resetReminderChanged
+		settings.arknights.onResetReminderChanged = resetReminderChanged
+		arknights.installation.onInstalledRegionsChanged = { [weak self] in
 			self?.reminders.installedRegionsDidChange()
 		}
 		settings.onLauncherUpdateCheckRequested = { [weak self] in
@@ -43,23 +45,23 @@ extension LauncherViewModel {
 		_ = lifecycle.observeActivityChanges { [weak self] in
 			self?.discordPresence.activityDidChange()
 		}
-		installation.onMetadataRefreshCancellationRequested = { [weak self] in
+		arknights.installation.onMetadataRefreshCancellationRequested = { [weak self] in
 			self?.refreshController.cancelForInstallationStart()
 		}
 		runtimeSelection.onRuntimeInstalled = { [weak self] in
 			self?.environmentRefresh.requestRefresh()
 		}
-		gameSession.yieldMaintenanceToLaunch = { [weak self] in
+		arknights.gameSession.yieldMaintenanceToLaunch = { [weak self] in
 			await self?.environmentRefresh.cancelAndWait()
 		}
-		installation.onLaunchRequested = { [weak self] in
-			self?.gameSession.launch()
+		arknights.installation.onLaunchRequested = { [weak self] in
+			self?.arknights.gameSession.launch()
 		}
-		gameSession.customGameIconURL = { [weak self] in
+		arknights.gameSession.customGameIconURL = { [weak self] in
 			guard let self else { return nil }
 			return customization.hasCustomGameIcon ? paths.customGameIcon : nil
 		}
-		gameSession.applyLoaderIcon = { bundle in
+		arknights.gameSession.applyLoaderIcon = { bundle in
 			let iconData = try BundledResource.appIcon.data()
 			guard let icon = NSImage(data: iconData) else {
 				throw LoaderIconError.missingAppIcon

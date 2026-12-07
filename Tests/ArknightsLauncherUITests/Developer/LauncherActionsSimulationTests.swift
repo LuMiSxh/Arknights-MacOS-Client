@@ -62,8 +62,8 @@ import Testing
 			#expect(await api.brandingRequestCount() == initialBrandingRequests)
 			#expect(await checks.count == 0)
 			#expect(await rosetta.count == 0)
-			#expect(!model.installation.isDownloading)
-			#expect(model.pendingACEWarningRegion == nil)
+			#expect(!model.arknights.installation.isDownloading)
+			#expect(model.arknights.pendingACEWarningRegion == nil)
 			model.communication.launcherUpdateUserDriver.dismissUpdateInstallation()
 		}
 	}

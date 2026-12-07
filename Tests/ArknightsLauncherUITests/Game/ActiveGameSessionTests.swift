@@ -31,7 +31,7 @@ extension LauncherViewModel {
 			usesGameMode: false
 		)
 		session.launchTask = launchTask
-		gameSession.session = session
+		arknights.gameSession.session = session
 		return session
 	}
 }
@@ -47,10 +47,10 @@ struct ActiveGameSessionTests {
 		model.beginTestGameSession(
 			.runningGame(sessionID: sessionID, processIdentifier: 42), region: .korea)
 
-		model.gameSession.finishGameSession(UUID())
+		model.arknights.gameSession.finishGameSession(UUID())
 
-		#expect(model.gameSession.session?.id == sessionID)
-		#expect(model.gameSession.activeGameRegion == .korea)
+		#expect(model.arknights.gameSession.session?.id == sessionID)
+		#expect(model.arknights.gameSession.activeGameRegion == .korea)
 		#expect(
 			model.lifecycle.activity
 				== .runningGame(sessionID: sessionID, processIdentifier: 42))

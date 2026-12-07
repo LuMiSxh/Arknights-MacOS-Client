@@ -94,7 +94,7 @@ final class ResetReminderController {
 	/// Call when the set of installed servers changed.
 	func installedRegionsDidChange() {
 		// Onboarding turns the reminder on before the first install, so the default waits for it.
-		if settings.resetReminderTiming != .off, settings.resetReminderRegions.isEmpty {
+		if settings.resetReminderTiming != .off, settings.arknights.resetReminderRegions.isEmpty {
 			applyDefaultRegion()
 		}
 		sync()
@@ -105,7 +105,7 @@ final class ResetReminderController {
 		let installed = installedRegions()
 		let selected = selectedRegion()
 		if let region = installed.contains(selected) ? selected : installed.first {
-			settings.resetReminderRegions = [region]
+			settings.arknights.resetReminderRegions = [region]
 		}
 	}
 
@@ -160,7 +160,7 @@ final class ResetReminderController {
 
 		// At launch the installed servers load after the first pass. Pruning then would drop every
 		// pending reminder until they load, so wait for `installedRegionsDidChange`.
-		if installedRegions().isEmpty, !settings.resetReminderRegions.isEmpty { return }
+		if installedRegions().isEmpty, !settings.arknights.resetReminderRegions.isEmpty { return }
 
 		let desired = ResetReminderPlan.notifications(
 			now: now(), timing: timing, regions: effectiveRegions())
@@ -186,7 +186,7 @@ final class ResetReminderController {
 	/// Selected servers that are installed.
 	private func effectiveRegions() -> [GameRegion] {
 		let installed = Set(installedRegions())
-		return settings.resetReminderRegions.filter(installed.contains)
+		return settings.arknights.resetReminderRegions.filter(installed.contains)
 	}
 
 	// App activation re-reads permission, which may have changed in System Settings.

@@ -4,15 +4,15 @@ import ArknightsCore
 import ArknightsGameRuntime
 import SwiftUI
 
-struct RuntimeSettingsPage: View {
+struct RuntimeSettingsPage<GamePanels: View>: View {
 	@Environment(\.launcherTheme) var theme
-	let settings: LauncherPreferencesController
 	let gameSession: GameSessionController
 	let runtimeSelection: RuntimeSelectionController
 	let intelTranslation: IntelTranslationController
 	let lifecycle: LauncherLifecycleStore
 	let actions: any LauncherInstallationActions
 	let runtime: InstalledRuntimeDetails?
+	@ViewBuilder let gamePanels: GamePanels
 	@State var pendingRuntimeChoice: RuntimeLaneChoice?
 	@State var isRemoveRuntimeConfirmationPresented = false
 	@State var isRemoveSelectedRuntimeConfirmationPresented = false
@@ -30,15 +30,7 @@ struct RuntimeSettingsPage: View {
 			activeRuntimePanel
 			detailsPanel
 			maintenancePanel
-			GameCompatibilitySettingsPanel(
-				settings: settings,
-				isLocked: gameSession.isGameActive
-			)
-			RuntimePatchSettingsPanel(
-				settings: settings,
-				lane: runtimeSelection.selectedLane,
-				isLocked: gameSession.isGameActive
-			)
+			gamePanels
 			removeRuntimePanel
 		}
 		.confirmationDialog(

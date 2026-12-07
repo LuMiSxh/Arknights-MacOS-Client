@@ -4,11 +4,11 @@ import ArknightsCore
 import SwiftUI
 
 struct GameBatterySaverSettingsPanel: View {
-	@Bindable var settings: LauncherPreferencesController
+	@Bindable var preferences: ArknightsPreferences
 	/// Battery Saver locks while a game runs.
 	let isLocked: Bool
 
-	private var usesOverride: Bool { !settings.launchOptions.usesGameSettings }
+	private var usesOverride: Bool { !preferences.launchOptions.usesGameSettings }
 
 	var body: some View {
 		SettingsPanel(title: "Battery Saver") {
@@ -19,18 +19,18 @@ struct GameBatterySaverSettingsPanel: View {
 			) {
 				SettingsToggle(
 					"Battery Saver mode",
-					isOn: $settings.batterySaverEnabled
+					isOn: $preferences.batterySaverEnabled
 				)
 				.disabled(isLocked)
 			}
-			if settings.batterySaverEnabled {
+			if preferences.batterySaverEnabled {
 				SettingsHairline()
 				SettingsActionRow(
 					title: "Battery Saver frame rate limit",
 					detail: frameRateLimitDetail
 				) {
 					AdaptiveSegmentedControl(
-						selection: $settings.batterySaverFrameRateLimit,
+						selection: $preferences.batterySaverFrameRateLimit,
 						options: GameFrameRateLimit.batterySaverChoices,
 						isDisabled: isLocked
 					) { limit in

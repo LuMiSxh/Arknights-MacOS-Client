@@ -14,17 +14,16 @@ import Observation
 package final class LauncherViewModel {
 	package let lifecycle: LauncherLifecycleStore
 	package let settings: LauncherPreferencesController
-	package let installation: InstallationController
+	/// The game whose content Home shows. Fixed until a second game exists.
+	let activeGame: Game = .arknights
+	package let arknights: ArknightsGame
 	package let runtimeSelection: RuntimeSelectionController
-	let gameSession: GameSessionController
 	let environmentRefresh: GameEnvironmentRefreshController
 	package let intelTranslation: IntelTranslationController
 	let customization: CustomizationController
 	package let communication: LauncherCommunicationController
 	let refreshController: LauncherRefreshController
-	let storage: StorageMaintenanceController
 	let storageOverview: StorageOverviewController
-	let playtimeStatistics: PlaytimeStatisticsController
 	let discordPresence: DiscordPresenceController
 	let reminders: ResetReminderController
 	package let screenshots: GameScreenshotController
@@ -41,7 +40,6 @@ package final class LauncherViewModel {
 		package var developerAccessibilityMusicTitle: String?
 		var developerSimulation: DeveloperSimulationState?
 	#endif
-	var pendingACEWarningRegion: GameRegion?
 	package internal(set) var isSavingDiagnostics = false
 	/// True after the pre-0.6 data deletion finishes, so the view can start setup.
 	package internal(set) var legacyDataDeletionCompleted = false
@@ -102,7 +100,6 @@ package final class LauncherViewModel {
 			fileURL: paths.playtimeStatistics,
 			log: launcherLog
 		)
-		self.playtimeStatistics = playtimeStatistics
 		let lifecycle = LauncherLifecycleStore(log: launcherLog)
 		self.lifecycle = lifecycle
 		let selectionStore = RuntimeSelectionStore(
@@ -150,7 +147,6 @@ package final class LauncherViewModel {
 			preferences: preferences,
 			log: launcherLog
 		)
-		self.installation = installation
 		let intelTranslation = IntelTranslationController(
 			lifecycle: lifecycle,
 			runtimeLane: { [weak runtimeSelection] in
@@ -199,7 +195,6 @@ package final class LauncherViewModel {
 				runtimeSelection?.selectedLane ?? paths.runtimeLane
 			}
 		)
-		self.storage = storage
 		let storageOverview = StorageOverviewController(
 			lifecycle: lifecycle,
 			paths: paths,
@@ -222,7 +217,6 @@ package final class LauncherViewModel {
 				runtimeSelection?.selectedLane ?? paths.runtimeLane
 			}
 		)
-		self.gameSession = gameSession
 		environmentRefresh = GameEnvironmentRefreshController(
 			lifecycle: lifecycle,
 			paths: paths,
@@ -267,6 +261,14 @@ package final class LauncherViewModel {
 				gameSession?.activeGameRegion ?? installation?.region ?? .global
 			},
 			log: launcherLog
+		)
+
+		arknights = ArknightsGame(
+			installation: installation,
+			gameSession: gameSession,
+			storage: storage,
+			playtimeStatistics: playtimeStatistics,
+			preferences: settings.arknights
 		)
 
 		wireCallbacks()

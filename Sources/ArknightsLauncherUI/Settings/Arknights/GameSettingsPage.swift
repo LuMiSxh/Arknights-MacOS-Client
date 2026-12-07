@@ -5,7 +5,7 @@ import ArknightsGameRuntime
 import SwiftUI
 
 struct GameSettingsPage: View {
-	let settings: LauncherPreferencesController
+	let preferences: ArknightsPreferences
 	let gameSession: GameSessionController
 	let lifecycle: LauncherLifecycleStore
 
@@ -19,17 +19,17 @@ struct GameSettingsPage: View {
 			}
 
 			GameDisplaySettingsPanel(
-				settings: settings,
+				preferences: preferences,
 				isLocked: isDisplayLocked,
 				metalFXSpatialUpscalingSupported: gameSession.metalFXSpatialUpscalingSupported
 			)
 			GamePerformanceSettingsPanel(
-				settings: settings,
+				preferences: preferences,
 				isLocked: gameSession.isGameActive,
 				isFrameRateLocked: isDisplayLocked
 			)
 			GameBatterySaverSettingsPanel(
-				settings: settings,
+				preferences: preferences,
 				isLocked: gameSession.isGameActive
 			)
 		}

@@ -8,7 +8,6 @@ import SwiftUI
 struct InstallationSettingsPage: View {
 	@Environment(\.launcherTheme) var theme
 
-	@Bindable var settings: LauncherPreferencesController
 	let installation: InstallationController
 	let gameSession: GameSessionController
 	let lifecycle: LauncherLifecycleStore

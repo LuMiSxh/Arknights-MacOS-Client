@@ -10,7 +10,7 @@ extension LauncherViewModel {
 		let failure = lifecycle.state.presentation.failure
 		NSWorkspace.shared.open(
 			IssueReportURL.build(
-				runtimeName: gameSession.runtimeName, code: failure?.code,
+				runtimeName: arknights.gameSession.runtimeName, code: failure?.code,
 				context: failure?.context, source: source)
 		)
 	}
@@ -38,16 +38,16 @@ extension LauncherViewModel {
 			let started: Bool
 			switch failure.context.operation {
 			case .install, .update, .repair:
-				started = installation.retryInstallationFailure(id: failureID)
+				started = arknights.installation.retryInstallationFailure(id: failureID)
 			case .uninstall:
-				started = installation.retryUninstallFailure(id: failureID)
+				started = arknights.installation.retryUninstallFailure(id: failureID)
 			case .verify:
-				started = installation.retryVerificationFailure(id: failureID)
+				started = arknights.installation.retryVerificationFailure(id: failureID)
 			case .cacheClearing:
-				started = storage.retryCacheFailure(id: failureID)
+				started = arknights.storage.retryCacheFailure(id: failureID)
 			case .launch, .runtimeDiscovery, .prefixMigration, .prefixDeletion,
 				.runtimeStop, .runtimeExit:
-				started = gameSession.retryRuntimeFailure(id: failureID)
+				started = arknights.gameSession.retryRuntimeFailure(id: failureID)
 			case .configurationRefresh:
 				started = refreshController.retryConfigurationFailure(id: failureID)
 			case .rosettaInstallation:
@@ -123,11 +123,11 @@ extension LauncherViewModel {
 			logRecovery(action: .repair, result: "ignored-not-allowed")
 			return
 		}
-		guard failure.context.region == installation.region.supportRegion else {
+		guard failure.context.region == arknights.installation.region.supportRegion else {
 			logRecovery(action: .repair, result: "ignored-region-changed")
 			return
 		}
-		guard installation.isInstalled, installation.canInstall else {
+		guard arknights.installation.isInstalled, arknights.installation.canInstall else {
 			logRecovery(action: .repair, result: "ignored-ineligible")
 			return
 		}
@@ -136,7 +136,7 @@ extension LauncherViewModel {
 			return
 		}
 		logRecovery(action: .repair, result: "started")
-		installation.repairGame()
+		arknights.installation.repairGame()
 	}
 
 	private func retryRuntimeSetup(failureID: UUID) -> Bool {

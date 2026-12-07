@@ -10,7 +10,7 @@ extension EnvironmentValues {
 
 struct GameDisplaySettingsPanel: View {
 	@Environment(\.launcherTheme) private var theme
-	@Bindable var settings: LauncherPreferencesController
+	@Bindable var preferences: ArknightsPreferences
 	let isLocked: Bool
 	/// nil while runtime discovery runs. False means the game falls back to Standard.
 	let metalFXSpatialUpscalingSupported: Bool?
@@ -19,7 +19,7 @@ struct GameDisplaySettingsPanel: View {
 	/// Set by the Custom… choice so its fields stay visible even when the size matches a preset.
 	@State private var pickedCustomSize = false
 
-	private var options: GameLaunchOptions { settings.launchOptions }
+	private var options: GameLaunchOptions { preferences.launchOptions }
 	private var isSizeLocked: Bool { options.usesGameSettings || isLocked }
 	/// A saved custom size reopens with its fields, so the Custom… state derives from the size.
 	private var showsCustomSize: Bool {
@@ -43,7 +43,7 @@ struct GameDisplaySettingsPanel: View {
 	}
 	private var showsInGameResolutionNote: Bool {
 		options.usesGameSettings && plan.gamePixelsPerPoint > 1
-			&& !settings.dismissedInGameResolutionNote
+			&& !preferences.dismissedInGameResolutionNote
 	}
 
 	var body: some View {
@@ -54,7 +54,7 @@ struct GameDisplaySettingsPanel: View {
 					detail: displayDetail
 				) {
 					GlassMenuPicker(
-						selection: $settings.launchOptions.display,
+						selection: $preferences.launchOptions.display,
 						options: displayChoices,
 						isDisabled: isLocked
 					)
@@ -80,7 +80,7 @@ struct GameDisplaySettingsPanel: View {
 				detail: displayModeDetail
 			) {
 				GlassMenuPicker(
-					selection: $settings.launchOptions.displayMode,
+					selection: $preferences.launchOptions.displayMode,
 					options: GameDisplayMode.allCases.map { ($0, displayModeTitle($0)) },
 					isDisabled: isSizeLocked
 				)
@@ -88,20 +88,20 @@ struct GameDisplaySettingsPanel: View {
 			SettingsHairline()
 			if options.displayMode == .fullscreen {
 				GameFullscreenResolutionRow(
-					settings: settings,
+					preferences: preferences,
 					nativeFullscreenSize: nativeFullscreenSize,
 					isDisabled: isSizeLocked
 				)
 			} else {
 				GameWindowSizeRow(
-					settings: settings,
+					preferences: preferences,
 					screen: screen,
 					isDisabled: isSizeLocked,
 					showsCustomSize: showsCustomSizeBinding
 				)
 				if showsCustomSize {
 					SettingsHairline()
-					CustomWindowSizeRow(settings: settings, isDisabled: isSizeLocked)
+					CustomWindowSizeRow(preferences: preferences, isDisabled: isSizeLocked)
 				}
 			}
 			SettingsHairline()
@@ -110,7 +110,7 @@ struct GameDisplaySettingsPanel: View {
 				detail: renderingDetail
 			) {
 				GlassMenuPicker(
-					selection: $settings.launchOptions.renderingMode,
+					selection: $preferences.launchOptions.renderingMode,
 					options: GameRenderingMode.allCases.map { ($0, renderingTitle($0)) },
 					isDisabled: isLocked
 				)
@@ -137,7 +137,7 @@ struct GameDisplaySettingsPanel: View {
 					"Sets whether the game shows the macOS pointer or its own cursor. Older runtimes keep the game cursor."
 			) {
 				AdaptiveSegmentedControl(
-					selection: $settings.usesHardwareCursor,
+					selection: $preferences.usesHardwareCursor,
 					options: [true, false],
 					isDisabled: isLocked
 				) { usesMacPointer in
@@ -187,8 +187,8 @@ struct GameDisplaySettingsPanel: View {
 
 	private var launcherDisplayControl: Binding<Bool> {
 		Binding(
-			get: { !settings.launchOptions.usesGameSettings },
-			set: { settings.launchOptions.usesGameSettings = !$0 }
+			get: { !preferences.launchOptions.usesGameSettings },
+			set: { preferences.launchOptions.usesGameSettings = !$0 }
 		)
 	}
 
@@ -218,7 +218,7 @@ struct GameDisplaySettingsPanel: View {
 				title: "Got It", systemImage: "checkmark",
 				tone: .neutral, presentation: .compact
 			) {
-				settings.dismissedInGameResolutionNote = true
+				preferences.dismissedInGameResolutionNote = true
 			}
 		}
 	}

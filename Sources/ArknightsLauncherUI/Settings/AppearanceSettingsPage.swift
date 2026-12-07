@@ -13,14 +13,16 @@ private func isArtworkURL(_ url: URL) -> Bool {
 	CustomizationVideoIO.isVideo(url) || isImageURL(url)
 }
 
-struct AppearanceSettingsPage: View {
-	private static let useDefaultTitle = "Use Default"
+private let useDefaultTitle = "Use Default"
+
+struct AppearanceSettingsPage<HomeScreenGameRows: View>: View {
 
 	@Bindable var settings: LauncherPreferencesController
 	let customization: CustomizationController
 	let lifecycle: LauncherLifecycleStore
 	let presetCatalog: PresetCatalogService
 	let actions: any LauncherSettingsActions
+	@ViewBuilder let homeScreenGameRows: HomeScreenGameRows
 	@State private var presentedGallery: PresetGalleryDestination?
 
 	var body: some View {
@@ -104,16 +106,7 @@ struct AppearanceSettingsPage: View {
 						isOn: $settings.showsGameVersion,
 					)
 				}
-				SettingsHairline()
-				SettingsActionRow(
-					title: "Server time and reset countdown",
-					detail: "Shows the server clock and the time until its next daily reset."
-				) {
-					SettingsToggle(
-						"Server time and reset countdown",
-						isOn: $settings.showsServerResetCountdown,
-					)
-				}
+				homeScreenGameRows
 			}
 			SettingsPanel(title: "Dock icons") {
 				operatorRow
@@ -165,7 +158,7 @@ struct AppearanceSettingsPage: View {
 				action: customization.chooseCustomArtwork
 			)
 			CapsuleActionButton(
-				title: Self.useDefaultTitle,
+				title: useDefaultTitle,
 				systemImage: "arrow.counterclockwise",
 				tone: .neutral,
 				presentation: .compact,
@@ -193,7 +186,7 @@ struct AppearanceSettingsPage: View {
 				presentedGallery = .operatorIcons
 			}
 			CapsuleActionButton(
-				title: Self.useDefaultTitle,
+				title: useDefaultTitle,
 				systemImage: "arrow.counterclockwise",
 				tone: .neutral,
 				presentation: .compact,
@@ -216,7 +209,7 @@ struct AppearanceSettingsPage: View {
 					"Choose Image…", systemImage: "folder",
 					action: customization.chooseCustomAppIcon)
 				Button(
-					Self.useDefaultTitle,
+					useDefaultTitle,
 					systemImage: "arrow.counterclockwise",
 					action: customization.resetAppIcon)
 			}
@@ -233,7 +226,7 @@ struct AppearanceSettingsPage: View {
 					"Choose Image…", systemImage: "folder",
 					action: customization.chooseCustomGameIcon)
 				Button(
-					Self.useDefaultTitle,
+					useDefaultTitle,
 					systemImage: "arrow.counterclockwise",
 					action: customization.resetGameIcon)
 			}

@@ -20,7 +20,7 @@ struct GameLaunchCancellationTests {
 		Task {
 			// Never fired: `wait()` returns only when this task is cancelled.
 			await Signal().wait()
-			await model.gameSession.stopAndFinishGameSession(
+			await model.arknights.gameSession.stopAndFinishGameSession(
 				using: runtime, sessionID: sessionID, processIdentifier: nil, region: .global)
 		}
 	}
@@ -40,9 +40,9 @@ struct GameLaunchCancellationTests {
 		let runtime = ControlledLaunchRuntime()
 		model.beginTestGameSession(activity, spawnGate: spawnGate)
 		let launch = cancellableLaunchTask(model, runtime: runtime, sessionID: sessionID)
-		model.gameSession.session?.launchTask = launch
+		model.arknights.gameSession.session?.launchTask = launch
 
-		model.gameSession.stopGame()
+		model.arknights.gameSession.stopGame()
 
 		#expect(launch.isCancelled)
 		#expect(
@@ -56,7 +56,7 @@ struct GameLaunchCancellationTests {
 
 		#expect(runtime.stopCalls == 1)
 		#expect(model.lifecycle.activity == .idle)
-		#expect(model.gameSession.session == nil)
+		#expect(model.arknights.gameSession.session == nil)
 		await api.resolveBranding()
 	}
 
@@ -73,10 +73,10 @@ struct GameLaunchCancellationTests {
 		}
 		model.beginTestGameSession(
 			.launchingGame(sessionID: sessionID, processIdentifier: 42), launchTask: launch)
-		model.gameSession.runtimeSessionControllerProvider = { runtime }
+		model.arknights.gameSession.runtimeSessionControllerProvider = { runtime }
 
-		model.gameSession.stopGame()
-		let cleanup = model.gameSession.session?.monitorTask
+		model.arknights.gameSession.stopGame()
+		let cleanup = model.arknights.gameSession.session?.monitorTask
 		await runtime.stopStarted.wait()
 		#expect(launch.isCancelled)
 		runtime.finishStop()
@@ -85,7 +85,7 @@ struct GameLaunchCancellationTests {
 
 		#expect(runtime.stopCalls == 1)
 		#expect(model.lifecycle.activity == .idle)
-		#expect(model.gameSession.session == nil)
+		#expect(model.arknights.gameSession.session == nil)
 		await api.resolveBranding()
 	}
 }

@@ -18,16 +18,18 @@ package struct GameWindowMeasureView: View {
 	}
 
 	package var body: some View {
-		GameWindowMeasurePanel(settings: model.settings, customization: model.customization)
-			// Dark like Home: the artwork sits behind every control, whatever the Appearance.
-			.launcherTheme(accent: model.customization.accentColor)
-			.environment(\.colorScheme, .dark)
+		GameWindowMeasurePanel(
+			preferences: model.arknights.preferences, customization: model.customization
+		)
+		// Dark like Home: the artwork sits behind every control, whatever the Appearance.
+		.launcherTheme(accent: model.customization.accentColor)
+		.environment(\.colorScheme, .dark)
 	}
 }
 
 /// Sits below the `launcherTheme` modifier, so it can read the theme from the environment.
 private struct GameWindowMeasurePanel: View {
-	let settings: LauncherPreferencesController
+	let preferences: ArknightsPreferences
 	let customization: CustomizationController
 	@Environment(\.launcherTheme) private var theme
 	@Environment(\.dismissWindow) private var dismissWindow
@@ -159,7 +161,7 @@ private struct GameWindowMeasurePanel: View {
 
 	private func useMeasuredSize() {
 		guard let size = validSize else { return }
-		settings.launchOptions.windowSize = size
+		preferences.launchOptions.windowSize = size
 		dismissWindow(id: GameWindowMeasureView.sceneID)
 	}
 }
