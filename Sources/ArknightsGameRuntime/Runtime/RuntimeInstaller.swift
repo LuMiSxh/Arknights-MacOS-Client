@@ -357,7 +357,8 @@ package struct RuntimeInstaller: Sendable {
 				expected: asset.sizeBytes, actual: Int(offset))
 		}
 		try handle.synchronize()
-		guard try Self.sha256Hex(at: archiveURL) == asset.sha256 else {
+		try handle.seek(toOffset: 0)
+		guard try Self.sha256Hex(fileDescriptor: handle.fileDescriptor) == asset.sha256 else {
 			do {
 				try FileManager.default.removeItem(at: archiveURL)
 			} catch {
@@ -452,7 +453,10 @@ package struct RuntimeInstaller: Sendable {
 
 	static func sha256Hex(at url: URL) throws -> String {
 		let handle = try FileHandle(forReadingFrom: url)
-		let descriptor = handle.fileDescriptor
+		return try sha256Hex(fileDescriptor: handle.fileDescriptor)
+	}
+
+	static func sha256Hex(fileDescriptor descriptor: Int32) throws -> String {
 		var hasher = SHA256()
 		var buffer = [UInt8](repeating: 0, count: AppConstants.IO.checksumBufferSize)
 		while true {

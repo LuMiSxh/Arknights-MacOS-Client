@@ -253,8 +253,7 @@ final class LauncherRefreshController {
 		token: TaskSlot.Token
 	) async {
 		let customArtworkWasPersisted = customization.hasPersistedCustomArtwork
-		guard isCurrentBrandingAssetLoad(token, region: region), !customArtworkWasPersisted
-		else { return }
+		guard isCurrentBrandingAssetLoad(token, region: region) else { return }
 		let artworkCache = customization.artworkCache
 		let logoTask = Task<Data?, Never> { [artworkCache, log] in
 			do {

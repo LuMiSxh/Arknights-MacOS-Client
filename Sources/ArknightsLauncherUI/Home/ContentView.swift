@@ -465,7 +465,7 @@ package struct ContentView: View {
 	private func confirmRepair() {
 		guard case .repair(let id) = confirmation else { return }
 		confirmation = nil
-		model.confirmRepair(failureID: id)
+		model.actions.confirmRepair(failureID: id)
 	}
 
 	private func confirmDeleteLegacyData() {

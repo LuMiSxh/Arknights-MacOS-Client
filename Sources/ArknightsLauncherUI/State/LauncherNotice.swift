@@ -29,6 +29,19 @@ enum LauncherNoticeFormatter {
 
 		let fullRange = NSRange(location: 0, length: rendered.length)
 		rendered.removeAttribute(.attachment, range: fullRange)
+		rendered.enumerateAttribute(.link, in: fullRange) { value, range, _ in
+			guard value != nil else { return }
+			let url: URL? =
+				switch value {
+				case let linkURL as URL: linkURL
+				case let linkString as String: URL(string: linkString)
+				default: nil
+				}
+			let isAllowed = url?.scheme?.lowercased() == "https" && !(url?.host ?? "").isEmpty
+			if !isAllowed {
+				rendered.removeAttribute(.link, range: range)
+			}
+		}
 		rendered.addAttribute(.foregroundColor, value: NSColor.labelColor, range: fullRange)
 		rendered.enumerateAttribute(.font, in: fullRange) { value, range, _ in
 			let font = value as? NSFont
@@ -48,9 +61,15 @@ enum LauncherNoticeFormatter {
 	// Images are discarded after import anyway, so they are never worth a network request.
 	static func withoutRemoteResources(_ html: String) -> String {
 		let blockElements = #"(?is)<(script|style|iframe|object|video|audio)\b.*?</\1\s*>"#
+		let unclosedBlockElements = #"(?is)<(script|style|iframe|object|video|audio)\b.*"#
 		let voidElements = #"(?i)<(img|link|meta|embed|source|base|input)\b[^>]*>"#
+		let backgroundAttributes = #"(?i)\sbackground\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)"#
+		let cssImports = #"(?i)@import\b[^;]*(?:;|$)"#
 		let cssURLs = #"(?i)url\s*\([^)]*\)"#
-		return [blockElements, voidElements, cssURLs].reduce(html) { result, pattern in
+		return [
+			blockElements, unclosedBlockElements, voidElements, backgroundAttributes, cssImports,
+			cssURLs,
+		].reduce(html) { result, pattern in
 			result.replacingOccurrences(of: pattern, with: "", options: .regularExpression)
 		}
 	}

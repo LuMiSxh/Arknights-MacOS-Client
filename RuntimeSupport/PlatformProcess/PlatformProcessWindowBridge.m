@@ -5,6 +5,7 @@
 #import <QuartzCore/QuartzCore.h>
 #import <objc/message.h>
 #import <objc/runtime.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <unistd.h>
 
@@ -27,6 +28,7 @@ static BOOL notice_hidden;
 static CGWindowID logged_game_window;
 static pid_t game_process;
 static CGWindowID logged_notice_window;
+static pthread_mutex_t swizzle_lock = PTHREAD_MUTEX_INITIALIZER;
 static BOOL (*original_set_activation_policy)(id, SEL, NSApplicationActivationPolicy);
 static void (*original_draw_rect)(id, SEL, NSRect);
 
@@ -36,10 +38,14 @@ static void (*original_draw_rect)(id, SEL, NSRect);
  * is injected only into the notice helper, so the game's own Dock policy is untouched. */
 static BOOL
 set_activation_policy(id application, SEL selector, NSApplicationActivationPolicy policy) {
+	BOOL (*original)(id, SEL, NSApplicationActivationPolicy);
 	if (policy == NSApplicationActivationPolicyRegular) {
 		policy = NSApplicationActivationPolicyAccessory;
 	}
-	return original_set_activation_policy(application, selector, policy);
+	pthread_mutex_lock(&swizzle_lock);
+	original = original_set_activation_policy;
+	pthread_mutex_unlock(&swizzle_lock);
+	return original != NULL ? original(application, selector, policy) : NO;
 }
 
 struct game_window {
@@ -165,9 +171,14 @@ static BOOL clear_metal_backdrop(CALayer *layer) {
 /* Skips Wine's surface painting in a view that hosts the notice's Metal layer; see
  * clear_metal_backdrop. Other Wine views draw as usual. */
 static void draw_wine_content_view(id view, SEL selector, NSRect rect) {
+	void (*original)(id, SEL, NSRect);
 	if (layer_hosts_metal(((NSView *)view).layer))
 		return;
-	original_draw_rect(view, selector, rect);
+	pthread_mutex_lock(&swizzle_lock);
+	original = original_draw_rect;
+	pthread_mutex_unlock(&swizzle_lock);
+	if (original != NULL)
+		original(view, selector, rect);
 }
 
 /* Wine's AppKit classes live in winemac.so, which loads after this bridge. */
@@ -175,15 +186,21 @@ static void install_draw_rect_hook(void) {
 	Class content_view_class;
 	Method method;
 
-	if (original_draw_rect != NULL)
+	pthread_mutex_lock(&swizzle_lock);
+	if (original_draw_rect != NULL) {
+		pthread_mutex_unlock(&swizzle_lock);
 		return;
+	}
 	content_view_class = objc_getClass("WineContentView");
 	method = content_view_class ? class_getInstanceMethod(content_view_class, @selector(drawRect:))
 	                            : NULL;
-	if (method == NULL)
+	if (method == NULL) {
+		pthread_mutex_unlock(&swizzle_lock);
 		return;
-	original_draw_rect = (void (*)(id, SEL, NSRect))method_getImplementation(method);
-	method_setImplementation(method, (IMP)draw_wine_content_view);
+	}
+	original_draw_rect = (void (*)(id, SEL, NSRect))method_setImplementation(
+	    method, (IMP)draw_wine_content_view);
+	pthread_mutex_unlock(&swizzle_lock);
 }
 
 /* The core presentation policy, reapplied every tick since Wine's window server can revert
@@ -451,9 +468,11 @@ __attribute__((constructor)) static void install_platform_process_bridge(void) {
 		fprintf(stderr, "platform-window-bridge: activation policy method unavailable\n");
 		return;
 	}
+	pthread_mutex_lock(&swizzle_lock);
 	original_set_activation_policy =
-	    (BOOL (*)(id, SEL, NSApplicationActivationPolicy))method_getImplementation(method);
-	method_setImplementation(method, (IMP)set_activation_policy);
+	    (BOOL (*)(id, SEL, NSApplicationActivationPolicy))method_setImplementation(
+	        method, (IMP)set_activation_policy);
+	pthread_mutex_unlock(&swizzle_lock);
 	fprintf(
 	    stderr,
 	    "platform-window-bridge: loaded pid=%d process=%s\n",

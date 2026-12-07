@@ -60,9 +60,8 @@ extension LauncherViewModel {
 			return customization.hasCustomGameIcon ? paths.customGameIcon : nil
 		}
 		gameSession.applyLoaderIcon = { bundle in
-			guard let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
-				let icon = NSImage(contentsOf: iconURL)
-			else {
+			let iconData = try BundledResource.appIcon.data()
+			guard let icon = NSImage(data: iconData) else {
 				throw LoaderIconError.missingAppIcon
 			}
 			guard NSWorkspace.shared.setIcon(icon, forFile: bundle.path, options: []) else {

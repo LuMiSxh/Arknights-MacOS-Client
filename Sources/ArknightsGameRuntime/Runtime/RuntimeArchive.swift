@@ -24,6 +24,9 @@ enum RuntimeArchiveError: Error, Equatable, Sendable {
 enum RuntimeArchive {
 	static let runtimeRoot = "Runtime"
 	static let deltaRoot = "Delta"
+	static let maxDecompressedBytes: Int64 = 4 * 1_024 * 1_024 * 1_024
+	private static let maxLongValueBytes = 64 * 1_024
+	private static let maxPaxRecordBytes = 1_024 * 1_024
 
 	static func extract(
 		at archiveURL: URL,
@@ -53,6 +56,7 @@ enum RuntimeArchive {
 		let handle = try FileHandle(forReadingFrom: tarURL)
 
 		var topLevels = Set<String>()
+		var createdSymlinks: [(path: String, target: String)] = []
 		var pendingLongName: String?
 		var pendingLongLink: String?
 
@@ -66,7 +70,7 @@ enum RuntimeArchive {
 			if header.allSatisfy({ $0 == 0 }) { break }
 
 			let typeFlag = header[156]
-			let size = parseOctal(header, 124..<136)
+			let size = try parseOctal(header, 124..<136)
 			let name = parseString(header, 0..<100)
 			let prefix = parseString(header, 345..<500)
 			let linkName = parseString(header, 157..<257)
@@ -106,7 +110,7 @@ enum RuntimeArchive {
 			case 0, 0x30, 0x37:  // regular file ('\0', '0', '7')
 				try extractRegularFile(
 					from: handle, name: resolvedName, components: components, size: size,
-					mode: parseOctal(header, 100..<108), into: destination)
+					mode: try parseOctal(header, 100..<108), into: destination)
 			case 0x35:  // '5' directory
 				try createDirectory(components: components, under: destination)
 			case 0x32:  // '2' symlink
@@ -117,6 +121,7 @@ enum RuntimeArchive {
 				guard Darwin.symlink(resolvedLink, target) == 0 else {
 					throw POSIXError(.init(rawValue: errno) ?? .EIO)
 				}
+				createdSymlinks.append((path: target, target: resolvedLink))
 			default:  // Hard links, devices, and FIFOs never appear in a runtime archive.
 				throw RuntimeArchiveError.unsupportedEntry(resolvedName)
 			}
@@ -129,6 +134,15 @@ enum RuntimeArchive {
 		var status = stat()
 		guard lstat(rootURL.path, &status) == 0, status.st_mode & S_IFMT == S_IFDIR else {
 			throw RuntimeArchiveError.notSingleTopLevelDirectory
+		}
+		let resolvedRootComponents =
+			rootURL.resolvingSymlinksInPath().standardizedFileURL.pathComponents
+		for symlink in createdSymlinks {
+			let resolved = URL(fileURLWithPath: symlink.path)
+				.resolvingSymlinksInPath().standardizedFileURL.pathComponents
+			guard resolved.starts(with: resolvedRootComponents) else {
+				throw RuntimeArchiveError.escapingLink(symlink.target)
+			}
 		}
 		return rootURL
 	}
@@ -213,6 +227,9 @@ enum RuntimeArchive {
 	}
 
 	private static func readLongValue(from handle: FileHandle, byteCount: Int) throws -> String {
+		guard byteCount >= 0, byteCount <= maxLongValueBytes else {
+			throw RuntimeArchiveError.invalidHeader("long name exceeds limit")
+		}
 		let data = try readBlock(from: handle, count: byteCount)
 		let padding = (512 - (byteCount % 512)) % 512
 		if padding > 0 { _ = try readBlock(from: handle, count: padding) }
@@ -228,6 +245,9 @@ enum RuntimeArchive {
 	private static func readPaxRecords(
 		from handle: FileHandle, byteCount: Int
 	) throws -> [String: String] {
+		guard byteCount >= 0, byteCount <= maxPaxRecordBytes else {
+			throw RuntimeArchiveError.invalidHeader("PAX header exceeds limit")
+		}
 		let data = try readBlock(from: handle, count: byteCount)
 		let padding = (512 - (byteCount % 512)) % 512
 		if padding > 0 { _ = try readBlock(from: handle, count: padding) }
@@ -311,6 +331,7 @@ enum RuntimeArchive {
 
 	private static func validateName(_ name: String) throws {
 		guard !name.isEmpty else { throw RuntimeArchiveError.invalidHeader("empty entry name") }
+		guard !name.contains("\0") else { throw RuntimeArchiveError.unsafePath(name) }
 		let trimmed = name.hasSuffix("/") ? String(name.dropLast()) : name
 		guard !trimmed.hasPrefix("/") else { throw RuntimeArchiveError.unsafePath(name) }
 		guard !trimmed.contains("\\") else { throw RuntimeArchiveError.unsafePath(name) }
@@ -335,6 +356,7 @@ enum RuntimeArchive {
 		_ target: String,
 		sourceDirectory: ArraySlice<String>
 	) throws {
+		guard !target.contains("\0") else { throw RuntimeArchiveError.escapingLink(target) }
 		guard !target.hasPrefix("/") else { throw RuntimeArchiveError.escapingLink(target) }
 		guard !target.contains("\\") else { throw RuntimeArchiveError.escapingLink(target) }
 		if target.count >= 2, let first = target.first, first.isLetter,
@@ -356,11 +378,19 @@ enum RuntimeArchive {
 
 	// MARK: - Header parsing
 
-	private static func parseOctal(_ bytes: [UInt8], _ range: Range<Int>) -> Int {
+	private static func parseOctal(_ bytes: [UInt8], _ range: Range<Int>) throws -> Int {
 		var value = 0
 		for byte in bytes[range] {
 			if byte == 0 || byte == 0x20 { continue }
-			value = value * 8 + Int(byte - 0x30)
+			guard byte >= 0x30, byte <= 0x37 else {
+				throw RuntimeArchiveError.invalidHeader("invalid octal field")
+			}
+			let (shifted, shiftOverflow) = value.multipliedReportingOverflow(by: 8)
+			let (next, addOverflow) = shifted.addingReportingOverflow(Int(byte - 0x30))
+			guard !shiftOverflow, !addOverflow else {
+				throw RuntimeArchiveError.invalidHeader("octal field overflow")
+			}
+			value = next
 		}
 		return value
 	}

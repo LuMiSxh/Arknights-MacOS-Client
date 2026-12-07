@@ -15,7 +15,8 @@ extension LauncherViewModel {
 		)
 	}
 
-	func performRecoveryAction(
+	@discardableResult
+	package func performRecoveryAction(
 		_ action: RecoveryAction,
 		failureID: UUID
 	) -> RecoveryActionDisposition {
@@ -31,29 +32,6 @@ extension LauncherViewModel {
 			logRecovery(action: action, result: "ignored-not-allowed")
 			return .ignored
 		}
-		#if DEBUG
-			if isDeveloperMode, action == .retry {
-				if failure.context.operation == .intelTranslationPreflight,
-					lifecycle.activity != .idle
-				{
-					return .ignored
-				}
-				guard lifecycle.consumeFailure(id: failureID) != nil else { return .ignored }
-				logRecovery(action: action, result: "simulated")
-				updateDeveloperSimulation {
-					$0.failure = .none
-					switch failure.context.operation {
-					case .configurationRefresh, .intelTranslationPreflight:
-						$0.lifecycle = .ready
-					case .install, .update, .repair:
-						$0.lifecycle = .installing
-					default:
-						$0.lifecycle = .launching
-					}
-				}
-				return .completed
-			}
-		#endif
 
 		switch action {
 		case .retry:
@@ -136,7 +114,7 @@ extension LauncherViewModel {
 		}
 	}
 
-	func confirmRepair(failureID: UUID) {
+	package func confirmRepair(failureID: UUID) {
 		guard let failure = lifecycle.state.presentation.failure, failure.id == failureID else {
 			logRecovery(action: .repair, result: "ignored-stale")
 			return
@@ -157,18 +135,6 @@ extension LauncherViewModel {
 			logRecovery(action: .repair, result: "ignored-stale")
 			return
 		}
-		#if DEBUG
-			if isDeveloperMode {
-				logRecovery(action: .repair, result: "simulated")
-				updateDeveloperSimulation {
-					$0.failure = .none
-					$0.lifecycle = .installing
-					$0.hasPartialDownload = false
-					$0.updateAvailable = true
-				}
-				return
-			}
-		#endif
 		logRecovery(action: .repair, result: "started")
 		installation.repairGame()
 	}

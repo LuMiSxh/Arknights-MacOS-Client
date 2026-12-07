@@ -22,6 +22,9 @@ SPARKLE_ARCHIVE_SUFFIXES = (".tar.xz", ".zip")
 MINIMUM_MIGRATABLE_BUILD = 18
 # Fixed tag of the prerelease whose `appcast.xml` asset is the canonical Sparkle feed.
 APPCAST_FEED_TAG = "appcast-feed"
+# App bundle metadata and compiled icon catalog, relative to the repository root.
+INFO_PLIST = Path("Resources/Info.plist")
+ASSET_CATALOG = Path("Resources/Assets.car")
 # Support-code outputs, relative to the repository root. The catalog generates them.
 SUPPORT_CODE_CATALOG = Path("scripts/config/support-codes.json")
 # Pinned runtime configuration, relative to the repository root.
@@ -150,7 +153,7 @@ def load_project_configuration(
 ) -> ProjectConfiguration:
     """Load project metadata, evaluating Package.swift through SwiftPM when needed."""
     project_dir = project_dir.resolve()
-    plist = _read_plist(project_dir / "Resources/Info.plist")
+    plist = _read_plist(project_dir / INFO_PLIST)
     dump = _read_package_dump(project_dir, package_dump)
     product = _product_metadata(plist)
     package = _package_metadata(dump)

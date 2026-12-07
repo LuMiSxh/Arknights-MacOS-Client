@@ -169,7 +169,10 @@ struct LauncherUpdateView: View {
 				)
 			}
 			if driver.informationOnly {
-				if let informationURL = driver.informationURL {
+				if let informationURL = driver.informationURL,
+					informationURL.scheme?.lowercased() == "https",
+					!(informationURL.host ?? "").isEmpty
+				{
 					CapsuleActionButton(
 						title: "More Information",
 						systemImage: "arrow.up.right",

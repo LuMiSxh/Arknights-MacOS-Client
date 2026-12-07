@@ -21,15 +21,17 @@ enum DownloadHTTPPolicy {
 	private static let yostarDomain = "yo-star.com"
 
 	static func isAllowedSource(_ url: URL, for region: GameRegion) -> Bool {
-		guard isValidHTTPSURL(url), let host = url.host?.lowercased() else { return false }
+		guard isValidHTTPSURL(url), url.port == nil, let host = url.host?.lowercased() else {
+			return false
+		}
 
 		switch region {
 		case .global, .japan, .korea:
 			return host == yostarDomain || host.hasSuffix(".\(yostarDomain)")
 		case .china, .chinaBilibili:
-			return url.port == nil && host.hasSuffix(".hycdn.cn")
+			return host.hasSuffix(".hycdn.cn")
 		case .taiwan:
-			return url.port == nil && gryphlineArtifactHosts.contains(host)
+			return gryphlineArtifactHosts.contains(host)
 		}
 	}
 

@@ -328,7 +328,17 @@ private func markdownInline(_ source: String) -> AttributedString {
 		interpretedSyntax: .inlineOnlyPreservingWhitespace
 	)
 	do {
-		return try AttributedString(markdown: source, options: options)
+		var rendered = try AttributedString(markdown: source, options: options)
+		let disallowedLinkRanges = rendered.runs.compactMap {
+			run -> Range<AttributedString.Index>? in
+			guard let link = run.link else { return nil }
+			let isAllowed = link.scheme?.lowercased() == "https" && !(link.host ?? "").isEmpty
+			return isAllowed ? nil : run.range
+		}
+		for range in disallowedLinkRanges {
+			rendered[range].link = nil
+		}
+		return rendered
 	} catch {
 		return AttributedString(source)
 	}

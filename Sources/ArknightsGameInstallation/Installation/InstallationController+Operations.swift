@@ -154,6 +154,7 @@ extension InstallationController {
 		{ [weak self] update in
 			await MainActor.run {
 				guard let self, self.ownsInstallation(installationID) else { return }
+				if case .installing(_, .pausing) = self.lifecycle.activity { return }
 				guard
 					(update.sequence == 0 && self.progressSequence == 0)
 						|| update.sequence >= self.progressSequence
