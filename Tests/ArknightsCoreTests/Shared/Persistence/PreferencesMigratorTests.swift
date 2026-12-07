@@ -170,6 +170,6 @@ struct PreferencesMigratorTests {
 
 		#expect(
 			LauncherPreferencesStore(defaults: defaults, themeCacheURL: themeCacheURL)
-				.launchOptions(for: .arknights) == expected)
+				.launchOptions() == expected)
 	}
 }

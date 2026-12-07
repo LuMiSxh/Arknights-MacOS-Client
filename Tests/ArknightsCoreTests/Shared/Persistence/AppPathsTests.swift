@@ -85,11 +85,6 @@ func endfieldLocationsAreSeparateFromEveryArknightsLocation() throws {
 				path: "Environments/endfield-gryphline-arm", directoryHint: .isDirectory))
 	#expect(paths.gameInstall(for: .global).lastPathComponent == "global")
 	#expect(paths.winePrefix(for: .gryphline).lastPathComponent == "gryphline-arm")
-	#expect(
-		LauncherPreferencesStore.Key.gameLaunchOptions(for: .arknights) == "gameLaunchOptions")
-	#expect(
-		LauncherPreferencesStore.Key.gameLaunchOptions(for: .endfield)
-			== "endfield.gameLaunchOptions")
 }
 
 @Test
