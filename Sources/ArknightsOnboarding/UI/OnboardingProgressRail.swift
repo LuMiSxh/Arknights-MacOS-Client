@@ -8,6 +8,7 @@ import SwiftUI
 struct OnboardingProgressRail: View {
 	@Environment(\.launcherTheme) private var theme
 	let currentStep: OnboardingStep
+	let steps: [OnboardingStep]
 	let appVersion: String
 	let installation: InstallationController
 	let runtimeSelection: RuntimeSelectionController
@@ -26,7 +27,7 @@ struct OnboardingProgressRail: View {
 				.padding(.bottom, LauncherTokens.Spacing.content)
 
 			VStack(spacing: LauncherTokens.Spacing.compact) {
-				ForEach(OnboardingStep.allCases) { step in
+				ForEach(steps) { step in
 					NavigationRailRow(
 						title: step.title,
 						systemImage: markerImage(for: step),
@@ -65,8 +66,8 @@ struct OnboardingProgressRail: View {
 	}
 
 	private func markerImage(for step: OnboardingStep) -> String {
-		guard let current = OnboardingStep.allCases.firstIndex(of: currentStep),
-			let index = OnboardingStep.allCases.firstIndex(of: step)
+		guard let current = steps.firstIndex(of: currentStep),
+			let index = steps.firstIndex(of: step)
 		else { return step.systemImage }
 		return index < current ? "checkmark" : step.systemImage
 	}

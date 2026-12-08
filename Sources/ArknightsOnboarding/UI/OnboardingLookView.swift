@@ -12,7 +12,9 @@ struct OnboardingLookView: View {
 	}
 
 	let customization: CustomizationController
-	@Bindable var preferences: LauncherPreferencesController
+	let preferences: LauncherPreferencesController
+	/// The game whose branding answer sits beside the shell answers on this page.
+	let gamePreferences: ArknightsPreferences
 	let resetArtwork: @MainActor () -> Void
 	let browseArtwork: @MainActor () -> Void
 	let browseOperators: @MainActor () -> Void
@@ -73,7 +75,7 @@ struct OnboardingLookView: View {
 				OnboardingQuestion(
 					question: "What should the launcher show?",
 					answers: LauncherInfoAnswer.allCases.map(\.answer),
-					selections: $preferences.shownLauncherInfo
+					selections: launcherInfoBinding
 				)
 
 				OnboardingQuestion(
@@ -124,6 +126,20 @@ struct OnboardingLookView: View {
 		Binding(
 			get: { preferences[keyPath: keyPath] },
 			set: { if let value = $0 { preferences[keyPath: keyPath] = value } }
+		)
+	}
+
+	private var launcherInfoBinding: Binding<Set<LauncherInfoAnswer>> {
+		Binding(
+			get: {
+				var shown = preferences.shownShellInfo
+				if gamePreferences.showsServerResetCountdown { shown.insert(.serverTime) }
+				return shown
+			},
+			set: { shown in
+				preferences.shownShellInfo = shown
+				gamePreferences.showsServerResetCountdown = shown.contains(.serverTime)
+			}
 		)
 	}
 

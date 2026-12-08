@@ -9,6 +9,9 @@ import SwiftUI
 package struct OnboardingView: View {
 	@Environment(\.launcherTheme) private var theme
 	let preferences: LauncherPreferencesController
+	/// The active game's preferences. Game steps write here, and shell steps take the game slot
+	/// they embed from it, so the shell never reaches into a game's settings.
+	let gamePreferences: ArknightsPreferences
 	let customization: CustomizationController
 	let installation: InstallationController
 	let runtimeSelection: RuntimeSelectionController
@@ -26,6 +29,7 @@ package struct OnboardingView: View {
 
 	package init(
 		preferences: LauncherPreferencesController,
+		gamePreferences: ArknightsPreferences,
 		customization: CustomizationController,
 		installation: InstallationController,
 		runtimeSelection: RuntimeSelectionController,
@@ -37,6 +41,7 @@ package struct OnboardingView: View {
 		retryUpdateCheck: @escaping () -> Void
 	) {
 		self.preferences = preferences
+		self.gamePreferences = gamePreferences
 		self.customization = customization
 		self.installation = installation
 		self.runtimeSelection = runtimeSelection
@@ -52,6 +57,7 @@ package struct OnboardingView: View {
 		HStack(spacing: 0) {
 			OnboardingProgressRail(
 				currentStep: coordinator.step,
+				steps: coordinator.steps,
 				appVersion: IssueReportURL.appVersion,
 				installation: installation,
 				runtimeSelection: runtimeSelection,
@@ -78,7 +84,6 @@ package struct OnboardingView: View {
 							)
 						case .region:
 							OnboardingRegionView(
-								preferences: preferences,
 								installation: installation,
 								canSwitchRegion: canSwitchRegion,
 								selectRegion: actions.selectRegion
@@ -98,13 +103,14 @@ package struct OnboardingView: View {
 							)
 						case .display:
 							OnboardingDisplayView(
-								preferences: preferences,
+								preferences: gamePreferences,
 								lifecycle: lifecycle
 							)
 						case .look:
 							OnboardingLookView(
 								customization: customization,
 								preferences: preferences,
+								gamePreferences: gamePreferences,
 								resetArtwork: actions.resetArtwork,
 								browseArtwork: { presentedGallery = .artwork },
 								browseOperators: { presentedGallery = .operatorIcons }

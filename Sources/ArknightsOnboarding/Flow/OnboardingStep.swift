@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import ArknightsCore
 import Foundation
 
 // Raw values start at 10 so a step saved by 0.6.1, which used 0 through 6, never decodes and
@@ -8,6 +9,21 @@ import Foundation
 nonisolated enum OnboardingTravelDirection: Sendable {
 	case forward
 	case backward
+}
+
+/// Whether the launcher shell or one game asks a step's questions. Setup shows a game's steps
+/// only while it sets that game up.
+nonisolated enum OnboardingStepScope: Sendable {
+	case shell
+	case game(Game)
+
+	/// The game whose setup asks the step, or `nil` for a shell step.
+	var game: Game? {
+		switch self {
+		case .shell: nil
+		case .game(let game): game
+		}
+	}
 }
 
 nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Sendable {
@@ -47,13 +63,10 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Senda
 		}
 	}
 
-	var next: OnboardingStep? {
-		guard let index = Self.allCases.firstIndex(of: self) else { return nil }
-		return Self.allCases.dropFirst(index + 1).first
-	}
-
-	var previous: OnboardingStep? {
-		guard let index = Self.allCases.firstIndex(of: self), index > 0 else { return nil }
-		return Self.allCases[index - 1]
+	var scope: OnboardingStepScope {
+		switch self {
+		case .welcome, .look, .extras, .finish: .shell
+		case .region, .install, .display: .game(.arknights)
+		}
 	}
 }

@@ -28,7 +28,7 @@ struct OnboardingCoordinatorTests {
 		let (defaults, suiteName) = makeIsolatedDefaults("OnboardingCoordinatorTests")
 		defer { defaults.removePersistentDomain(forName: suiteName) }
 		let store = OnboardingProgressStore(defaults: defaults)
-		let coordinator = OnboardingCoordinator(store: store)
+		let coordinator = OnboardingCoordinator(store: store, games: [.arknights])
 		var intelChecks = 0
 		await coordinator.startIfNeeded(
 			isDeveloperMode: false,
@@ -68,7 +68,8 @@ struct OnboardingCoordinatorTests {
 	func retryDuringPendingCheckWinsOverStaleResult() async {
 		let (defaults, suiteName) = makeIsolatedDefaults("OnboardingCoordinatorTests")
 		defer { defaults.removePersistentDomain(forName: suiteName) }
-		let coordinator = OnboardingCoordinator(store: OnboardingProgressStore(defaults: defaults))
+		let coordinator = OnboardingCoordinator(
+			store: OnboardingProgressStore(defaults: defaults), games: [.arknights])
 		var staleCheck: CheckedContinuation<LauncherUpdateCheckOutcome, Never>?
 		let staleCheckStarted = Signal()
 		var intelChecks = 0
@@ -112,7 +113,7 @@ struct OnboardingCoordinatorTests {
 		defer { defaults.removePersistentDomain(forName: suiteName) }
 		defaults.set(1, forKey: "onboarding.completedSchemaVersion")
 		let store = OnboardingProgressStore(defaults: defaults)
-		let coordinator = OnboardingCoordinator(store: store)
+		let coordinator = OnboardingCoordinator(store: store, games: [.arknights])
 
 		await coordinator.startIfNeeded(
 			isDeveloperMode: false,

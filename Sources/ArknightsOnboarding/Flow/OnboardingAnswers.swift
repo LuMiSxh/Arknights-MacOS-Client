@@ -95,10 +95,10 @@ extension PointerAnswer {
 	}
 }
 
-extension LauncherPreferencesController {
+extension ArknightsPreferences {
 	var pointerAnswer: PointerAnswer {
-		get { PointerAnswer(usesHardwareCursor: arknights.usesHardwareCursor) }
-		set { arknights.usesHardwareCursor = newValue.usesHardwareCursor }
+		get { PointerAnswer(usesHardwareCursor: usesHardwareCursor) }
+		set { usesHardwareCursor = newValue.usesHardwareCursor }
 	}
 }
 
@@ -178,18 +178,17 @@ extension LauncherInfoAnswer {
 	}
 }
 
+// The shell owns the game version and branding answers; the game owns its server-time answer.
 extension LauncherPreferencesController {
-	var shownLauncherInfo: Set<LauncherInfoAnswer> {
+	var shownShellInfo: Set<LauncherInfoAnswer> {
 		get {
 			var shown = Set<LauncherInfoAnswer>()
 			if showsGameVersion { shown.insert(.gameVersion) }
-			if arknights.showsServerResetCountdown { shown.insert(.serverTime) }
 			if showsBranding { shown.insert(.branding) }
 			return shown
 		}
 		set {
 			showsGameVersion = newValue.contains(.gameVersion)
-			arknights.showsServerResetCountdown = newValue.contains(.serverTime)
 			showsBranding = newValue.contains(.branding)
 		}
 	}
