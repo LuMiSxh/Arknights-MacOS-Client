@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Updated the runtime to 1.0.5-rc2. DXMT is updated on both architectures, and the ARM64 runtime adds the Mesa Vulkan driver.
+- The online help keeps launcher help at the top of **Help** and moves Arknights-only pages under **Help → Arknights**. Install and setup steps have their own page there, and old page addresses redirect.
 - **Help → Save Diagnostics…** now redacts account IDs, access keys, tokens, nicknames, device IDs, and email addresses from the logs, and leaves out logs that are not text. Review the file before you attach it.
 - The problem report form asks for the server and a diagnostics file up front. It no longer asks for the runtime version, runtime lane, or Wine prefix state, because the diagnostics file holds them.
 

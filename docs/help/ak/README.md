@@ -8,6 +8,7 @@ order: 30
 
 Help for the Arknights game. Launcher and runtime help is in the [Help index](../README.md).
 
+- Install the game or set up a server → [Install and set up Arknights](installation.md)
 - Sign-in, Notices, or server problems → [Arknights troubleshooting](troubleshooting.md)
 - Change rendering, window size, or frame rate → [Display and performance](display.md)
 - Get a notification before the daily reset → [Daily reset reminder](daily-reset-reminder.md)

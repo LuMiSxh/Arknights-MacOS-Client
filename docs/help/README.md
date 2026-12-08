@@ -14,8 +14,12 @@ Find the page for your task or problem.
 - Show your session on Discord → [Discord presence](discord-presence.md)
 - Save a picture of the game window → [Screenshots](screenshots.md)
 - Supported macOS versions, or override the game runtime → [Game runtime](runtime.md)
-- Arknights sign-in, display, daily reset, or publisher contacts → [Arknights](ak/README.md)
+- Arknights install, sign-in, display, daily reset, or publisher contacts → [Arknights](ak/README.md)
 - General questions → [FAQ](faq.md)
+
+## Publisher support routing
+
+The publisher of your server handles accounts, payments, game servers, and in-game data. See [publisher support routing for Arknights](ak/README.md#publisher-support-routing).
 
 ## Report a problem
 
