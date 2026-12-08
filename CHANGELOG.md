@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-08
+
 ### Added
 
 - **Settings → Runtime → Technical details** shows a Mesa row with its version and commit when the installed runtime ships Mesa.
