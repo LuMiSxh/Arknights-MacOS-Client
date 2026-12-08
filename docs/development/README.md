@@ -24,14 +24,13 @@ audience: developers
 ## Before handing off a change
 
 1. Run the narrowest focused check while you iterate. Add a test only for behavior that no type, compiler check, or existing test covers.
-2. Update the affected guide or contract. Add user-visible changes to `CHANGELOG.md`.
-3. Run the relevant formatter, inspect its diff, and rerun the focused check.
-4. Run `just ci`.
-5. For website and documentation changes, also run `just check web` and the production site build in [Documentation website](#documentation-website).
+2. Update the affected guide and add user-visible changes to `CHANGELOG.md`.
+3. Run the formatter, inspect its diff, and rerun the focused check.
+4. Run `just ci`. For documentation changes, also run `just check web` and the production build below.
 
 ## Documentation authoring
 
-Start every published Markdown file with YAML frontmatter:
+Every published Markdown file starts with YAML frontmatter:
 
 ```yaml
 ---
@@ -43,22 +42,14 @@ toc: true
 ---
 ```
 
-| Key                      | Rule                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------ |
-| `title`, `description`   | Required.                                                                                  |
-| `order`                  | Finite number for sorting.                                                                 |
-| `hidden`, `draft`, `toc` | Booleans. `hidden` removes the page from navigation. `toc` controls the table of contents. |
-| `audience`               | `all`, `developers`, or `users`.                                                           |
-| `code`                   | Optional. A code in the form `XX-XXX`. Requires a non-empty `domain`.                      |
+`title` and `description` are required. `order` sorts the page. `hidden`, `draft`, and `toc` are booleans; `hidden` removes the page from navigation unless a parent still links it, and `draft: true` fails the production build. `audience` is `all`, `developers`, or `users`; the site validates it but does not group by it. `code` takes `XX-XXX` and needs a `domain`.
 
-- Public error codes come from `scripts/config/support-codes.json`. Do not edit the generated code pages, the generated tables in `docs/help/errors/README.md`, or `docs/help/errors/registry.json`. Each active code has one page at `/help/errors/<lowercase-code>/`.
-- The site validates `audience` but does not group pages by it. The footer links the Development section under **Contributors**.
-- A `draft: true` file fails the production build.
+- Error code pages, the tables in `docs/help/errors/README.md`, and `docs/help/errors/registry.json` are generated from `scripts/config/support-codes.json`. Do not edit them. Each code has one page at `/help/errors/<lowercase-code>/`.
+- Use `README.md` for a directory landing page; it maps to the directory route. Do not add `index.md`.
+- Use relative Markdown links with the `.md` suffix. The build validates local targets and heading anchors, so update a fragment when you rename a heading. External links use only `https:` or `mailto:`.
 - A moved page keeps its old URL through `web/src/lib/content/loader/redirects.ts`. Add one entry for each move.
-- Use `README.md` for a directory landing page. It maps to the directory route. Do not add `index.md`. Without a README, the build lists the visible children.
-- Use relative Markdown links with the `.md` suffix. The build validates local targets and heading anchors. Update link fragments when you rename a heading. External links use only `https:` or `mailto:`.
-- Use GitHub alert markers (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) in blockquotes. The launcher shows them as labeled text, so meaning must not depend on color. Use one marker per point. Do not nest alerts.
-- Put diagrams in fenced `mermaid` blocks with short labels. The launcher shows the block as text, so the prose must explain the contract.
+- Use GitHub alert markers (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) in blockquotes, one per point, never nested or colour-dependent: the launcher shows them as labelled text.
+- Put diagrams in fenced `mermaid` blocks with short labels. The prose must explain the contract, because the launcher shows the block as text.
 
 ### Terms
 
@@ -77,12 +68,12 @@ Use these terms in user help. Keep one term for each concept.
 
 The SvelteKit site in `web/` builds `docs/` and `CHANGELOG.md` into the project website. It is dark-only and uses the tokens in `web/src/lib/styles/arknights-client.css`.
 
-- The home page shows one official Arknights Global wallpaper from `web/static/artwork/`, the only artwork the repository bundles. Show it uncropped at 16:9. Credit the artist, Hypergryph, and Yostar beside it.
-- `--site-accent-fill` is the accent that `WallpaperColorExtractor` derives from that wallpaper. `--site-accent-ink` is its AA-readable text variant. Update both together when the wallpaper changes.
-- Keep `--site-accent-ink` a literal hex. `web/scripts/postbuild.mjs` checks its contrast against `--site-bg`, which needs a parsed value.
-- Use the signal only for the primary download action, active navigation, and focus. Use tinted fills. Keep secondary controls as quiet neutral capsules.
+- The home page shows one official Arknights Global wallpaper from `web/static/artwork/`, the only artwork the repository bundles. Show it uncropped at 16:9 and credit the artist, Hypergryph, and Yostar beside it.
+- `--site-accent-fill` is the accent `WallpaperColorExtractor` derives from that wallpaper; `--site-accent-ink` is its AA-readable text variant. Update both together.
+- Keep `--site-accent-ink` a literal hex. `web/scripts/postbuild.mjs` checks its contrast against `--site-bg`.
+- Use the signal only for the primary download action, active navigation, and focus, with tinted fills. Keep secondary controls as quiet neutral capsules.
 
-Use Node 24.14 or newer and the `pnpm` version in `web/package.json`. The website has no Vitest suite. Validate it with these commands:
+Use Node 24.14 or newer and the `pnpm` version in `web/package.json`. The site has no Vitest suite.
 
 ```sh
 just check web
@@ -90,26 +81,19 @@ cd web
 BASE_PATH=/Arknights-MacOS-Client pnpm build
 ```
 
-`just check web` runs Svelte, type, and Prettier checks. Run `just format web` to accept Prettier changes. The build fails unless frontmatter, routes, links, heading anchors, canonical and social URLs, accessibility metadata, and base-path URLs are valid. For a UI or Mermaid change, also check light, dark, desktop, and mobile pages with `just dev web`.
+`just check web` runs the content tests, Svelte and type checks, and Prettier; `just format web` accepts formatting. The build fails unless frontmatter, routes, links, heading anchors, canonical and social URLs, accessibility metadata, and base-path URLs are valid. For a UI or Mermaid change, also check light, dark, desktop, and mobile pages with `just dev web`.
 
-`just ci` does not run these checks. A documentation-only edit does not trigger Pages. Run **Actions → Publish website → Run workflow** from `main`, or let the release workflow call it. Other branches fail before deployment.
+`just ci` does not run these checks, and a documentation-only edit does not trigger Pages. Run **Actions → Publish website → Run workflow** from `main`, or let the release workflow call it. Other branches fail before deployment.
 
 ### Blog posts
 
-Write each post as one file in `docs/blog/`. Name the file `YYYY-MM-DD-slug.md`. The date in the file name must match `date`. The blog is not part of the documentation tree.
+Write each post as `docs/blog/YYYY-MM-DD-slug.md`. The date in the file name must match `date`. The blog is not part of the documentation tree.
 
-Use this frontmatter:
+Frontmatter: `title` and `summary` are required; `date` is a real `YYYY-MM-DD`; `draft: true` hides the post in production but shows it under `pnpm dev`. The URL is `/blog/<slug>/`, with the slug taken from the file name and kept stable after publishing. The listing is `/blog/`.
 
-- `title`: required. The post title.
-- `date`: required. An existing date in `YYYY-MM-DD` form.
-- `summary`: required. One or two sentences. The listing and search show it.
-- `draft`: optional. Set `true` to hide the post from production.
+### Fenced blocks
 
-The post URL is `/blog/<slug>/`. The slug is the file name without the date. Keep the slug stable after you publish. The listing is at `/blog/`.
-
-Drafts appear under `pnpm dev`. The listing marks them as Draft. Drafts do not appear in production output.
-
-Use a fenced block with the info string `share-chart` to show relative sizes. Write the block as YAML or JSON:
+A `share-chart` block shows relative sizes and takes YAML or JSON:
 
 ````markdown
 ```share-chart
@@ -122,16 +106,12 @@ items:
 ```
 ````
 
-- `title` is required. It names the chart.
-- `type` is optional. Use `bar` (default) or `pie`. A `pie` draws a donut with a legend.
-- `items` is a non-empty list. Each item needs a `label` and a `share`.
-- A `share` is a number from 0 to 1. The build fails for any other value.
-- For `type: pie`, the shares must add up to between 0.98 and 1.02. The build fails otherwise.
-- The chart shows the rounded percentage next to each bar or slice. Screen readers hear a coarse wording, such as "about a third".
-- The bars and slices keep the order you write. Colours repeat after seven items, and the seventh is a neutral grey.
-- Quote a value that contains a colon, such as `"Chip family: TODO"`. Unquoted colons break the YAML.
+- `title` is required. `type` is `bar` (default) or `pie`; a `pie` draws a donut with a legend.
+- `items` is a non-empty list of `label` and `share`. A `share` runs from 0 to 1; for a pie the shares add up to 0.98–1.02. The build fails otherwise.
+- The chart shows rounded percentages; screen readers hear coarse wording such as "about a third". Bars keep their order, and colours repeat after seven items, the seventh being neutral grey.
+- Quote a value that contains a colon, such as `"Chip family: TODO"`.
 
-Use a fenced block with the info string `contact` to add a contact callout. Write the block as YAML:
+A `contact` block adds a contact callout:
 
 ````markdown
 ```contact
@@ -141,12 +121,10 @@ topic: testing
 ```
 ````
 
-- `title` and `text` are required. Each must be a non-empty string.
-- `topic` is optional. Use `testing` or `translation`. The button adds `?topic=<Topic>` with a capitalized value to the form URL, which fills the hidden `topic` field. To add a topic, add its key and capitalized value to `contactTopics` in `web/src/lib/site.ts`.
-- The button opens the contact form in a new tab. Other keys fail the build.
-- The form URL comes from `contactFormUrl` in `web/src/lib/site.ts`. Do not write the URL in the block.
+- `title` and `text` are required. `topic` is `testing` or `translation`; the button adds `?topic=<Topic>` with a capitalized value to fill the hidden field. Add a topic in `contactTopics` in `web/src/lib/site.ts`.
+- The button opens the contact form from `contactFormUrl` in a new tab. Do not write the URL in the block, and add no other keys.
 
-Use a fenced block with the info string `chart` to show benchmark data. Write the block as JSON:
+A `chart` block shows benchmark data as JSON:
 
 ````markdown
 ```chart
@@ -160,9 +138,7 @@ Use a fenced block with the info string `chart` to show benchmark data. Write th
 ```
 ````
 
-- `src` is required. It is a site path that starts with `/`. `//` fails the build.
-- `mode` is optional. Use `timeseries`, `summary`, or `stats`.
-- `metric` is optional. Use a name from `CHART_METRICS` in `web/src/lib/content/chart.ts`.
+- `src` is required and starts with `/`; `//` fails the build. `mode` is `timeseries`, `summary`, or `stats`. `metric` is a name from `CHART_METRICS` in `web/src/lib/content/chart.ts`.
 - `title`, `unit`, and `caption` are optional text. `height` is an optional positive number.
 
-To add developer notes, use `<details>` and `<summary>`. Use no attributes. Leave a blank line before and after the Markdown inside. Other raw HTML is escaped.
+To add developer notes, use `<details>` and `<summary>` with no attributes and a blank line around the Markdown inside. Other raw HTML is escaped.

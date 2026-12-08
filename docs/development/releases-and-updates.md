@@ -6,59 +6,41 @@ order: 50
 
 # Releases and updates
 
-Each release is a complete Apple Silicon DMG with the launcher, its licenses, and an Applications shortcut. It does not contain a runtime or Arknights game files. On first use, the launcher asks for an architecture and downloads the pinned runtime for that architecture. [`runtime.json`](../../scripts/config/runtime.json) pins one runtime archive per lane. [Runtime updates](#runtime-updates) describes how to change a pin.
+Each release is a complete Apple Silicon DMG with the launcher, its licenses, and an Applications shortcut. It contains no runtime and no game files. On first use, the launcher asks for an architecture and downloads the pinned runtime for that lane from [`runtime.json`](../../scripts/config/runtime.json).
 
 ## Creating a release
 
 > [!IMPORTANT]
-> Merge the release branch, update local `main`, and run `just release X.Y.Z` from clean, pushed `main`. Or start **Draft release** from GitHub Actions on `main` and enter the version. The workflow rejects other branches, malformed versions, and existing tags or releases.
+> Merge the release branch, update local `main`, and run `just release X.Y.Z` from clean, pushed `main`, or start **Draft release** on `main`. The workflow rejects other branches, malformed versions, and existing tags or releases.
 
-Check these inputs first:
+| Input                  | Required state                                                                                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CHANGELOG.md`         | A non-empty `## [X.Y.Z]` section, which becomes the GitHub and Sparkle release notes.                                                                                            |
+| `Resources/Info.plist` | `CFBundleShortVersionString` equals `X.Y.Z`; `SUPublicEDKey` stays the tracked release public key.                                                                               |
+| `runtime.json`         | Schema 4 with `x86` and `arm` lanes, each carrying a name, version, HTTPS URL, lowercase SHA-256, size, deltas, `minimumMacOS`, `prefixRevision`, interface, components, provenance. |
+| Git                    | Clean tree on `main`, equal to upstream. `just release` checks all three.                                                                                                       |
 
-| Input                   | Required state                                                                                                                                                                                                    |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CHANGELOG.md`          | Non-empty `## [X.Y.Z]` section; it becomes the GitHub and Sparkle release notes                                                                                                                                   |
-| `Resources/Info.plist`  | `CFBundleShortVersionString` exactly matches `X.Y.Z`; `SUPublicEDKey` stays the tracked release public key                                                                                                        |
-| `runtime.json`          | Schema 4 with `lanes.x86` and `lanes.arm`; each lane has a runtime name and version, an HTTPS URL, lowercase SHA-256, byte size, pinned deltas, `minimumMacOS`, lane `prefixRevision`, interface, components, and provenance |
-| Working tree and `main` | Clean, on `main`, equal to upstream. `just release` checks all three                                                                                                                                              |
+Set **critical** only for an urgent fix that users must install now; `just release` does not pass it. The update window then has no **Later** button, and **Cancel** stays while the update downloads. Launchers from that release onward honor the flag; older builds ignore it.
 
-A release can be critical. Set the **critical** input when you start **Draft release** from GitHub Actions; `just release` does not pass it. Use it only for an urgent fix that users must install now. The update window then has no **Later** button, and **Cancel** remains while the update downloads. Launcher builds from this release onward honor the flag; older builds ignore it.
+**Draft release** has a **channel** input, `stable` by default. Choose `canary` for a release candidate: enter `X.Y.Z-rc.N`, or run `just release X.Y.Z-rc.1 0 canary`. The changelog section and `CFBundleShortVersionString` still use `X.Y.Z`, and only a canary release accepts the suffix. A canary release is a draft prerelease on the Sparkle `canary` channel.
 
-**Draft release** has a **channel** input, `stable` by default. Choose `canary` for a release candidate: enter `X.Y.Z-rc.N` as the version, or run `just release X.Y.Z-rc.1 0 canary`. The changelog section and `CFBundleShortVersionString` still use `X.Y.Z`. Only a canary release accepts the `-rc.N` suffix. A canary release is a draft prerelease on the Sparkle `canary` channel.
-
-The `package` job works in this order. It validates the branch, version, `CHANGELOG.md`, and `Info.plist`. It runs `just ci`. It extracts the changelog section as release notes. It builds the arm64 app and DMG. It creates the signed update archive and appcast, writes `SHA256SUMS`, and creates the draft `vX.Y.Z` release. It publishes no runtime binary. It never changes the live feed.
-
-This diagram shows the same order:
-
-```mermaid
-flowchart LR
-	Check["Validate branch, version,<br/>CHANGELOG, and Info.plist"] --> Test[just ci]
-	Test --> Notes["Extract the CHANGELOG<br/>section as release notes"]
-	Notes --> Build[Build arm64 app and DMG]
-	Build --> Archive["Create .tar.xz update archive<br/>and signed appcast"]
-	Archive --> Sums[Write SHA256SUMS]
-	Sums --> Draft["Create a draft<br/>vX.Y.Z release"]
-```
+The `package` job validates the inputs, runs `just ci`, builds the arm64 app and DMG, and creates the signed `.tar.xz` archive and appcast. It writes `SHA256SUMS` and creates the draft `vX.Y.Z` release. It publishes no runtime binary and never changes the live feed. See [`release.yml`](../../.github/workflows/release.yml).
 
 ### Canary releases and promotion
 
-Ship a launcher change in two steps. First draft and publish a canary release. Users who chose **Update channel** → **Canary** receive it. After a 2-3 day soak, promote the same build to stable. If you need another candidate, publish `X.Y.Z-rc.2`, and finish with a final stable release.
+Ship a launcher change in two steps. Draft and publish a canary release, which reaches users who chose **Update channel** → **Canary**. After a 2-3 day soak, promote the same build to stable. If you need another candidate, publish `X.Y.Z-rc.2` and finish with a stable release.
 
-To promote, start **Promote canary release** from GitHub Actions on `main` and enter the tag, for example `v1.0.3-rc.2`. The workflow fails unless the tag is a published prerelease whose feed item is on the `canary` channel. It removes `sparkle:channel` from that item only, signs the feed, and uploads it. It also attaches the stable-only `appcast.xml`, marks the release **latest**, and redeploys the site. It rebuilds nothing, so the stable build is the exact build that users tested.
+To promote, start **Promote canary release** on `main` and enter the tag, for example `v1.0.3-rc.2`. The workflow fails unless the tag is a published prerelease whose feed item is on the `canary` channel. It removes `sparkle:channel` from that item only and re-signs the feed, attaches the stable-only `appcast.xml`, marks the release **latest**, and redeploys the site. It rebuilds nothing, so the stable build is the build users tested.
 
-Keep one release in flight at a time. Publish or delete a draft before you draft another release or promote one. Publishing fails when the feed changed after the draft was built. Then delete the draft and run **Draft release** again.
+Keep one release in flight. Publish or delete a draft before you draft or promote another release. Publishing fails when the feed changed after the draft was built; delete the draft and run **Draft release** again.
 
-`just stats` shows DMG and Sparkle archive download counts, separated into manual packages and in-app updates. GitHub counts downloads, not unique users. Treat the totals as directional.
+`just stats` shows DMG and Sparkle download counts, split into manual packages and in-app updates. GitHub counts downloads, not unique users, so treat the totals as directional.
 
 ## Local packaging
 
-Run `just dev` to build the app. Run `just dev dmg` to continue to the installable DMG. The app bundle contains no runtime, so the build does not need a local runtime directory.
+Run `just dev` to build the app, or `just dev dmg` to continue to the installable DMG. The bundle contains no runtime, so the build needs no local runtime. To inspect a license list with a prepared runtime, download one lane with `uv run --locked scripts/download_runtime.py --architecture x86` (or `arm`), which verifies the SHA-256 and size, extracts the archive safely, validates the lane interface, and writes `.build/runtime-<lane>`.
 
-To inspect the license list with a prepared runtime, download one lane with `uv run --locked scripts/download_runtime.py --architecture x86` or `--architecture arm`. The script verifies the SHA-256 and size, extracts the archive safely, validates the lane interface, and writes `.build/runtime-x86` or `.build/runtime-arm`.
-
-
-Packaging compiles the Swift launcher, the universal macOS shims in `RuntimeSupport`, and its x86-64 Windows libraries. It writes one compact `ThirdPartyNotices.deflate` file with the launcher notices into the app. Each runtime archive carries its own notices. See [License automation](license-automation.md).
-
+Packaging compiles the launcher, the `RuntimeSupport` shims, and its x86-64 Windows libraries, and writes one compact `ThirdPartyNotices.deflate` into the app. Each runtime archive carries its own notices. See [License automation](license-automation.md).
 
 The draft contains:
 
@@ -70,178 +52,86 @@ The draft contains:
 | `appcast.xml`            | Signed Sparkle feed with embedded release notes |
 | `SHA256SUMS`             | SHA-256 checksums for the published artifacts   |
 
-The workflow attaches GitHub build-provenance attestations to the DMG, the `.tar.xz` update archive, the deltas, `appcast.xml`, and the checksum file. Do not copy assets from `dist/` into the repository.
+The workflow attests build provenance for the DMG, the update archive, the deltas, the appcasts, and the checksum file. Do not copy assets from `dist/` into the repository.
 
-To test the release path without publishing, start **Draft release** from any branch with **dry_run** enabled. The run builds, signs, and verifies everything, including the Sparkle deltas. It skips the website deploy, the attestation, and the draft release. It uploads the files as the `dry-run-vX.Y.Z` workflow artifact, which expires after three days. Inspect that artifact before a real release.
-
-GitHub Actions dependencies use immutable commit pins with version comments. Every workflow declares bounded job runtimes and job-specific token permissions. Write access is limited to draft release creation, Pages deployment, live-contract failure issues, and the wallpaper-tag scan. The scan opens pull requests, dispatches CI for them, and files issues.
+To test the release path without publishing, start **Draft release** from any branch with **dry_run** enabled. The run builds, signs, and verifies everything, including the deltas, but skips the website deploy, the attestation, and the draft. It uploads the files as the `dry-run-vX.Y.Z` artifact, which expires after three days.
 
 ## Release review
 
 > [!WARNING]
-> Keep the release as a draft until every item below passes. Published assets and version tags are never replaced. Fix a broken release with a higher version.
+> Keep the release as a draft until every item passes. Published assets and version tags are never replaced; fix a broken release with a higher version.
 
 1. The source tag matches `CFBundleShortVersionString` and the release notes.
-2. `Contents/Resources/RUNTIME.json` in the app matches the `runtime.json` that the build used. It contains both lane pins.
-3. `Contents/Resources/Runtime` is absent. The app bundle contains no runtime binary.
-4. Each lane in `runtime.json` has a reachable HTTPS archive URL, a matching SHA-256, a byte size, a `minimumMacOS` value, and an interface. The archive at each URL carries `bin/wine64`, `bin/wineserver`, `winemetal.dll` where its lane requires it, the macOS driver, and the DXMT library set. The ARM64 archive also carries FEX and Mesa.
-5. The component commits of each lane in `runtime.json` match the source links in [Third-party notices](../legal/third-party-notices.md). The x86 lane lists MoltenVK; the ARM64 lane lists FEX and Mesa.
-6. The app bundle contains `LICENSE`, `RUNTIME.json`, and `ThirdPartyNotices.deflate`. The website publishes current [Third-party notices](../legal/third-party-notices.md) and [License texts](../legal/license-texts.md). **Settings → About → Third-Party Notices** shows the launcher list and the notices of the installed runtime.
-7. `scripts/licenses.py --check` passes. On a machine with a prepared runtime, `scripts/licenses.py --check --strict --runtime .build/runtime-x86` also passes. The step fails on a stale generated block or on any unverified launcher component.
-8. Each pinned runtime archive has its own reviewed source and notice package. For each runtime library, the runtime repository records the exact version or revision, notices, preferred-form source, and build scripts. The client does not publish a runtime closure inventory. The packaging checks cannot decide this step. See [Source code](../legal/source-code.md).
-9. Install, first-run runtime download, Update, Repair, and Play work from the DMG on a clean Mac. Test both architectures on macOS 26.5 or later.
+2. Each lane in `runtime.json` has a reachable HTTPS URL, a matching SHA-256, a size, a `minimumMacOS`, and an interface. Each archive carries the files its lane declares, and its component commits match the source links in [Third-party notices](../legal/third-party-notices.md).
+3. The site publishes current [Third-party notices](../legal/third-party-notices.md) and [License texts](../legal/license-texts.md), and **Settings → About → Third-Party Notices** shows both lists.
+4. `scripts/licenses.py --check` passes, and on a machine with a prepared runtime so does `scripts/licenses.py --check --strict --runtime .build/runtime-x86`. See [Strict mode](license-automation.md#strict-mode).
+5. Each pinned runtime archive has its own reviewed source and notice package in the runtime repository, which the packaging checks cannot decide. See [Source code](../legal/source-code.md).
+6. Install, first-run runtime download, Update, Repair, and Play work from the DMG on a clean Mac. Test both architectures on macOS 26.5 or later.
 
-If an artifact lacks a notice, has another runtime checksum, or points to the wrong tag, keep the release as a draft and open a repository issue with the version and asset.
+If an artifact lacks a notice, has another runtime checksum, or points to the wrong tag, keep the release as a draft and open an issue with the version and asset.
 
 ## Runtime updates
 
-[`runtime.json`](../../scripts/config/runtime.json) is the single source of truth for the pinned runtimes. It has schema 4 and two lanes: `x86` and `arm`. Each lane carries the runtime name, version, archive URL, SHA-256, size, deltas, interface, component versions, provenance, `minimumMacOS`, and `prefixRevision`.
-
-One launcher release serves both architectures. The launcher chooses the lane by macOS version, not by a separate app build or Sparkle channel. It picks `arm` from `AppConstants.Runtime.armLaneMinimumMacOS` (26.5) and `x86` below. **Settings** → **Runtime** → **Danger zone** → **Runtime choice** overrides the automatic choice. The launcher downloads the runtime for the chosen lane on first use, and a switch never starts a download.
+[`runtime.json`](../../scripts/config/runtime.json) is the single source of truth for the pinned runtimes: schema 4, with the lanes `x86` and `arm`. One launcher release serves both architectures, and the launcher chooses the lane by macOS version, never by a separate app build or Sparkle channel. See [Platform boundary](architecture/README.md#platform-boundary) for the rule, the 26.5 floor, and the **Runtime choice** override.
 
 ### Runtime lanes
 
-A lane is one runtime architecture. The x86 lane runs the WineCX and DXMT binaries through Rosetta 2. The arm lane runs native ARM64 Wine with FEX and Mesa.
+A lane is one runtime architecture. The x86 lane runs the WineCX and DXMT binaries through Rosetta 2 and needs macOS 15; the arm lane runs native ARM64 Wine with FEX and Mesa and needs macOS 26.5. [Third-party notices](../legal/third-party-notices.md) lists the components and versions, and [Platform boundary](architecture/README.md#platform-boundary) owns the lane rule.
 
-| Lane  | Minimum macOS | Game environment             | Runtime content        |
-| ----- | ------------- | ---------------------------- | ---------------------- |
-| `x86` | 15.0          | `Environments/<publisher>-x86` | WineCX, DXMT, MoltenVK |
-| `arm` | 26.5          | `Environments/<publisher>-arm` | Wine, FEX, Mesa, DXMT  |
+The top-level `architecture` value is the default lane for `just runtime` and local tooling only, and the 26.5 floor is hard while the automatic choice can require newer. The ARM64 runtime is built in [wine-build-new](https://github.com/riverfog7/wine-build-new).
 
-The top-level `architecture` value is the default lane for `just runtime` and local tooling. The launcher resolves the lane from the macOS version and the saved override; it never reads the x86 interface for an ARM runtime. The `minimumMacOS` column is the lane's hard floor; the automatic choice can require a newer version.
+Each runtime release compiles all compatibility patches into one build, and the client sends one `LMISXH_AKMOCL_<NAME>` gate per patch as `1` or `0`. See [Host checks and compatibility profiles](architecture/launch-and-process-lifecycle.md#host-checks-and-compatibility-profiles).
 
-Each runtime release compiles all compatibility patches into one build. The client selects patch behavior at launch with one `LMISXH_AKMOCL_<NAME>` gate per patch. It sends each gate its lane contains as `1` or `0`. See [Launch and process lifecycle](architecture/launch-and-process-lifecycle.md#host-checks-and-compatibility-profiles).
-
-The ARM64 runtime is built in the [wine-build-new](https://github.com/riverfog7/wine-build-new) repository.
-
-There is no runtime feed, no runtime update check, and no previous-runtime rollback. A runtime change ships with a new client version. The app update replaces a stale pinned runtime for each lane that it uses.
+There is no runtime feed, no runtime update check, and no rollback. A runtime change ships with a new client version, and the app update replaces a stale pinned runtime for each lane it uses.
 
 ### Runtime deltas
 
-Each archive is a `.tar.xz` with one top-level `Runtime/` directory. That directory is the installed runtime root. The format is in the runtime repository at `docs/runtime-format.md`.
-
-A lane's `deltas` list names archives that update an older release to the pinned runtime. Each entry has `from`, `url`, `sha256`, and `sizeBytes`. The client uses a delta only when the installed runtime version equals `from`. It falls back to the full archive on any delta failure.
-
-The release manifest lists only the deltas of a release. A prerelease has none. The script copies the deltas and sorts them newest source first. A release without deltas pins an empty list.
+Each archive is a `.tar.xz` with one top-level `Runtime/` directory, the installed runtime root; the runtime repository documents the format in `docs/runtime-format.md`. A lane's `deltas` list names archives that update an older release to the pinned runtime, with `from`, `url`, `sha256`, and `sizeBytes`. The client uses a delta only when the installed version equals `from`, and falls back to the full archive on any failure. A prerelease has no deltas; a release without deltas pins an empty list.
 
 ### Update the pin
 
-1. Run `just runtime update TAG`. For example, `just runtime update v1.0.0`.
+1. Run `just runtime update TAG`, for example `just runtime update v1.0.0`.
 2. Read the changed files with `git diff`.
-3. Run `just check scripts` and `just runtime check`.
+3. Run `just check scripts` and `just runtime check`. The check runs `scripts/update_runtime.py --check`, and the test suite checks a fixture pin.
 4. Download each lane with `uv run --locked scripts/download_runtime.py --architecture LANE`.
 5. Test a fresh and an existing prefix through install or update, game start, and clean exit.
 6. If you pinned one lane, confirm that the other lane and its prefix are unchanged.
 
-One release tag covers both lanes. Each lane has its own archive and manifest, named with its architecture.
-
-`TAG` is a release tag or `latest`. `latest` is the default. It selects the newest published release and skips drafts. It skips prereleases unless you add `--include-prerelease`.
+One release tag covers both lanes, each with its own archive and manifest named by architecture. `TAG` is a release tag or `latest`, which skips drafts and prereleases unless you pass `--include-prerelease`. Run `uv run --locked scripts/update_runtime.py --help` for the options.
 
 > [!WARNING]
-> `latest` without `--include-prerelease` selects the newest stable release. That release can be older than the current pin. Read the tag in the output before you commit.
+> `latest` without `--include-prerelease` selects the newest stable release, which can be older than the current pin. Read the tag in the output before you commit.
 
-| Option                   | Use                                                                                                    |
-| ------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `--tag TAG`              | A release tag or `latest`.                                                                             |
-| `--architecture LANE`    | Pins one lane: `x86` or `arm`. Without this option, both lanes are pinned.                           |
-| `--include-prerelease`   | Lets `latest` select a prerelease.                                                                     |
-| `--moltenvk-version VER` | The MoltenVK version. Required only if its commit changed.                                             |
-| `--check`                | Verifies the pin and writes nothing. It uses no network.                                               |
+The script reads the release's `runtime-x86_64.json`, `runtime-arm64.json`, and `SHA256SUMS` over HTTPS and downloads no archive. It copies the archive, deltas, interface, components, and provenance into `runtime.json`, then rewrites the generated `runtime` blocks in [Third-party notices](../legal/third-party-notices.md) and the license documents. It writes nothing when a manifest or checksum disagrees, a field is missing, or the MoltenVK commit changed without `--moltenvk-version`. A second run with the same tag changes nothing, and pinning one lane never rewrites the other.
 
-### What the script reads
+Change these by hand:
 
-The script reads these assets of the release over HTTPS. It does not download a runtime archive.
+- `prefixRevision` of the lane, increased when a runtime or prefix configuration change must reach existing installations. The archive checksum is part of the effective revision, so a binary-only refresh replays the migrations without an increase.
+- The component list in `docs/legal/licenses/index.json`, only when the launcher itself gains a component. The runtime closure is not part of the client.
 
-- `runtime-x86_64.json`: the runtime manifest of the `x86` lane. Schema 1.
-- `runtime-arm64.json`: the runtime manifest of the `arm` lane. Schema 1.
-- `SHA256SUMS`: the digest of each asset. The script checks the manifests, archives, and deltas against it.
-
-The manifest names the archive, the deltas, the lane interface, the component versions, and the provenance. The script copies these fields into `runtime.json`.
-
-The script fails and writes nothing in these cases:
-
-- The manifest is not valid JSON, has another schema version, or lacks a field.
-- The manifest names another architecture or version than the tag.
-- `SHA256SUMS` does not list the manifest, the archive, or a delta, or lists another digest for it.
-- The copied interface, components, or provenance are not a valid runtime configuration.
-- The MoltenVK commit changed. Pass `--moltenvk-version` with the new version.
-
-### What the script rewrites
-
-| Target                                          | Fields                                                                                             |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `runtime.json`                                  | `lanes.LANE` fields `runtime`, `minimumMacOS`, `interface`, `components`, and `provenance`.       |
-| `docs/legal/third-party-notices.md`             | The `runtime` blocks `components` and `build`.                                                     |
-| `docs/legal/source-code.md`, `license-texts.md` | The script calls `scripts/licenses.py`. That script regenerates them.                              |
-
-A second run with the same tag changes nothing. Pinning one lane never rewrites the other lane.
-
-### Manual steps
-
-Change these by hand when the release changes them.
-
-- `prefixRevision` of the lane. Increase it when a runtime or prefix configuration change must reach existing installations. The archive checksum is part of the effective runtime revision, so a binary-only refresh replays the runtime migrations without a `prefixRevision` increase.
-- The `libraries` list in `docs/legal/licenses/index.json` only if the client index itself gains a component. The runtime closure is not part of the client.
-
-### Check the pin
-
-`just runtime check` runs `scripts/update_runtime.py --check`. The test suite also checks a fixture pin. The check fails when:
-
-- A lane's `runtime.version` or `runtime.name` disagrees with the tag in the archive URL.
-- A lane's `runtime.url` is not an archive of that tag.
-- `runtime.sizeBytes` or `runtime.sha256` is invalid.
-- A generated `runtime` block in a document differs from `runtime.json`.
-- The file still has `armInterface`, a top-level `runtime`, a top-level `interface`, or `buildRecipe`.
+`just runtime check` fails when a lane's `runtime.version`, `runtime.name`, or `runtime.url` disagrees with the tag, when `sizeBytes` or `sha256` is invalid, when a generated `runtime` block differs from `runtime.json`, or when the file keeps `armInterface`, a top-level `runtime` or `interface`, or `buildRecipe`.
 
 ### Add a marker
 
-A marker pair surrounds a generated block. The generator replaces the lines between the two markers.
-
-```md
-<!-- runtime:begin NAME -->
-<!-- runtime:end NAME -->
-```
-
-1. Write a render function in `scripts/lib/runtime_update.py`. It takes `runtime.json` data and returns Markdown that ends with a newline.
-2. Add the function to the dictionary in `render_documents`. The key is the document path. The value maps `NAME` to the function result.
-3. Add the marker pair to the document. Use a lowercase `NAME` with hyphens.
-4. Run `uv run --locked scripts/update_runtime.py --tag TAG`. Add a test to `scripts/tests/test_update_runtime.py`.
-
-[License automation](license-automation.md#generated-blocks) owns the marker rules. The `runtime` blocks belong to this script.
+The generator replaces the lines between `<!-- runtime:begin NAME -->` and `<!-- runtime:end NAME -->`. To add a block, write a render function in `scripts/lib/runtime_update.py` that takes `runtime.json` data and returns Markdown, register it in `render_documents` keyed by document path, add the marker pair with a lowercase hyphenated `NAME`, run `uv run --locked scripts/update_runtime.py --tag TAG`, and add a test to `scripts/tests/test_update_runtime.py`. [License automation](license-automation.md#generated-blocks) owns the marker rules; the `runtime` blocks belong to this script.
 
 ## Versioning and changelog
 
-Versions follow Semantic Versioning. Before 1.0, minor versions can contain deliberate compatibility changes and patch versions contain compatible fixes. User-visible work starts in `Unreleased` and moves to an `X.Y.Z` section before release. Use the `Added`, `Changed`, `Fixed`, and `Removed` headings. Use exact UI labels. Describe the shipped change, not intermediate builds.
-
-The extractor accepts a `## [X.Y.Z]` heading with an optional ` - description` suffix. It takes content up to the next `## [` heading. It fails when the section is missing or empty.
+Versions follow Semantic Versioning. Before 1.0, minor versions can contain deliberate compatibility changes and patch versions compatible fixes. User-visible work starts under `Unreleased` and moves to an `X.Y.Z` section before release, under `Added`, `Changed`, `Fixed`, and `Removed`. Use exact UI labels and describe the shipped change; the extractor in `scripts/release.py` requires a non-empty section.
 
 ## Signing and Sparkle updates
 
-Releases are ad-hoc signed and not notarized. Users must follow the [installation guide](../installation.md) for Apple's **Open Anyway** flow. Sparkle signs updates separately with Ed25519 and replaces the complete app bundle through its helper. This does not remove the first-launch Gatekeeper confirmation.
+Releases are ad-hoc signed and not notarized, so users follow the [installation guide](../installation.md) for Apple's **Open Anyway** flow. Sparkle signs updates with Ed25519 and replaces the whole bundle, and the first-launch Gatekeeper confirmation still happens. The launcher checks silently at open (the user can disable this), and Sparkle owns download, verification, and installation. The runtime is not part of the app update: the launcher replaces a stale pinned runtime after the app updates. Game updates never download without a user action.
 
-The launcher checks for app updates silently when it opens (the user can disable this in Settings). Sparkle owns download, verification, and installation of the app. The runtime is not part of the app update; the launcher replaces a stale pinned runtime after the app updates. Game updates are checked separately and never download without a user action.
+The workflow sets `CFBundleVersion` one above the newest build in the latest appcast. A yanked release leaves that appcast, so pass its build plus one as `minimum_build` (`just release X.Y.Z 28`) and Sparkle offers those users the replacement.
 
-The workflow sets `CFBundleVersion` one above the newest build in the latest appcast. A yanked release leaves that appcast, so its users would keep a higher build. Pass that build plus one as `minimum_build` (`just release X.Y.Z 28`) so Sparkle offers them the replacement.
+Launchers 1.0.3 and later read `https://lumisxh.github.io/Arknights-MacOS-Client/appcast.xml`, a Pages copy of the canonical `appcast.xml` asset of the `appcast-feed` release. That release is always a prerelease, so it is never **latest** and the release workflows ignore it.
 
-Launchers 1.0.3 and later read the appcast from `https://lumisxh.github.io/Arknights-MacOS-Client/appcast.xml`. GitHub Pages serves a copy of the canonical feed. The canonical feed is the `appcast.xml` asset of the `appcast-feed` release. That release is always a prerelease, so it is never **latest**, and the release workflows ignore it.
+A draft never touches the canonical feed. **Draft release** reads the feed, adds the new item, and attaches it as `appcast-staged.xml` with `appcast-base.txt`, the SHA-256 of the feed it started from or `none`. **Publish appcast** compares that base with the current feed: on a match it promotes the staged feed and starts **Publish website**, otherwise it fails and leaves the feed unchanged. It needs no signing secret, because the staged feed is already signed. Start **Publish website** from GitHub Actions to redeploy the site without a release; it fails when the canonical feed is missing or empty.
 
-Each release has a complete `.tar.xz` update archive (up to 0.6.x: `.zip`). Sparkle 2.9.6, the oldest shipped updater, extracts both.
+The workflow changes no older item. It signs and verifies only the new item, its archive, deltas, gate, and critical flag, then re-signs the whole file. Before creating the draft it validates the key pair and runs `sign_update --verify` on the appcast, the archive, and every delta. Every stable release also attaches a stable-only `appcast.xml`, which launchers before 1.0.3 read through `releases/latest/download/appcast.xml`; release 1.1.0 is the planned cutoff.
 
-A draft does not touch the canonical feed. **Draft release** reads the feed, adds the new item, and attaches the result as `appcast-staged.xml`. It also attaches `appcast-base.txt` with the SHA-256 of the feed it started from, or `none` when no feed existed. The first run after this change reads the latest release's `appcast.xml` instead.
-
-When you publish the draft, **Publish appcast** compares the base with the current feed. If they match, it uploads `appcast-staged.xml` as the canonical `appcast.xml`, deletes the two staged assets, and starts **Publish website**. If not, it fails and leaves the feed unchanged. The job needs no signing secret, because the staged feed is already signed and launchers verify the signature.
-
-The workflow does not change older items in the feed. It signs and verifies only the item of the new build: its archive, its deltas, its gate, and its critical flag. The feed signature covers the whole file, so it is signed again.
-
-Every stable release also attaches a stable-only `appcast.xml`. Launchers before 1.0.3 read it through `releases/latest/download/appcast.xml`. Release 1.1.0 is the planned cutoff for keeping it. Before that release, move the previous-build read in `release.yml` to the canonical feed only.
-
-Every **Publish website** run downloads the canonical feed and fails when it is missing or empty. Start it from GitHub Actions to redeploy the site without a release.
-
-The workflow creates the archives from the fully packaged app, preserving bundle symlinks and executable modes. It generates and signs the appcast with Sparkle's `generate_appcast`. Before it creates the draft, it validates the key pair and runs Sparkle's `sign_update --verify` on the appcast, the archive, and every delta. This rejects a bad signature or a tampered file before publication.
-
-The release feed marks the new build's item informational for clients below build 18 (0.6.0). The item is the newest in its own channel. Those launchers cannot migrate their data, so they get an information link and no install action. Users must delete the launcher data and reinstall. Clients at 0.6.0 or newer update normally. `sparkle_deltas.py finalize` inserts the gate before signing, and `validate_sparkle_keys.py` rejects a feed without it.
-
-The workflow also checks that the bundle contains Sparkle.framework with symlinks and nested XPC and helper code intact, an `@executable_path/../Frameworks` rpath, inside-out ad-hoc signatures, and a final outer-bundle verification. For a release candidate, install the DMG, start a newer signed update from the launcher, and confirm the themed update UI and the download and restart flow. Repeat during an active game or installation to verify that replacement is deferred.
+The new item is informational for clients below build 18 (0.6.0), which cannot migrate their data: those users get an information link and must reinstall. `sparkle_deltas.py finalize` inserts the gate before signing, and `validate_sparkle_keys.py` rejects a feed without it. For a release candidate, install the DMG, start a newer signed update, and confirm the themed update UI and the restart flow; repeat during an active game or installation to verify that replacement is deferred.
 
 > [!CAUTION]
 >
@@ -250,9 +140,9 @@ The workflow also checks that the bundle contains Sparkle.framework with symlink
 > - Export a current Sparkle `generate_keys -x` seed of exactly 32 decoded bytes. The workflow rejects legacy 96-byte key-pair exports.
 > - Release validation derives the public key from the seed and compares it with K0 before upload.
 > - Keep the private key in the macOS login Keychain and one separate encrypted offline recovery copy. Never commit it.
-> - The release workflow needs OpenSSL 3 or newer with Ed25519 support to derive the public key. macOS system LibreSSL lacks it. The workflow installs `openssl@3`. Unit tests do not need it.
+> - The release workflow needs OpenSSL 3 or newer with Ed25519 support to derive the public key. macOS system LibreSSL lacks it. The workflow installs `openssl@3`; unit tests do not need it.
 
-Key rotation is deferred. Sparkle 2.9.6's `generate_appcast` adds no enclosure signature when the signing seed does not match the embedded public key. Each installed client authenticates the signed feed with its own key ([Sparkle's guide](https://sparkle-project.org/documentation/#rotating-signing-keys)). One replacement `appcast.xml` cannot serve both K0 and a new K1. Keep K0 until all of these are true:
+Key rotation is deferred. Sparkle 2.9.6's `generate_appcast` adds no enclosure signature when the signing seed does not match the embedded public key, and each installed client authenticates the feed with its own key ([Sparkle's guide](https://sparkle-project.org/documentation/#rotating-signing-keys)). One replacement `appcast.xml` cannot serve both K0 and a new K1. Keep K0 until all of these are true:
 
 - A bridge release can be signed explicitly with `sign_update`.
 - The K0 and K1 generations have separate authenticated feed routes.
@@ -262,20 +152,12 @@ Current clients are ad-hoc signed, so losing K0 requires an independently authen
 
 ### Delta updates
 
-Sparkle deltas cover changes to the launcher, Sparkle.framework, and app resources. The runtime is not in the app bundle, so a runtime change no longer changes the app archive. Before `generate_appcast`, `scripts/sparkle_deltas.py fetch` downloads the full update archives of the newest published releases (`SPARKLE_DELTA_SOURCE_COUNT` in `scripts/lib/project_config.py`). `generate_appcast --maximum-versions 1 --maximum-deltas N` then builds one delta per source and keeps only the new version in the feed. Clients older than the oldest source, or that reject a delta, use the full archive.
+Sparkle deltas cover changes to the launcher, `Sparkle.framework`, and app resources. The runtime is not in the bundle, so a runtime change does not change the app archive. Before `generate_appcast`, `scripts/sparkle_deltas.py fetch` downloads the full archives of the newest published releases (`SPARKLE_DELTA_SOURCE_COUNT` in `scripts/lib/project_config.py`). `generate_appcast --maximum-versions 1 --maximum-deltas N` builds one delta per source and keeps only the new version in the feed. Clients older than the oldest source, or that reject a delta, use the full archive. Delta generation is best effort: a missing release, failed listing, or failed download logs a warning and skips that source, and the complete archive still ships.
 
-Delta generation is best effort. A missing release, failed listing, or failed download logs a warning and skips that source. The complete archive still ships.
-
-`generate_appcast` names deltas after the app bundle, but GitHub stores the asset with dots, which breaks the URL. `scripts/sparkle_deltas.py finalize` copies the referenced deltas into `dist/` under GitHub-safe names, rewrites their URLs, and signs the feed again with the K0 seed, because the signature covers those URLs. `validate_sparkle_keys.py --delta-directory dist` then verifies every delta with `sign_update --verify`. Deltas are in `SHA256SUMS` and the attestation.
-
-Sparkle ignores the custom `Icon\r` file that `NSWorkspace.setIcon` writes into the bundle, so icon customization does not invalidate deltas. Any other bundle change makes Sparkle use the full archive.
+`generate_appcast` names deltas after the app bundle, but GitHub stores the asset with dots, which breaks the URL. `scripts/sparkle_deltas.py finalize` copies the referenced deltas into `dist/` under GitHub-safe names, rewrites their URLs, and re-signs the feed, because the signature covers those URLs. `validate_sparkle_keys.py --delta-directory dist` verifies every delta with `sign_update --verify`, and deltas are in `SHA256SUMS` and the attestation. Sparkle ignores the custom `Icon\r` file that `NSWorkspace.setIcon` writes into the bundle, so icon customization does not invalidate deltas; any other bundle change makes Sparkle use the full archive.
 
 ## Onboarding after a release
 
-The setup assistant always does one silent Sparkle check before version-specific onboarding, regardless of the automatic-check preference. If a newer release exists, setup stays pending and opens Sparkle's updater. It resumes after the newer launcher is installed and reopened. A failed network check does not block first-run setup.
+The setup assistant always does one silent Sparkle check before version-specific onboarding, and a failed check does not block setup. If a newer release exists, setup stays pending and opens Sparkle's updater, then resumes after the newer launcher is reopened. On a new installation, setup also asks for the runtime architecture; see [Game runtime](../help/runtime.md#macos-support).
 
-On a new installation, setup also asks for the runtime architecture. See [Game runtime](../help/runtime.md#macos-support) for the macOS rule.
-
-To make every existing user rerun setup after a release, bump `AppConstants.Onboarding.schemaVersion`. Schema 2 shipped with 0.7.0. Schema 3 ships with 1.0. It merges the runtime download, game location, and Rosetta 2 into the **Install** step and adds the **Look** step. Preferences stay unchanged. Only setup progress resets. Schema 4 ships with 1.0.3 and adds the **Update channel** question to **Updates and Integrations**.
-
-To make the rerun mandatory, also add the new schema to `OnboardingProgressStore.requiredSchemaVersions` and give it a reason in `OnboardingWelcomeView.requiredSetupReason(schema:)`. Returning players then see why, and Skip Setup stays hidden until they finish. First-time users can still skip. Schemas 2, 3, and 4 are required. In debug builds, the **Required** toggle next to **Onboarding preview** in the developer simulator shows this state.
+To make every existing user rerun setup, bump `AppConstants.Onboarding.schemaVersion` and add the new schema to `OnboardingProgressStore.requiredSchemaVersions` with a reason in `OnboardingWelcomeView.requiredSetupReason(schema:)`. Returning players then see why and **Skip Setup** stays hidden until they finish, while first-time users can still skip. A bump resets setup progress only, not preferences. In debug builds, the **Required** toggle next to **Onboarding preview** shows this state.
