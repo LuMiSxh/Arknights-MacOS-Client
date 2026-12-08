@@ -946,7 +946,7 @@ That's all there is to it!
 
 ### DXMT
 
-Version 0.80-408-g0df8610. `LGPL-2.1-or-later`. [Source](https://github.com/3Shain/dxmt/tree/0df86108348bab2aaa5c4610a5eb63a9de9047ac).
+Version 0.80-438-g0060b56. `LGPL-2.1-or-later`. [Source](https://github.com/3Shain/dxmt/tree/0060b56d03e841f345dd6c261342b43a8cf8ad4a).
 
 The text of `lgpl-2.1.txt` is under [WineCX / Wine](#winecx--wine).
 
@@ -1158,5 +1158,32 @@ Text: `apache-2.0.txt`
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+```
+
+### Mesa
+
+Version 27.0.0-devel-aef7195d. `MIT`. [Source](https://gitlab.freedesktop.org/mesa/mesa/-/tree/aef7195d4f0eb45087c1d3c2baa596595efe6d96).
+
+Text: `mit.txt`
+
+```text
+MIT License
+
+Copyright (c) <year> <copyright holders>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 <!-- licenses:end runtime-texts -->

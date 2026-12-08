@@ -19,10 +19,11 @@ The app bundles one compact file with the notices of its own components. This we
 | Runtime | Component | Version or revision | License | Exact provenance source |
 | --- | --- | --- | --- | --- |
 | x86 | WineCX / Wine | 11.17, `a54b8240683e92bf4c15cb1ba6bf92a9539bd768` | LGPL-2.1-or-later | [dappermint/winecx commit](https://github.com/dappermint/winecx/tree/a54b8240683e92bf4c15cb1ba6bf92a9539bd768) |
-| x86 | DXMT | 0.80-408-g0df8610, `0df86108348bab2aaa5c4610a5eb63a9de9047ac` | LGPL-2.1-or-later | [3Shain/dxmt commit](https://github.com/3Shain/dxmt/tree/0df86108348bab2aaa5c4610a5eb63a9de9047ac) |
+| x86 | DXMT | 0.80-438-g0060b56, `0060b56d03e841f345dd6c261342b43a8cf8ad4a` | LGPL-2.1-or-later | [3Shain/dxmt commit](https://github.com/3Shain/dxmt/tree/0060b56d03e841f345dd6c261342b43a8cf8ad4a) |
 | x86 | MoltenVK | 1.4.2, `db66022459ffb663aa2b50f6b018bc2e124f5edf` | Apache-2.0 | [KhronosGroup/MoltenVK commit](https://github.com/KhronosGroup/MoltenVK/tree/db66022459ffb663aa2b50f6b018bc2e124f5edf) |
 | arm | WineCX / Wine | 11.22, `9f8c4ae4d35c7ff4153267aba9618c026f5f5583` | LGPL-2.1-or-later | [wine/wine commit](https://gitlab.winehq.org/wine/wine/-/tree/9f8c4ae4d35c7ff4153267aba9618c026f5f5583) |
-| arm | DXMT | 0.80, `647b0020ba5764e5593b12407afd76964fa11e20` | LGPL-2.1-or-later | [3Shain/dxmt commit](https://github.com/3Shain/dxmt/tree/647b0020ba5764e5593b12407afd76964fa11e20) |
+| arm | DXMT | 0.80-438-g0060b56, `0060b56d03e841f345dd6c261342b43a8cf8ad4a` | LGPL-2.1-or-later | [3Shain/dxmt commit](https://github.com/3Shain/dxmt/tree/0060b56d03e841f345dd6c261342b43a8cf8ad4a) |
+| arm | Mesa | 27.0.0-devel-aef7195d, `aef7195d4f0eb45087c1d3c2baa596595efe6d96` | MIT | [mesa/mesa commit](https://gitlab.freedesktop.org/mesa/mesa/-/tree/aef7195d4f0eb45087c1d3c2baa596595efe6d96) |
 <!-- runtime:end components -->
 
 The x86_64 runtime contains WineCX, DXMT, and MoltenVK. The ARM64 runtime contains Wine, FEX, Mesa, and DXMT. Each runtime archive carries its own license index, license texts, and `NOTICE.md`, which stay with the installed runtime.
@@ -36,8 +37,8 @@ The client pins one runtime archive per architecture. The launcher downloads the
 
 | Runtime | Release | Archive SHA-256 | Archive size |
 | --- | --- | --- | --- |
-| x86 | [v1.0.3](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.3) | `8c8ccd08606e31f0d8eaf507866f205912539e121fa44d345b9ac187bdea9cb3` | 58107536 bytes |
-| arm | [v1.0.3](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.3) | `9e99fb384ec480ca1abc518272e0d32e2347c09ac55a4aa2ab216e0220c4c2d3` | 116669908 bytes |
+| x86 | [v1.0.5-rc2](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.5-rc2) | `386112476f06c7456691c5f05fd62dadcff45a85292dbe222e3d80ca9515a79e` | 58074188 bytes |
+| arm | [v1.0.5-rc2](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.5-rc2) | `718183ae392565df6bacf86e1002429eec3d0c728884944c39aaac14ef368adb` | 123890148 bytes |
 <!-- runtime:end build -->
 
 > [!IMPORTANT]
