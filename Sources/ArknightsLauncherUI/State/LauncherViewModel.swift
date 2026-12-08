@@ -15,7 +15,7 @@ package final class LauncherViewModel {
 	package let lifecycle: LauncherLifecycleStore
 	package let settings: LauncherPreferencesController
 	/// The game whose content Home shows. Fixed until a second game exists.
-	let activeGame: Game = .arknights
+	package let activeGame: Game = .arknights
 	package let arknights: ArknightsGame
 	package let runtimeSelection: RuntimeSelectionController
 	let environmentRefresh: GameEnvironmentRefreshController

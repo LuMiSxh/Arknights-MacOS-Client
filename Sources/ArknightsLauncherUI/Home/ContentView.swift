@@ -113,6 +113,7 @@ package struct ContentView: View {
 			if onboardingIsPresentable {
 				OnboardingView(
 					preferences: model.settings,
+					gamePreferences: model.arknights.preferences,
 					customization: model.customization,
 					installation: model.arknights.installation,
 					runtimeSelection: model.runtimeSelection,

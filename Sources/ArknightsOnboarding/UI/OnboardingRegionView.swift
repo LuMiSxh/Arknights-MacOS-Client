@@ -5,7 +5,6 @@ import ArknightsGameInstallation
 import SwiftUI
 
 struct OnboardingRegionView: View {
-	@Bindable var preferences: LauncherPreferencesController
 	@Bindable var installation: InstallationController
 	@Environment(\.launcherTheme) private var theme
 	let canSwitchRegion: Bool

@@ -12,6 +12,7 @@ import Observation
 @Observable
 package final class OnboardingCoordinator {
 	private let store: OnboardingProgressStore
+	private let flow: OnboardingFlow
 	private var resumeStep: OnboardingStep?
 	private var gameWasInstalled = false
 	// A newer launcher check or restart makes older results stale; the intel check has its own
@@ -28,9 +29,13 @@ package final class OnboardingCoordinator {
 	// Set while a returning player reruns a required setup schema; Skip Setup stays unavailable.
 	private(set) var requiredSchema: Int?
 
-	package init(store: OnboardingProgressStore) {
+	package init(store: OnboardingProgressStore, games: some Sequence<Game>) {
 		self.store = store
+		flow = OnboardingFlow(games: games)
 	}
+
+	/// The steps this setup run asks, in order, for the rail.
+	var steps: [OnboardingStep] { flow.steps }
 
 	package func startIfNeeded(
 		isDeveloperMode: Bool,
@@ -117,16 +122,13 @@ package final class OnboardingCoordinator {
 	func advance() {
 		if step == .welcome {
 			guard updateState.allowsSetup else { return }
-			var target = resumeStep ?? .region
-			if !gameWasInstalled && target.rawValue > OnboardingStep.region.rawValue {
-				target = .region
-			}
+			let target = flow.resumeStep(saved: resumeStep, gameIsInstalled: gameWasInstalled)
 			resumeStep = nil
-			move(to: target == .welcome ? .region : target)
+			move(to: target)
 			return
 		}
 
-		guard let next = step.next else {
+		guard let next = flow.next(after: step) else {
 			finish()
 			return
 		}
@@ -134,7 +136,7 @@ package final class OnboardingCoordinator {
 	}
 
 	func goBack() {
-		guard let previous = step.previous else { return }
+		guard let previous = flow.previous(before: step) else { return }
 		move(to: previous)
 	}
 
@@ -175,7 +177,7 @@ package final class OnboardingCoordinator {
 	// Navigation only changes the visible step. A running download or runtime install belongs to
 	// its controller, so no step change cancels it.
 	private func move(to target: OnboardingStep) {
-		let order = OnboardingStep.allCases
+		let order = flow.steps
 		if let from = order.firstIndex(of: step), let to = order.firstIndex(of: target) {
 			direction = to >= from ? .forward : .backward
 		}
