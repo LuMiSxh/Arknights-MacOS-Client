@@ -6,15 +6,15 @@
       "minimumMacOS": "15.0",
       "prefixRevision": 2,
       "runtime": {
-        "name": "Arknights macOS Runtime 1.0.5-rc2",
-        "version": "1.0.5-rc2",
-        "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5-rc2/runtime-x86_64.tar.xz",
-        "sha256": "386112476f06c7456691c5f05fd62dadcff45a85292dbe222e3d80ca9515a79e",
-        "sizeBytes": 58074188,
+        "name": "Arknights macOS Runtime 1.0.5",
+        "version": "1.0.5",
+        "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-x86_64.tar.xz",
+        "sha256": "97864e84bf2b9f766766e18f0babbbd27d161db8ba96872796aeb3413a22fef7",
+        "sizeBytes": 58092784,
         "deltas": [
-          {"from": "1.0.3", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5-rc2/runtime-x86_64-from-1.0.3.delta.tar.xz", "sha256": "5c8b2eb12322728d53a7d1e7916771b2ff697ce9a10c4f1ab3aa3342eae2ff90", "sizeBytes": 619932},
-          {"from": "1.0.2", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5-rc2/runtime-x86_64-from-1.0.2.delta.tar.xz", "sha256": "4fafba80f10f84be6c0be01460fda0267370f8b5ff88a322b14d3eb54c71ef48", "sizeBytes": 620412},
-          {"from": "1.0.1", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5-rc2/runtime-x86_64-from-1.0.1.delta.tar.xz", "sha256": "df36acb03a549e978d50f097ae231fedc5bd3472c657a261ac7a67a9d4fe04bd", "sizeBytes": 643612}
+          {"from": "1.0.3", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-x86_64-from-1.0.3.delta.tar.xz", "sha256": "a788090bd05ce11b3e2af3418851de0661080a477558e142369eb399a7c6eba1", "sizeBytes": 619984},
+          {"from": "1.0.2", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-x86_64-from-1.0.2.delta.tar.xz", "sha256": "163919d923bd721af6dc035604bd806df9ed18e9d2f865dce68e1acae070b69c", "sizeBytes": 620508},
+          {"from": "1.0.1", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-x86_64-from-1.0.1.delta.tar.xz", "sha256": "1a3f2f6bfbdff59e8bcaae3dbba06dc56f37ef71d05ff159b936cc773744ce78", "sizeBytes": 644128}
         ]
       },
       "interface": {
@@ -73,15 +73,15 @@
       "minimumMacOS": "26.5",
       "prefixRevision": 2,
       "runtime": {
-        "name": "Arknights macOS Runtime 1.0.5-rc2",
-        "version": "1.0.5-rc2",
-        "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5-rc2/runtime-arm64.tar.xz",
-        "sha256": "718183ae392565df6bacf86e1002429eec3d0c728884944c39aaac14ef368adb",
-        "sizeBytes": 123890148,
+        "name": "Arknights macOS Runtime 1.0.5",
+        "version": "1.0.5",
+        "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-arm64.tar.xz",
+        "sha256": "2283cb2155fcefa337565f03816e0e150d3240bee6689e5f8b82a7670543dae4",
+        "sizeBytes": 123867676,
         "deltas": [
-          {"from": "1.0.3", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5-rc2/runtime-arm64-from-1.0.3.delta.tar.xz", "sha256": "df4e1d18b49c12b8ffdc8c70e9c45ffcd1cfd3c7e2253d4618fb961fca1ff6f5", "sizeBytes": 11928976},
-          {"from": "1.0.2", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5-rc2/runtime-arm64-from-1.0.2.delta.tar.xz", "sha256": "e644bced248b2c0ce77034c08183d6ec44c8b18edc163f3eac789dd275815566", "sizeBytes": 11937688},
-          {"from": "1.0.1", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5-rc2/runtime-arm64-from-1.0.1.delta.tar.xz", "sha256": "387e116e4dad82e3c16d2acf1bf6e3b3eff0d7152a659cca7f7e770da93c6d8d", "sizeBytes": 20898220}
+          {"from": "1.0.3", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-arm64-from-1.0.3.delta.tar.xz", "sha256": "3af8261ca94675103e8b8d273f2d324c5ed21d3bb66d3c9d878e9a5b8ff5db43", "sizeBytes": 11923900},
+          {"from": "1.0.2", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-arm64-from-1.0.2.delta.tar.xz", "sha256": "ddd50c9719e7101589e8d4e4a88038e3e570a44a30dfbbe2846c812ad7239131", "sizeBytes": 11928736},
+          {"from": "1.0.1", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-arm64-from-1.0.1.delta.tar.xz", "sha256": "fc1be40e42fceb36778741b5ef5ff271635f3b6e5330823506b18cb0205b96d4", "sizeBytes": 20890324}
         ]
       },
       "interface": {
