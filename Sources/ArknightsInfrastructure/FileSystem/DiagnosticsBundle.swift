@@ -6,6 +6,7 @@ enum DiagnosticsBundleError: LocalizedError {
 	case unsafeArchivePath(String)
 	case missingSource(URL)
 	case cannotCreateFile(URL)
+	case binarySource(URL)
 	case archiveFailed(Int32)
 
 	var errorDescription: String? {
@@ -16,6 +17,8 @@ enum DiagnosticsBundleError: LocalizedError {
 			"A diagnostics source is missing: \(url.path)"
 		case .cannotCreateFile(let url):
 			"Could not create a diagnostics file: \(url.path)"
+		case .binarySource(let url):
+			"A diagnostics log is not text and was left out: \(url.path)"
 		case .archiveFailed(let status):
 			"ditto exited with status \(status)"
 		}
@@ -101,6 +104,10 @@ package enum DiagnosticsBundle {
 						report: reportCleanupFailure)
 				} catch  where Self.isMissing(error) {
 					reportCleanupFailure(DiagnosticsBundleError.missingSource(source))
+					remove(destination, using: fileManager, report: reportCleanupFailure)
+				} catch DiagnosticsBundleError.binarySource(let url) {
+					// Redaction works on text; a binary file could carry secrets it cannot see.
+					reportCleanupFailure(DiagnosticsBundleError.binarySource(url))
 					remove(destination, using: fileManager, report: reportCleanupFailure)
 				}
 			case .text(let text):
@@ -222,6 +229,7 @@ package enum DiagnosticsBundle {
 		var pending = Data()
 		var consumed = 0
 		while let chunk = try input.read(upToCount: copyChunkBytes), !chunk.isEmpty {
+			guard !chunk.contains(0) else { throw DiagnosticsBundleError.binarySource(source) }
 			consumed += chunk.count
 			pending.append(chunk)
 			if let lastNewline = pending.lastIndex(of: 0x0A) {

@@ -8,7 +8,7 @@ import Testing
 @Test
 func issueReportURLIncludesOnlyApprovedFailureContext() {
 	let emptyContext = URLComponents(
-		url: IssueReportURL.build(runtimeName: nil, source: .settings),
+		url: IssueReportURL.build(source: .settings),
 		resolvingAgainstBaseURL: false
 	)!
 	#expect(emptyContext.host == "github.com")
@@ -25,21 +25,17 @@ func issueReportURLIncludesOnlyApprovedFailureContext() {
 
 	let failureContext = URLComponents(
 		url: IssueReportURL.build(
-			runtimeName: "Arknights macOS Runtime 0.7.0-rc2",
 			code: .remoteContentInvalid,
 			context: SupportContext(operation: .repair, region: .japan),
 			source: .error
 		), resolvingAgainstBaseURL: false)!
 
 	#expect(failureContext.queryItems?.first { $0.name == "code" }?.value == "SV-CNT")
-	#expect(
-		failureContext.queryItems?.first { $0.name == "runtime" }?.value
-			== "Arknights macOS Runtime 0.7.0-rc2")
 	#expect(failureContext.queryItems?.first { $0.name == "operation" }?.value == "repair")
-	#expect(failureContext.queryItems?.first { $0.name == "region" }?.value == "japan")
+	#expect(failureContext.queryItems?.first { $0.name == "region" }?.value == "Japan")
 	#expect(
 		Set(failureContext.queryItems?.map(\.name) ?? []) == [
-			"template", "version", "runtime", "environment", "code", "operation", "region",
+			"template", "version", "environment", "code", "operation", "region",
 			"source",
 		],
 		"failure context"

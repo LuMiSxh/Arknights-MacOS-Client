@@ -14,29 +14,37 @@ body:
     validations:
       required: true
 
-  - type: input
-    id: version
+  - type: dropdown
+    id: region
     attributes:
-      label: Launcher version
-      placeholder: 1.0.0
+      label: Server
+      description: Select the server where the problem happens. Choose Not server-specific when every server behaves the same way.
+      options:
+        - Global
+        - Japan
+        - Korea
+        - Taiwan
+        - China
+        - China (Bilibili)
+        - Not server-specific
     validations:
       required: true
 
   - type: input
-    id: runtime
+    id: version
     attributes:
-      label: Runtime version
-      description: Use the version shown by the launcher. Include the commit when you test a development build.
-      placeholder: v0.8.0
+      label: Launcher version
+      description: The launcher fills this when you report from the app. Otherwise, copy the version from **Settings → About**.
+      placeholder: 1.0.0
     validations:
       required: true
 
   - type: input
     id: environment
     attributes:
-      label: Mac and macOS
-      description: Include the macOS version, Mac model or chip, and memory.
-      placeholder: macOS 26.0; MacBook Air (M2, 2022); 16 GB
+      label: macOS, chip, and memory
+      description: The launcher fills this when you report from the app. Otherwise, copy the macOS version, chip, and memory from **About This Mac**.
+      placeholder: macOS 26.6; Apple M3; 16 GB
     validations:
       required: true
 
@@ -88,35 +96,18 @@ body:
       label: Opened from
       description: The launcher fills this with the place where the report started.
 
-  - type: input
-    id: region
-    attributes:
-      label: Selected region
-      description: Global, Japan, Korea, China, China (Bilibili), or Taiwan, when the problem belongs to one region.
-
-  - type: dropdown
-    id: prefix-history
-    attributes:
-      label: Wine prefix
-      description: Select the state that best describes the prefix used for this run.
-      options:
-        - Existing prefix
-        - Fresh prefix
-        - Existing prefix after migration
-        - Unknown
-
   - type: textarea
     id: runtime-settings
     attributes:
       label: Runtime settings
-      description: List non-default audio, cursor, frame rate limit, rendering, synchronization, or graphics settings.
+      description: List only the settings you changed from their defaults.
       placeholder: Defaults
 
   - type: textarea
     id: problem
     attributes:
       label: What happened?
-      description: Describe the problem and what you expected instead.
+      description: Describe the problem, the exact error text, and what you expected instead.
     validations:
       required: true
 
@@ -132,16 +123,22 @@ body:
       required: true
 
   - type: textarea
-    id: comparison
+    id: tried
     attributes:
-      label: Comparison
-      description: If known, state whether another runtime version, a fresh prefix, or default settings change the result.
+      label: What you already tried
+      description: List the fixes you tried, such as restarting or rebuilding the prefix. Say whether an earlier launcher version worked.
 
-  - type: textarea
-    id: logs
+  - type: dropdown
+    id: diagnostics
     attributes:
-      label: Log files (only when requested)
-      description: Leave this empty for the first report. If a maintainer asks for logs, choose Help → Save Diagnostics. Attachments stay public. Attach logs only when asked, after you review them. The file already contains the SDK logs for China, China (Bilibili), and Taiwan. unity.log and the SDK logs can contain account IDs and access keys. After you post them, remove them or sign out of your account.
+      label: Diagnostics bundle
+      description: Choose Help → Save Diagnostics… in the menu bar and drag the zip into **What happened?**. The app redacts account IDs, access keys, and tokens, but it cannot find every secret, so review it first. Choose Could not create one when the save fails.
+      options:
+        - Attached
+        - Not attached yet
+        - Could not create one
+    validations:
+      required: true
 
   - type: checkboxes
     id: checks

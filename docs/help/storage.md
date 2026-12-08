@@ -48,7 +48,7 @@ To open the app data folder, go to **Settings → Storage → Logs and data**. C
 | `chromium.log`                                                                | The sign-in window                     |
 | `sdklogs/<publisher>/`                                                        | Publisher SDK logs (see below)         |
 
-Logs can contain private paths, URLs, account IDs, or access keys. Do not attach them directly. If a maintainer asks for logs, choose **Help → Save Diagnostics…**. The launcher saves the file to Downloads. The file includes:
+Logs can contain private paths, URLs, account IDs, or access keys. Do not attach them directly. To share logs in a problem report, choose **Help → Save Diagnostics…**. The launcher saves the file to Downloads. The file includes:
 
 - The launcher log and its previous session, and the game runtime and Unity logs from the last three game sessions.
 - `environment.json` with app, system, time zone, runtime, game, and settings details, and the last five launcher failures.
@@ -59,7 +59,7 @@ Logs can contain private paths, URLs, account IDs, or access keys. Do not attach
 
 The file never holds save data, the game's event logs, or settings databases.
 
-The launcher redacts your home folder, user name, and URL queries. It does not remove account IDs or access keys. Review the file before you attach it.
+The launcher redacts your home folder, user name, and URL queries. It also replaces the values of account, device, and credential keys, such as `uid`, `token`, `nickname`, and `cookie`, with `<redacted>`. It replaces bearer tokens, JWTs, and email addresses too, and leaves out any log that is not text. A secret without a known key name can remain, and IP addresses stay. Review the file before you attach it.
 
 ## What cleanup removes
 

@@ -124,9 +124,7 @@ struct OnboardingFinishView: View {
 	}
 
 	private func reportProblem() {
-		NSWorkspace.shared.open(
-			IssueReportURL.build(
-				runtimeName: lifecycle.state.readiness.runtimeName, source: .onboarding))
+		NSWorkspace.shared.open(IssueReportURL.build(source: .onboarding))
 	}
 
 	private func openTroubleshooting() {

@@ -10,8 +10,7 @@ extension LauncherViewModel {
 		let failure = lifecycle.state.presentation.failure
 		NSWorkspace.shared.open(
 			IssueReportURL.build(
-				runtimeName: arknights.gameSession.runtimeName, code: failure?.code,
-				context: failure?.context, source: source)
+				code: failure?.code, context: failure?.context, source: source)
 		)
 	}
 

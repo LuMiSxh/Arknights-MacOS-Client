@@ -15,8 +15,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Settings → Runtime → Technical details** shows a Mesa row with its version and commit when the installed runtime ships Mesa.
 
+### Changed
+
+- **Help → Save Diagnostics…** now redacts account IDs, access keys, tokens, nicknames, device IDs, and email addresses from the logs, and leaves out logs that are not text. Review the file before you attach it.
+- The problem report form asks for the server and a diagnostics file up front. It no longer asks for the runtime version, runtime lane, or Wine prefix state, because the diagnostics file holds them.
+
 ### Fixed
 
+- **Report a Problem…** now fills in the server when an error is shown.
 - Starting the game from the Dock menu or a daily reset reminder notification no longer forces the main launcher window open.
 - Switching servers or clearing cached artwork while custom background artwork is set now still loads the official server logo.
 - Pausing a game download no longer flickers back to downloading when an in-flight progress update arrives.
