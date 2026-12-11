@@ -5,8 +5,7 @@ import ArknightsInfrastructure
 import Darwin
 import Foundation
 
-/// Files the installer removed, or would remove, because no current manifest or game index
-/// references them.
+/// Files the installer removed because no current manifest or game index references them.
 package struct ObsoleteFileRemoval: Sendable, Equatable {
 	package let files: Int
 	package let bytes: Int64
@@ -14,14 +13,6 @@ package struct ObsoleteFileRemoval: Sendable, Equatable {
 	package let failures: Int
 	/// An existing resource index could not be read, so the resource tree was not swept.
 	package let resourceIndexUnreadable: Bool
-
-	package static let none = ObsoleteFileRemoval(
-		files: 0, bytes: 0, failures: 0, resourceIndexUnreadable: false)
-}
-
-struct ObsoleteFile: Sendable, Equatable {
-	let path: String
-	let byteCount: Int64
 }
 
 /// The game's own resource layout, as shipped by every supported server.
@@ -41,26 +32,26 @@ enum GameInstallLayout {
 }
 
 enum ObsoleteGameFiles {
-	/// The files a cleanup pass would remove. `resourceIndexUnreadable` means the resource tree
+	/// The paths a cleanup pass would remove. `resourceIndexUnreadable` means the resource tree
 	/// has an index that cannot be read, so the caller must not sweep it.
 	static func discover(
 		manifestFiles: [ManifestFile],
 		previousFiles: [ManifestFile]?,
 		in installDirectory: InstallerDirectory,
 		log: LauncherLog?
-	) -> (files: [ObsoleteFile], resourceIndexUnreadable: Bool) {
+	) -> (paths: [String], resourceIndexUnreadable: Bool) {
 		let manifestKeys = Set(manifestFiles.compactMap { pathKey($0.path) })
 		var candidates = previousCandidates(
 			previousFiles, keeping: manifestKeys, in: installDirectory)
 		guard let liveKeys = liveResourceKeys(in: installDirectory, log: log) else {
-			return (sorted(candidates), true)
+			return (candidates.values.sorted(), true)
 		}
 		addResourceCandidates(
 			in: installDirectory,
 			keeping: manifestKeys.union(liveKeys),
 			to: &candidates
 		)
-		return (sorted(candidates), false)
+		return (candidates.values.sorted(), false)
 	}
 
 	/// Deletes the discovered files. Individual failures are logged and counted so an update can
@@ -80,9 +71,9 @@ enum ObsoleteGameFiles {
 		var removedFiles = 0
 		var removedBytes: Int64 = 0
 		var failures = 0
-		for file in discovery.files {
+		for path in discovery.paths {
 			do {
-				let entry = try installDirectory.file(at: file.path)
+				let entry = try installDirectory.file(at: path)
 				guard let attributes = regularAttributes(of: entry) else { continue }
 				try entry.unlink()
 				removedFiles += 1
@@ -92,7 +83,7 @@ enum ObsoleteGameFiles {
 				failures += 1
 				log?.debug(
 					.install, "obsolete-file-remove-failed",
-					["path": file.path, "error": String(describing: error)])
+					["path": path, "error": String(describing: error)])
 			}
 		}
 		if removedFiles > 0 || failures > 0 {
@@ -112,8 +103,8 @@ enum ObsoleteGameFiles {
 		_ previousFiles: [ManifestFile]?,
 		keeping manifestKeys: Set<String>,
 		in installDirectory: InstallerDirectory
-	) -> [String: ObsoleteFile] {
-		var candidates: [String: ObsoleteFile] = [:]
+	) -> [String: String] {
+		var candidates: [String: String] = [:]
 		for file in previousFiles ?? [] {
 			guard let relative = safePath(file.path),
 				let key = pathKey(relative),
@@ -121,20 +112,19 @@ enum ObsoleteGameFiles {
 				!isProtected(relative)
 			else { continue }
 			guard let entry = entry(at: relative, in: installDirectory),
-				let attributes = regularAttributes(of: entry)
+				regularAttributes(of: entry) != nil
 			else { continue }
-			candidates[key] = ObsoleteFile(
-				path: relative, byteCount: Int64(attributes.st_size))
+			candidates[key] = relative
 		}
 		return candidates
 	}
 
 	/// The resource tree holds only launcher-installed bundles, but the game may add hot-update
-	/// names to its index after a launch. Anything the index still names stays.
+	/// names to its index after a launch. Anything a current index still names stays.
 	private static func addResourceCandidates(
 		in installDirectory: InstallerDirectory,
 		keeping liveKeys: Set<String>,
-		to candidates: inout [String: ObsoleteFile]
+		to candidates: inout [String: String]
 	) {
 		let resourceRoot = GameInstallLayout.resourceDirectory
 		guard let directory = entry(at: resourceRoot, in: installDirectory),
@@ -161,10 +151,9 @@ enum ObsoleteGameFiles {
 				!liveKeys.contains(key)
 			else { continue }
 			guard let file = entry(at: relative, in: installDirectory),
-				let attributes = regularAttributes(of: file)
+				regularAttributes(of: file) != nil
 			else { continue }
-			candidates[key] = ObsoleteFile(
-				path: relative, byteCount: Int64(attributes.st_size))
+			candidates[key] = relative
 		}
 	}
 
@@ -276,10 +265,6 @@ enum ObsoleteGameFiles {
 			log?.warning(.install, "obsolete-index-unreadable", ["path": path], error: error)
 			return .unreadable
 		}
-	}
-
-	private static func sorted(_ candidates: [String: ObsoleteFile]) -> [ObsoleteFile] {
-		candidates.values.sorted { $0.path < $1.path }
 	}
 
 	private static func entry(

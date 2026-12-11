@@ -53,7 +53,7 @@ extension GameInstaller {
 			// so every launch does not retry it, and leave the files alone.
 			try markObsoleteFilesCleaned(in: installDirectory)
 			log?.info(.install, "obsolete-files-migration-skipped", ["reason": "no-manifest"])
-			return ObsoleteFileRemoval.none
+			return nil
 		}
 		let removal = ObsoleteGameFiles.remove(
 			manifestFiles: files,

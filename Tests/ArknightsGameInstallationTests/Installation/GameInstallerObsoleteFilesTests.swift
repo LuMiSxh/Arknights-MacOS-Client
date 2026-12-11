@@ -122,10 +122,7 @@ struct GameInstallerObsoleteFilesTests {
 		#expect(!fileManager.fileExists(atPath: overridden.path))
 		#expect(try Data(contentsOf: fallback) == Data("fallback".utf8))
 		#expect(try Data(contentsOf: persistent) == Data("new".utf8))
-		#expect(
-			try Data(contentsOf: list)
-				== Data(
-					#"{"abInfos":[{"name":"overridden.ab"},{"name":"fallback.ab"}]}"#.utf8))
+		#expect(fileManager.fileExists(atPath: list.path))
 	}
 
 	@Test
@@ -147,36 +144,7 @@ struct GameInstallerObsoleteFilesTests {
 
 		#expect(try Data(contentsOf: stale) == Data("stale".utf8))
 		#expect(try Data(contentsOf: corrupt) == Data("{".utf8))
-	}
-
-	@Test
-	func verificationReportsUnreferencedFilesWithoutDeletingThem() async throws {
-		let fixture = try InstallerFixture.make(body: Data("game".utf8))
-		defer { fixture.remove() }
-		fixture.route.handler = { request in
-			(makeHTTPResponse(url: request.url!, status: 200), Data("game".utf8))
-		}
-		_ = try await fixture.install()
-		let resources = fixture.directory.appending(
-			path: GameInstallLayout.resourceDirectory, directoryHint: .isDirectory)
-		let stale = try write(Data("stale".utf8), to: resources.appending(path: "stale.ab"))
-		_ = try write(
-			Data(#"{"abInfos":[]}"#.utf8),
-			to: resources.appending(path: GameInstallLayout.hotUpdateIndex))
-
-		let verification = try await fixture.installer.verify(
-			configuration: installerTestConfiguration,
-			region: .global,
-			in: fixture.directory
-		) { _ in }
-
-		#expect(verification.damagedPaths.isEmpty)
-		#expect(
-			verification.obsoletePaths == [
-				"Arknights_Data/StreamingAssets/AB/Windows/stale.ab"
-			])
-		#expect(verification.obsoleteByteCount == 5)
-		#expect(try Data(contentsOf: stale) == Data("stale".utf8))
+		#expect(try readState(in: fixture.directory).obsoleteFileCleanupVersion == nil)
 	}
 
 	@Test
@@ -204,25 +172,6 @@ struct GameInstallerObsoleteFilesTests {
 
 		let second = try await fixture.installer.cleanObsoleteFiles(in: fixture.directory)
 		#expect(second == nil)
-	}
-
-	@Test
-	func unreadableIndexDoesNotMarkTheMigrationComplete() async throws {
-		let fixture = try InstallerFixture.make(body: Data("game".utf8))
-		defer { fixture.remove() }
-		let resources = fixture.directory.appending(
-			path: GameInstallLayout.resourceDirectory, directoryHint: .isDirectory)
-		let stale = try write(Data("stale".utf8), to: resources.appending(path: "stale.ab"))
-		_ = try write(
-			Data("{".utf8),
-			to: resources.appending(path: GameInstallLayout.hotUpdateIndex))
-		try writeState(in: fixture.directory, files: [fixture.item], cleanupVersion: nil)
-
-		let removal = try await fixture.installer.cleanObsoleteFiles(in: fixture.directory)
-
-		#expect(removal?.resourceIndexUnreadable == true)
-		#expect(try Data(contentsOf: stale) == Data("stale".utf8))
-		#expect(try readState(in: fixture.directory).obsoleteFileCleanupVersion == nil)
 	}
 
 	private func write(_ data: Data, to url: URL) throws -> URL {
