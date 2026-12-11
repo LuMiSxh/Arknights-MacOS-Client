@@ -16,6 +16,10 @@ package enum AppConstants {
 		package static let installedStateFileName = ".arknights-client-state.json"
 		package static let installedStateSchemaVersion = 1
 		package static let installedStateMaximumBytes = 8 * 1_024 * 1_024
+		/// Bump when an update must find and remove files that an older launcher left behind.
+		/// An install state without this value was written before the cleanup existed.
+		package static let obsoleteFileCleanupVersion = 1
+		package static let gameResourceIndexMaximumBytes = 32 * 1_024 * 1_024
 		package static let installerStagingDirectoryName = ".arknights-client-install-staging"
 		package static let installerResumeMetadataMaximumBytes = 16 * 1_024
 		package static let runtimeMigrationStateMaximumBytes = 64 * 1_024

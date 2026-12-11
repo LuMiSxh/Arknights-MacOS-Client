@@ -10,6 +10,9 @@ struct InstalledState: Codable, Sendable {
 	let source: String
 	let installedAt: Date
 	let files: [ManifestFile]?
+	/// The obsolete-file cleanup generation this install has completed. A state written before
+	/// the cleanup pass existed has no value and runs it once.
+	let obsoleteFileCleanupVersion: Int?
 
 	init(
 		schemaVersion: Int = AppConstants.Game.installedStateSchemaVersion,
@@ -17,7 +20,8 @@ struct InstalledState: Codable, Sendable {
 		basis: String,
 		source: String,
 		installedAt: Date,
-		files: [ManifestFile]?
+		files: [ManifestFile]?,
+		obsoleteFileCleanupVersion: Int? = nil
 	) {
 		self.schemaVersion = schemaVersion
 		self.version = version
@@ -25,6 +29,7 @@ struct InstalledState: Codable, Sendable {
 		self.source = source
 		self.installedAt = installedAt
 		self.files = files
+		self.obsoleteFileCleanupVersion = obsoleteFileCleanupVersion
 	}
 
 	package init(from decoder: any Decoder) throws {
@@ -46,5 +51,19 @@ struct InstalledState: Codable, Sendable {
 		source = try container.decode(String.self, forKey: .source)
 		installedAt = try container.decode(Date.self, forKey: .installedAt)
 		files = try container.decodeIfPresent([ManifestFile].self, forKey: .files)
+		obsoleteFileCleanupVersion = try container.decodeIfPresent(
+			Int.self, forKey: .obsoleteFileCleanupVersion)
+	}
+
+	func markingObsoleteFilesCleaned() -> InstalledState {
+		InstalledState(
+			schemaVersion: schemaVersion,
+			version: version,
+			basis: basis,
+			source: source,
+			installedAt: installedAt,
+			files: files,
+			obsoleteFileCleanupVersion: AppConstants.Game.obsoleteFileCleanupVersion
+		)
 	}
 }

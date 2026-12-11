@@ -183,6 +183,48 @@ package final class InstallationController {
 		stateRefreshSlot.invalidate()
 	}
 
+	/// One-time pass for installs written before the cleanup existed. The caller owns the storage
+	/// migration activity, so no new lease is taken here.
+	package func migrateObsoleteGameFiles() async {
+		let directories = configuredInstallDirectories()
+			.sorted { $0.key.rawValue < $1.key.rawValue }
+			.map(\.value)
+		await Self.runObsoleteFileMigration(
+			installer: installer, directories: directories, log: log)
+	}
+
+	@concurrent
+	private static func runObsoleteFileMigration(
+		installer: any GameInstalling,
+		directories: [URL],
+		log: LauncherLog
+	) async {
+		for directory in directories {
+			guard
+				FileManager.default.fileExists(
+					atPath: directory.appending(path: "Arknights.exe").path),
+				FileManager.default.fileExists(
+					atPath: directory.appending(
+						path: AppConstants.Game.installedStateFileName
+					).path)
+			else { continue }
+			do {
+				if let removal = try await installer.cleanObsoleteFiles(in: directory) {
+					log.info(
+						.install, "obsolete-files-migration-done",
+						[
+							"path": directory, "files": removal.files,
+							"bytes": removal.bytes, "failures": removal.failures,
+						])
+				}
+			} catch {
+				log.warning(
+					.install, "obsolete-files-migration-failed",
+					["path": directory], error: error)
+			}
+		}
+	}
+
 	package func setRegionInstalled(_ candidate: GameRegion, _ installed: Bool) {
 		if installed {
 			guard currentSelectableRegions.contains(candidate) else {

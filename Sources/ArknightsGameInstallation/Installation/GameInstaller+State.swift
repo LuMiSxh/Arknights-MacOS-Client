@@ -16,26 +16,24 @@ extension GameInstaller {
 	func saveState(
 		configuration: GameConfiguration,
 		manifest: GameManifest,
-		to installDirectory: InstallerDirectory
+		to installDirectory: InstallerDirectory,
+		obsoleteFileCleanupVersion: Int?
 	) throws {
 		let state = InstalledState(
 			version: configuration.gameLatestVersion,
 			basis: configuration.gameLatestFilePath,
 			source: manifest.source,
 			installedAt: Date(),
-			files: manifest.file
+			files: manifest.file,
+			obsoleteFileCleanupVersion: obsoleteFileCleanupVersion
 		)
-		let temporary = try stagingDirectory(in: installDirectory)
-			.file(named: "state-\(UUID().uuidString).tmp")
-		do {
-			try JSONFileStore.installedState.writeDurably(
-				state,
-				to: installDirectory.file(named: AppConstants.Game.installedStateFileName),
-				temporary: temporary
-			)
-		} catch JSONFileStoreError.tooLarge {
-			throw LauncherError.invalidResponse
-		}
+		try writeState(state, to: installDirectory)
+	}
+
+	/// Marks the one-time obsolete-file pass as done without touching the manifest record.
+	func markObsoleteFilesCleaned(in installDirectory: InstallerDirectory) throws {
+		guard let state = try loadState(from: installDirectory) else { return }
+		try writeState(state.markingObsoleteFilesCleaned(), to: installDirectory)
 	}
 
 	func loadState(from installDirectory: InstallerDirectory) throws -> InstalledState? {
@@ -55,5 +53,22 @@ extension GameInstaller {
 		var values = URLResourceValues()
 		values.isExcludedFromBackup = true
 		try directory.setResourceValues(values)
+	}
+
+	private func writeState(
+		_ state: InstalledState,
+		to installDirectory: InstallerDirectory
+	) throws {
+		let temporary = try stagingDirectory(in: installDirectory)
+			.file(named: "state-\(UUID().uuidString).tmp")
+		do {
+			try JSONFileStore.installedState.writeDurably(
+				state,
+				to: installDirectory.file(named: AppConstants.Game.installedStateFileName),
+				temporary: temporary
+			)
+		} catch JSONFileStoreError.tooLarge {
+			throw LauncherError.invalidResponse
+		}
 	}
 }

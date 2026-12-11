@@ -1,0 +1,331 @@
+// SPDX-License-Identifier: MPL-2.0
+
+import ArknightsCore
+import ArknightsInfrastructure
+import Darwin
+import Foundation
+
+/// Files the installer removed, or would remove, because no current manifest or game index
+/// references them.
+package struct ObsoleteFileRemoval: Sendable, Equatable {
+	package let files: Int
+	package let bytes: Int64
+	/// Files that could not be removed and remain on disk.
+	package let failures: Int
+	/// An existing resource index could not be read, so the resource tree was not swept.
+	package let resourceIndexUnreadable: Bool
+
+	package static let none = ObsoleteFileRemoval(
+		files: 0, bytes: 0, failures: 0, resourceIndexUnreadable: false)
+}
+
+struct ObsoleteFile: Sendable, Equatable {
+	let path: String
+	let byteCount: Int64
+}
+
+/// The game's own resource layout, as shipped by every supported server.
+enum GameInstallLayout {
+	static let resourceDirectory = "Arknights_Data/StreamingAssets/AB/Windows"
+	static let persistentBundleDirectory = "Arknights_Data/PersistentData/Bundles"
+	static let hotUpdateIndex = "hot_update_list.json"
+	static let persistentResourceIndex = "persistent_res_list.json"
+
+	/// Game-written paths that never belong to the installer manifest. A manifest cannot put a
+	/// file here, and the cleanup never enters them.
+	static let protectedComponents: Set<String> = [
+		"persistentdata", "crashsightlog", "mmkv", "hgdownload", "hgeventlog_encrypted",
+		AppConstants.Game.installerStagingDirectoryName.lowercased(),
+		AppConstants.Game.installedStateFileName.lowercased(),
+	]
+}
+
+enum ObsoleteGameFiles {
+	/// The files a cleanup pass would remove. `resourceIndexUnreadable` means the resource tree
+	/// has an index that cannot be read, so the caller must not sweep it.
+	static func discover(
+		manifestFiles: [ManifestFile],
+		previousFiles: [ManifestFile]?,
+		in installDirectory: InstallerDirectory,
+		log: LauncherLog?
+	) -> (files: [ObsoleteFile], resourceIndexUnreadable: Bool) {
+		let manifestKeys = Set(manifestFiles.compactMap { pathKey($0.path) })
+		var candidates = previousCandidates(
+			previousFiles, keeping: manifestKeys, in: installDirectory)
+		guard let liveKeys = liveResourceKeys(in: installDirectory, log: log) else {
+			return (sorted(candidates), true)
+		}
+		addResourceCandidates(
+			in: installDirectory,
+			keeping: manifestKeys.union(liveKeys),
+			to: &candidates
+		)
+		return (sorted(candidates), false)
+	}
+
+	/// Deletes the discovered files. Individual failures are logged and counted so an update can
+	/// finish even when the disk refuses one deletion.
+	static func remove(
+		manifestFiles: [ManifestFile],
+		previousFiles: [ManifestFile]?,
+		in installDirectory: InstallerDirectory,
+		log: LauncherLog?
+	) -> ObsoleteFileRemoval {
+		let discovery = discover(
+			manifestFiles: manifestFiles,
+			previousFiles: previousFiles,
+			in: installDirectory,
+			log: log
+		)
+		var removedFiles = 0
+		var removedBytes: Int64 = 0
+		var failures = 0
+		for file in discovery.files {
+			do {
+				let entry = try installDirectory.file(at: file.path)
+				guard let attributes = regularAttributes(of: entry) else { continue }
+				try entry.unlink()
+				removedFiles += 1
+				removedBytes += Int64(attributes.st_size)
+				removeIfPresent(entry.sibling(named: entry.name + ".part"), log: log)
+			} catch {
+				failures += 1
+				log?.debug(
+					.install, "obsolete-file-remove-failed",
+					["path": file.path, "error": String(describing: error)])
+			}
+		}
+		if removedFiles > 0 || failures > 0 {
+			log?.info(
+				.install, "obsolete-files-removed",
+				["files": removedFiles, "bytes": removedBytes, "failures": failures])
+		}
+		return ObsoleteFileRemoval(
+			files: removedFiles,
+			bytes: removedBytes,
+			failures: failures,
+			resourceIndexUnreadable: discovery.resourceIndexUnreadable
+		)
+	}
+
+	private static func previousCandidates(
+		_ previousFiles: [ManifestFile]?,
+		keeping manifestKeys: Set<String>,
+		in installDirectory: InstallerDirectory
+	) -> [String: ObsoleteFile] {
+		var candidates: [String: ObsoleteFile] = [:]
+		for file in previousFiles ?? [] {
+			guard let relative = safePath(file.path),
+				let key = pathKey(relative),
+				!manifestKeys.contains(key),
+				!isProtected(relative)
+			else { continue }
+			guard let entry = entry(at: relative, in: installDirectory),
+				let attributes = regularAttributes(of: entry)
+			else { continue }
+			candidates[key] = ObsoleteFile(
+				path: relative, byteCount: Int64(attributes.st_size))
+		}
+		return candidates
+	}
+
+	/// The resource tree holds only launcher-installed bundles, but the game may add hot-update
+	/// names to its index after a launch. Anything the index still names stays.
+	private static func addResourceCandidates(
+		in installDirectory: InstallerDirectory,
+		keeping liveKeys: Set<String>,
+		to candidates: inout [String: ObsoleteFile]
+	) {
+		let resourceRoot = GameInstallLayout.resourceDirectory
+		guard let directory = entry(at: resourceRoot, in: installDirectory),
+			isDirectory(directory),
+			let enumerator = FileManager.default.enumerator(
+				at: directory.url,
+				includingPropertiesForKeys: [
+					.isRegularFileKey, .isSymbolicLinkKey, .isDirectoryKey,
+				],
+				options: [.skipsHiddenFiles, .skipsPackageDescendants]
+			)
+		else { return }
+
+		for case let url as URL in enumerator {
+			guard let values = tryPropertyValues(of: url) else { continue }
+			if values.isSymbolicLink == true {
+				if values.isDirectory == true { enumerator.skipDescendants() }
+				continue
+			}
+			guard values.isRegularFile == true,
+				!isProtectedIndex(url.lastPathComponent),
+				let relative = relativePath(of: url, under: installDirectory.url),
+				let key = pathKey(relative),
+				!liveKeys.contains(key)
+			else { continue }
+			guard let file = entry(at: relative, in: installDirectory),
+				let attributes = regularAttributes(of: file)
+			else { continue }
+			candidates[key] = ObsoleteFile(
+				path: relative, byteCount: Int64(attributes.st_size))
+		}
+	}
+
+	/// `nil` when an existing index cannot be read. The sweep then stops instead of guessing.
+	private static func liveResourceKeys(
+		in installDirectory: InstallerDirectory,
+		log: LauncherLog?
+	) -> Set<String>? {
+		let indexes = [
+			GameInstallLayout.resourceDirectory + "/" + GameInstallLayout.hotUpdateIndex,
+			GameInstallLayout.persistentBundleDirectory + "/" + GameInstallLayout.hotUpdateIndex,
+			GameInstallLayout.persistentBundleDirectory + "/"
+				+ GameInstallLayout.persistentResourceIndex,
+		]
+		var keys = Set<String>()
+		if let indexKey = pathKey(
+			GameInstallLayout.resourceDirectory + "/" + GameInstallLayout.hotUpdateIndex)
+		{
+			keys.insert(indexKey)
+		}
+		for index in indexes {
+			guard let file = entry(at: index, in: installDirectory) else { continue }
+			let attributes: stat
+			do {
+				guard let found = try file.stat() else { continue }
+				attributes = found
+			} catch {
+				log?.warning(
+					.install, "obsolete-index-unreadable", ["path": index], error: error)
+				return nil
+			}
+			guard attributes.st_mode & S_IFMT == S_IFREG,
+				attributes.st_size >= 0,
+				Int64(attributes.st_size) <= AppConstants.Game.gameResourceIndexMaximumBytes
+			else {
+				log?.warning(.install, "obsolete-index-unreadable", ["path": index])
+				return nil
+			}
+			do {
+				let data = try Data(contentsOf: file.url, options: [.mappedIfSafe])
+				let document = try JSONDecoder().decode(ResourceIndex.self, from: data)
+				if let manifestName = document.manifestName,
+					let key = pathKey(
+						GameInstallLayout.resourceDirectory + "/" + manifestName)
+				{
+					keys.insert(key)
+				}
+				for item in document.abInfos {
+					guard let relative = safePath(item.name),
+						let key = pathKey(GameInstallLayout.resourceDirectory + "/" + relative)
+					else { continue }
+					keys.insert(key)
+				}
+			} catch {
+				log?.warning(
+					.install, "obsolete-index-unreadable", ["path": index], error: error)
+				return nil
+			}
+		}
+		return keys
+	}
+
+	private static func sorted(_ candidates: [String: ObsoleteFile]) -> [ObsoleteFile] {
+		candidates.values.sorted { $0.path < $1.path }
+	}
+
+	private static func entry(
+		at relativePath: String,
+		in installDirectory: InstallerDirectory
+	) -> InstallerFile? {
+		do {
+			return try installDirectory.file(at: relativePath)
+		} catch {
+			return nil
+		}
+	}
+
+	private static func regularAttributes(of entry: InstallerFile) -> stat? {
+		do {
+			guard let attributes = try entry.stat(),
+				attributes.st_mode & S_IFMT == S_IFREG
+			else { return nil }
+			return attributes
+		} catch {
+			return nil
+		}
+	}
+
+	private static func isDirectory(_ entry: InstallerFile) -> Bool {
+		do {
+			guard let attributes = try entry.stat() else { return false }
+			return attributes.st_mode & S_IFMT == S_IFDIR
+		} catch {
+			return false
+		}
+	}
+
+	private static func tryPropertyValues(
+		of url: URL
+	) -> URLResourceValues? {
+		do {
+			return try url.resourceValues(
+				forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .isDirectoryKey])
+		} catch {
+			return nil
+		}
+	}
+
+	private static func safePath(_ rawPath: String) -> String? {
+		do {
+			return try GameInstaller.safeRelativePath(rawPath)
+		} catch {
+			return nil
+		}
+	}
+
+	private static func pathKey(_ rawPath: String) -> String? {
+		guard let relative = safePath(rawPath) else { return nil }
+		return GameInstaller.manifestPathKey(relative)
+	}
+
+	private static func isProtected(_ relativePath: String) -> Bool {
+		relativePath.split(separator: "/").contains { component in
+			GameInstallLayout.protectedComponents.contains(
+				String(component).precomposedStringWithCanonicalMapping.lowercased())
+		}
+	}
+
+	private static func isProtectedIndex(_ name: String) -> Bool {
+		name == GameInstallLayout.hotUpdateIndex
+			|| name == GameInstallLayout.persistentResourceIndex
+	}
+
+	private static func relativePath(of url: URL, under root: URL) -> String? {
+		// The enumerator may return `/private/var` paths for a root opened as `/var`.
+		let rootPath = root.resolvingSymlinksInPath().standardizedFileURL.path
+		let path = url.resolvingSymlinksInPath().standardizedFileURL.path
+		let prefix = rootPath.hasSuffix("/") ? rootPath : rootPath + "/"
+		guard path.hasPrefix(prefix) else { return nil }
+		return String(path.dropFirst(prefix.count))
+	}
+
+	private static func removeIfPresent(_ entry: InstallerFile, log: LauncherLog?) {
+		do {
+			guard let attributes = try entry.stat(),
+				attributes.st_mode & S_IFMT == S_IFREG
+			else { return }
+			try entry.unlink()
+		} catch {
+			log?.debug(
+				.install, "obsolete-partial-remove-failed",
+				["error": String(describing: error)])
+		}
+	}
+
+	private struct ResourceIndex: Decodable {
+		struct Entry: Decodable {
+			let name: String
+		}
+
+		let manifestName: String?
+		let abInfos: [Entry]
+	}
+}

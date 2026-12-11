@@ -102,7 +102,17 @@ extension GameInstaller {
 		)
 		if pendingFiles.isEmpty {
 			try Task.checkCancellation()
-			try saveState(configuration: configuration, manifest: manifest, to: installationRoot)
+			let cleanupVersion = cleanupVersionAfterRemovingObsoleteFiles(
+				previousFiles: previousState?.files,
+				manifest: manifest,
+				in: installationRoot
+			)
+			try saveState(
+				configuration: configuration,
+				manifest: manifest,
+				to: installationRoot,
+				obsoleteFileCleanupVersion: cleanupVersion
+			)
 			return InstallResult(downloadedFiles: 0, downloadedBytes: 0)
 		}
 		await progress(await counter.current())
@@ -131,7 +141,17 @@ extension GameInstaller {
 		}
 
 		try Task.checkCancellation()
-		try saveState(configuration: configuration, manifest: manifest, to: installationRoot)
+		let cleanupVersion = cleanupVersionAfterRemovingObsoleteFiles(
+			previousFiles: previousState?.files,
+			manifest: manifest,
+			in: installationRoot
+		)
+		try saveState(
+			configuration: configuration,
+			manifest: manifest,
+			to: installationRoot,
+			obsoleteFileCleanupVersion: cleanupVersion
+		)
 		let reusedFiles = await reuse.tally.files
 		let reusedBytes = await reuse.tally.bytes
 		log?.debug(

@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Updating or repairing a game now removes files that the new manifest no longer lists, including stale resource bundles left by earlier installs. Files the game downloads into `PersistentData`, crash logs, and other game-written data stay untouched.
+- Installs updated from an older launcher run the same cleanup once at startup, even before the next game update.
+
 ## [1.0.5] - 2026-12-08
 
 ### Added

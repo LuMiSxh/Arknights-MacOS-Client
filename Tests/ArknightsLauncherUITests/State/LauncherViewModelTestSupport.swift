@@ -85,6 +85,7 @@ actor ControllableInstaller: GameInstalling {
 	private var count = 0
 	private var regions: [GameRegion] = []
 	private var verificationModes: [Bool] = []
+	private var cleanedDirectories: [URL] = []
 	private var installationStarted = false
 	private var cancellationRequested = false
 	private var installationStartWaiters: [CheckedContinuation<Void, Never>] = []
@@ -108,6 +109,11 @@ actor ControllableInstaller: GameInstalling {
 	) async throws -> GameFileVerification {
 		GameFileVerification(damagedPaths: [])
 	}
+	func cleanObsoleteFiles(in installDirectory: URL) async throws -> ObsoleteFileRemoval? {
+		cleanedDirectories.append(installDirectory)
+		return nil
+	}
+	func requestedCleanupDirectories() -> [URL] { cleanedDirectories }
 	func install(
 		configuration: GameConfiguration,
 		region: GameRegion,
