@@ -93,6 +93,42 @@ struct GameInstallerObsoleteFilesTests {
 	}
 
 	@Test
+	func persistentResourceListRemovesStreamingCopiesThatPersistentDataOverrides() async throws {
+		let fixture = try InstallerFixture.make(body: Data("game".utf8))
+		defer { fixture.remove() }
+		fixture.route.handler = { request in
+			(makeHTTPResponse(url: request.url!, status: 200), Data("game".utf8))
+		}
+		_ = try await fixture.install()
+		let resources = fixture.directory.appending(
+			path: GameInstallLayout.resourceDirectory, directoryHint: .isDirectory)
+		let overridden = try write(
+			Data("old".utf8), to: resources.appending(path: "overridden.ab"))
+		let fallback = try write(
+			Data("fallback".utf8), to: resources.appending(path: "fallback.ab"))
+		let persistent = try write(
+			Data("new".utf8),
+			to: fixture.directory.appending(
+				path: "Arknights_Data/PersistentData/Bundles/overridden.ab"))
+		let list = try write(
+			Data(
+				#"{"abInfos":[{"name":"overridden.ab"},{"name":"fallback.ab"}]}"#.utf8
+			),
+			to: fixture.directory.appending(
+				path: "Arknights_Data/PersistentData/Bundles/persistent_res_list.json"))
+
+		_ = try await fixture.install()
+
+		#expect(!fileManager.fileExists(atPath: overridden.path))
+		#expect(try Data(contentsOf: fallback) == Data("fallback".utf8))
+		#expect(try Data(contentsOf: persistent) == Data("new".utf8))
+		#expect(
+			try Data(contentsOf: list)
+				== Data(
+					#"{"abInfos":[{"name":"overridden.ab"},{"name":"fallback.ab"}]}"#.utf8))
+	}
+
+	@Test
 	func updateLeavesTheResourceTreeAloneWhenTheGameIndexIsUnreadable() async throws {
 		let fixture = try InstallerFixture.make(body: Data("game".utf8))
 		defer { fixture.remove() }

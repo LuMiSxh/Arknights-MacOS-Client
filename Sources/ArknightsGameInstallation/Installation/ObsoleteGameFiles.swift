@@ -173,58 +173,109 @@ enum ObsoleteGameFiles {
 		in installDirectory: InstallerDirectory,
 		log: LauncherLog?
 	) -> Set<String>? {
-		let indexes = [
-			GameInstallLayout.resourceDirectory + "/" + GameInstallLayout.hotUpdateIndex,
-			GameInstallLayout.persistentBundleDirectory + "/" + GameInstallLayout.hotUpdateIndex,
-			GameInstallLayout.persistentBundleDirectory + "/"
-				+ GameInstallLayout.persistentResourceIndex,
-		]
 		var keys = Set<String>()
-		if let indexKey = pathKey(
-			GameInstallLayout.resourceDirectory + "/" + GameInstallLayout.hotUpdateIndex)
-		{
+		let streamingIndex =
+			GameInstallLayout.resourceDirectory + "/" + GameInstallLayout.hotUpdateIndex
+		if let indexKey = pathKey(streamingIndex) {
 			keys.insert(indexKey)
 		}
-		for index in indexes {
-			guard let file = entry(at: index, in: installDirectory) else { continue }
-			let attributes: stat
-			do {
-				guard let found = try file.stat() else { continue }
-				attributes = found
-			} catch {
-				log?.warning(
-					.install, "obsolete-index-unreadable", ["path": index], error: error)
+		for index in [
+			streamingIndex,
+			GameInstallLayout.persistentBundleDirectory + "/" + GameInstallLayout.hotUpdateIndex,
+		] {
+			switch readIndex(at: index, in: installDirectory, log: log) {
+			case .missing:
+				continue
+			case .unreadable:
 				return nil
+			case .found(let document):
+				insertResourceNames(from: document, into: &keys)
 			}
-			guard attributes.st_mode & S_IFMT == S_IFREG,
-				attributes.st_size >= 0,
-				Int64(attributes.st_size) <= AppConstants.Game.gameResourceIndexMaximumBytes
-			else {
-				log?.warning(.install, "obsolete-index-unreadable", ["path": index])
-				return nil
-			}
-			do {
-				let data = try Data(contentsOf: file.url, options: [.mappedIfSafe])
-				let document = try JSONDecoder().decode(ResourceIndex.self, from: data)
-				if let manifestName = document.manifestName,
-					let key = pathKey(
-						GameInstallLayout.resourceDirectory + "/" + manifestName)
-				{
+		}
+		// A persistent resource list names bundles meant to live in PersistentData. When that
+		// copy exists, the streaming copy is the old one left behind. Without it the streaming
+		// file is still the fallback, so keep it.
+		switch readIndex(
+			at: GameInstallLayout.persistentBundleDirectory + "/"
+				+ GameInstallLayout.persistentResourceIndex,
+			in: installDirectory,
+			log: log
+		) {
+		case .missing:
+			break
+		case .unreadable:
+			return nil
+		case .found(let document):
+			for item in document.abInfos {
+				guard let relative = safePath(item.name) else { continue }
+				if persistentOverrideExists(relative, in: installDirectory) { continue }
+				if let key = pathKey(GameInstallLayout.resourceDirectory + "/" + relative) {
 					keys.insert(key)
 				}
-				for item in document.abInfos {
-					guard let relative = safePath(item.name),
-						let key = pathKey(GameInstallLayout.resourceDirectory + "/" + relative)
-					else { continue }
-					keys.insert(key)
-				}
-			} catch {
-				log?.warning(
-					.install, "obsolete-index-unreadable", ["path": index], error: error)
-				return nil
 			}
 		}
 		return keys
+	}
+
+	private static func insertResourceNames(
+		from document: ResourceIndex,
+		into keys: inout Set<String>
+	) {
+		if let manifestName = document.manifestName,
+			let key = pathKey(GameInstallLayout.resourceDirectory + "/" + manifestName)
+		{
+			keys.insert(key)
+		}
+		for item in document.abInfos {
+			guard let relative = safePath(item.name),
+				let key = pathKey(GameInstallLayout.resourceDirectory + "/" + relative)
+			else { continue }
+			keys.insert(key)
+		}
+	}
+
+	private static func persistentOverrideExists(
+		_ relativePath: String,
+		in installDirectory: InstallerDirectory
+	) -> Bool {
+		guard
+			let file = entry(
+				at: GameInstallLayout.persistentBundleDirectory + "/" + relativePath,
+				in: installDirectory
+			),
+			let attributes = regularAttributes(of: file)
+		else { return false }
+		return attributes.st_size > 0
+	}
+
+	private static func readIndex(
+		at path: String,
+		in installDirectory: InstallerDirectory,
+		log: LauncherLog?
+	) -> IndexReadResult {
+		guard let file = entry(at: path, in: installDirectory) else { return .missing }
+		let attributes: stat
+		do {
+			guard let found = try file.stat() else { return .missing }
+			attributes = found
+		} catch {
+			log?.warning(.install, "obsolete-index-unreadable", ["path": path], error: error)
+			return .unreadable
+		}
+		guard attributes.st_mode & S_IFMT == S_IFREG,
+			attributes.st_size >= 0,
+			Int64(attributes.st_size) <= AppConstants.Game.gameResourceIndexMaximumBytes
+		else {
+			log?.warning(.install, "obsolete-index-unreadable", ["path": path])
+			return .unreadable
+		}
+		do {
+			let data = try Data(contentsOf: file.url, options: [.mappedIfSafe])
+			return .found(try JSONDecoder().decode(ResourceIndex.self, from: data))
+		} catch {
+			log?.warning(.install, "obsolete-index-unreadable", ["path": path], error: error)
+			return .unreadable
+		}
 	}
 
 	private static func sorted(_ candidates: [String: ObsoleteFile]) -> [ObsoleteFile] {
@@ -318,6 +369,12 @@ enum ObsoleteGameFiles {
 				.install, "obsolete-partial-remove-failed",
 				["error": String(describing: error)])
 		}
+	}
+
+	private enum IndexReadResult {
+		case missing
+		case unreadable
+		case found(ResourceIndex)
 	}
 
 	private struct ResourceIndex: Decodable {
