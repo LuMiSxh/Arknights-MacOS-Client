@@ -33,6 +33,12 @@ package protocol GameInstalling: Sendable {
 		progress: @escaping @Sendable (DownloadProgress) async -> Void
 	) async throws -> GameFileVerification
 
+	/// Removes files an older install left behind, once per cleanup generation. Returns nil when
+	/// the install state is absent or already cleaned.
+	func cleanObsoleteFiles(
+		in installDirectory: URL
+	) async throws -> ObsoleteFileRemoval?
+
 	func uninstall(
 		from installDirectory: URL, scope: UninstallScope
 	) async throws

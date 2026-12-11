@@ -88,22 +88,30 @@ extension LauncherViewModel {
 			)
 			arknights.installation.reloadInstallDirectory()
 			StartupTimeline.shared.endStep("preferences")
-			if let activityLease { lifecycle.end(activityLease) }
 			if migration.requiresLegacyDataNotice {
+				if let activityLease { lifecycle.end(activityLease) }
 				presentLegacyDataNotice()
 				customization.markInitialArtworkLoadComplete()
 				return false
 			}
 			if migration.wineIsRunning {
+				if let activityLease { lifecycle.end(activityLease) }
 				presentStorageInUseFailure()
 				customization.markInitialArtworkLoadComplete()
 				return false
 			}
 			if let failure = migration.failure {
+				if let activityLease { lifecycle.end(activityLease) }
 				presentStorageMigrationFailure(failure)
 				customization.markInitialArtworkLoadComplete()
 				return false
 			}
+			// Installs written before the cleanup existed remove their stale bundles once here,
+			// under the storage migration activity, so a game update is not required first.
+			StartupTimeline.shared.beginStep("game file cleanup")
+			await arknights.installation.migrateObsoleteGameFiles()
+			StartupTimeline.shared.endStep("game file cleanup")
+			if let activityLease { lifecycle.end(activityLease) }
 			StartupTimeline.shared.beginStep("runtime refresh")
 			arknights.gameSession.refreshRuntime()
 			StartupTimeline.shared.endStep("runtime refresh")

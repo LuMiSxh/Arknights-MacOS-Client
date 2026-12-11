@@ -54,6 +54,27 @@ struct InstallationRecoveryTests {
 	}
 
 	@Test
+	func obsoleteFileMigrationRunsForEveryConfiguredInstall() async throws {
+		let fixture = try makeInstallationFixture(region: .global)
+		defer { fixture.storage.remove() }
+		let directories = [GameRegion.global, .chinaBilibili].map {
+			fixture.controller.paths.gameInstall(for: $0)
+		}
+		for directory in directories {
+			try FileManager.default.createDirectory(
+				at: directory, withIntermediateDirectories: true)
+			try Data().write(to: directory.appending(path: "Arknights.exe"))
+			try Data().write(
+				to: directory.appending(path: AppConstants.Game.installedStateFileName))
+		}
+
+		await fixture.controller.migrateObsoleteGameFiles()
+
+		let cleaned = await fixture.installer.requestedCleanupDirectories()
+		#expect(Set(cleaned) == Set(directories))
+	}
+
+	@Test
 	func staleStateRefreshIsNotPublishedAfterRegionChange() async throws {
 		let gate = StateLoaderGate()
 		let fixture = try makeInstallationFixture(

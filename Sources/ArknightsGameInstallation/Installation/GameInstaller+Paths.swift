@@ -161,7 +161,7 @@ extension GameInstaller {
 		}
 	}
 
-	private static func manifestPathKey(_ path: String) -> String {
+	static func manifestPathKey(_ path: String) -> String {
 		path.precomposedStringWithCanonicalMapping.folding(
 			options: [.caseInsensitive],
 			locale: Locale(identifier: "en_US_POSIX")

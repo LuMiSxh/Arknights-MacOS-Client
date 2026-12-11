@@ -33,6 +33,20 @@ extension GameInstaller {
 					verifyAllExistingFiles: true,
 					progress: progress
 				)
+				let obsolete = ObsoleteGameFiles.discover(
+					manifestFiles: manifest.file,
+					previousFiles: nil,
+					in: lease.directory,
+					log: log
+				)
+				if !obsolete.paths.isEmpty || obsolete.resourceIndexUnreadable {
+					log?.info(
+						.install, "obsolete-files-found",
+						[
+							"files": obsolete.paths.count,
+							"indexUnreadable": obsolete.resourceIndexUnreadable,
+						])
+				}
 				return GameFileVerification(damagedPaths: verification.files.map(\.path))
 			}
 		} catch {
