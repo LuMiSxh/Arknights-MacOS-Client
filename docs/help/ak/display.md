@@ -17,7 +17,7 @@ Change these settings in **Settings → Game → Display**. They apply at the ne
 | Choice       | Behavior                                                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Retina**   | Draws every display pixel. Sharpest. Needs the most GPU time.                                                                                    |
-| **MetalFX**  | Draws one pixel per macOS point. DXMT upscales each frame 2× with MetalFX spatial scaling. Softer text. A runtime without MetalFX uses Standard. |
+| **MetalFX**  | Draws one pixel per macOS point. The runtime upscales each frame 2× with MetalFX spatial scaling. Softer text. A runtime without MetalFX uses Standard. |
 | **Standard** | Draws one pixel per macOS point. macOS stretches the window. Blurry on Retina displays.                                                          |
 
 **Window size** uses the "Looks like" sizes of **System Settings → Displays**. **Fill screen** fills the usable screen area with the title bar visible. **Compact** picks a smaller 16:9 window. The menu also lists exact sizes.

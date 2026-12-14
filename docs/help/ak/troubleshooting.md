@@ -41,4 +41,4 @@ On the first start of a new game environment, the security check can close. The 
 
 ## The game cannot connect
 
-The game needs Local Network access to connect through Wine. Allow **Arknights Client** in **System Settings → Privacy & Security → Local Network**, then restart the game. If the account or game service also fails outside the launcher, contact your [publisher](README.md#publisher-support-routing).
+The game needs Local Network access to connect. Allow **Arknights Client** in **System Settings → Privacy & Security → Local Network**, then restart the game. If the account or game service also fails outside the launcher, contact your [publisher](README.md#publisher-support-routing).

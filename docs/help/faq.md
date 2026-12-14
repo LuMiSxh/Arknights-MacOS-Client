@@ -39,11 +39,11 @@ Switching to **Stable** never downgrades the launcher.
 - **Verify Files** checks every file and changes nothing. It shows **All files are intact.** or the number of damaged or missing files, and offers **Repair**.
 - **Repair** downloads missing or damaged files again.
 
-Find both in **Settings → Installation**. They are unavailable while the game or another installation task runs.
+Find **Verify Files** and **Repair** in **Settings → Installation**. They are unavailable while the game or another installation task runs.
 
 ## Does the launcher change the game files?
 
-Yes. It adds compatibility files for Wine. It restores the originals before every update or repair.
+Yes. It adds compatibility files for the runtime. It restores the originals before every update or repair.
 
 ## Can I quit the launcher while playing?
 

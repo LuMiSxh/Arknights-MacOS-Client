@@ -188,7 +188,8 @@
 			</li>
 		</ul>
 		<p class="footnote">
-			Runs the official PC client through Wine and DXMT. Read about
+			The launcher runs the official PC client through a Windows runtime.
+			See
 			<a href={resolve('/performance/')}>Performance</a>.
 		</p>
 	</section>
@@ -241,7 +242,7 @@
 	</section>
 
 	<section class="home-section" aria-labelledby="help-title">
-		<h2 id="help-title">Need help?</h2>
+		<h2 id="help-title">Help and troubleshooting</h2>
 		<nav class="help-tiles" aria-label="Help pages">
 			<a class="help-tile" href={resolve('/help/troubleshooting/')}>
 				<span class="help-tile-text">

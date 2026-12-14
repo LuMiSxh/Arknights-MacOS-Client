@@ -48,7 +48,7 @@ For sign-in, Notices, or server problems, see [Arknights troubleshooting](ak/tro
 
 1. If **Override in-game display settings** (**Settings → Game → Display**) is off, turn it on. You can also change the display settings in the game.
 2. Set **Rendering** to **MetalFX** in **Settings → Game → Display**. See [Display](ak/display.md#display).
-3. Pick **Compact**, a smaller **Window size**, a lower fullscreen **Resolution**, or **Fullscreen**. Fullscreen can skip a macOS compositing pass.
+3. Pick **Compact**, a smaller **Window size**, a lower fullscreen **Resolution**, or **Fullscreen**. Fullscreen can improve performance.
 4. If fullscreen looks grainy, set **Resolution** to **Native**.
 
 If the cursor lags, turn off VSync in the game. Tearing can occur.
@@ -73,7 +73,7 @@ To keep 1× scaling, choose **Standard** under **Rendering**. Log files are in [
 
 ## Runtime patches
 
-Use **Runtime patches** only when a maintainer asks, or when a problem started after a runtime update. Each switch turns off one fix that the runtime applies to Wine. The game may break with a patch off.
+Use **Runtime patches** only when a maintainer asks, or when a problem started after a runtime update. Each switch turns off one fix that the runtime includes. The game may break with a patch off.
 
 1. Quit the game. The switches stay locked while the game runs.
 2. Open **Settings → Runtime → Runtime patches**.
@@ -84,4 +84,4 @@ To undo a change, turn the switch back on. **Restore Defaults** turns every patc
 
 ## Debug logging
 
-Use **Debug logging** when a maintainer asks for detailed logs. Turn it on in **Settings → Help → Troubleshooting**. The next game start writes detailed Wine and graphics logs. Logs grow quickly, so turn it off when you are done.
+Use **Debug logging** when a maintainer asks for detailed logs. Turn it on in **Settings → Help → Troubleshooting**. The next game start writes detailed runtime and graphics logs. Logs grow quickly, so turn it off when you are done.

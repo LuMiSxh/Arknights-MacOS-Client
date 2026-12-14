@@ -8,7 +8,7 @@
 
 <PageMetadata
 	title="Blog · Arknights Client"
-	description="Project updates, survey results, and development notes for the Arknights Client."
+	description="Project updates, survey results, and development notes for Arknights Client."
 	path="/blog/"
 />
 
