@@ -216,22 +216,75 @@ package struct DiagnosticsEnvironment: Codable, Sendable, Equatable {
 		}
 	}
 
+	package struct Endfield: Codable, Sendable, Equatable {
+		package var server: String
+		package var installedVersion: String?
+		package var latestKnownVersion: String?
+		package var updateAvailable: Bool
+		package var installLocation: String
+		package var volume: Volume
+		package var installedServers: [String]
+		package var retinaMode: Bool
+		package var usesStepministrator: Bool
+		package var launchesThroughOfficialStarter: Bool
+		package var usesMetalPerformanceHUD: Bool
+		package var usesGameMode: Bool
+		package var disabledRuntimePatches: [String]
+
+		package init(
+			server: String,
+			installedVersion: String?,
+			latestKnownVersion: String?,
+			updateAvailable: Bool,
+			installLocation: String,
+			volume: Volume,
+			installedServers: [String],
+			retinaMode: Bool,
+			usesStepministrator: Bool,
+			launchesThroughOfficialStarter: Bool = false,
+			usesMetalPerformanceHUD: Bool,
+			usesGameMode: Bool,
+			disabledRuntimePatches: [String]
+		) {
+			self.server = server
+			self.installedVersion = installedVersion
+			self.latestKnownVersion = latestKnownVersion
+			self.updateAvailable = updateAvailable
+			self.installLocation = installLocation
+			self.volume = volume
+			self.installedServers = installedServers
+			self.retinaMode = retinaMode
+			self.usesStepministrator = usesStepministrator
+			self.launchesThroughOfficialStarter = launchesThroughOfficialStarter
+			self.usesMetalPerformanceHUD = usesMetalPerformanceHUD
+			self.usesGameMode = usesGameMode
+			self.disabledRuntimePatches = disabledRuntimePatches
+		}
+	}
+
 	package var schema = Self.currentSchema
+	package var activeGame: String?
 	package var app: App
 	package var system: System
 	package var runtime: Runtime
 	package var game: Game
+	package var endfield: Endfield?
 	package var settings: Settings
 	package var recentFailures: [Failure]
 
 	package init(
-		app: App, system: System, runtime: Runtime, game: Game, settings: Settings,
+		activeGame: String? = nil,
+		app: App, system: System, runtime: Runtime, game: Game,
+		endfield: Endfield? = nil,
+		settings: Settings,
 		recentFailures: [Failure]
 	) {
+		self.activeGame = activeGame
 		self.app = app
 		self.system = system
 		self.runtime = runtime
 		self.game = game
+		self.endfield = endfield
 		self.settings = settings
 		self.recentFailures = recentFailures
 	}

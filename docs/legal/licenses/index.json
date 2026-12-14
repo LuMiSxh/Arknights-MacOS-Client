@@ -3,14 +3,16 @@
   "textOrigins": {
     "sparkle.txt": "Sparkle 2.9.6 LICENSE (SwiftPM checkout)",
     "youtubeplayerkit.txt": "YouTubePlayerKit 2.0.5 LICENSE (SwiftPM checkout)",
+    "hdiffpatch.txt": "HDiffPatch v5.1.3 LICENSE (vendored in Sources/CHDiffPatch/vendor)",
     "marked.txt": "marked LICENSE file in node_modules (version in index)",
     "marked-gfm-heading-id.txt": "marked-gfm-heading-id LICENSE file in node_modules (version in index)",
     "mermaid.txt": "mermaid LICENSE file in node_modules (version in index)",
     "uplot.txt": "uPlot LICENSE file in node_modules (version in index)",
     "yaml.txt": "yaml LICENSE file in node_modules (version in index)",
     "svelte.txt": "svelte LICENSE file in node_modules (version in index)",
-    "sveltejs-kit.txt": "@sveltejs/kit LICENSE file in node_modules (version in index)",
-    "anasthasia.txt": "anasthasia LICENSE file in node_modules (version in index)",
+    "astro.txt": "astro LICENSE file in node_modules (version in index)",
+    "lucide-astro.txt": "lucide-astro LICENSE file in node_modules (version in index)",
+    "sindresorhus-slugify.txt": "@sindresorhus/slugify license file in node_modules (version in index)",
     "apache-2.0.txt": "canonical text, earlier release",
     "lgpl-2.1.txt": "canonical text, earlier release",
     "mit.txt": "runtime repository LICENSES/runtime/MIT.txt (SPDX license-list-data v3.29.0)"
@@ -40,6 +42,16 @@
       "scope": "app",
       "ecosystem": "swiftpm",
       "package": "youtubeplayerkit"
+    },
+    {
+      "name": "HDiffPatch",
+      "version": "5.1.3",
+      "spdx": "MIT",
+      "source": "https://github.com/sisong/HDiffPatch/tree/v5.1.3",
+      "files": ["hdiffpatch.txt"],
+      "status": "verified",
+      "basis": "license-file-in-source",
+      "scope": "app"
     },
     {
       "name": "Application icon",
@@ -146,9 +158,9 @@
     },
     {
       "name": "svelte",
-      "version": "5.57.3",
+      "version": "^5.60.0",
       "spdx": "MIT",
-      "source": "https://github.com/sveltejs/svelte/tree/svelte@5.57.0",
+      "source": "https://github.com/sveltejs/svelte/tree/svelte@5.60.2",
       "files": ["svelte.txt"],
       "status": "verified",
       "basis": "license-file-in-package",
@@ -157,32 +169,44 @@
       "package": "svelte"
     },
     {
-      "name": "@sveltejs/kit",
-      "version": "2.70.4",
+      "name": "astro",
+      "version": "^7.5.0",
       "spdx": "MIT",
-      "source": "https://github.com/sveltejs/kit/tree/@sveltejs/kit@2.70.3",
-      "files": ["sveltejs-kit.txt"],
+      "source": "https://github.com/withastro/astro/tree/astro@7.5.0",
+      "files": ["astro.txt"],
       "status": "verified",
       "basis": "license-file-in-package",
       "scope": "website",
       "ecosystem": "npm",
-      "package": "@sveltejs/kit"
+      "package": "astro"
     },
     {
-      "name": "anasthasia",
-      "version": "0.2.4",
-      "spdx": "BSD-3-Clause",
-      "source": "https://github.com/LuMiSxh/Anasthasia/tree/v0.2.4",
-      "files": ["anasthasia.txt"],
+      "name": "lucide-astro",
+      "version": "^0.556.0",
+      "spdx": "ISC",
+      "source": "https://github.com/lucide-icons/lucide/tree/0.556.0",
+      "files": ["lucide-astro.txt"],
       "status": "verified",
+      "basis": "license-file-in-package",
       "scope": "website",
       "ecosystem": "npm",
-      "package": "anasthasia",
-      "basis": "license-file-in-source"
+      "package": "lucide-astro"
+    },
+    {
+      "name": "@sindresorhus/slugify",
+      "version": "^4.0.1",
+      "spdx": "MIT",
+      "source": "https://github.com/sindresorhus/slugify/tree/v4.0.1",
+      "files": ["sindresorhus-slugify.txt"],
+      "status": "verified",
+      "basis": "license-file-in-package",
+      "scope": "website",
+      "ecosystem": "npm",
+      "package": "@sindresorhus/slugify"
     },
     {
       "name": "uPlot",
-      "version": "1.6.32",
+      "version": "^1.6.32",
       "spdx": "MIT",
       "source": "https://github.com/leeoniya/uPlot/tree/1.6.32",
       "files": ["uplot.txt"],

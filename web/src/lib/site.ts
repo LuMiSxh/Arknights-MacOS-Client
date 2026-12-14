@@ -12,18 +12,27 @@ export type ContactTopic = keyof typeof contactTopics;
 
 const siteOrigin = 'https://lumisxh.github.io';
 
+// Vite exposes the configured base as BASE_URL; the build scripts also set
+// BASE_PATH. Prefer the Vite value so the browser and the content pipeline
+// resolve routes from one source.
+const viteBaseUrl = (
+	import.meta as ImportMeta & { env?: { BASE_URL?: string } }
+).env?.BASE_URL;
+
 export function normalizeBasePath(value: string): string {
 	if (!value || value === '/' || /^\.\.?(?:\/|$)/.test(value)) return '';
 	return `/${value.replace(/^\/+|\/+$/g, '')}`;
 }
 
 /**
- * Resolve the site base path from `BASE_PATH`. The caller supplies `base` from
- * `$app/paths`, or `''` where the app paths module is unavailable.
+ * Resolve the site base path from `BASE_URL` (browser build) or `BASE_PATH`
+ * (scripts). The caller supplies `base` from `$app/paths`, or `''` where the
+ * app paths module is unavailable.
  */
 export function resolveBasePath(fallback: string): string {
 	const configured =
-		typeof process === 'undefined' ? undefined : process.env.BASE_PATH;
+		viteBaseUrl ??
+		(typeof process === 'undefined' ? undefined : process.env.BASE_PATH);
 	return normalizeBasePath(configured ?? fallback);
 }
 
@@ -42,4 +51,14 @@ export function absoluteSiteUrl(route: string, basePath: string): string {
 			? safeRoute.slice(configuredBasePath.length) || '/'
 			: safeRoute;
 	return new URL(`${configuredBasePath}${routeWithoutBase}`, siteOrigin).href;
+}
+
+export type GameSlug = 'arknights' | 'endfield';
+
+/** The game a documentation route belongs to; every other route belongs to the launcher. */
+export function gameForRoute(route: string): GameSlug | undefined {
+	const normalized = route.endsWith('/') ? route : `${route}/`;
+	if (normalized.startsWith('/help/ak/')) return 'arknights';
+	if (normalized.startsWith('/help/ef/')) return 'endfield';
+	return undefined;
 }

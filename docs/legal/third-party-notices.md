@@ -57,6 +57,7 @@ These components ship inside the app. `Not yet verified` means that the project 
 | --- | --- | --- | --- | --- |
 | [Sparkle](https://github.com/sparkle-project/Sparkle/tree/2.9.6) (with bundled bsdiff, sais-lite, ed25519, and signature-verifier notices) | 2.9.6 | `MIT` | Verified | [`sparkle.txt`](licenses/sparkle.txt) |
 | [YouTubePlayerKit](https://github.com/SvenTiigi/YouTubePlayerKit/tree/2.0.5) | 2.0.5 | `MIT` | Verified | [`youtubeplayerkit.txt`](licenses/youtubeplayerkit.txt) |
+| [HDiffPatch](https://github.com/sisong/HDiffPatch/tree/v5.1.3) | 5.1.3 | `MIT` | Verified | [`hdiffpatch.txt`](licenses/hdiffpatch.txt) |
 | [Application icon](https://github.com/LuMiSxh/Arknights-MacOS-Client/tree/main/Resources) (`just icon` generates it from `Resources/AppIcon.icon`) | project | `MPL-2.0` | Verified | None |
 | [Wallpaper tag data](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/WallpaperTags.json) | project | `MPL-2.0` | Verified | None |
 | [App icon tint source image](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/AppIconTintSource.png) | project | `MPL-2.0` | Verified | None |
@@ -75,10 +76,11 @@ The documentation website embeds these packages. They are not part of the app. T
 | [marked-gfm-heading-id](https://github.com/markedjs/marked-gfm-heading-id/tree/v4.1.4) | 4.1.4 | `MIT` | Verified | [`marked-gfm-heading-id.txt`](licenses/marked-gfm-heading-id.txt) |
 | [mermaid](https://github.com/mermaid-js/mermaid/tree/mermaid@11.17.2) | 12.3.0 | `MIT` | Verified | [`mermaid.txt`](licenses/mermaid.txt) |
 | [yaml](https://github.com/eemeli/yaml/tree/v2.9.0) | 2.9.1 | `ISC` | Verified | [`yaml.txt`](licenses/yaml.txt) |
-| [svelte](https://github.com/sveltejs/svelte/tree/svelte@5.57.0) | 5.57.3 | `MIT` | Verified | [`svelte.txt`](licenses/svelte.txt) |
-| [@sveltejs/kit](https://github.com/sveltejs/kit/tree/@sveltejs/kit@2.70.3) | 2.70.4 | `MIT` | Verified | [`sveltejs-kit.txt`](licenses/sveltejs-kit.txt) |
-| [anasthasia](https://github.com/LuMiSxh/Anasthasia/tree/v0.2.4) | 0.2.4 | `BSD-3-Clause` | Verified | [`anasthasia.txt`](licenses/anasthasia.txt) |
-| [uPlot](https://github.com/leeoniya/uPlot/tree/1.6.32) | 1.6.32 | `MIT` | Verified | [`uplot.txt`](licenses/uplot.txt) |
+| [svelte](https://github.com/sveltejs/svelte/tree/svelte@5.60.2) | ^5.60.0 | `MIT` | Verified | [`svelte.txt`](licenses/svelte.txt) |
+| [astro](https://github.com/withastro/astro/tree/astro@7.5.0) | ^7.5.0 | `MIT` | Verified | [`astro.txt`](licenses/astro.txt) |
+| [lucide-astro](https://github.com/lucide-icons/lucide/tree/0.556.0) | ^0.556.0 | `ISC` | Verified | [`lucide-astro.txt`](licenses/lucide-astro.txt) |
+| [@sindresorhus/slugify](https://github.com/sindresorhus/slugify/tree/v4.0.1) | ^4.0.1 | `MIT` | Verified | [`sindresorhus-slugify.txt`](licenses/sindresorhus-slugify.txt) |
+| [uPlot](https://github.com/leeoniya/uPlot/tree/1.6.32) | ^1.6.32 | `MIT` | Verified | [`uplot.txt`](licenses/uplot.txt) |
 <!-- licenses:end website -->
 
 <!-- licenses:begin runtime -->

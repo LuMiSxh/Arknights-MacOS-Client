@@ -56,6 +56,8 @@ struct LauncherSettingsView: View {
 					switch selectedSection {
 					case .arknights(let section):
 						arknightsPage(section)
+					case .endfield(let section):
+						endfieldPage(section)
 					case .shell(.appearance):
 						AppearanceSettingsPage(
 							settings: dependencies.settings,
@@ -206,6 +208,38 @@ struct LauncherSettingsView: View {
 		}
 	}
 
+	@ViewBuilder
+	private func endfieldPage(_ section: EndfieldSettingsSection) -> some View {
+		switch section {
+		case .game:
+			EndfieldGameSettingsPage(
+				preferences: dependencies.endfield.preferences,
+				isLocked: dependencies.endfield.gameSession.isGameActive
+			)
+		case .installation:
+			EndfieldInstallationSettingsPage(
+				installation: dependencies.endfield.installation,
+				isLocked: dependencies.lifecycle.activity != .idle,
+				isSupported: dependencies.endfield.gameSession.isSupportedOnThisMac
+			)
+		case .storage:
+			StorageOverviewPage(
+				controller: dependencies.storageOverview,
+				actions: StorageOverviewActions(
+					clearGameCaches: arknights.storage.clearGameCache,
+					clearGalleryCache: arknights.storage.clearPresetGalleryCache,
+					revealLogs: arknights.storage.revealLogs,
+					revealApplicationSupport: arknights.storage.revealApplicationSupport
+				)
+			)
+		case .statistics:
+			PlaytimeStatisticsPage(
+				controller: dependencies.endfield.playtimeStatistics,
+				regions: dependencies.endfield.installation.installedServers
+			)
+		}
+	}
+
 	/// The active game's rows in the Appearance page. Each slot is empty for a game without one.
 	@ViewBuilder private var homeScreenGameRows: some View {
 		switch dependencies.activeGame {
@@ -219,7 +253,8 @@ struct LauncherSettingsView: View {
 		case .arknights:
 			ArknightsResetReminderRegionsRow(
 				preferences: arknights.preferences, reminders: dependencies.reminders)
-		case .endfield: EmptyView()
+		case .endfield:
+			EndfieldResetReminderZonesRow(preferences: dependencies.endfield.preferences)
 		}
 	}
 
@@ -231,7 +266,11 @@ struct LauncherSettingsView: View {
 				lane: dependencies.runtimeSelection.selectedLane,
 				isLocked: arknights.gameSession.isGameActive
 			)
-		case .endfield: EmptyView()
+		case .endfield:
+			EndfieldRuntimePatchesPanel(
+				preferences: dependencies.endfield.preferences,
+				isLocked: dependencies.endfield.gameSession.isGameActive
+			)
 		}
 	}
 

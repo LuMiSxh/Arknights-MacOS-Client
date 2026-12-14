@@ -66,9 +66,11 @@ package struct ContentView: View {
 				topBar
 				Spacer()
 				LauncherHUDView(
+					activeGame: model.activeGame,
 					lifecycle: model.lifecycle,
 					settings: model.settings,
 					arknights: model.arknights,
+					endfield: model.endfield,
 					runtimeSelection: model.runtimeSelection,
 					intelTranslation: model.intelTranslation,
 					communication: model.communication,
@@ -87,6 +89,7 @@ package struct ContentView: View {
 						stopGame: { model.actions.stopGame() },
 						showFailureDetails: showFailureDetails
 					),
+					selectGame: { model.selectGame($0) },
 					developerExpandedPill: developerExpandedPill
 				)
 			}
@@ -196,6 +199,9 @@ package struct ContentView: View {
 						hasPendingPopup: model.communication.popup != nil)
 				}
 				registerQuitDismissal(dismissPresentationForQuit)
+			}
+			.onChange(of: model.activeGame) { _, game in
+				settingsSection = SettingsSection.initial(for: game)
 			}
 			.onChange(of: model.arknights.gameSession.canLaunch, initial: true) { _, canLaunch in
 				if canLaunch { StartupTimeline.shared.mark("home interactive") }
@@ -328,7 +334,8 @@ package struct ContentView: View {
 			if model.settings.showsBranding {
 				ArknightsWordmark(
 					logo: model.customization.officialLogo,
-					region: model.arknights.installation.region
+					region: model.arknights.installation.region,
+					activeGame: model.activeGame
 				).padding(.top, LauncherTokens.Layout.homeTopBarTopPadding)
 					.environment(\.colorScheme, brandingColorScheme)
 					.launcherAnimation(.state, value: brandingColorScheme)
@@ -434,7 +441,10 @@ package struct ContentView: View {
 				await model.arknights.installation.updateInstalledState().value
 			}
 			await onboarding.restart(
-				gameIsInstalled: model.arknights.installation.isInstalled,
+				games: [model.activeGame],
+				gameIsInstalled: model.activeGame == .endfield
+					? model.endfield.installation.isInstalled
+					: model.arknights.installation.isInstalled,
 				checkForUpdates: { await model.actions.launcherUpdateCheckForOnboarding() },
 				checkIntelTranslation: { await model.actions.refreshIntelTranslationForUI() })
 		}

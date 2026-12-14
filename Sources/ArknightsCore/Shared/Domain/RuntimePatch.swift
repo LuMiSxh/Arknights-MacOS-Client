@@ -16,6 +16,7 @@ package enum RuntimePatch: String, CaseIterable, Sendable {
 	case hybridThread
 	case loaderLink
 	case squircleIcon
+	case kosmicKrispDLSS
 
 	/// The runtime lanes whose build contains the patch.
 	package var lanes: Set<RuntimeLane> {
@@ -23,7 +24,19 @@ package enum RuntimePatch: String, CaseIterable, Sendable {
 		case .aceImports, .appContainer, .winsock, .menu, .squircleIcon:
 			[.x86, .arm]
 		case .audio, .aceTiming, .aceDispatcher, .aceRosetta: [.x86]
-		case .eflags, .hybridThread, .loaderLink: [.arm]
+		case .eflags, .hybridThread, .loaderLink, .kosmicKrispDLSS: [.arm]
+		}
+	}
+
+	/// The games whose launch uses this patch.
+	package var games: Set<Game> {
+		switch self {
+		case .menu, .eflags, .hybridThread, .loaderLink, .squircleIcon:
+			[.arknights, .endfield]
+		case .aceImports, .appContainer, .winsock, .audio, .aceTiming, .aceDispatcher, .aceRosetta:
+			[.arknights]
+		case .kosmicKrispDLSS:
+			[.endfield]
 		}
 	}
 }

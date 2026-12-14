@@ -99,13 +99,47 @@ enum ArknightsSettingsSection {
 	}
 }
 
+/// Pages that only exist while Endfield is the active game.
+enum EndfieldSettingsSection {
+	case game
+	case installation
+	case storage
+	case statistics
+
+	var title: String {
+		switch self {
+		case .game: "Game"
+		case .installation: "Installation"
+		case .storage: "Storage"
+		case .statistics: "Playtime"
+		}
+	}
+
+	var systemImage: String {
+		switch self {
+		case .game: "gamecontroller"
+		case .installation: "globe"
+		case .storage: "internaldrive"
+		case .statistics: "chart.bar.xaxis"
+		}
+	}
+}
+
 /// A page in the settings rail. A game section carries its game's type, so it cannot appear for
 /// another game. Selection is view state only and is never persisted.
 enum SettingsSection: Hashable, Identifiable {
 	case shell(ShellSettingsSection)
 	case arknights(ArknightsSettingsSection)
+	case endfield(EndfieldSettingsSection)
 
 	static let initial = SettingsSection.arknights(.game)
+
+	static func initial(for game: Game) -> SettingsSection {
+		switch game {
+		case .arknights: .arknights(.game)
+		case .endfield: .endfield(.game)
+		}
+	}
 
 	/// The rail in display order: the active game's pages first, with the shared Runtime page
 	/// among them, then the launcher and support pages.
@@ -118,7 +152,10 @@ enum SettingsSection: Hashable, Identifiable {
 					.arknights(.storage), .arknights(.statistics),
 				]
 			case .endfield:
-				[.shell(.runtime)]
+				[
+					.endfield(.game), .endfield(.installation), .shell(.runtime),
+					.endfield(.storage), .endfield(.statistics),
+				]
 			}
 		let shellPages: [SettingsSection] = [
 			.shell(.appearance), .shell(.integration), .shell(.updates), .shell(.help),
@@ -136,7 +173,7 @@ enum SettingsSection: Hashable, Identifiable {
 	var group: SettingsGroup {
 		switch self {
 		case .shell(let section): section.group
-		case .arknights: .game
+		case .arknights, .endfield: .game
 		}
 	}
 
@@ -144,6 +181,7 @@ enum SettingsSection: Hashable, Identifiable {
 		switch self {
 		case .shell(let section): section.title
 		case .arknights(let section): section.title
+		case .endfield(let section): section.title
 		}
 	}
 
@@ -151,6 +189,7 @@ enum SettingsSection: Hashable, Identifiable {
 		switch self {
 		case .shell(let section): section.systemImage
 		case .arknights(let section): section.systemImage
+		case .endfield(let section): section.systemImage
 		}
 	}
 }

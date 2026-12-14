@@ -20,6 +20,7 @@ package final class StorageOverviewController {
 	private let preferences: LauncherPreferencesStore
 	private let log: LauncherLog
 	private let regionProvider: @MainActor () -> GameRegion
+	private let endfieldServerProvider: @MainActor () -> EndfieldServer
 	@ObservationIgnored private let now: () -> Date
 	@ObservationIgnored private let measurementSlot = TaskSlot()
 	@ObservationIgnored private let cacheStore: StorageOverviewCacheStore
@@ -36,6 +37,7 @@ package final class StorageOverviewController {
 		preferences: LauncherPreferencesStore,
 		log: LauncherLog,
 		regionProvider: @escaping @MainActor () -> GameRegion = { .global },
+		endfieldServerProvider: @escaping @MainActor () -> EndfieldServer = { .global },
 		now: @escaping () -> Date = { .now }
 	) {
 		self.lifecycle = lifecycle
@@ -43,6 +45,7 @@ package final class StorageOverviewController {
 		self.preferences = preferences
 		self.log = log
 		self.regionProvider = regionProvider
+		self.endfieldServerProvider = endfieldServerProvider
 		self.now = now
 		let cacheStore = StorageOverviewCacheStore(
 			fileURL: paths.storageOverviewCache,
@@ -54,7 +57,8 @@ package final class StorageOverviewController {
 		// Seed from the cache now, so the first Settings frame already shows sizes.
 		let context = StorageOverviewResolver.context(
 			preferences: preferences,
-			region: regionProvider()
+			region: regionProvider(),
+			endfieldServer: endfieldServerProvider()
 		)
 		usages = displayedUsages(for: context)
 		measuredCategoryIDs = cachedCategoryIDs(for: context)
@@ -85,7 +89,8 @@ package final class StorageOverviewController {
 	private func startMeasurement(force: Bool) {
 		let context = StorageOverviewResolver.context(
 			preferences: preferences,
-			region: regionProvider()
+			region: regionProvider(),
+			endfieldServer: endfieldServerProvider()
 		)
 		if displayedContext != context {
 			// Work for the previous context must not publish over the values shown now.

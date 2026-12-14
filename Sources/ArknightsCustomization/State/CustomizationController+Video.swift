@@ -43,12 +43,18 @@ extension CustomizationController {
 	// An image wins over a video. An image import removes the video files only after it commits,
 	// so a leftover video must never shadow the image.
 	func persistedVideoURL() -> URL? {
-		guard !FileManager.default.fileExists(atPath: paths.customArtwork.path) else { return nil }
-		return paths.customVideoFiles.first { FileManager.default.fileExists(atPath: $0.path) }
+		let game = activeGame()
+		guard !FileManager.default.fileExists(atPath: paths.customArtwork(for: game).path) else {
+			return nil
+		}
+		return paths.customVideoFiles(for: game).first {
+			FileManager.default.fileExists(atPath: $0.path)
+		}
 	}
 
 	func removeCustomVideoFiles() throws {
-		for url in paths.customVideoFiles + [paths.customVideoPoster] {
+		let game = activeGame()
+		for url in paths.customVideoFiles(for: game) + [paths.customVideoPoster(for: game)] {
 			try CustomizationImageIO.removeIfPresent(url)
 		}
 	}
@@ -59,15 +65,17 @@ extension CustomizationController {
 		poster: Data,
 		operationID: UUID
 	) async {
-		let videoURL = paths.customVideo(container)
+		let game = activeGame()
+		let videoURL = paths.customVideo(container, for: game)
+		let posterURL = paths.customVideoPoster(for: game)
 		let posterStage = CustomizationImageIO.stagedURL(
-			for: paths.customVideoPoster, operationID: operationID)
+			for: posterURL, operationID: operationID)
 		let videoStage = CustomizationImageIO.stagedURL(for: videoURL, operationID: operationID)
 		let stages = [posterStage, videoStage]
 		let started = ContinuousClock.now
 		do {
 			let cacheKey = try await CustomizationImageIO.prepareArtwork(
-				poster, source: paths.customVideoPoster)
+				poster, source: posterURL)
 			let decoded = await CustomizationImageIO.decodeImage(poster)
 			guard let decoded else { throw CustomizationError.invalidCustomVideo(source) }
 			try await dataStager(poster, posterStage)
@@ -79,8 +87,8 @@ extension CustomizationController {
 				return
 			}
 			try CustomizationImageIO.commit(videoStage, to: videoURL)
-			try removeSupersededBackground(keeping: videoURL)
-			try CustomizationImageIO.commit(posterStage, to: paths.customVideoPoster)
+			try removeSupersededBackground(keeping: videoURL, for: game)
+			try CustomizationImageIO.commit(posterStage, to: posterURL)
 			setHasPersistedCustomArtwork(true)
 			let applied = setHeroBackground(
 				.video(url: videoURL, poster: NSImage(cgImage: decoded, size: .zero)),
@@ -100,12 +108,12 @@ extension CustomizationController {
 
 	// Removes the other containers and the image after the new video is committed. If a removal
 	// fails, the new video is discarded so the previous background stays in place.
-	private func removeSupersededBackground(keeping videoURL: URL) throws {
+	private func removeSupersededBackground(keeping videoURL: URL, for game: Game) throws {
 		do {
-			for url in paths.customVideoFiles where url != videoURL {
+			for url in paths.customVideoFiles(for: game) where url != videoURL {
 				try CustomizationImageIO.removeIfPresent(url)
 			}
-			try CustomizationImageIO.removeIfPresent(paths.customArtwork)
+			try CustomizationImageIO.removeIfPresent(paths.customArtwork(for: game))
 		} catch {
 			CustomizationImageIO.discard(videoURL, log: log)
 			throw error

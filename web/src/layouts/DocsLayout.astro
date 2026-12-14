@@ -1,0 +1,199 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { getContent } from '$lib/content/loader/index.js';
+import type { ContentSummary } from '$lib/content/types.js';
+import { withBase } from '$lib/urls.js';
+import {
+	Camera,
+	ChevronRight,
+	CircleHelp,
+	Cpu,
+	Database,
+	Download,
+	FileText,
+	Gamepad2,
+	Gauge,
+	Info,
+	LifeBuoy,
+	MessageCircle,
+	Monitor,
+	Wrench
+} from 'lucide-astro';
+
+interface Props {
+	title: string;
+	description: string;
+	path: string;
+	robots?: string;
+	canonicalPath?: string;
+	type?: 'website' | 'article';
+	publishedTime?: string;
+}
+
+const { title, description, path, robots, canonicalPath, type, publishedTime } =
+	Astro.props;
+
+const icons = {
+	Camera,
+	CircleHelp,
+	Cpu,
+	Database,
+	Download,
+	FileText,
+	Gamepad2,
+	Gauge,
+	Info,
+	LifeBuoy,
+	MessageCircle,
+	Monitor,
+	Wrench
+} as const;
+
+type IconName = keyof typeof icons;
+
+/** Predefined rail icons, named per route. A new page needs an entry only
+ *  to get its own icon; everything else falls back to a document icon. */
+const rootIcons: Record<string, IconName> = {
+	'/installation/': 'Download',
+	'/help/': 'CircleHelp',
+	'/performance/': 'Gauge'
+};
+
+const childIcons: Record<string, IconName> = {
+	'/help/ak/': 'Gamepad2',
+	'/help/ak/installation/': 'Download',
+	'/help/ak/display/': 'Monitor',
+	'/help/ak/daily-reset-reminder/': 'LifeBuoy',
+	'/help/ak/troubleshooting/': 'Wrench',
+	'/help/integration/': 'Camera',
+	'/help/storage/': 'Database',
+	'/help/runtime/': 'Cpu',
+	'/help/troubleshooting/': 'Wrench',
+	'/help/faq/': 'Info'
+};
+
+/** The rail lists only the documentation tree, as the current site does.
+ *  Every other page renders full width. */
+const railRoutes = ['/installation/', '/help/', '/performance/'] as const;
+
+interface RailEntry {
+	title: string;
+	route: string;
+	icon: IconName;
+	children: readonly ContentSummary[];
+}
+
+const rail: readonly RailEntry[] = railRoutes
+	.map((route) => getContent().byRoute.get(route))
+	.filter((node): node is NonNullable<typeof node> => Boolean(node))
+	.map((node) => ({
+		title: node.title,
+		route: node.route,
+		icon: rootIcons[node.route] ?? 'FileText',
+		children:
+			node.kind === 'directory'
+				? node.children.filter((child) => !child.hidden)
+				: []
+	}));
+
+const showRail = rail.some(
+	(entry) => path === entry.route || path.startsWith(entry.route)
+);
+
+function isCurrent(route: string): boolean {
+	return path === route || path.startsWith(route);
+}
+---
+
+<BaseLayout
+	title={title}
+	description={description}
+	path={path}
+	robots={robots}
+	canonicalPath={canonicalPath}
+	type={type}
+	publishedTime={publishedTime}
+	withRail={showRail}
+>
+	<slot name="head" slot="head" />
+	<div class:list={['docs-shell', { 'no-rail': !showRail }]}>
+		{showRail && (
+			<aside class="docs-rail" aria-label="Documentation">
+				<div class="rail-sticky">
+					<p class="docs-rail-heading">Documentation</p>
+					<nav
+						class="rail-navigation"
+						aria-label="Documentation sections"
+					>
+						{rail.map((entry) => {
+							const active = isCurrent(entry.route);
+							const RootIcon = icons[entry.icon];
+							return (
+								<>
+									<a
+										class="rail-root"
+										href={withBase(entry.route)}
+										aria-current={
+											path === entry.route
+												? 'page'
+												: active
+													? 'location'
+													: undefined
+										}
+									>
+										<RootIcon
+											size={16}
+											stroke-width={1.5}
+											aria-hidden="true"
+										/>
+										<span>{entry.title}</span>
+									</a>
+									{active &&
+										entry.children.map((child) => {
+											const ChildIcon =
+												icons[
+													childIcons[child.route] ??
+														'FileText'
+												];
+											return (
+												<a
+													class="rail-child"
+													href={withBase(child.route)}
+													aria-current={
+														isCurrent(child.route)
+															? path ===
+																child.route
+																? 'page'
+																: 'location'
+															: undefined
+													}
+												>
+													<ChildIcon
+														size={14}
+														stroke-width={1.5}
+														aria-hidden="true"
+													/>
+													<span>{child.title}</span>
+													{isCurrent(child.route) && (
+														<ChevronRight
+															class="rail-current-mark"
+															size={12}
+															stroke-width={1.5}
+															aria-hidden="true"
+														/>
+													)}
+												</a>
+											);
+										})}
+								</>
+							);
+						})}
+					</nav>
+				</div>
+			</aside>
+		)}
+		<div class="docs-main">
+			<slot />
+		</div>
+	</div>
+</BaseLayout>

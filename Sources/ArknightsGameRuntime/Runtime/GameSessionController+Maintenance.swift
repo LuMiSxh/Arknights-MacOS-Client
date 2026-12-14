@@ -57,7 +57,7 @@ extension GameSessionController {
 	}
 
 	@concurrent
-	private static func removeWinePrefix(at directory: URL) async throws {
+	static func removeWinePrefix(at directory: URL) async throws {
 		try FileManager.default.removeItem(at: directory)
 	}
 

@@ -234,6 +234,7 @@ func makeCustomizationController(
 		preferences: preferences,
 		launcherIconManager: iconManager,
 		region: { .global },
+		activeGame: { .arknights },
 		usesDynamicTheme: { usesDynamicTheme },
 		dataLoader: dataLoader,
 		dataStager: dataStager,

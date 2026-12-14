@@ -12,7 +12,7 @@ import Observation
 @Observable
 package final class OnboardingCoordinator {
 	private let store: OnboardingProgressStore
-	private let flow: OnboardingFlow
+	private var flow: OnboardingFlow
 	private var resumeStep: OnboardingStep?
 	private var gameWasInstalled = false
 	// A newer launcher check or restart makes older results stale; the intel check has its own
@@ -36,6 +36,7 @@ package final class OnboardingCoordinator {
 
 	/// The steps this setup run asks, in order, for the rail.
 	var steps: [OnboardingStep] { flow.steps }
+	var setsUpArknights: Bool { flow.games.contains(.arknights) }
 
 	package func startIfNeeded(
 		isDeveloperMode: Bool,
@@ -62,12 +63,16 @@ package final class OnboardingCoordinator {
 	}
 
 	package func restart(
+		games: [Game]? = nil,
 		gameIsInstalled: Bool,
 		checkForUpdates: @escaping @MainActor () async -> LauncherUpdateCheckOutcome,
 		checkIntelTranslation: @escaping @MainActor () async -> IntelTranslationState = {
 			(await RosettaAvailability.check()).state
 		}
 	) async {
+		if let games {
+			flow = OnboardingFlow(games: games)
+		}
 		updateSlot.invalidate()
 		intelSlot.invalidate()
 		store.reset()

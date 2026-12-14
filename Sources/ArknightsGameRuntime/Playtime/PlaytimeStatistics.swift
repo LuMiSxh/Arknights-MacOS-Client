@@ -3,37 +3,39 @@
 import ArknightsCore
 import Foundation
 
-struct PlaytimeStatistics: Codable, Equatable, Sendable {
+typealias PlaytimeStatistics = ServerPlaytimeStatistics<GameRegion>
+
+struct ServerPlaytimeStatistics<Server: PlaytimeServer>: Codable, Equatable, Sendable {
 	struct Session: Codable, Equatable, Sendable {
-		let region: GameRegion
+		let region: Server
 		let startedAt: Date
 		let duration: TimeInterval
 	}
 
 	struct ActiveSession: Codable, Equatable, Sendable {
 		let id: UUID
-		let region: GameRegion
+		let region: Server
 		let startedAt: Date
 	}
 
 	struct Day: Codable, Equatable, Sendable {
 		let date: Date
-		var durations: [GameRegion: TimeInterval]
+		var durations: [Server: TimeInterval]
 	}
 
 	var version = AppConstants.Playtime.schemaVersion
-	var totals: [GameRegion: TimeInterval] = [:]
+	var totals: [Server: TimeInterval] = [:]
 	var days: [Day] = []
 	var latestSession: Session?
 	var activeSession: ActiveSession?
 
-	static let empty = PlaytimeStatistics()
+	static var empty: Self { Self() }
 
 	var totalDuration: TimeInterval {
 		totals.values.reduce(0, +)
 	}
 
-	func duration(for region: GameRegion) -> TimeInterval {
+	func duration(for region: Server) -> TimeInterval {
 		totals[region, default: 0]
 	}
 
@@ -55,7 +57,7 @@ struct PlaytimeStatistics: Codable, Equatable, Sendable {
 	}
 
 	mutating func record(
-		region: GameRegion,
+		region: Server,
 		startedAt: Date,
 		duration: TimeInterval,
 		calendar: Calendar

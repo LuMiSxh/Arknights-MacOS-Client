@@ -29,6 +29,8 @@ extension LauncherViewModel {
 					AppPaths.previousLogFile(of: paths.unityLogFile),
 					AppPaths.previousSecondLogFile(of: paths.unityLogFile),
 					paths.chromiumLogFile,
+					paths.endfieldRuntimeLogFile,
+					AppPaths.previousLogFile(of: paths.endfieldRuntimeLogFile),
 				],
 				sdkLogDirectory: paths.collectedSDKLogDirectory(for: publisher),
 				publisher: publisher,

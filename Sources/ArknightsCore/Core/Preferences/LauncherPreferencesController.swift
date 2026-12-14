@@ -116,6 +116,15 @@ package final class LauncherPreferencesController {
 		}
 	}
 
+	/// The game whose content Home shows. Reset to defaults keeps it.
+	package var activeGame: Game = .arknights {
+		didSet {
+			writer.persist(Key.selectedGame, from: oldValue.rawValue, to: activeGame.rawValue) {
+				store.setSelectedGame(activeGame)
+			}
+		}
+	}
+
 	package var debugLoggingEnabled = Key.debugLoggingEnabled.defaultValue {
 		didSet {
 			writer.persist(debugLoggingEnabled, from: oldValue, for: Key.debugLoggingEnabled) {
@@ -166,6 +175,8 @@ package final class LauncherPreferencesController {
 	@ObservationIgnored private let writer: PreferenceWriter
 	/// The Arknights-only preferences. They share this controller's reload and reset.
 	@ObservationIgnored package let arknights: ArknightsPreferences
+	/// The Endfield-only preferences. They share this controller's reload and reset.
+	@ObservationIgnored package let endfield: EndfieldPreferences
 	private var isReloading: Bool { writer.isReloading }
 
 	package init(store: LauncherPreferencesStore, log: LauncherLog? = nil) {
@@ -173,6 +184,7 @@ package final class LauncherPreferencesController {
 		self.writer = writer
 		self.log = log
 		arknights = ArknightsPreferences(writer: writer)
+		endfield = EndfieldPreferences(writer: writer)
 		reload()
 		writer.isLoaded = true
 	}
@@ -213,7 +225,9 @@ package final class LauncherPreferencesController {
 		homeTheme = store.homeTheme()
 		brandingTheme = store.brandingTheme()
 		resetReminderTiming = store.resetReminderTiming()
+		activeGame = store.selectedGame()
 		arknights.reload()
+		endfield.reload()
 	}
 
 	/// The shortcut kind only; a custom shortcut's label is user text.

@@ -341,14 +341,9 @@ extension GameSessionController {
 	/// Queues a Game Mode change behind the previous one. An `on` request is dropped when its
 	/// session ended or the app is quitting by the time it reaches the front.
 	func requestGameMode(on: Bool, sessionID: UUID?) {
-		let previous = gameModeChain
-		gameModeChain = Task { [weak self, log] in
-			await previous?.value
-			if on {
-				guard let self, activeGameSessionID == sessionID, !applicationTerminationRequested
-				else { return }
-			}
-			await GamePolicyControl.setGameMode(on: on, log: log)
+		gameModeChain.request(on: on, log: log) { [weak self] in
+			guard let self else { return false }
+			return activeGameSessionID == sessionID && !applicationTerminationRequested
 		}
 	}
 }

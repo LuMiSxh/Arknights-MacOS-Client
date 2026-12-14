@@ -62,13 +62,15 @@ struct StorageOverviewCacheEntry: Codable, Equatable {
 /// paths so that the key stays Codable.
 struct StorageOverviewCacheKey: Codable, Equatable {
 	let region: GameRegion
-
 	let installDirectories: [GameRegion: String]
+	let endfieldServer: EndfieldServer?
+	let endfieldInstallDirectories: [EndfieldServer: String]?
 
 	init(context: StorageOverviewContext) {
 		region = context.region
-
 		installDirectories = context.persistedInstallDirectories.mapValues(\.path)
+		endfieldServer = context.endfieldServer
+		endfieldInstallDirectories = context.persistedEndfieldInstallDirectories.mapValues(\.path)
 	}
 }
 

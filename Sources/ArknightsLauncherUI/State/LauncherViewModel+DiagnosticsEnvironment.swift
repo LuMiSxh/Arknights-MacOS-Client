@@ -38,7 +38,28 @@ extension LauncherViewModel {
 			previous: AppPaths.previousLogFile(of: paths.launcherLogFile),
 			log: log
 		)
+		let endfieldInstallDirectory = endfield.installation.installDirectory
+		let endfieldServer = endfield.installation.server
+		let endfieldFacts = DiagnosticsEnvironment.Endfield(
+			server: endfieldServer.rawValue,
+			installedVersion: endfield.installation.installedVersion,
+			latestKnownVersion: endfield.installation.latestVersion,
+			updateAvailable: endfield.installation.hasUpdateAvailable,
+			installLocation: endfieldInstallDirectory.standardizedFileURL
+				== paths.endfieldGameInstall(for: endfieldServer).standardizedFileURL
+				? "managed" : "custom",
+			volume: .containing(endfieldInstallDirectory),
+			installedServers: endfield.installation.installedServers.map(\.rawValue).sorted(),
+			retinaMode: settings.endfield.retinaMode,
+			usesStepministrator: settings.endfield.usesStepministrator,
+			launchesThroughOfficialStarter: settings.endfield.launchesThroughOfficialStarter,
+			usesMetalPerformanceHUD: settings.endfield.usesMetalPerformanceHUD,
+			usesGameMode: settings.endfield.usesGameMode,
+			disabledRuntimePatches: settings.endfield.disabledRuntimePatches.map(\.rawValue)
+				.sorted()
+		)
 		return DiagnosticsEnvironment(
+			activeGame: activeGame.rawValue,
 			app: .current(),
 			system: .current(
 				rosetta: lifecycle.state.readiness.intelTranslation.diagnosticName,
@@ -63,6 +84,7 @@ extension LauncherViewModel {
 				volume: .containing(installDirectory),
 				installState: installState,
 				installedServers: arknights.installation.installedRegions.map(\.rawValue).sorted()),
+			endfield: endfieldFacts,
 			settings: .init(
 				options: settings.arknights.launchOptions,
 				usesHardwareCursor: settings.arknights.usesHardwareCursor),

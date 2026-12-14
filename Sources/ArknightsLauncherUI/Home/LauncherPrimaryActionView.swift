@@ -5,8 +5,22 @@ import ArknightsGameInstallation
 import ArknightsGameRuntime
 import SwiftUI
 
-struct LauncherPrimaryActionView: View {
-	let presentation: LauncherPrimaryActionPresentation
+/// What `LauncherPrimaryActionView` draws. Each game supplies its own state machine.
+protocol PrimaryActionPresenting {
+	associatedtype Kind: Equatable
+	var kind: Kind { get }
+	var title: String { get }
+	var systemImage: String { get }
+	var tone: CapsuleActionTone { get }
+	var isDisabled: Bool { get }
+	var help: String { get }
+	/// True when the ambient halo marks this as an enabled Play.
+	var showsHalo: Bool { get }
+	var action: () -> Void { get }
+}
+
+struct LauncherPrimaryActionView<Presentation: PrimaryActionPresenting>: View {
+	let presentation: Presentation
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
 	var body: some View {
@@ -20,7 +34,7 @@ struct LauncherPrimaryActionView: View {
 		.controlSize(.large)
 		.accentHalo(
 			// The halo is the only ambient effect and shows only for an enabled Play.
-			isActive: presentation.kind == .play && !presentation.isDisabled,
+			isActive: presentation.showsHalo,
 			in: Capsule()
 		)
 		.disabled(presentation.isDisabled)
@@ -34,7 +48,7 @@ struct LauncherPrimaryActionView: View {
 }
 
 /// The Home primary action's state machine: the kind and every display value it drives.
-struct LauncherPrimaryActionPresentation {
+struct LauncherPrimaryActionPresentation: @MainActor PrimaryActionPresenting {
 	enum Kind: CaseIterable {
 		case stop
 		case pause
@@ -140,6 +154,8 @@ struct LauncherPrimaryActionPresentation {
 		case .install, .update, .runtime, .play: .accent
 		}
 	}
+
+	var showsHalo: Bool { kind == .play && !isDisabled }
 
 	var isDisabled: Bool {
 		switch kind {

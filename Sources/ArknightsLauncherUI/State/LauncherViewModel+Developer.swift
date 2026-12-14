@@ -12,6 +12,11 @@ import ArknightsGameRuntime
 		func applyDeveloperSimulation(_ simulation: DeveloperSimulationState) {
 			let simulation = simulation.normalized()
 			developerSimulation = simulation
+			settings.activeGame = simulation.activeGame
+			endfield.installation.simulateState(
+				server: simulation.selectedEndfieldServer,
+				isInstalled: simulation.isInstalled
+			)
 
 			if arknights.installation.region != simulation.selectedRegion {
 				lifecycle.simulateActivity(.idle)

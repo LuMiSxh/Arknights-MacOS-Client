@@ -1,0 +1,491 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import FactList from '../components/FactList.astro';
+import HelpTile from '../components/HelpTile.astro';
+import LinkPills from '../components/LinkPills.astro';
+import Panel from '../components/Panel.astro';
+import Section from '../components/Section.astro';
+import StatusTag from '../components/StatusTag.astro';
+import { getContent } from '$lib/content/loader/index.js';
+import { enabledGames } from '$lib/games.js';
+import { releaseUrl } from '$lib/site.js';
+import { withBase } from '$lib/urls.js';
+import { ArrowUpRight, ChevronRight } from 'lucide-astro';
+
+const content = getContent();
+const release = content.release;
+const post = content.blog[0];
+const gamesList = enabledGames();
+const statusPill = release ? `Free · Version ${release.version}` : 'Free';
+const heading = 'Play Arknights and Arknights: Endfield on Apple silicon Macs';
+const title = 'Arknights Client — Arknights and Endfield on Mac';
+const description =
+	'A free community launcher for Arknights and Arknights: Endfield on Mac. Pick a game, choose your server, and press Play.';
+const operatingSystem = gamesList
+	.map((game) => `macOS ${game.macos} for ${game.shortName}`)
+	.join('; ');
+const helpTiles = [
+	{
+		href: '/help/troubleshooting/',
+		title: 'Troubleshooting',
+		text: 'Fix launch, download, and sign-in problems'
+	},
+	{
+		href: '/help/errors/',
+		title: 'Error codes',
+		text: 'Find the code you see and its next step'
+	},
+	{
+		href: '/help/faq/',
+		title: 'FAQ',
+		text: 'Answers to common questions'
+	},
+	{
+		href: '/help/#report-a-problem',
+		title: 'Report a problem',
+		text: 'Choose Help → Report a Problem… in the app'
+	}
+];
+const beforeInstall = [
+	{ term: 'Price', detail: 'Free, and the source code is public.' },
+	{
+		term: 'Account',
+		detail: 'Sign in inside the game with your own account. The launcher has no accounts.'
+	},
+	{
+		term: 'Data',
+		detail: 'No analytics and no telemetry. Your settings, logs, and game files stay on your Mac.'
+	},
+	{
+		term: 'Game updates',
+		detail: 'The launcher checks and tells you. A download starts only when you choose Update.'
+	},
+	{
+		term: 'Risk',
+		detail: 'Running the games on a Mac is unofficial. Some servers use anti-cheat that may block or flag the game.',
+		full: true
+	}
+];
+const homeUrl = new URL(withBase('/'), Astro.site).href;
+const structuredData = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'WebSite',
+			'@id': `${homeUrl}#website`,
+			name: 'Arknights Client',
+			alternateName: ['Arknights macOS Client', 'Arknights-MacOS-Client'],
+			url: homeUrl
+		},
+		{
+			'@type': 'SoftwareApplication',
+			'@id': `${homeUrl}#app`,
+			name: 'Arknights Client',
+			applicationCategory: 'GameApplication',
+			operatingSystem,
+			softwareVersion: release?.version,
+			description,
+			url: homeUrl,
+			downloadUrl: releaseUrl,
+			offers: {
+				'@type': 'Offer',
+				price: '0',
+				priceCurrency: 'USD'
+			}
+		}
+	]
+}).replace(/</g, '\\u003c');
+---
+
+<BaseLayout title={title} description={description} path="/">
+	<Fragment slot="head">
+		<meta
+			name="google-site-verification"
+			content="rKSkIR3sV4QdLRzh6LfguydNElkuRCFjlw7EIqDHnyI"
+		/>
+		<script type="application/ld+json" set:html={structuredData} />
+	</Fragment>
+	<!-- Hero: the split artwork. Left Arknights, right Endfield, one
+	     right-leaning seam. CSS stands in until the artwork lands. -->
+	<section
+		class="hero relative isolate grid items-end overflow-hidden px-gutter pb-18 pt-28 max-nav:pt-[5.5rem] min-h-[calc(100vh-var(--spacing-topbar))]"
+		aria-labelledby="hero-title"
+	>
+		<div class="hero-art absolute inset-0 -z-[1]" aria-hidden="true">
+			<div class="hero-art-ak"></div>
+			<div class="hero-art-ef"></div>
+			<div class="hero-seam"></div>
+			<span class="art-slot art-slot-ak">
+				Artwork placeholder · Arknights
+			</span>
+			<span class="art-slot art-slot-ef">
+				Artwork placeholder · Endfield
+			</span>
+		</div>
+
+		<div class="hero-copy grid justify-items-center gap-5 text-center">
+			<p class="glass rounded-full px-4 py-[0.45rem] text-[0.8rem] text-ink-2">
+				{statusPill}
+			</p>
+			<h1
+				class="m-0 max-w-[20ch] font-display text-[clamp(2.1rem,5vw,3.4rem)] font-medium leading-[1.08] tracking-[-0.02em] [text-wrap:balance]"
+				id="hero-title"
+			>
+				{heading}
+			</h1>
+			<p class="m-0 max-w-[52ch] text-[1.05rem] text-ink-2">
+				Pick a game, choose your server, and press Play. The launcher
+				manages game updates and the Windows runtime in the background.
+			</p>
+			<div class="hero-actions mt-2 flex flex-wrap justify-center gap-3">
+				<Button href={releaseUrl} variant="accent" class="hero-primary">
+					Download
+					<ArrowUpRight
+						size={14}
+						stroke-width={1.5}
+						class="ext"
+						aria-hidden="true"
+					/>
+					<span class="sr-only">(opens GitHub Releases)</span>
+				</Button>
+				<Button href={withBase('/installation/')} variant="quiet">
+					Installation Guide
+				</Button>
+			</div>
+		</div>
+	</section>
+
+	<div class="bg-sheet-veil">
+		<!-- The two games, split by the seam motif. -->
+		<Section
+			title="Games"
+			titleId="games-title"
+			description="Install one or both. Switch games with the game button next to the Play button, or with Command-1 and Command-2."
+		>
+			<div class="game-cards relative grid grid-cols-2 gap-x-18 gap-y-12 max-nav:grid-cols-1">
+				<span class="game-cards-seam" aria-hidden="true"></span>
+				{gamesList.map((game) => (
+					<article
+						class="game-card relative rounded-panel border border-hairline bg-group px-7 py-6"
+						aria-labelledby={`card-${game.slug}`}
+					>
+						<div class="mb-[0.35rem] flex items-center gap-[0.7rem]">
+							<h3
+								id={`card-${game.slug}`}
+								class="m-0 text-xl font-medium"
+							>
+								{game.name}
+							</h3>
+							<StatusTag game={game} />
+						</div>
+						<p class="mb-4 max-w-[60ch] text-[0.95rem] text-ink-2">
+							{game.about}
+						</p>
+						<FactList
+							layout="rows"
+							class="mb-5"
+							facts={[
+								{
+									term: 'Servers',
+									detail: game.servers
+										.map((server) => server.name)
+										.join(', ')
+								},
+								{
+									term: 'macOS',
+									detail: game.macos,
+									note: game.macosNote
+								},
+								{
+									term: 'Minimum Mac',
+									detail: game.minMac,
+									note: game.minMacNote
+								},
+								{ term: 'Memory', detail: game.memory },
+								{
+									term: 'Download',
+									detail: game.download,
+									note: game.downloadNote
+								}
+							]}
+						/>
+						<LinkPills
+							links={[
+								...game.links,
+								{
+									label: 'Publisher support',
+									href: '/games/#support'
+								}
+							]}
+						/>
+					</article>
+				))}
+			</div>
+		</Section>
+
+		<!-- The facts people check before installing unofficial software. -->
+		<Section
+			title="Before you install"
+			titleId="before-title"
+			description="What the launcher is, and what it does with your data."
+		>
+			<Panel>
+				<FactList layout="stacked" facts={beforeInstall} />
+			</Panel>
+		</Section>
+
+		<Section title="Requirements" titleId="requirements-title">
+			<ul class="runtime-strip">
+				<li>
+					<a href={withBase('/performance/')}>
+						<strong>macOS 15–26.4</strong>
+						<span>x86_64 · Rosetta 2 · Arknights</span>
+					</a>
+				</li>
+				<li class="is-recommended">
+					<a href={withBase('/performance/')}>
+						<strong>macOS 26.5–27</strong>
+						<span>ARM64 · both games</span>
+					</a>
+				</li>
+				<li>
+					<a href={withBase('/performance/')}>
+						<strong>macOS 28+</strong>
+						<span>ARM64 only</span>
+					</a>
+				</li>
+			</ul>
+			<p class="mt-4 max-w-[68ch] text-[0.85rem] text-ink-3">
+				Endfield runs only on the ARM64 runtime. Read about{' '}
+				<a class="text-accent-ink" href={withBase('/performance/')}>
+					performance
+				</a>
+				.
+			</p>
+		</Section>
+
+		<Section title="What's new" titleId="whats-new-title">
+			<div class="grid grid-cols-2 items-start gap-5 max-nav:grid-cols-1">
+				<Panel class="grid content-start gap-3">
+					{release && (
+						<p class="m-0 flex justify-between text-[0.9rem] text-ink-2">
+							<strong class="font-medium">
+								Version {release.version}
+							</strong>
+							<time datetime={release.date}>{release.date}</time>
+						</p>
+					)}
+					<a
+						class="inline-flex items-center gap-1 text-[0.88rem] text-accent-ink no-underline hover:underline"
+						href={withBase('/changelog/')}
+					>
+						Read the changelog
+						<ChevronRight
+							size={12}
+							stroke-width={1.5}
+							aria-hidden="true"
+						/>
+					</a>
+				</Panel>
+				{post && (
+					<Panel class="post-card grid content-start gap-2">
+						<time
+							class="text-[0.78rem] text-ink-3"
+							datetime={post.date}
+						>
+							{post.date}
+						</time>
+						<strong class="font-medium">{post.title}</strong>
+						<span class="text-[0.9rem] text-ink-2">
+							{post.description}
+						</span>
+						<a
+							class="inline-flex items-center gap-1 text-[0.88rem] text-accent-ink no-underline hover:underline"
+							href={withBase(post.route)}
+						>
+							Read the post
+							<ChevronRight
+								size={12}
+								stroke-width={1.5}
+								aria-hidden="true"
+							/>
+						</a>
+					</Panel>
+				)}
+			</div>
+		</Section>
+
+		<Section title="Help and troubleshooting" titleId="help-title">
+			<div class="grid grid-cols-[repeat(auto-fit,minmax(17rem,1fr))] gap-5">
+				{helpTiles.map((tile) => (
+					<HelpTile {...tile} />
+				))}
+			</div>
+		</Section>
+	</div>
+</BaseLayout>
+
+<style>
+	/* Only the artwork and the seam stay as scoped CSS: gradients,
+	   clip-paths, and pseudo-geometry that no utility expresses. */
+
+	.hero {
+		/* Half the horizontal seam offset: tan(seam-deg) x hero height per side. */
+		--hero-seam-x: clamp(1.5rem, 5.5vw, 3.5rem);
+	}
+
+	.hero-art-ak {
+		position: absolute;
+		inset: 0;
+		clip-path: polygon(
+			0 0,
+			calc(50% + var(--hero-seam-x)) 0,
+			calc(50% - var(--hero-seam-x)) 100%,
+			0 100%
+		);
+		background:
+			radial-gradient(
+				120% 90% at 18% 12%,
+				rgb(24 209 255 / 0.14),
+				transparent 55%
+			),
+			radial-gradient(
+				100% 80% at 8% 90%,
+				rgb(24 209 255 / 0.05),
+				transparent 60%
+			),
+			linear-gradient(160deg, #0e1520 0%, #0b0d12 70%);
+	}
+
+	.hero-art-ef {
+		position: absolute;
+		inset: 0;
+		clip-path: polygon(
+			calc(50% + var(--hero-seam-x)) 0,
+			100% 0,
+			100% 100%,
+			calc(50% - var(--hero-seam-x)) 100%
+		);
+		background:
+			radial-gradient(
+				120% 90% at 82% 12%,
+				rgb(255 210 31 / 0.12),
+				transparent 55%
+			),
+			radial-gradient(
+				100% 80% at 92% 90%,
+				rgb(255 210 31 / 0.04),
+				transparent 60%
+			),
+			linear-gradient(200deg, #191610 0%, #0d0d0e 70%);
+	}
+
+	/* The seam: a crisp hairline, no glow. */
+	.hero-seam {
+		/* The text block sits at the hero bottom; the seam fades out above it. */
+		--hero-clear: 30rem;
+		mask-image: linear-gradient(
+			0deg,
+			transparent var(--hero-clear),
+			#000 calc(var(--hero-clear) + 4rem)
+		);
+		position: absolute;
+		top: -2%;
+		bottom: -2%;
+		left: 50%;
+		width: 2px;
+		transform: translateX(-50%) skewX(calc(var(--seam-deg) * -1));
+		background: linear-gradient(
+			180deg,
+			transparent,
+			rgb(255 255 255 / 0.22) 12%,
+			rgb(255 255 255 / 0.22) 88%,
+			transparent
+		);
+	}
+
+	.art-slot {
+		position: absolute;
+		bottom: 1rem;
+		color: rgb(255 255 255 / 0.3);
+		font-size: 0.66rem;
+		letter-spacing: 0.04em;
+	}
+
+	.art-slot-ak {
+		left: 1rem;
+	}
+
+	.art-slot-ef {
+		right: 1rem;
+	}
+
+	/* One ambient effect on the primary action: a static halo with one
+	   arrival pulse, as in the launcher. */
+	.hero-actions .hero-primary {
+		position: relative;
+		isolation: isolate;
+	}
+
+	.hero-actions .hero-primary::before {
+		position: absolute;
+		z-index: -1;
+		inset: -6px;
+		border-radius: inherit;
+		background: var(--color-accent);
+		opacity: 0.1125;
+		filter: blur(5px);
+		content: '';
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.hero-actions .hero-primary::before {
+			animation: hero-halo-arrive 340ms var(--ease-state) 1 both;
+		}
+	}
+
+	@media (prefers-reduced-transparency: reduce) {
+		.hero-actions .hero-primary::before {
+			display: none;
+		}
+	}
+
+	@keyframes hero-halo-arrive {
+		50% {
+			opacity: 0.25;
+		}
+	}
+
+	/* --- The seam motif between the game cards. --------------------------- */
+
+	.game-cards-seam {
+		position: absolute;
+		top: -0.5rem;
+		bottom: -0.5rem;
+		left: 50%;
+		width: 2px;
+		transform: translateX(-50%) skewX(calc(var(--seam-deg) * -1));
+		background: linear-gradient(
+			180deg,
+			transparent,
+			rgb(255 255 255 / 0.14) 15%,
+			rgb(255 255 255 / 0.14) 85%,
+			transparent
+		);
+	}
+
+	@media (max-width: 900px) {
+		.game-cards-seam {
+			display: none;
+		}
+	}
+
+	@media (max-width: 600px) {
+		/* The labels cannot share one line at phone widths; the split art
+		   already names both sides. */
+		.art-slot {
+			display: none;
+		}
+	}
+</style>

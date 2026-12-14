@@ -101,6 +101,11 @@ package struct OnboardingView: View {
 								retryIntelTranslation: retryIntelTranslation,
 								installRosetta: installRosetta
 							)
+						case .endfieldRuntime:
+							OnboardingEndfieldRuntimeView(
+								runtimeSelection: runtimeSelection,
+								isRunning: coordinator.installRunner.isRunning
+							)
 						case .display:
 							OnboardingDisplayView(
 								preferences: gamePreferences,
@@ -123,6 +128,7 @@ package struct OnboardingView: View {
 							OnboardingFinishView(
 								installation: installation,
 								lifecycle: lifecycle,
+								setsUpArknights: coordinator.setsUpArknights,
 								install: actions.installOrUpdate
 							)
 						}
@@ -239,6 +245,9 @@ package struct OnboardingView: View {
 			}
 		}
 		if coordinator.step == .install { return installPlan.primaryTitle }
+		if coordinator.step == .endfieldRuntime, endfieldRuntimeNeedsDownload {
+			return "Download and Continue"
+		}
 		if coordinator.step == .finish { return "Finish Setup" }
 		return "Continue"
 	}
@@ -255,6 +264,10 @@ package struct OnboardingView: View {
 			}
 		}
 		if coordinator.step == .install { return canInstall }
+		if coordinator.step == .endfieldRuntime, endfieldRuntimeNeedsDownload {
+			return !runtimeSelection.isInstalling && !coordinator.installRunner.isRunning
+				&& (lifecycle.activity == .idle || lifecycle.activity.isInstalling)
+		}
 		return true
 	}
 
@@ -265,6 +278,9 @@ package struct OnboardingView: View {
 		if coordinator.step == .install, installPlan.needsDownload {
 			return installation.hasPartialDownload && !installPlan.runtimeNeedsDownload
 				? "arrow.clockwise" : "arrow.down"
+		}
+		if coordinator.step == .endfieldRuntime, endfieldRuntimeNeedsDownload {
+			return "arrow.down"
 		}
 		if coordinator.step == .finish { return "checkmark" }
 		return "chevron.forward"
@@ -281,6 +297,11 @@ package struct OnboardingView: View {
 			performInstallAction()
 			return
 		}
+		if coordinator.step == .endfieldRuntime, endfieldRuntimeNeedsDownload {
+			// Like a game download, the install runs in the background while setup advances.
+			coordinator.installRunner.installRuntime(
+				.arm, startsGameDownload: false, actions: actions)
+		}
 		coordinator.advance()
 	}
 
@@ -295,6 +316,14 @@ package struct OnboardingView: View {
 			runtimeIsInstalled: runtimeSelection.state(for: lane) == .current
 				|| runtimeSelection.installingLane == lane
 		)
+	}
+
+	// Arknights: Endfield runs only on the ARM64 runtime. A Mac that cannot run it has nothing
+	// to download, so Continue only advances.
+	private var endfieldRuntimeNeedsDownload: Bool {
+		runtimeSelection.availableLanes.contains(.arm)
+			&& runtimeSelection.state(for: .arm) != .current
+			&& runtimeSelection.installingLane != .arm
 	}
 
 	private var canInstall: Bool {

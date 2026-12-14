@@ -1,0 +1,44 @@
+---
+import { withBase } from '$lib/urls.js';
+
+interface Crumb {
+	title: string;
+	route?: string;
+}
+
+interface Props {
+	trail: readonly Crumb[];
+}
+
+const { trail } = Astro.props;
+---
+
+<nav
+	class="mb-4 flex flex-wrap items-center gap-1.5 text-[0.8rem] text-ink-3"
+	aria-label="Breadcrumb"
+>
+	<a class="text-ink-2 no-underline hover:text-ink" href={withBase('/')}>
+		Home
+	</a>
+	{trail.map((crumb, index) => (
+		<Fragment>
+			<span aria-hidden="true">/</span>
+			{index === trail.length - 1 || !crumb.route ? (
+				<span
+					aria-current={
+						index === trail.length - 1 ? 'page' : undefined
+					}
+				>
+					{crumb.title}
+				</span>
+			) : (
+				<a
+					class="text-ink-2 no-underline hover:text-ink"
+					href={withBase(crumb.route)}
+				>
+					{crumb.title}
+				</a>
+			)}
+		</Fragment>
+	))}
+</nav>

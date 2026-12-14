@@ -6,7 +6,9 @@ import Foundation
 /// A user-visible storage bucket. The runtime is global; prefix storage is shared by publisher family.
 enum StorageCategory: Hashable, Identifiable, Sendable {
 	case game(GameRegion)
+	case endfieldGame(EndfieldServer)
 	case winePrefix
+	case endfieldWinePrefix
 	case compatibilityRuntime
 	case dxmtCache
 	case browserCache
@@ -16,7 +18,9 @@ enum StorageCategory: Hashable, Identifiable, Sendable {
 	var id: String {
 		switch self {
 		case .game(let region): "game." + region.rawValue
+		case .endfieldGame(let server): "endfield-game." + server.rawValue
 		case .winePrefix: "wine-prefix"
+		case .endfieldWinePrefix: "endfield-wine-prefix"
 		case .compatibilityRuntime: "compatibility-runtime"
 		case .dxmtCache: "dxmt-cache"
 		case .browserCache: "browser-cache"
@@ -42,20 +46,35 @@ struct StorageUsage: Equatable, Identifiable, Sendable {
 
 struct StorageOverviewContext: Equatable, Sendable {
 	package let region: GameRegion
-
 	let persistedInstallDirectories: [GameRegion: URL]
+	let endfieldServer: EndfieldServer
+	let persistedEndfieldInstallDirectories: [EndfieldServer: URL]
+
+	init(
+		region: GameRegion,
+		persistedInstallDirectories: [GameRegion: URL],
+		endfieldServer: EndfieldServer = .global,
+		persistedEndfieldInstallDirectories: [EndfieldServer: URL] = [:]
+	) {
+		self.region = region
+		self.persistedInstallDirectories = persistedInstallDirectories
+		self.endfieldServer = endfieldServer
+		self.persistedEndfieldInstallDirectories = persistedEndfieldInstallDirectories
+	}
 }
 
 enum StorageOverviewResolver {
 	@MainActor
 	static func context(
 		preferences: LauncherPreferencesStore,
-		region: GameRegion
+		region: GameRegion,
+		endfieldServer: EndfieldServer = .global
 	) -> StorageOverviewContext {
 		StorageOverviewContext(
 			region: region,
-
-			persistedInstallDirectories: preferences.persistedInstallDirectories()
+			persistedInstallDirectories: preferences.persistedInstallDirectories(),
+			endfieldServer: endfieldServer,
+			persistedEndfieldInstallDirectories: preferences.persistedEndfieldInstallDirectories()
 		)
 	}
 
@@ -72,17 +91,30 @@ enum StorageOverviewResolver {
 				]
 			)
 		}
+		let endfieldGames = EndfieldServer.allCases.map { server in
+			StorageLocation(
+				category: .endfieldGame(server),
+				urls: [
+					context.persistedEndfieldInstallDirectories[server]
+						?? paths.endfieldGameInstall(for: server)
+				]
+			)
+		}
 		let browserCaches = try RuntimeLane.allCases.flatMap { lane in
 			try paths.browserCacheDirectories(
 				for: context.region, lane: lane, fileManager: fileManager)
 		}
 
-		return games + [
+		return games + endfieldGames + [
 			StorageLocation(
 				category: .winePrefix,
 				urls: RuntimeLane.allCases.map {
 					paths.winePrefix(for: context.region, lane: $0)
 				}
+			),
+			StorageLocation(
+				category: .endfieldWinePrefix,
+				urls: [paths.endfieldWinePrefix(for: context.endfieldServer, lane: .arm)]
 			),
 			StorageLocation(
 				category: .compatibilityRuntime,
@@ -104,8 +136,12 @@ enum StorageOverviewResolver {
 		let games = GameRegion.allCases.map {
 			StorageLocation(category: .game($0), urls: [])
 		}
-		return games + [
+		let endfieldGames = EndfieldServer.allCases.map {
+			StorageLocation(category: .endfieldGame($0), urls: [])
+		}
+		return games + endfieldGames + [
 			StorageLocation(category: .winePrefix, urls: []),
+			StorageLocation(category: .endfieldWinePrefix, urls: []),
 			StorageLocation(category: .compatibilityRuntime, urls: []),
 			StorageLocation(category: .dxmtCache, urls: []),
 			StorageLocation(category: .browserCache, urls: []),

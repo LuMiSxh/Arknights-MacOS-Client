@@ -57,6 +57,16 @@ enum ManifestChecksum {
 			: crc64.decimalString
 	}
 
+	/// Hashes a regular file with one hard link, without following a final symbolic link.
+	/// `expected` must be an MD5 string; it selects the algorithm.
+	@concurrent
+	static func md5(ofFileAt url: URL, expected: String) async throws -> String {
+		let descriptor = Darwin.open(url.path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+		guard descriptor >= 0 else { throw POSIXError(.init(rawValue: errno) ?? .EIO) }
+		defer { _ = Darwin.close(descriptor) }
+		return try checksum(ofFileDescriptor: descriptor, expected: expected)
+	}
+
 	static func isMD5(_ value: String) -> Bool {
 		value.count == 32 && value.allSatisfy(\.isHexDigit)
 	}

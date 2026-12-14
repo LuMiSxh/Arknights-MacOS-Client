@@ -1,0 +1,60 @@
+---
+interface Props {
+	title: string;
+	/** The heading id; the section is labelled by it. */
+	titleId: string;
+	description?: string;
+	/** The section's own anchor, for in-page links. */
+	id?: string;
+}
+
+const { title, titleId, description, id } = Astro.props;
+---
+
+<section class="section" id={id} aria-labelledby={titleId}>
+	<div class="section-head">
+		<span class="seam-tick" aria-hidden="true"></span>
+		<h2 id={titleId}>{title}</h2>
+	</div>
+	{description && <p class="section-description">{description}</p>}
+	<slot />
+</section>
+
+<style>
+	.section-head {
+		display: flex;
+		align-items: baseline;
+		gap: 0.9rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.section-head h2 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 1.6rem;
+		font-weight: 500;
+		letter-spacing: -0.01em;
+	}
+
+	.section-description {
+		max-width: 68ch;
+		margin: 0 0 2rem;
+		color: var(--color-ink-2);
+	}
+
+	/* The seam motif, small: a right-leaning tick in both game colors. */
+	.seam-tick {
+		flex: none;
+		width: 4px;
+		height: 1.4rem;
+		border-radius: 1px;
+		background: linear-gradient(
+			180deg,
+			var(--color-ak) 0%,
+			var(--color-ak) 50%,
+			var(--color-ef) 50%,
+			var(--color-ef) 100%
+		);
+		transform: skewX(calc(var(--seam-deg) * -1));
+	}
+</style>

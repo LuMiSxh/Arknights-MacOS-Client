@@ -143,12 +143,17 @@ extension LauncherViewModel: LauncherActions {
 	}
 
 	package func stopGame() {
-		arknights.gameSession.stopGame()
+		if endfield.gameSession.isGameActive {
+			endfield.gameSession.stopGame()
+		} else {
+			arknights.gameSession.stopGame()
+		}
 	}
 
 	package func stopGameForApplicationTermination() {
 		environmentRefresh.cancelForApplicationTermination()
 		arknights.gameSession.stopGameForApplicationTermination()
+		endfield.gameSession.stopGameForApplicationTermination()
 	}
 
 	package func launchFromDock(region: GameRegion) async -> Bool {

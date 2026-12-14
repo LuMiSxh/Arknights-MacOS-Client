@@ -104,7 +104,7 @@ struct OnboardingInstallView: View {
 
 // Only this leaf reads the per-tick runtime progress, so the setup step does not re-render on
 // every update.
-private struct RuntimeProgressPanel: View {
+struct RuntimeProgressPanel: View {
 	let controller: RuntimeSelectionController
 	@Environment(\.launcherTheme) private var theme
 

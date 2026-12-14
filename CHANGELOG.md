@@ -11,6 +11,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Canary support for **Arknights: Endfield** on the Global, China, and China (Bilibili) servers, on Apple Silicon Macs running macOS 26.5 or later with the ARM64 Vulkan (KosmicKrisp) runtime.
+- A circular game-switcher button beside the bottom Home control bar (plus **Game → Arknights** `⌘1` and **Game → Arknights: Endfield (Canary)** `⌘2`) with an optical **Canary** badge and a one-time warning when first selecting Endfield.
+- Streaming split-ZIP installation, resumable downloads, incremental `hpatchz` update patching with automatic split-ZIP fallback, and automatic GRYPHLINK starter (`Games.exe`) setup for Endfield.
+- Official Endfield looping video background and wordmark fetching, plus per-game custom artwork and video backgrounds.
+- With Endfield selected, **Settings → Game** and **Settings → Installation** show Endfield pages, including the **DLSS and Frame Generation** runtime patch gate (on by default; turn off to fall back to FSR 3 only).
+- With **Arknights: Endfield** active, setup skips the server and game-file steps. A **Runtime** step installs the ARM64 runtime that the game requires.
+- The installation guide names the minimum Mac for Arknights: an M1 or later chip, or the MacBook Neo (A18 Pro), and at least 8 GB of memory.
+
 ### Fixed
 
 - Updating or repairing a game now removes files that the new manifest no longer lists, including stale resource bundles left by earlier installs. Files the game downloads into `PersistentData`, crash logs, and other game-written data stay untouched.

@@ -1,0 +1,16 @@
+{
+	"updatedAt": "2026-12-14",
+	"arknights": {
+		"global": "About 22 GB",
+		"japan": "About 3.6 GB",
+		"korea": "About 3.4 GB",
+		"taiwan": "About 43 GB",
+		"china": "About 50 GB",
+		"chinaBilibili": "About 50 GB"
+	},
+	"endfield": {
+		"global": "About 67 GB",
+		"china": "About 67 GB",
+		"chinaBilibili": "About 67 GB"
+	}
+}

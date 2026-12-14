@@ -153,12 +153,7 @@ extension GameInstaller {
 	}
 
 	func mapInstallerFileSystemError(_ error: any Error) -> any Error {
-		guard let error = error as? InstallerFileSystemError else { return error }
-		return switch error {
-		case .invalidPath(let path): InstallerError.invalidManifestPath(path)
-		case .symbolicLink(let url): InstallerError.symbolicLinkInInstallPath(url)
-		case .directoryInUse(let url): InstallerError.installDirectoryInUse(url)
-		}
+		(error as? InstallerFileSystemError)?.installerError ?? error
 	}
 
 	static func manifestPathKey(_ path: String) -> String {
@@ -168,4 +163,14 @@ extension GameInstaller {
 		)
 	}
 
+}
+
+extension InstallerFileSystemError {
+	var installerError: InstallerError {
+		switch self {
+		case .invalidPath(let path): .invalidManifestPath(path)
+		case .symbolicLink(let url): .symbolicLinkInInstallPath(url)
+		case .directoryInUse(let url): .installDirectoryInUse(url)
+		}
+	}
 }

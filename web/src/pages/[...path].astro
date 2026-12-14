@@ -1,0 +1,246 @@
+---
+import DocsLayout from '../layouts/DocsLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PageHeading from '../components/PageHeading.astro';
+import Panel from '../components/Panel.astro';
+import ChartEnhancer from '../components/ChartEnhancer.svelte';
+import ContentEnhancer from '../components/ContentEnhancer.svelte';
+import MermaidEnhancer from '../components/MermaidEnhancer.svelte';
+import { breadcrumbTrail } from '$lib/content/breadcrumbs.js';
+import {
+	blogPosting,
+	breadcrumbList,
+	faqPage,
+	jsonLdScript
+} from '$lib/content/structured-data.js';
+import { cardPathFor } from '$lib/content/public-pages.js';
+import {
+	contentNeighbors,
+	getContent,
+	redirectTarget
+} from '$lib/content/loader/index.js';
+import { redirects } from '$lib/content/loader/redirects.js';
+import { withBase } from '$lib/urls.js';
+import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-astro';
+
+export function getStaticPaths() {
+	const routes = [...getContent().byRoute.keys(), ...redirects.keys()];
+	return routes.map((route) => ({
+		params: { path: route.replace(/^\/+|\/+$/g, '') }
+	}));
+}
+
+const route = `/${Astro.params.path ?? ''}/`;
+const moved = redirectTarget(route);
+const node = getContent().byRoute.get(route);
+if (!moved && !node) {
+	throw new Error(`no content node for ${route}`);
+}
+
+const title = moved
+	? 'Page moved · Arknights Client'
+	: `${node?.title} · Arknights Client`;
+const description = moved
+	? 'This page moved to a new address.'
+	: node?.description;
+const neighbors = node ? contentNeighbors(route) : {};
+const breadcrumbs = node
+	? breadcrumbTrail(route, node.title).map((crumb) => ({
+			...crumb,
+			title: getContent().byRoute.get(crumb.route)?.title ?? crumb.title
+		}))
+	: [];
+const toc =
+	node && node.toc
+		? node.headings.filter((heading) => heading.level > 1)
+		: [];
+const visibleChildren =
+	node && node.kind === 'directory'
+		? node.children.filter((child) => !child.hidden)
+		: [];
+const post = getContent().blog.find((entry) => entry.route === route);
+const absolute = (target: string) => new URL(withBase(target), Astro.site).href;
+const structuredData = !node
+	? []
+	: post
+		? [
+				blogPosting({
+					title: post.title,
+					description: post.description,
+					date: post.date,
+					url: absolute(route),
+					image: absolute(cardPathFor(route) ?? '/share-card.jpg')
+				})
+			]
+		: [
+				breadcrumbList(breadcrumbs, absolute),
+				...(route === '/help/faq/' ? [faqPage(node.html)] : [])
+			].filter((entry) => entry !== undefined);
+const hasCharts = Boolean(node?.html.includes('data-chart'));
+const hasMermaid = Boolean(node?.html.includes('data-mermaid'));
+---
+
+<DocsLayout
+	title={title}
+	description={description ?? ''}
+	path={route}
+	robots={moved ? 'noindex' : undefined}
+	canonicalPath={moved}
+	type={post ? 'article' : 'website'}
+	publishedTime={post?.date}
+>
+	<Fragment slot="head">
+		{moved && (
+			<meta http-equiv="refresh" content={`0; url=${withBase(moved)}`} />
+		)}
+		{structuredData.map((data) => (
+			<script type="application/ld+json" set:html={jsonLdScript(data)} />
+		))}
+	</Fragment>
+
+	{moved ? (
+		<article class="content-copy">
+			<h1>This page moved</h1>
+			<p>
+				<a href={withBase(moved)}>Continue to the new page.</a>
+			</p>
+		</article>
+	) : (
+		<>
+			<div data-pagefind-body>
+				<header class="content-header">
+					<div data-pagefind-ignore>
+						<Breadcrumbs trail={breadcrumbs} />
+					</div>
+					<PageHeading
+						title={node?.title ?? ''}
+						lead={node?.code ? undefined : node?.description}
+					/>
+				</header>
+
+				<div
+					class:list={[
+						'content-layout',
+						{ 'with-toc': toc.length > 0 }
+					]}
+				>
+					{toc.length > 0 && (
+						<aside
+							class="content-toc"
+							aria-label="On this page"
+							data-pagefind-ignore
+						>
+							<p class="toc-label">On this page</p>
+							<nav>
+								<span
+									class="toc-indicator"
+									aria-hidden="true"
+								/>
+								{toc.map((heading) => (
+									<a
+										class={
+											heading.level > 2
+												? 'toc-nested'
+												: undefined
+										}
+										href={`#${heading.id}`}
+									>
+										{heading.text}
+									</a>
+								))}
+							</nav>
+						</aside>
+					)}
+
+					<p
+						class="copy-status"
+						aria-live="polite"
+						data-pagefind-ignore
+					/>
+
+					<article class="content-copy">
+						{node?.html ? (
+							<Fragment set:html={node.html} />
+						) : (
+							<p class="empty-directory-note">
+								Choose a page below
+							</p>
+						)}
+
+						{visibleChildren.length > 0 && (
+							<Panel
+								class="directory-children"
+								title="In this section"
+								titleId="section-contents"
+								level={2}
+							>
+								<nav
+									class="row-list"
+									aria-label="Pages in this section"
+								>
+									{visibleChildren.map((child) => (
+										<a href={withBase(child.route)}>
+											<span>
+												<strong>{child.title}</strong>
+												<small>
+													{child.description}
+												</small>
+											</span>
+											<ChevronRight
+												size={16}
+												stroke-width={1.5}
+												aria-hidden="true"
+											/>
+										</a>
+									))}
+								</nav>
+							</Panel>
+						)}
+					</article>
+				</div>
+			</div>
+
+			{(neighbors.previous || neighbors.next) && (
+				<nav class="page-neighbors" aria-label="Adjacent pages">
+					{neighbors.previous ? (
+						<a href={withBase(neighbors.previous.route)}>
+							<small>Previous</small>
+							<strong class="inline-flex items-center gap-1.5">
+								<ArrowLeft
+									size={14}
+									stroke-width={1.5}
+									aria-hidden="true"
+								/>
+								{neighbors.previous.title}
+							</strong>
+						</a>
+					) : (
+						<span />
+					)}
+					{neighbors.next ? (
+						<a
+							class="next-page"
+							href={withBase(neighbors.next.route)}
+						>
+							<small>Next</small>
+							<strong class="inline-flex items-center gap-1.5">
+								{neighbors.next.title}
+								<ArrowRight
+									size={14}
+									stroke-width={1.5}
+									aria-hidden="true"
+								/>
+							</strong>
+						</a>
+					) : (
+						<span />
+					)}
+				</nav>
+			)}
+
+			{hasCharts && <ChartEnhancer client:idle />}
+			{hasMermaid && <MermaidEnhancer client:idle route={route} />}
+			<ContentEnhancer client:idle />
+		</>
+	)}
+</DocsLayout>

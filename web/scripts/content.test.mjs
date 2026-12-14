@@ -5,24 +5,20 @@ import {
 	ContentError,
 	parseBlogFrontmatter,
 	parseFrontmatter
-} from '../.svelte-kit/content-tests/content/frontmatter.js';
+} from '../.astro/content-tests/content/frontmatter.js';
 import {
 	absoluteSiteUrl,
 	normalizeBasePath
-} from '../.svelte-kit/content-tests/site.js';
-import { renderMarkdown } from '../.svelte-kit/content-tests/content/markdown.js';
-import { validateLinks } from '../.svelte-kit/content-tests/content/loader/links.js';
-import { readLatestRelease } from '../.svelte-kit/content-tests/content/loader/release.js';
-import { siteRoute } from '../.svelte-kit/content-tests/content/loader/routes.js';
+} from '../.astro/content-tests/site.js';
+import { renderMarkdown } from '../.astro/content-tests/content/markdown.js';
+import { validateLinks } from '../.astro/content-tests/content/loader/links.js';
+import { readLatestRelease } from '../.astro/content-tests/content/loader/release.js';
+import { siteRoute } from '../.astro/content-tests/content/loader/routes.js';
 import {
 	buildDirectory,
 	createDirectory
-} from '../.svelte-kit/content-tests/content/loader/tree.js';
-import {
-	highlightSearchText,
-	searchContent
-} from '../.svelte-kit/content-tests/content/search.js';
-import { scrollDeltaFor } from '../.svelte-kit/content-tests/scroll.js';
+} from '../.astro/content-tests/content/loader/tree.js';
+import { scrollDeltaFor } from '../.astro/content-tests/scroll.js';
 
 function markdown(body, resolve = () => undefined) {
 	return renderMarkdown('fixture.md', body, {
@@ -146,7 +142,7 @@ test('Markdown wraps tables for constrained-width scrolling', () => {
 	);
 	assert.match(
 		html,
-		/<div class="markdown-table-scroll"><table>[\s\S]*<\/table>\s*<\/div>/
+		/<div class="table-frame"><table>[\s\S]*<\/table>\s*<\/div>/
 	);
 });
 
@@ -154,7 +150,10 @@ test('Markdown renders chart blocks as escaped data placeholders', () => {
 	const html = markdown(
 		'```chart\n{"src":"/benchmarks/example.json","metric":"cpu_percent"}\n```'
 	);
-	assert.match(html, /<div class="chart-shell" data-chart><pre><code>/);
+	assert.match(
+		html,
+		/<div class="chart-shell" data-chart><p class="chart-status">Loading chart…<\/p><pre hidden data-pagefind-ignore><code>/
+	);
 	assert.match(
 		html,
 		/&quot;src&quot;:&quot;\/benchmarks\/example\.json&quot;/
@@ -218,150 +217,6 @@ test('hidden sections hide descendants from the content index', () => {
 	);
 
 	assert.equal(byRoute.get('/private/page/').hidden, true);
-});
-
-test('fuzzy search finds body text and links a heading match directly', () => {
-	const results = searchContent(
-		[
-			{
-				route: '/installation/',
-				title: 'Installation guide',
-				description: 'Install and update the launcher.',
-				headings: [
-					{
-						level: 2,
-						text: 'Wine prefix setup',
-						id: 'wine-prefix-setup'
-					}
-				],
-				body: 'Create a portable Wine prefix before launching the game.'
-			},
-			{
-				route: '/troubleshooting/',
-				title: 'Troubleshooting',
-				description: 'Recover from common errors.',
-				headings: [],
-				body: 'Review the launcher log when a service request fails.'
-			}
-		],
-		'portable wine perfix'
-	);
-
-	assert.equal(results[0]?.route, '/installation/');
-	assert.equal(results[0]?.heading?.id, 'wine-prefix-setup');
-
-	const typoOnly = searchContent(
-		[
-			{
-				route: '/installation/',
-				title: 'Installation guide',
-				description: 'Install and update the launcher.',
-				headings: [],
-				body: 'Create a portable Wine prefix before launching the game.'
-			}
-		],
-		'perfix'
-	);
-	assert.match(typoOnly[0]?.excerpt ?? '', /prefix/);
-
-	const gap = 'detail '.repeat(40);
-	for (const [body, included, excluded] of [
-		[
-			`First prefix anchor. ${gap} Final prefix anchor.`,
-			'First prefix',
-			'Final prefix'
-		],
-		[
-			`Early perfix anchor. ${gap} Later prefix anchor.`,
-			'Later prefix',
-			'Early perfix'
-		]
-	]) {
-		const [result] = searchContent(
-			[
-				{
-					route: '/fixture/',
-					title: 'Guide',
-					description: '',
-					headings: [],
-					body
-				}
-			],
-			'prefix'
-		);
-		assert.ok(result?.excerpt?.includes(included), body);
-		assert.ok(!result?.excerpt?.includes(excluded), body);
-	}
-});
-
-test('search keeps page destination when the title is the strongest match', () => {
-	const results = searchContent(
-		[
-			{
-				route: '/installation/',
-				title: 'Wine prefix',
-				description: 'Set up the launcher.',
-				headings: [
-					{ level: 2, text: 'Wine prefix details', id: 'details' }
-				],
-				body: 'Create the prefix and launch the game.'
-			}
-		],
-		'wine prefix'
-	);
-
-	assert.equal(results[0]?.route, '/installation/');
-	assert.equal(results[0]?.heading, undefined);
-});
-
-test('search rejects gibberish and short unrelated candidates', () => {
-	const entries = [
-		{
-			route: '/short/',
-			title: 'P',
-			description: 'Q',
-			headings: [],
-			body: 'X'
-		},
-		{
-			route: '/keyboard/',
-			title: 'Qwerty',
-			description: 'Keyboard layout',
-			headings: [],
-			body: 'Keys'
-		}
-	];
-
-	assert.deepEqual(searchContent(entries, 'zzzzzz'), []);
-	assert.deepEqual(searchContent(entries, 'qwertyuiop'), []);
-	assert.deepEqual(searchContent(entries, 'prefix'), []);
-});
-
-test('search highlighting preserves text and marks exact and fuzzy words', () => {
-	assert.deepEqual(highlightSearchText('Wine prefix', 'wine perfix'), [
-		{ text: 'Wine', matched: true },
-		{ text: ' ', matched: false },
-		{ text: 'prefix', matched: true }
-	]);
-
-	assert.deepEqual(highlightSearchText('The guide', 'the'), [
-		{ text: 'The guide', matched: false }
-	]);
-
-	for (const [value, query, matched] of [
-		['win', 'wines', true],
-		['win', 'winery', false],
-		['wime', 'wine', true],
-		['wome', 'wine', false],
-		['perfix', 'prefix', true],
-		['parfux', 'prefix', false]
-	]) {
-		assert.deepEqual(
-			highlightSearchText(value, query),
-			[{ text: value, matched }],
-			`${value}: ${query}`
-		);
-	}
 });
 
 test('search result scrolling follows only the local list edges', () => {

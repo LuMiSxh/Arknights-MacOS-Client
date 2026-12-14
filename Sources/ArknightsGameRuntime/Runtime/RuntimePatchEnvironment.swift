@@ -4,8 +4,9 @@ import ArknightsCore
 
 /// Builds the `LMISXH_AKMOCL_*` compatibility environment for one launch.
 struct RuntimePatchEnvironment {
-	/// The upstream gate variable for each patch the user can turn off.
-	static func key(for patch: RuntimePatch) -> String {
+	/// The upstream gate variable for each single-key Wine patch the user can turn off.
+	/// Multi-key patch families (such as `.kosmicKrispDLSS`) are applied by their game environment.
+	static func key(for patch: RuntimePatch) -> String? {
 		switch patch {
 		case .aceImports: AppConstants.Runtime.aceImportsEnvironmentKey
 		case .appContainer: AppConstants.Runtime.appContainerEnvironmentKey
@@ -19,6 +20,7 @@ struct RuntimePatchEnvironment {
 		case .hybridThread: AppConstants.Runtime.hybridThreadEnvironmentKey
 		case .loaderLink: AppConstants.Runtime.loaderLinkEnvironmentKey
 		case .squircleIcon: AppConstants.Runtime.squircleIconEnvironmentKey
+		case .kosmicKrispDLSS: nil
 		}
 	}
 
@@ -42,8 +44,10 @@ struct RuntimePatchEnvironment {
 			AppConstants.Runtime.fullscreenEnvironmentKey: nativeFullscreen,
 			AppConstants.Runtime.hardwareCursorEnvironmentKey: hardwareCursor,
 		]
-		for patch in RuntimePatch.allCases where patch.lanes.contains(lane) {
-			environment[key(for: patch)] = disabledPatches.contains(patch) ? "0" : "1"
+		for patch in RuntimePatch.allCases
+		where patch.lanes.contains(lane) && patch.games.contains(.arknights) {
+			guard let envKey = key(for: patch) else { continue }
+			environment[envKey] = disabledPatches.contains(patch) ? "0" : "1"
 		}
 		return environment
 	}

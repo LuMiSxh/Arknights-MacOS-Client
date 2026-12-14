@@ -158,19 +158,29 @@ final class ResetReminderController {
 			guard slot.owns(token) else { return }
 		}
 
-		// At launch the installed servers load after the first pass. Pruning then would drop every
-		// pending reminder until they load, so wait for `installedRegionsDidChange`.
-		if installedRegions().isEmpty, !settings.arknights.resetReminderRegions.isEmpty { return }
+		// At launch the installed servers load after the first pass. Pruning Arknights reminders
+		// then would drop every one until they load, so keep them and wait for
+		// `installedRegionsDidChange`. Endfield zones need no installed server.
+		let awaitsInstalledRegions =
+			installedRegions().isEmpty && !settings.arknights.resetReminderRegions.isEmpty
+		if awaitsInstalledRegions, settings.endfield.resetReminderZones.isEmpty { return }
 
 		let desired = ResetReminderPlan.notifications(
-			now: now(), timing: timing, regions: effectiveRegions())
+			now: now(),
+			timing: timing,
+			regions: effectiveRegions(),
+			endfieldZones: settings.endfield.resetReminderZones
+		)
 		let desiredIDs = Set(desired.map(\.identifier))
 		let pending = await scheduler.pendingIdentifiers().filter {
 			$0.hasPrefix(AppConstants.Reminders.identifierPrefix)
 		}
 		guard slot.owns(token) else { return }
 
-		scheduler.removePending(identifiers: pending.subtracting(desiredIDs))
+		let stale = pending.subtracting(desiredIDs).filter {
+			!awaitsInstalledRegions || $0.hasPrefix(ResetReminderPlan.endfieldIdentifierPrefix)
+		}
+		scheduler.removePending(identifiers: stale)
 		for notification in desired where !pending.contains(notification.identifier) {
 			do {
 				try await scheduler.add(notification)

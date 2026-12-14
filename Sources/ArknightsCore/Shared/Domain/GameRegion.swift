@@ -35,7 +35,7 @@ struct GameClientProfile: Sendable {
 	let requiresACEWarning: Bool
 }
 
-package enum GameRegion: String, CaseIterable, Codable, Sendable, Identifiable {
+package enum GameRegion: String, CaseIterable, Codable, Sendable, Identifiable, DailyResetSource {
 	case global
 	case japan
 	case korea
@@ -65,21 +65,6 @@ package enum GameRegion: String, CaseIterable, Codable, Sendable, Identifiable {
 			case .taiwan, .china, .chinaBilibili: 8
 			}
 		return TimeZone(secondsFromGMT: hoursFromUTC * 3600) ?? .gmt
-	}
-
-	/// The first 04:00 server reset strictly after `date`.
-	package func dailyReset(after date: Date) -> Date {
-		var calendar = Calendar(identifier: .gregorian)
-		calendar.timeZone = serverTimeZone
-		var components = calendar.dateComponents([.year, .month, .day], from: date)
-		components.hour = 4
-		components.minute = 0
-		components.second = 0
-		guard let todayReset = calendar.date(from: components) else { return date }
-		guard todayReset > date else {
-			return calendar.date(byAdding: .day, value: 1, to: todayReset) ?? todayReset
-		}
-		return todayReset
 	}
 
 	var clientProfile: GameClientProfile {

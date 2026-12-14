@@ -121,9 +121,8 @@ extension LauncherViewModel {
 
 	private func startInitialArtworkRestore() -> Task<Void, Never> {
 		StartupTimeline.shared.beginStep("initial artwork")
-		let region = arknights.installation.region
-		return Task { [customization] in
-			await customization.restoreInitialArtwork(for: region)
+		return Task { [weak self] in
+			await self?.restoreActiveGameArtwork()
 			StartupTimeline.shared.endStep("initial artwork")
 		}
 	}
@@ -212,7 +211,7 @@ extension LauncherViewModel {
 			await initialArtwork.value
 		} else {
 			StartupTimeline.shared.beginStep("initial artwork")
-			await customization.restoreInitialArtwork(for: arknights.installation.region)
+			await restoreActiveGameArtwork()
 			StartupTimeline.shared.endStep("initial artwork")
 		}
 		customization.markInitialArtworkLoadComplete()

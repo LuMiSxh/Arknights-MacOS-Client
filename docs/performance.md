@@ -17,7 +17,7 @@ How the launcher runs the game is described in
 Measured on an Apple M4 with 16 GB of memory. The x86_64 and PlayCover runs are from 23 October
 2026 on macOS 27.0.1. The ARM64 run is from 12 November 2026 on macOS 27.2.1.
 The two launcher clients played LS-5 with auto-deploy in a 1280 × 800 window. PlayCover used a 1080p 16:10 window at 1330 × 831 points.
-Each LS-5 run lasted about 60 seconds. Every run used 60 FPS, except the MetalFX run, which used a 120 FPS cap.
+Each LS-5 run lasted about 60 seconds. Every run used a 60 FPS cap.
 
 ```chart
 {
@@ -45,7 +45,7 @@ CPU 100 % means one CPU core. A 10-core Mac can show up to 1000 %. Lower is bett
   "metric": "gpu_device_percent",
   "title": "GPU use",
   "unit": "%",
-  "caption": "Lower is better. MetalFX trades sharpness for GPU time."
+  "caption": "Lower is better."
 }
 ```
 
@@ -54,8 +54,7 @@ PlayCover. Compared with the x86_64 runtime, ARM64 used about 43 % less CPU.
 ARM64 used about half the GPU time.
 
 With the x86_64 runtime, Arknights Client used about three times the CPU and 2.6 times the GPU of
-PlayCover. **MetalFX** rendering cut the GPU load to 45 % by drawing a quarter of the pixels.
-The CPU cost stayed at about 2.7 times, because the translation happens on every frame.
+PlayCover. The CPU cost stayed at about 2.7 times, because the translation happens on every frame.
 
 The clients are different builds.
 PlayCover runs the mobile build natively.
@@ -114,7 +113,7 @@ It also gives more in return. Not all of the extra cost comes from translation.
 
 ### What it costs
 
-- **The build itself.** The PC install is 30 GB, against 3.3 GB for the iOS app.
+- **The build itself.** The PC install is 22–50 GB depending on the server, against 3.3 GB for the iOS app.
   It also keeps the larger artwork in memory: about 1.9 GB, against 1.5 GB in the test.
   This cost exists on Windows too, without Rosetta, Wine, or DXMT.
   The ARM64 runtime uses more on top: about 2.2 GB in the menu and 2.5 GB in LS-5.
@@ -126,7 +125,7 @@ It also gives more in return. Not all of the extra cost comes from translation.
   The larger PC assets fill more pixels for the same scene.
   **MetalFX** reduces this part. It draws fewer pixels and upscales each frame.
 
-Apart from the MetalFX run, all clients ran at 60 FPS and drew about the same number of pixels.
+All clients ran at 60 FPS and drew about the same number of pixels.
 The measured difference therefore comes from the build and the translation.
 It does not come from a higher frame rate or a larger render target.
 

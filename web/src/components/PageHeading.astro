@@ -1,0 +1,55 @@
+---
+interface Props {
+	title: string;
+	lead?: string;
+	eyebrow?: string;
+	class?: string;
+}
+
+const { title, lead, eyebrow, class: className } = Astro.props;
+---
+
+<div class:list={['page-heading', className]}>
+	{eyebrow && <p class="eyebrow">{eyebrow}</p>}
+	<h1 data-pagefind-meta="title">{title}</h1>
+	{lead && (
+		<p class="lead" data-pagefind-meta="description">
+			{lead}
+		</p>
+	)}
+	<slot />
+</div>
+
+<style>
+	.page-heading {
+		background:
+			linear-gradient(var(--accent-context), var(--accent-context)) left
+				bottom / 4.5rem 3px no-repeat,
+			linear-gradient(var(--color-stroke), var(--color-stroke)) left
+				bottom / 100% 1px no-repeat;
+		padding-bottom: 1.25rem;
+	}
+
+	h1 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+		font-weight: 500;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+	}
+
+	.eyebrow {
+		margin: 0 0 0.5rem;
+		color: var(--color-ink-3);
+		font-size: 0.7rem;
+		font-weight: 500;
+	}
+
+	.lead {
+		max-width: 68ch;
+		margin: 0.5rem 0 0;
+		color: var(--color-ink-2);
+		font-size: 1.05rem;
+	}
+</style>

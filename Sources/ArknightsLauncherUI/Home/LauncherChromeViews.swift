@@ -7,29 +7,41 @@ import SwiftUI
 struct ArknightsWordmark: View {
 	let logo: NSImage?
 	let region: GameRegion
+	var activeGame: Game = .arknights
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.colorScheme) private var colorScheme
+	@Environment(\.launcherTheme) private var theme
 
 	var body: some View {
-		ZStack(alignment: .leading) {
-			if let logo {
-				officialLogo(logo)
-					.id(wordmarkIdentity)
-					.transition(wordmarkTransition)
-			} else {
-				Text(wordmarkFallback)
-					.font(LauncherTokens.Typography.wordmark)
-					.minimumScaleFactor(0.7)
-					.lineLimit(1)
-					.id(wordmarkIdentity)
-					.transition(wordmarkTransition)
+		HStack(alignment: .center, spacing: LauncherTokens.Spacing.control) {
+			ZStack(alignment: .leading) {
+				if let logo {
+					officialLogo(logo)
+						.id(wordmarkIdentity)
+						.transition(wordmarkTransition)
+				} else {
+					Text(wordmarkFallback)
+						.font(LauncherTokens.Typography.wordmark)
+						.minimumScaleFactor(0.7)
+						.lineLimit(1)
+						.id(wordmarkIdentity)
+						.transition(wordmarkTransition)
+				}
+			}
+			.frame(
+				width: LauncherTokens.Layout.wordmarkWidth,
+				height: LauncherTokens.Layout.wordmarkHeight,
+				alignment: .leading
+			)
+			if activeGame == .endfield {
+				Text("CANARY")
+					.font(.caption2.weight(.bold))
+					.foregroundStyle(theme.warningInk)
+					.padding(.horizontal, 8)
+					.padding(.vertical, 4)
+					.background(Capsule().fill(theme.warning.opacity(0.22)))
 			}
 		}
-		.frame(
-			width: LauncherTokens.Layout.wordmarkWidth,
-			height: LauncherTokens.Layout.wordmarkHeight,
-			alignment: .leading
-		)
 		.shadow(
 			color: LauncherVisuals.Shade.wordmarkShadow,
 			radius: LauncherTokens.Layout.wordmarkShadowRadius,
@@ -39,7 +51,9 @@ struct ArknightsWordmark: View {
 		.animation(wordmarkAnimation, value: wordmarkIdentity)
 		.accessibilityElement(children: .ignore)
 		.accessibilityLabel(
-			"Arknights \(region.displayName) macOS client"
+			activeGame == .endfield
+				? "Arknights: Endfield Canary macOS client"
+				: "Arknights \(region.displayName) macOS client"
 		)
 	}
 
@@ -50,7 +64,9 @@ struct ArknightsWordmark: View {
 	@ViewBuilder
 	private func officialLogo(_ logo: NSImage) -> some View {
 		let image = Image(nsImage: logo).resizable().scaledToFit()
-		if (region.publisher != .yostar) != isLightScheme {
+		if activeGame == .endfield {
+			if isLightScheme { image.colorInvert() } else { image }
+		} else if (region.publisher != .yostar) != isLightScheme {
 			image.colorInvert()
 		} else {
 			image
@@ -58,7 +74,8 @@ struct ArknightsWordmark: View {
 	}
 
 	private var wordmarkFallback: String {
-		switch region {
+		if activeGame == .endfield { return "ARKNIGHTS: ENDFIELD" }
+		return switch region {
 		case .global: "ARKNIGHTS · GLOBAL"
 		case .japan: "ARKNIGHTS · JAPAN"
 		case .korea: "ARKNIGHTS · KOREA"
@@ -69,7 +86,7 @@ struct ArknightsWordmark: View {
 	}
 
 	private var wordmarkIdentity: String {
-		"\(region.rawValue).\(logo == nil ? "fallback" : "official").\(isLightScheme ? "light" : "dark")"
+		"\(activeGame.rawValue).\(region.rawValue).\(logo == nil ? "fallback" : "official").\(isLightScheme ? "light" : "dark")"
 	}
 
 	private var wordmarkAnimation: Animation? {

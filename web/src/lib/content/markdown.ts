@@ -4,7 +4,7 @@ import {
 	getHeadingList,
 	resetHeadings
 } from 'marked-gfm-heading-id';
-import { resolveBasePath } from '../site.js';
+import { repositoryUrl, resolveBasePath } from '../site.js';
 import type { Heading } from './types.js';
 import { escapeHtml } from './html.js';
 import { parseShareChart, renderShareChart } from './share-chart.js';
@@ -37,6 +37,7 @@ const ALERT_LABELS = {
 	WARNING: 'Warning',
 	CAUTION: 'Caution'
 } as const;
+const CHANGELOG_SOURCE = 'CHANGELOG.md';
 const buildBasePath = resolveBasePath('');
 
 function safeExternalHref(href: string, pattern: RegExp): string | undefined {
@@ -73,7 +74,7 @@ function renderTable(
 	const header = renderRow(token.header);
 	const rows = token.rows.map(renderRow).join('');
 	const body = rows ? `<tbody>${rows}</tbody>` : '';
-	return `<div class="markdown-table-scroll"><table>\n<thead>\n${header}</thead>\n${body}</table>\n</div>\n`;
+	return `<div class="table-frame"><table>\n<thead>\n${header}</thead>\n${body}</table>\n</div>\n`;
 }
 
 function renderLink(
@@ -113,11 +114,54 @@ function renderImage(
 	return `<img src="${escapeHtml(href)}" alt="${escapeHtml(token.text)}"${title} loading="lazy">`;
 }
 
+/**
+ * Release headings use Keep a Changelog reference syntax: `## [1.0.5] - 2026-12-08`.
+ * Reference definitions are not kept for every version, so flatten the heading
+ * to plain text and link each version to its GitHub tag. Heading ids come from
+ * the text, so they stay the same.
+ */
+function linkChangelogHeading(token: Token): void {
+	if (token.type !== 'heading' || !token.tokens) return;
+	const tokens = token.tokens.flatMap(plainChangelogToken);
+	const [first, ...rest] = tokens;
+	const version =
+		first?.type === 'text'
+			? /^\d+\.\d+\.\d+/.exec(first.text)?.[0]
+			: undefined;
+	if (token.depth !== 2 || !first || !version) {
+		token.tokens = tokens;
+		return;
+	}
+	const versionText: Tokens.Text = {
+		type: 'text',
+		raw: version,
+		text: version
+	};
+	const link: Tokens.Link = {
+		type: 'link',
+		raw: version,
+		href: `${repositoryUrl}/releases/tag/v${version}`,
+		title: null,
+		text: version,
+		tokens: [versionText]
+	};
+	const tail = (first as Tokens.Text).text.slice(version.length);
+	token.tokens = [link, { type: 'text', raw: tail, text: tail }, ...rest];
+}
+
+function plainChangelogToken(token: Token): Token[] {
+	if (token.type === 'link' && token.tokens)
+		return token.tokens.flatMap(plainChangelogToken);
+	if (token.type === 'text')
+		return [{ ...token, text: token.text.replace(/[[\]]/g, '') }];
+	return [token];
+}
+
 function addHeadingLinks(html: string): string {
 	return html.replace(
 		/<h([2-6]) id="([^"]+)">([\s\S]*?)<\/h\1>/g,
 		(_match, level: string, id: string, content: string) =>
-			`<h${level} id="${id}">${content}<a class="heading-link" href="#${id}" data-heading-link aria-label="Copy link to this section" title="Copy link to this section">#</a></h${level}>`
+			`<h${level} id="${id}">${content}<a class="heading-link" href="#${id}" data-heading-link data-pagefind-ignore aria-label="Copy link to this section" title="Copy link to this section">#</a></h${level}>`
 	);
 }
 
@@ -155,7 +199,7 @@ export function renderMarkdown(
 				return `<div class="mermaid-shell" data-mermaid><pre><code>${escapeHtml(text)}</code></pre></div>`;
 			}
 			if (language === 'chart') {
-				return `<div class="chart-shell" data-chart><pre><code>${escapeHtml(text)}</code></pre></div>`;
+				return `<div class="chart-shell" data-chart><p class="chart-status">Loading chart…</p><pre hidden data-pagefind-ignore><code>${escapeHtml(text)}</code></pre></div>`;
 			}
 			if (language === 'share-chart') {
 				return renderShareChart(parseShareChart(source, text));
@@ -175,6 +219,8 @@ export function renderMarkdown(
 		renderer
 	});
 	parser.use(gfmHeadingId());
+	if (source === CHANGELOG_SOURCE)
+		parser.use({ walkTokens: linkChangelogHeading });
 	resetHeadings();
 	const html = addHeadingLinks(parser.parse(input, { async: false }));
 	const headings = getHeadingList().map(({ level, raw, id }) => ({

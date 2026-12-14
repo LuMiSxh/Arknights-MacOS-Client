@@ -70,8 +70,7 @@ package final class GameSessionController {
 	@ObservationIgnored var applicationTerminationRequested = false
 	/// Cancels background maintenance and returns once it released the launcher. Set by the composition root.
 	@ObservationIgnored package var yieldMaintenanceToLaunch: @MainActor () async -> Void = {}
-	/// Orders Game Mode requests: each one awaits the previous one, so `off` never overtakes `on`.
-	@ObservationIgnored var gameModeChain: Task<Void, Never>?
+	@ObservationIgnored let gameModeChain = GameModeChain()
 	// Launch that passed the click guard but has no session yet. Blocks a second launch.
 	@ObservationIgnored var pendingLaunchID: UUID?
 	var gameRunningSince: Date?

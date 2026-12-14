@@ -23,8 +23,24 @@ enum DiscordPresenceState: Equatable, Sendable {
 
 struct DiscordPresenceRequest: Equatable, Sendable {
 	let sessionID: UUID
+	let clientID: String?
+	let gameTitle: String
 	let regionName: String
 	let startedAt: Date
+
+	init(
+		sessionID: UUID,
+		clientID: String? = nil,
+		gameTitle: String = "Arknights",
+		regionName: String,
+		startedAt: Date
+	) {
+		self.sessionID = sessionID
+		self.clientID = clientID
+		self.gameTitle = gameTitle
+		self.regionName = regionName
+		self.startedAt = startedAt
+	}
 }
 
 enum DiscordPresenceIntent: Equatable, Sendable {
@@ -51,6 +67,7 @@ actor DiscordPresenceSession {
 
 	private var desired: DiscordPresenceRequest?
 	private var connection: (any DiscordIPCTransport)?
+	private var connectedClientID: String?
 	private var monitorTask: Task<Void, Never>?
 	private var generation: UInt64 = 0
 
@@ -91,11 +108,21 @@ actor DiscordPresenceSession {
 			await clear(token: token, endingState: .idle)
 		case .playing(let request):
 			desired = request
-			if let connection {
+			let targetClientID = request.clientID ?? clientID
+			if let connection, connectedClientID == targetClientID {
 				await present(request, over: connection, token: token)
 			} else {
+				if let existing = connection {
+					connection = nil
+					connectedClientID = nil
+					await existing.disconnect()
+					guard token == generation, desired != nil else { return }
+				}
 				state = .connecting
-				guard let transport = await connectedTransport(token: token) else {
+				guard
+					let transport = await connectedTransport(
+						clientID: targetClientID, token: token)
+				else {
 					if token == generation { state = .idle }
 					return
 				}
@@ -104,6 +131,7 @@ actor DiscordPresenceSession {
 					return
 				}
 				connection = transport
+				connectedClientID = targetClientID
 				await present(request, over: transport, token: token)
 			}
 		}
@@ -115,7 +143,7 @@ actor DiscordPresenceSession {
 		token: UInt64
 	) async {
 		let activity = DiscordIPCActivity(
-			details: "Playing Arknights",
+			details: "Playing \(request.gameTitle)",
 			state: request.regionName,
 			timestamps: DiscordIPCTimestamps(
 				start: Int64((request.startedAt.timeIntervalSince1970 * 1_000).rounded())
@@ -124,7 +152,7 @@ actor DiscordPresenceSession {
 				smallImage: SupportLinks.applicationIcon.absoluteString,
 				largeImage: nil,
 				smallText: "Arknights macOS Client",
-				largeText: "Arknights"
+				largeText: request.gameTitle
 			),
 			buttons: [
 				DiscordIPCButton(
@@ -142,6 +170,7 @@ actor DiscordPresenceSession {
 			log.warning(.presence, "update-failed", error: error)
 			guard token == generation else { return }
 			self.connection = nil
+			connectedClientID = nil
 			await connection.disconnect()
 			await reconnect(token: token)
 		}
@@ -150,6 +179,7 @@ actor DiscordPresenceSession {
 	private func clear(token: UInt64, endingState: DiscordPresenceState) async {
 		let existing = connection
 		connection = nil
+		connectedClientID = nil
 		if let existing {
 			do {
 				try await existing.setActivity(nil, pid: processIdentifier)
@@ -162,13 +192,15 @@ actor DiscordPresenceSession {
 		state = endingState
 	}
 
-	private func connectedTransport(token: UInt64) async -> (any DiscordIPCTransport)? {
+	private func connectedTransport(
+		clientID requestedClientID: String, token: UInt64
+	) async -> (any DiscordIPCTransport)? {
 		var backoff = initialBackoff
 		for attempt in 1...connectionAttempts {
 			guard token == generation, !Task.isCancelled else { return nil }
 			let transport = makeTransport()
 			do {
-				try await transport.connect(clientID: clientID)
+				try await transport.connect(clientID: requestedClientID)
 				guard token == generation, !Task.isCancelled else {
 					await transport.disconnect()
 					return nil
@@ -206,13 +238,17 @@ actor DiscordPresenceSession {
 	private func connectionDidClose(token: UInt64) async {
 		guard token == generation, connection != nil else { return }
 		connection = nil
+		connectedClientID = nil
 		await reconnect(token: token)
 	}
 
 	private func reconnect(token: UInt64) async {
 		guard token == generation, let request = desired else { return }
 		state = .reconnecting
-		guard let transport = await connectedTransport(token: token) else {
+		let targetClientID = request.clientID ?? clientID
+		guard
+			let transport = await connectedTransport(clientID: targetClientID, token: token)
+		else {
 			guard token == generation else { return }
 			state = .idle
 			return
@@ -222,6 +258,7 @@ actor DiscordPresenceSession {
 			return
 		}
 		connection = transport
+		connectedClientID = targetClientID
 		await present(request, over: transport, token: token)
 	}
 }

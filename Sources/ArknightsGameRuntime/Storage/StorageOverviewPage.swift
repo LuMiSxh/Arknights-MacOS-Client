@@ -53,6 +53,13 @@ package struct StorageOverviewPage: View {
 							"Shared by one publisher’s servers. Holds sign-ins and Windows settings."
 					)
 				}
+				if let usage = controller.usage(for: .endfieldWinePrefix), usage.exists {
+					usageRow(
+						usage,
+						title: "Endfield game environment",
+						detail: "Isolated ARM64 environment for Arknights: Endfield."
+					)
+				}
 				if let usage = controller.usage(for: .compatibilityRuntime) {
 					usageRow(
 						usage,
@@ -162,14 +169,19 @@ package struct StorageOverviewPage: View {
 
 	private var gameUsages: [StorageUsage] {
 		controller.usages.filter { usage in
-			guard case .game = usage.location.category else { return false }
-			return usage.exists
+			switch usage.location.category {
+			case .game, .endfieldGame: usage.exists
+			default: false
+			}
 		}
 	}
 
 	private func regionName(for usage: StorageUsage) -> String {
-		guard case .game(let region) = usage.location.category else { return "" }
-		return region.displayName
+		switch usage.location.category {
+		case .game(let region): region.displayName
+		case .endfieldGame(let server): "Endfield (\(server.displayName))"
+		default: ""
+		}
 	}
 
 	private func usageRow(_ usage: StorageUsage, title: String, detail: String? = nil) -> some View

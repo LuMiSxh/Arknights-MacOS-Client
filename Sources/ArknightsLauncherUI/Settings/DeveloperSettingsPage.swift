@@ -14,11 +14,13 @@ import SwiftUI
 				subtitle: "Preview launcher states safely"
 			) {
 				SettingsPanel(title: "Simulation") {
+					picker("Game", \.activeGame)
 					picker("Lifecycle", \.lifecycle)
 					picker("Installation phase", \.phase)
 					picker("Progress", \.progress)
 					picker("Transfer", \.transfer)
 					picker("Server", \.selectedRegion)
+					picker("Endfield server", \.selectedEndfieldServer)
 					picker("Installed", \.isInstalled)
 					picker("Partial download", \.hasPartialDownload)
 					picker("Game update", \.updateAvailable)

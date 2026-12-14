@@ -13,14 +13,13 @@ The launcher downloads the official PC game from its publisher. It contains no g
 1. Download `Arknights.Client.dmg` from [GitHub Releases](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/latest).
 2. Open the DMG. Drag **Arknights Client** to **Applications**.
 3. Open **Arknights Client**. If macOS blocks it, follow the [steps below](#if-macos-blocks-the-app).
-4. Follow the setup assistant: choose your server, install the game, and pick how it looks. See [Install and set up Arknights](help/ak/installation.md).
+4. Follow the setup assistant: choose your server, install the game, and pick how it looks. See [Install and set up Arknights](help/ak/installation.md) or [Install and set up Arknights: Endfield](help/ef/installation.md).
 5. Choose **Play** and sign in.
-
-Read on for the launcher details.
 
 ## Requirements
 
-- An Apple silicon Mac: an M-series Mac, or the MacBook Neo (A18 Pro)
+- An Apple silicon Mac: M1 or later, or the MacBook Neo (A18 Pro)
+- At least 8 GB of memory
 - macOS 15 or later (see [Game runtime](help/runtime.md#macos-support))
 - The **x86_64** runtime needs Rosetta 2.
 - The **ARM64 (Apple Silicon)** runtime needs macOS 26.5 or later. It does not need Rosetta 2.
@@ -28,17 +27,9 @@ Read on for the launcher details.
 - An internet connection and free space for the game and its updates
 
 > [!NOTE]
-> The MacBook Neo has 8 GB of memory and no fan.
-> The game lists 8 GB of RAM, so macOS and the game share that memory.
-> Close other apps before you play.
+> The MacBook Neo has 8 GB of memory and no fan. Close other apps before you play.
 
-## Install the launcher
-
-1. Download `Arknights.Client.dmg` from [GitHub Releases](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/latest).
-2. Open the DMG and drag **Arknights Client** to **Applications**.
-3. Open the app.
-
-### If macOS blocks the app
+## If macOS blocks the app
 
 Releases are ad-hoc signed and not notarized. macOS can block the app. Continue only if the app came from the official release.
 
@@ -48,10 +39,6 @@ Releases are ad-hoc signed and not notarized. macOS can block the app. Continue 
 4. Confirm with **Open**.
 
 See [Apple’s steps](https://support.apple.com/en-au/102445). Never override an alert that the app is damaged or will damage your computer.
-
-## Set up a game
-
-The setup assistant installs and configures your game. For Arknights, see [Install and set up Arknights](help/ak/installation.md).
 
 ## Update the launcher
 

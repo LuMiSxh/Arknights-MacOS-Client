@@ -9,7 +9,7 @@ import Foundation
 /// unchanged assets across launches or branding refreshes don't refetch.
 package actor ArtworkCache {
 	private let loader: BoundedHTTPDataLoader
-	private nonisolated let directory: URL
+	nonisolated let cacheDirectory: URL
 	private let clock: any Clock<Duration>
 	private var activeImageRequestIDs: [GameRegion: UUID] = [:]
 
@@ -22,8 +22,12 @@ package actor ArtworkCache {
 			session: session,
 			maximumBufferedBytes: AppConstants.Network.maximumBufferedStreamBytes
 		)
-		self.directory = directory
+		self.cacheDirectory = directory
 		self.clock = clock
+	}
+
+	func endfieldFetcher() -> CheckedHTTPFetcher {
+		CheckedHTTPFetcher(loader: loader, clock: clock)
 	}
 
 	package nonisolated func cachedActiveImageData(for region: GameRegion) throws -> (String, Data)?
@@ -94,7 +98,7 @@ package actor ArtworkCache {
 			isCurrentImageRequest(requestID, region: region)
 		else { return nil }
 
-		try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+		try fileManager.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
 		try pruneCache(incomingBytes: Int64(data.count), preserving: cachedURL)
 		try data.write(to: cachedURL, options: .atomic)
 		try persistActiveCacheKey(safeKey, for: region)
@@ -132,7 +136,8 @@ package actor ArtworkCache {
 			region: region
 		)
 
-		try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+		try FileManager.default.createDirectory(
+			at: cacheDirectory, withIntermediateDirectories: true)
 		try pruneCache(incomingBytes: Int64(data.count), preserving: cachedURL)
 		try data.write(to: cachedURL, options: .atomic)
 		return data
@@ -208,12 +213,12 @@ package actor ArtworkCache {
 	}
 
 	private nonisolated func officialLogoCacheURL(for region: GameRegion) -> URL {
-		directory.appending(path: "official-arknights-logo-" + region.rawValue + ".png")
+		cacheDirectory.appending(path: "official-arknights-logo-" + region.rawValue + ".png")
 	}
 
 	private nonisolated func pruneCache(incomingBytes: Int64, preserving target: URL) throws {
 		try CacheDirectoryPruner.enforceLimit(
-			at: directory,
+			at: cacheDirectory,
 			maximumBytes: AppConstants.Presets.artworkCacheMaximumBytes,
 			incomingBytes: incomingBytes,
 			preserving: target,
@@ -222,15 +227,16 @@ package actor ArtworkCache {
 	}
 
 	private nonisolated func cachedImageURL(for cacheKey: String) -> URL {
-		directory.appending(path: "\(cacheKey).jpg")
+		cacheDirectory.appending(path: "\(cacheKey).jpg")
 	}
 
 	private nonisolated func activeCacheKeyURL(for region: GameRegion) -> URL {
-		directory.appending(path: "active-\(region.rawValue).txt")
+		cacheDirectory.appending(path: "active-\(region.rawValue).txt")
 	}
 
 	private func persistActiveCacheKey(_ cacheKey: String, for region: GameRegion) throws {
-		try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+		try FileManager.default.createDirectory(
+			at: cacheDirectory, withIntermediateDirectories: true)
 		try cacheKey.write(
 			to: activeCacheKeyURL(for: region),
 			atomically: true,

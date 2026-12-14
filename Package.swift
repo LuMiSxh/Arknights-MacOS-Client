@@ -39,12 +39,38 @@ let package = Package(
 			path: "Sources/ArknightsCustomization"
 		),
 		.target(
+			name: "CHDiffPatch",
+			path: "Sources/CHDiffPatch",
+			exclude: [
+				"vendor/LICENSE",
+			],
+			sources: [
+				"hdiff_bridge.c",
+				"vendor/file_for_patch.c",
+				"vendor/libHDiffPatch/HPatch/patch.c",
+			],
+			publicHeadersPath: "include",
+			cSettings: [
+				.headerSearchPath("vendor"),
+				.headerSearchPath("vendor/libHDiffPatch/HPatch"),
+				.define("_IS_USED_MULTITHREAD", to: "0"),
+				.define("_CompressPlugin_zlib", to: "1"),
+			],
+			linkerSettings: [
+				.linkedLibrary("z"),
+			]
+		),
+		.target(
 			name: "ArknightsGameInstallation",
 			dependencies: [
 				"ArknightsInfrastructure",
 				"ArknightsCore",
+				"CHDiffPatch",
 			],
-			path: "Sources/ArknightsGameInstallation"
+			path: "Sources/ArknightsGameInstallation",
+			linkerSettings: [
+				.linkedLibrary("z"),
+			]
 		),
 		.target(
 			name: "ArknightsGameRuntime",

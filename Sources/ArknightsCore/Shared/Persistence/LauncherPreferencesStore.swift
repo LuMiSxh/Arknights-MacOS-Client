@@ -69,6 +69,15 @@ package struct LauncherPreferencesStore {
 			case seenAnnouncementIDs
 			case gameLaunchOptions
 			case selectedRegion
+			case selectedGame
+			case selectedEndfieldServer
+			case endfieldUsesMetalPerformanceHUD
+			case endfieldUsesGameMode
+			case endfieldRetinaMode
+			case endfieldUsesStepministrator
+			case endfieldLaunchesThroughOfficialStarter
+			case endfieldDismissedCanaryWarning
+			case endfieldResetReminderZones
 			case acknowledgedACEWarningRegions
 			case resetReminderTiming
 			case resetReminderRegions
@@ -135,7 +144,25 @@ package struct LauncherPreferencesStore {
 		static func installPath(for region: GameRegion) -> String {
 			"installPath.\(region.rawValue)"
 		}
+		static func endfieldInstallPath(for server: EndfieldServer) -> String {
+			"installPath.\(server.serverIdentifier)"
+		}
 		package static let selectedRegion = Name.selectedRegion.rawValue
+		package static let selectedGame = Name.selectedGame.rawValue
+		package static let selectedEndfieldServer = Name.selectedEndfieldServer.rawValue
+		package static let endfieldUsesMetalPerformanceHUD = ScalarKey(
+			Name.endfieldUsesMetalPerformanceHUD.rawValue, default: false)
+		package static let endfieldUsesGameMode = ScalarKey(
+			Name.endfieldUsesGameMode.rawValue, default: true)
+		package static let endfieldRetinaMode = ScalarKey(
+			Name.endfieldRetinaMode.rawValue, default: true)
+		package static let endfieldUsesStepministrator = ScalarKey(
+			Name.endfieldUsesStepministrator.rawValue, default: true)
+		package static let endfieldLaunchesThroughOfficialStarter = ScalarKey(
+			Name.endfieldLaunchesThroughOfficialStarter.rawValue, default: false)
+		package static let endfieldDismissedCanaryWarning = ScalarKey(
+			Name.endfieldDismissedCanaryWarning.rawValue, default: false)
+		static let endfieldResetReminderZones = Name.endfieldResetReminderZones.rawValue
 		static let acknowledgedACEWarningRegions = Name.acknowledgedACEWarningRegions.rawValue
 		static let resetReminderTiming = Name.resetReminderTiming.rawValue
 		static let resetReminderRegions = Name.resetReminderRegions.rawValue
@@ -161,6 +188,13 @@ package struct LauncherPreferencesStore {
 				usesHardwareCursor, dismissedInGameResolutionNote, batterySaverEnabled,
 				screenshotNotifies,
 				debugLoggingEnabled,
+				endfieldUsesMetalPerformanceHUD,
+				endfieldUsesGameMode,
+				endfieldRetinaMode,
+				endfieldUsesStepministrator,
+				endfieldLaunchesThroughOfficialStarter,
+				endfieldDismissedCanaryWarning,
+				RawKey(endfieldResetReminderZones, resettable: true),
 				RawKey(screenshotShortcut, resettable: true),
 				RawKey(screenshotDirectory, resettable: true),
 				RawKey(gameLaunchOptions, resettable: true),
@@ -174,12 +208,17 @@ package struct LauncherPreferencesStore {
 				RawKey(resetReminderRegions, resettable: true),
 				RawKey(seenAnnouncementIDs, resettable: false),
 				RawKey(selectedRegion, resettable: false),
+				RawKey(selectedGame, resettable: false),
+				RawKey(selectedEndfieldServer, resettable: false),
 
 				RawKey(preferencesMigrationVersion, resettable: false),
 				RawKey(onboardingCompletedSchemaVersion, resettable: false),
 				RawKey(onboardingCurrentStep, resettable: false),
 				RawKey(lastAppliedDynamicIconHue, resettable: false),
 			] + GameRegion.allCases.map { RawKey(installPath(for: $0), resettable: false) }
+			+ EndfieldServer.allCases.map {
+				RawKey(endfieldInstallPath(for: $0), resettable: false)
+			}
 			+ RuntimePatch.allCases.map { runtimePatchEnabled($0) }
 	}
 
@@ -244,6 +283,55 @@ package struct LauncherPreferencesStore {
 		return URL(filePath: path, directoryHint: .isDirectory)
 	}
 
+	package func endfieldInstallDirectory(
+		for server: EndfieldServer, default defaultURL: URL
+	) -> URL {
+		guard let path = defaults.string(forKey: Key.endfieldInstallPath(for: server)) else {
+			return defaultURL
+		}
+		return URL(filePath: path, directoryHint: .isDirectory)
+	}
+
+	package func setEndfieldInstallDirectory(_ url: URL?, for server: EndfieldServer) {
+		let key = Key.endfieldInstallPath(for: server)
+		if let url {
+			defaults.set(url.path, forKey: key)
+		} else {
+			defaults.removeObject(forKey: key)
+		}
+	}
+
+	package func selectedGame() -> Game {
+		guard let raw = defaults.string(forKey: Key.selectedGame),
+			let game = Game(rawValue: raw)
+		else { return .arknights }
+		return game
+	}
+
+	package func setSelectedGame(_ game: Game) {
+		defaults.set(game.rawValue, forKey: Key.selectedGame)
+	}
+
+	package func selectedEndfieldServer() -> EndfieldServer {
+		guard let raw = defaults.string(forKey: Key.selectedEndfieldServer),
+			let server = EndfieldServer(rawValue: raw)
+		else { return .global }
+		return server
+	}
+
+	package func setSelectedEndfieldServer(_ server: EndfieldServer) {
+		defaults.set(server.rawValue, forKey: Key.selectedEndfieldServer)
+	}
+
+	package func endfieldResetReminderZones() -> [EndfieldResetZone] {
+		let stored = defaults.stringArray(forKey: Key.endfieldResetReminderZones) ?? []
+		return stored.compactMap(EndfieldResetZone.init(rawValue:))
+	}
+
+	package func setEndfieldResetReminderZones(_ zones: [EndfieldResetZone]) {
+		defaults.set(zones.map(\.rawValue), forKey: Key.endfieldResetReminderZones)
+	}
+
 	package func persistedInstallDirectories() -> [GameRegion: URL] {
 		Dictionary(
 			uniqueKeysWithValues: GameRegion.allCases.compactMap { region in
@@ -252,6 +340,17 @@ package struct LauncherPreferencesStore {
 					return nil
 				}
 				return (region, URL(filePath: path, directoryHint: .isDirectory))
+			})
+	}
+
+	package func persistedEndfieldInstallDirectories() -> [EndfieldServer: URL] {
+		Dictionary(
+			uniqueKeysWithValues: EndfieldServer.allCases.compactMap { server in
+				guard let path = defaults.string(forKey: Key.endfieldInstallPath(for: server))
+				else {
+					return nil
+				}
+				return (server, URL(filePath: path, directoryHint: .isDirectory))
 			})
 	}
 

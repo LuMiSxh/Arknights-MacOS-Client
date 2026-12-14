@@ -12,7 +12,9 @@ import Foundation
 package final class DiscordPresenceController {
 	private let lifecycle: LauncherLifecycleStore
 	private let preferences: LauncherPreferencesController
+	private let activeGame: @MainActor () -> Game
 	private let region: @MainActor () -> GameRegion
+	private let endfieldServer: @MainActor () -> EndfieldServer
 	private let session: DiscordPresenceSession
 	private let slot = TaskSlot()
 	private var observedSessionID: UUID?
@@ -22,11 +24,15 @@ package final class DiscordPresenceController {
 		lifecycle: LauncherLifecycleStore,
 		preferences: LauncherPreferencesController,
 		log: LauncherLog,
-		region: @escaping @MainActor () -> GameRegion
+		activeGame: @escaping @MainActor () -> Game = { .arknights },
+		region: @escaping @MainActor () -> GameRegion,
+		endfieldServer: @escaping @MainActor () -> EndfieldServer = { .global }
 	) {
 		self.lifecycle = lifecycle
 		self.preferences = preferences
+		self.activeGame = activeGame
 		self.region = region
+		self.endfieldServer = endfieldServer
 		session = DiscordPresenceSession(
 			clientID: AppConstants.Presence.discordApplicationID,
 			log: log,
@@ -58,15 +64,28 @@ package final class DiscordPresenceController {
 			apply(.idle)
 			return
 		}
-		apply(
-			.playing(
-				DiscordPresenceRequest(
-					sessionID: sessionID,
-					regionName: Self.regionName(region()),
-					startedAt: startedAt
-				)
+		apply(.playing(makeRequest(sessionID: sessionID, startedAt: startedAt)))
+	}
+
+	private func makeRequest(sessionID: UUID, startedAt: Date) -> DiscordPresenceRequest {
+		switch activeGame() {
+		case .arknights:
+			DiscordPresenceRequest(
+				sessionID: sessionID,
+				clientID: AppConstants.Presence.discordApplicationID,
+				gameTitle: "Arknights",
+				regionName: Self.regionName(region()),
+				startedAt: startedAt
 			)
-		)
+		case .endfield:
+			DiscordPresenceRequest(
+				sessionID: sessionID,
+				clientID: AppConstants.Presence.endfieldDiscordApplicationID,
+				gameTitle: "Arknights: Endfield",
+				regionName: endfieldServer().displayName,
+				startedAt: startedAt
+			)
+		}
 	}
 
 	private func trackSession(_ activity: LauncherActivity) {

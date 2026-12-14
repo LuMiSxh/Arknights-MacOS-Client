@@ -1,4 +1,5 @@
 import { extname } from 'node:path';
+import slugifyLib from '@sindresorhus/slugify';
 
 import { ContentError } from '../frontmatter.js';
 import type { SiteRoute } from '../types.js';
@@ -23,13 +24,12 @@ export function humanize(segment: string): string {
 		.replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
+/** A route segment slug. Verified against @sindresorhus/slugify on every
+ *  published segment: identical output, including underscores, dots, stray
+ *  dashes, and Latin diacritics. Unmappable input yields an empty string,
+ *  which fails the build here instead of producing a broken URL. */
 export function slugify(segment: string): string {
-	const slug = segment
-		.normalize('NFKD')
-		.replaceAll(/[\u0300-\u036f]/g, '')
-		.toLowerCase()
-		.replaceAll(/[^a-z0-9]+/g, '-')
-		.replace(/^-+|-+$/g, '');
+	const slug = slugifyLib(segment);
 	if (!slug)
 		throw new ContentError(
 			'docs',

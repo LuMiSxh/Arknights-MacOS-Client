@@ -5,6 +5,7 @@ import Foundation
 package struct LauncherBranding: Decodable, Sendable {
 	package let launcherBackgroundImage: URL?
 	package let launcherBackgroundImageCRC64: String?
+	package let launcherBackgroundVideo: URL?
 	package let privacyPolicy: URL?
 	package let userAgreement: URL?
 	package let noticePopOpen: Bool?
@@ -22,6 +23,7 @@ package struct LauncherBranding: Decodable, Sendable {
 	package init(
 		launcherBackgroundImage: URL?,
 		launcherBackgroundImageCRC64: String?,
+		launcherBackgroundVideo: URL? = nil,
 		privacyPolicy: URL?,
 		userAgreement: URL?,
 		noticePopOpen: Bool?,
@@ -29,6 +31,7 @@ package struct LauncherBranding: Decodable, Sendable {
 	) {
 		self.launcherBackgroundImage = launcherBackgroundImage
 		self.launcherBackgroundImageCRC64 = launcherBackgroundImageCRC64
+		self.launcherBackgroundVideo = launcherBackgroundVideo
 		self.privacyPolicy = privacyPolicy
 		self.userAgreement = userAgreement
 		self.noticePopOpen = noticePopOpen
@@ -45,6 +48,8 @@ package struct LauncherBranding: Decodable, Sendable {
 
 		launcherBackgroundImageCRC64 = try container.decodeIfPresent(
 			String.self, forKey: .launcherBackgroundImageCRC64)
+
+		launcherBackgroundVideo = nil
 
 		privacyPolicy = try container.decodeIfPresent(String.self, forKey: .privacyPolicy)
 			.flatMap { $0.isEmpty ? nil : URL(string: $0) }

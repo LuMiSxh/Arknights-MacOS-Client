@@ -85,6 +85,16 @@ func endfieldLocationsAreSeparateFromEveryArknightsLocation() throws {
 				path: "Environments/endfield-gryphline-arm", directoryHint: .isDirectory))
 	#expect(paths.gameInstall(for: .global).lastPathComponent == "global")
 	#expect(paths.winePrefix(for: .gryphline).lastPathComponent == "gryphline-arm")
+	#expect(paths.customArtwork(for: .arknights) == paths.customArtwork)
+	#expect(paths.customArtwork(for: .endfield) != paths.customArtwork(for: .arknights))
+	#expect(paths.customVideo(.mp4, for: .endfield) != paths.customVideo(.mp4, for: .arknights))
+	#expect(paths.customVideoPoster(for: .endfield) != paths.customVideoPoster(for: .arknights))
+	#expect(
+		paths.endfieldDownloadsDirectory(for: .global)
+			== support.appending(path: "Downloads/endfield-global", directoryHint: .isDirectory))
+	#expect(
+		paths.endfieldInstallStateFile(for: .global, version: "1.7.2")
+			== support.appending(path: "State/endfield-global/install-1.7.2.json"))
 }
 
 @Test

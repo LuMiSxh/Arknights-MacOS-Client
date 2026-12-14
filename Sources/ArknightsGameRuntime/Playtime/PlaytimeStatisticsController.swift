@@ -4,10 +4,15 @@ import ArknightsCore
 import Foundation
 import Observation
 
+package typealias PlaytimeStatisticsController = ServerPlaytimeStatisticsController<GameRegion>
+package typealias EndfieldPlaytimeStatisticsController = ServerPlaytimeStatisticsController<
+	EndfieldServer
+>
+
 @MainActor
 @Observable
-package final class PlaytimeStatisticsController {
-	private(set) var statistics: PlaytimeStatistics
+package final class ServerPlaytimeStatisticsController<Server: PlaytimeServer> {
+	private(set) var statistics: ServerPlaytimeStatistics<Server>
 
 	@ObservationIgnored private let log: LauncherLog
 	@ObservationIgnored private let now: () -> Date
@@ -15,14 +20,14 @@ package final class PlaytimeStatisticsController {
 	@ObservationIgnored private let calendar: Calendar
 	@ObservationIgnored private var monotonicStart: TimeInterval?
 	@ObservationIgnored private let snapshotContinuation:
-		AsyncStream<PlaytimeStatistics>.Continuation
+		AsyncStream<ServerPlaytimeStatistics<Server>>.Continuation
 	@ObservationIgnored private var snapshotConsumer: Task<Void, Never>?
-	@ObservationIgnored private let store: PlaytimeStatisticsStore
+	@ObservationIgnored private let store: ServerPlaytimeStatisticsStore<Server>
 	@ObservationIgnored private var loadTask: Task<Void, Never>?
 	@ObservationIgnored private var isLoaded = false
 	// Changes made before the load finishes; `applyLoaded` replays them over the persisted data.
 	@ObservationIgnored private var discardsLoaded = false
-	@ObservationIgnored private var unloadedRecords: [(GameRegion, Date, TimeInterval)] = []
+	@ObservationIgnored private var unloadedRecords: [(Server, Date, TimeInterval)] = []
 
 	package init(
 		fileURL: URL,
@@ -37,11 +42,11 @@ package final class PlaytimeStatisticsController {
 		self.calendar = calendar
 
 		statistics = .empty
-		let store = PlaytimeStatisticsStore(fileURL: fileURL, log: log)
+		let store = ServerPlaytimeStatisticsStore<Server>(fileURL: fileURL, log: log)
 		self.store = store
 		// Only the latest snapshot matters, so a slow disk coalesces writes. One consumer writes
 		// them in order, after the initial load, so an older snapshot never overwrites a newer one.
-		let (snapshots, continuation) = AsyncStream<PlaytimeStatistics>.makeStream(
+		let (snapshots, continuation) = AsyncStream<ServerPlaytimeStatistics<Server>>.makeStream(
 			bufferingPolicy: .bufferingNewest(1)
 		)
 		snapshotContinuation = continuation
@@ -79,7 +84,7 @@ package final class PlaytimeStatisticsController {
 
 	var totalDuration: TimeInterval { statistics.totalDuration }
 
-	func duration(for region: GameRegion) -> TimeInterval {
+	func duration(for region: Server) -> TimeInterval {
 		statistics.duration(for: region)
 	}
 
@@ -87,7 +92,7 @@ package final class PlaytimeStatisticsController {
 		statistics.duration(inLast: dayCount, now: now(), calendar: calendar)
 	}
 
-	func start(sessionID: UUID, region: GameRegion) {
+	func start(sessionID: UUID, region: Server) {
 		guard statistics.activeSession == nil else { return }
 		let startedAt = now()
 		statistics.activeSession = .init(id: sessionID, region: region, startedAt: startedAt)
@@ -134,7 +139,7 @@ package final class PlaytimeStatisticsController {
 		save()
 	}
 
-	private func applyLoaded(_ loaded: PlaytimeStatistics) {
+	private func applyLoaded(_ loaded: ServerPlaytimeStatistics<Server>) {
 		guard !isLoaded else { return }
 		isLoaded = true
 		var changedLocally = discardsLoaded || !unloadedRecords.isEmpty

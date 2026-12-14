@@ -8,6 +8,7 @@ import SwiftUI
 struct OnboardingFinishView: View {
 	let installation: InstallationController
 	let lifecycle: LauncherLifecycleStore
+	let setsUpArknights: Bool
 	let install: () -> Void
 
 	var body: some View {
@@ -15,23 +16,34 @@ struct OnboardingFinishView: View {
 			step: .finish,
 			subtitle: "Your choices are saved and stay editable in Settings"
 		) {
-			SettingsPanel(title: "Server") {
-				OnboardingStatusRow(
-					title: installation.region.displayName,
-					detail: "Each server has its own game files and accounts.",
-					systemImage: "globe"
-				) {}
-			}
+			if setsUpArknights {
+				SettingsPanel(title: "Server") {
+					OnboardingStatusRow(
+						title: installation.region.displayName,
+						detail: "Each server has its own game files and accounts.",
+						systemImage: "globe"
+					) {}
+				}
 
-			SettingsPanel(title: "Game files") {
-				OnboardingFinishGameStatus(
-					installation: installation,
-					title: gameStatusTitle,
-					systemImage: gameStatusImage,
-					detail: gameStatusDetail,
-					failure: gameFailure,
-					install: install
-				)
+				SettingsPanel(title: "Game files") {
+					OnboardingFinishGameStatus(
+						installation: installation,
+						title: gameStatusTitle,
+						systemImage: gameStatusImage,
+						detail: gameStatusDetail,
+						failure: gameFailure,
+						install: install
+					)
+				}
+			} else {
+				SettingsPanel(title: "Arknights: Endfield") {
+					OnboardingStatusRow(
+						title: "Manage Endfield from the launcher",
+						detail:
+							"Install the game, pick a server, or configure graphics in Settings → Installation and Settings → Game.",
+						systemImage: "gamecontroller"
+					) {}
+				}
 			}
 
 			SettingsPanel(title: "Get help") {

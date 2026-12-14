@@ -32,6 +32,7 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Senda
 	// Added after the earlier 1.0 steps, so a saved step keeps its meaning. Setup 1.0 reuses raw
 	// value 16 for Install, so a step saved on the old Runtime step resumes there.
 	case install = 16
+	case endfieldRuntime = 17
 	case display = 12
 	case look = 13
 	case extras = 14
@@ -44,6 +45,7 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Senda
 		case .welcome: "System Check"
 		case .region: "Server"
 		case .install: "Install"
+		case .endfieldRuntime: "Runtime"
 		case .display: "Display"
 		case .look: "Look"
 		case .extras: "Updates and Integrations"
@@ -55,7 +57,7 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Senda
 		switch self {
 		case .welcome: "checkmark.shield"
 		case .region: "globe"
-		case .install: "shippingbox"
+		case .install, .endfieldRuntime: "shippingbox"
 		case .display: "display"
 		case .look: "paintbrush"
 		case .extras: "slider.horizontal.3"
@@ -67,6 +69,7 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Senda
 		switch self {
 		case .welcome, .look, .extras, .finish: .shell
 		case .region, .install, .display: .game(.arknights)
+		case .endfieldRuntime: .game(.endfield)
 		}
 	}
 }

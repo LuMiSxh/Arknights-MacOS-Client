@@ -4,14 +4,14 @@ import ArknightsCore
 import ArknightsGameInstallation
 import SwiftUI
 
-package struct PlaytimeStatisticsPage: View {
+package struct PlaytimeStatisticsPage<Server: PlaytimeServer>: View {
 	@Environment(\.launcherTheme) private var theme
-	let controller: PlaytimeStatisticsController
-	let regions: [GameRegion]
+	let controller: ServerPlaytimeStatisticsController<Server>
+	let regions: [Server]
 	@State private var confirmsReset = false
 
 	package init(
-		controller: PlaytimeStatisticsController, regions: [GameRegion]
+		controller: ServerPlaytimeStatisticsController<Server>, regions: [Server]
 	) {
 		self.controller = controller
 		self.regions = regions
@@ -182,7 +182,7 @@ package struct PlaytimeStatisticsPage: View {
 		}
 	}
 
-	private func regionRow(_ region: GameRegion) -> some View {
+	private func regionRow(_ region: Server) -> some View {
 		HStack(spacing: LauncherTokens.Spacing.control) {
 			Image(systemName: "globe")
 				.font(.caption)

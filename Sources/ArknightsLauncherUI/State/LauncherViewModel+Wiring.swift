@@ -19,6 +19,7 @@ extension LauncherViewModel {
 		}
 		settings.onResetReminderChanged = resetReminderChanged
 		settings.arknights.onResetReminderChanged = resetReminderChanged
+		settings.endfield.onResetReminderChanged = resetReminderChanged
 		arknights.installation.onInstalledRegionsChanged = { [weak self] in
 			self?.reminders.installedRegionsDidChange()
 		}

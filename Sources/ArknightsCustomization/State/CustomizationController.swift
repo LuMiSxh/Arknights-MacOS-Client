@@ -25,6 +25,7 @@ package final class CustomizationController {
 	package let artworkCache: ArtworkCache
 	package let launcherIconManager: LauncherIconManager
 	package let region: @MainActor () -> GameRegion
+	package let activeGame: @MainActor () -> Game
 	package let usesDynamicTheme: @MainActor () -> Bool
 
 	package private(set) var heroBackground: HeroBackground? {
@@ -100,6 +101,7 @@ package final class CustomizationController {
 		artworkCache: ArtworkCache? = nil,
 		launcherIconManager: LauncherIconManager,
 		region: @escaping @MainActor () -> GameRegion,
+		activeGame: @escaping @MainActor () -> Game,
 		usesDynamicTheme: @escaping @MainActor () -> Bool
 	) {
 		self.init(
@@ -110,6 +112,7 @@ package final class CustomizationController {
 			artworkCache: artworkCache,
 			launcherIconManager: launcherIconManager,
 			region: region,
+			activeGame: activeGame,
 			usesDynamicTheme: usesDynamicTheme,
 			dataLoader: nil
 		)
@@ -124,6 +127,7 @@ package final class CustomizationController {
 		artworkCache: ArtworkCache? = nil,
 		launcherIconManager: LauncherIconManager,
 		region: @escaping @MainActor () -> GameRegion,
+		activeGame: @escaping @MainActor () -> Game,
 		usesDynamicTheme: @escaping @MainActor () -> Bool,
 		dataLoader: DataLoader? = nil,
 		dataStager: DataStager? = nil,
@@ -139,6 +143,7 @@ package final class CustomizationController {
 		self.artworkCache = artworkCache ?? ArtworkCache(directory: paths.artworkCache)
 		self.launcherIconManager = launcherIconManager
 		self.region = region
+		self.activeGame = activeGame
 		self.usesDynamicTheme = usesDynamicTheme
 		self.dataLoader = dataLoader ?? CustomizationImageIO.load
 		self.dataStager = dataStager ?? CustomizationImageIO.stage
@@ -158,6 +163,51 @@ package final class CustomizationController {
 		-> String
 	{
 		"official.\(region.rawValue).\(artworkCacheKey)"
+	}
+
+	package static func officialEndfieldThemeCacheKey(_ artworkCacheKey: String) -> String {
+		"official.endfield.\(artworkCacheKey)"
+	}
+
+	package func applyEndfieldOfficialBackground(_ assets: ArtworkCache.EndfieldBackgroundAssets) {
+		guard activeGame() == .endfield, !hasPersistedCustomArtwork,
+			let poster = NSImage(data: assets.stillData)
+		else { return }
+		let background: HeroBackground =
+			assets.videoURL.map { .video(url: $0, poster: poster) } ?? .image(poster)
+		let key =
+			Self.officialEndfieldThemeCacheKey(assets.cacheKey)
+			+ (assets.videoURL != nil ? ".video" : "")
+		setHeroBackground(background, themeCacheKey: key)
+	}
+
+	package func restoreEndfieldArtwork() async {
+		let hasCustom = await loadCustomArtwork()
+		// A switch back to Arknights during the load owns the hero now.
+		guard activeGame() == .endfield else { return }
+		if !hasCustom, !hasPersistedCustomArtwork, !artworkMutationInFlight {
+			do {
+				if let cached = try artworkCache.cachedEndfieldBackground() {
+					applyEndfieldOfficialBackground(cached)
+				} else {
+					setHeroBackground(nil, themeCacheKey: nil)
+				}
+			} catch {
+				log.warning(.customization, "endfield-cached-artwork-load-failed", error: error)
+			}
+		}
+		officialLogoLoad.invalidate()
+		officialLogo = nil
+		do {
+			if let data = try artworkCache.cachedEndfieldLogoData(),
+				let image = NSImage(data: data),
+				activeGame() == .endfield
+			{
+				officialLogo = image
+			}
+		} catch {
+			log.warning(.customization, "endfield-cached-logo-load-failed", error: error)
+		}
 	}
 
 	package func setHeroArtwork(_ image: NSImage?, themeCacheKey: String?) {

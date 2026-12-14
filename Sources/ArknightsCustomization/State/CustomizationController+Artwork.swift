@@ -52,8 +52,9 @@ extension CustomizationController {
 		restartRefresh: @escaping @MainActor () -> Void
 	) {
 		guard !isDeveloperMode else { return }
+		let game = activeGame()
 		do {
-			try CustomizationImageIO.removeIfPresent(paths.customArtwork)
+			try CustomizationImageIO.removeIfPresent(paths.customArtwork(for: game))
 			try removeCustomVideoFiles()
 		} catch {
 			lifecycle.show(error)
@@ -76,7 +77,7 @@ extension CustomizationController {
 	}
 
 	private func applyDirectCustomArtwork(data: Data, operationID: UUID) async {
-		let destination = paths.customArtwork
+		let destination = paths.customArtwork(for: activeGame())
 		let stagedURL = destination.appendingPathExtension("stage.\(operationID.uuidString)")
 		do {
 			let cacheKey = try await CustomizationImageIO.prepareArtwork(
@@ -108,8 +109,10 @@ extension CustomizationController {
 
 	package func loadCustomArtwork() async -> Bool {
 		guard let token = beginPassiveArtworkLoad() else { return false }
+		let game = activeGame()
 		let video = persistedVideoURL()
-		let artworkURL = video == nil ? paths.customArtwork : paths.customVideoPoster
+		let artworkURL =
+			video == nil ? paths.customArtwork(for: game) : paths.customVideoPoster(for: game)
 		do {
 			let data = try await dataLoader(artworkURL)
 			guard ownsPassiveArtworkLoad(token) else { return false }
@@ -163,6 +166,7 @@ extension CustomizationController {
 				guard
 					let self,
 					self.officialLogoLoad.owns(token),
+					self.activeGame() == .arknights,
 					self.region() == region
 				else { return }
 				self.officialLogo = logo.map { NSImage(cgImage: $0, size: .zero) }
@@ -182,6 +186,7 @@ extension CustomizationController {
 		do {
 			let cached = try await Self.cachedActiveArtwork(in: artworkCache, for: region)
 			guard ownsPassiveArtworkLoad(token),
+				activeGame() == .arknights,
 				self.region() == region,
 				!hasPersistedCustomArtwork,
 				let cached

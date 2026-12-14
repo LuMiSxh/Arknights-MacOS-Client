@@ -1,9 +1,10 @@
 import { basename, resolve } from 'node:path';
 
-// SvelteKit bundles server modules into `.svelte-kit/output`; the working directory
-// remains anchored at either the repository or its web package during builds.
+// The content loaders run from either the repository root or the website
+// package, so resolve the repository from whichever directory is current.
+const websiteFolder = basename(process.cwd());
 const repositoryRoot =
-	basename(process.cwd()) === 'web'
+	websiteFolder === 'web' || websiteFolder === 'web-new'
 		? resolve(process.cwd(), '..')
 		: process.cwd();
 export const docsRoot = resolve(repositoryRoot, 'docs');

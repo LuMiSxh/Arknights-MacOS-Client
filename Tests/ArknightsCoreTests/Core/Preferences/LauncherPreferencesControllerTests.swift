@@ -40,4 +40,20 @@ struct LauncherPreferencesControllerTests {
 		#expect(controller.automaticallyChecksGameUpdates)
 		#expect(controller.announcementsEnabled)
 	}
+
+	@Test
+	func activeGamePersistsAcrossReloadAndSurvivesReset() {
+		let (defaults, suiteName) = makeIsolatedDefaults("LauncherPreferencesControllerTests")
+		defer { defaults.removePersistentDomain(forName: suiteName) }
+		let store = LauncherPreferencesStore(
+			defaults: defaults, themeCacheURL: makeUnusedThemeCacheURL())
+		let controller = LauncherPreferencesController(store: store)
+		#expect(controller.activeGame == .arknights)
+
+		controller.activeGame = .endfield
+		#expect(LauncherPreferencesController(store: store).activeGame == .endfield)
+
+		#expect(controller.resetToDefaults(canModifyLaunchOptions: true))
+		#expect(controller.activeGame == .endfield)
+	}
 }

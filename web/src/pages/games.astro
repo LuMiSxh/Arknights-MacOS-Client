@@ -1,0 +1,452 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FactList from '../components/FactList.astro';
+import HelpTile from '../components/HelpTile.astro';
+import LinkPills from '../components/LinkPills.astro';
+import PageHeading from '../components/PageHeading.astro';
+import Panel from '../components/Panel.astro';
+import Section from '../components/Section.astro';
+import StatusTag from '../components/StatusTag.astro';
+import Table from '../components/Table.astro';
+import {
+	enabledGames,
+	publisherSupportUrls,
+	supportCodePrefixes
+} from '$lib/games.js';
+import { ArrowUpRight } from 'lucide-astro';
+
+const gamesList = enabledGames();
+
+/** Groups a game's servers by publisher for the support table. */
+function publisherRows(game: (typeof gamesList)[number]) {
+	const groups = new Map<string, string[]>();
+	for (const server of game.servers) {
+		const names = groups.get(server.publisher) ?? [];
+		names.push(server.name);
+		groups.set(server.publisher, names);
+	}
+	return [...groups.entries()].map(([publisher, names]) => ({
+		publisher: publisher as keyof typeof publisherSupportUrls,
+		servers: names.join(', ')
+	}));
+}
+
+function hasSizes(game: (typeof gamesList)[number]): boolean {
+	return game.servers.some((server) => server.size);
+}
+
+const [arknights, endfield] = gamesList;
+const title = 'Games · Arknights Client';
+const description =
+	'What the launcher shares between Arknights and Arknights: Endfield, what differs, and where each game gets support.';
+---
+
+<BaseLayout title={title} description={description} path="/games/">
+	<div class="px-gutter pt-14 pb-8">
+		<PageHeading
+			title="Games"
+			lead="The launcher installs and runs both games. This page lists what they share, how they differ, and where to get support."
+		/>
+	</div>
+
+	{gamesList.map((game) => (
+		<Section title={game.name} titleId={`profile-${game.slug}`}>
+			<Panel
+				as="article"
+				class={`game-profile game-profile-${game.slug}`}
+			>
+				<p class="m-0 mb-4 flex flex-wrap items-center gap-3">
+					<StatusTag game={game} />
+					{game.statusNote && (
+						<span class="text-[0.82rem] text-ink-3">
+							{game.statusNote}
+						</span>
+					)}
+				</p>
+				{game.callout && (
+					<div
+						class="callout mb-5 flex items-baseline gap-3 rounded-group border border-warning-stroke bg-warning-soft px-4 py-[0.8rem]"
+						role="note"
+					>
+						<p class="m-0 max-w-[70ch] text-[0.9rem] text-ink-2">
+							<strong class="mb-0.5 block font-medium text-warning">
+								{game.callout.title}
+							</strong>
+							{game.callout.text}
+						</p>
+					</div>
+				)}
+				<p class="mb-5 max-w-[70ch] text-ink-2">{game.about}</p>
+				<Table caption="Servers and publishers">
+					<thead>
+						<tr>
+							<th scope="col">Server</th>
+							<th scope="col">Publisher</th>
+							{hasSizes(game) && (
+								<th scope="col">Reported size</th>
+							)}
+						</tr>
+					</thead>
+					<tbody>
+						{game.servers.map((server) => (
+							<tr>
+								<td>{server.name}</td>
+								<td>{server.publisher}</td>
+								{hasSizes(game) && (
+									<td>{server.size ?? 'Not reported'}</td>
+								)}
+							</tr>
+						))}
+					</tbody>
+				</Table>
+				{hasSizes(game) && game.sizeFootnotes && (
+					<p class="mt-3 max-w-[70ch] text-[0.78rem] text-ink-3">
+						{game.sizeFootnotes.map((line) => (
+							<span class="block">{line}</span>
+						))}
+					</p>
+				)}
+				<LinkPills
+					class="mt-5"
+					links={[
+						...game.links,
+						{ label: 'Publisher support', href: '/games/#support' }
+					]}
+				/>
+			</Panel>
+		</Section>
+	))}
+
+	<Section
+		title="Using both games"
+		titleId="using-title"
+		description="Install one game or both. They keep separate files and settings."
+	>
+		<Panel>
+			<FactList
+				layout="stacked"
+				facts={[
+					{
+						term: 'Setup',
+						detail: 'Setup asks which games to install. You can add the second game anytime in Settings.'
+					},
+					{
+						term: 'Switching',
+						detail: 'The home screen shows one game at a time. Switch with the game button next to the Play button.'
+					},
+					{
+						term: 'Files',
+						detail: 'Each game keeps its own files and settings. Removing one never touches the other.'
+					},
+					{
+						term: 'Game updates',
+						detail: 'A download starts only when you choose Update.'
+					}
+				]}
+			/>
+		</Panel>
+	</Section>
+
+	<!-- Differences. -->
+	{arknights && endfield && (
+		<Section title="What differs" titleId="compare-title">
+			<Table class="compare">
+				<thead>
+					<tr>
+						<th scope="col">Fact</th>
+						<th scope="col">
+							<span>
+								<span
+									class="dot dot-arknights"
+									aria-hidden="true"
+								/>
+								{arknights.name}
+							</span>
+						</th>
+						<th scope="col">
+							<span>
+								<span
+									class="dot dot-endfield"
+									aria-hidden="true"
+								/>
+								{endfield.shortName}
+							</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<th scope="row">Status</th>
+						<td data-label={arknights.shortName}>
+							<StatusTag game={arknights} />
+						</td>
+						<td data-label={endfield.shortName}>
+							<StatusTag game={endfield} />
+							{endfield.statusNote && (
+								<small>{endfield.statusNote}</small>
+							)}
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">macOS</th>
+						<td data-label={arknights.shortName}>
+							{arknights.macos}
+							{arknights.macosNote && (
+								<small>{arknights.macosNote}</small>
+							)}
+						</td>
+						<td data-label={endfield.shortName}>
+							{endfield.macos}
+							{endfield.macosNote && (
+								<small>{endfield.macosNote}</small>
+							)}
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">Minimum Mac</th>
+						<td data-label={arknights.shortName}>
+							{arknights.minMac}
+							{arknights.minMacNote && (
+								<small>{arknights.minMacNote}</small>
+							)}
+						</td>
+						<td data-label={endfield.shortName}>
+							{endfield.minMac}
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">Memory</th>
+						<td data-label={arknights.shortName}>
+							{arknights.memory}
+						</td>
+						<td data-label={endfield.shortName}>
+							{endfield.memory}
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">Download size</th>
+						<td data-label={arknights.shortName}>
+							{arknights.download}
+							{arknights.downloadNote && (
+								<small>{arknights.downloadNote}</small>
+							)}
+						</td>
+						<td data-label={endfield.shortName}>
+							{endfield.download}
+							{endfield.downloadNote && (
+								<small>{endfield.downloadNote}</small>
+							)}
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">Settings</th>
+						<td data-label={arknights.shortName}>
+							{arknights.settings}
+						</td>
+						<td data-label={endfield.shortName}>
+							{endfield.settings}
+						</td>
+					</tr>
+				</tbody>
+			</Table>
+		</Section>
+	)}
+
+	<Section title="Support" titleId="support-title" id="support">
+		<div class="mb-6 grid grid-cols-[repeat(auto-fit,minmax(22rem,1fr))] gap-5">
+			{gamesList.map((game) => (
+				<Panel
+					title={`${game.name} support`}
+					titleId={`support-${game.slug}`}
+				>
+					<p class="m-0 mb-3 max-w-[60ch] text-[0.88rem] text-ink-2">
+						{game.supportIntro} For an unexpected charge, contact
+						the payment provider on the transaction first.
+					</p>
+					<Table>
+						<tbody>
+							{publisherRows(game).map((row) => (
+								<tr>
+									<td>{row.servers}</td>
+									<td>
+										<a
+											class="inline-flex items-center gap-1 text-accent-ink no-underline hover:underline"
+											href={
+												publisherSupportUrls[
+													row.publisher
+												]
+											}
+										>
+											{row.publisher} support
+											<ArrowUpRight
+												size={14}
+												stroke-width={1.5}
+												aria-hidden="true"
+											/>
+										</a>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</Table>
+				</Panel>
+			))}
+		</div>
+
+		<Panel title="Error codes" titleId="error-codes-title">
+			<p class="m-0 mb-4 max-w-[68ch] text-[0.9rem] text-ink-2">
+				When a step fails, the launcher shows a support code. Each code
+				has one help page with its causes and next steps. The prefix
+				names the area that failed.
+			</p>
+			<Table class="code-table">
+				<thead>
+					<tr>
+						<th scope="col">Prefix</th>
+						<th scope="col">Area</th>
+						<th scope="col">Games</th>
+					</tr>
+				</thead>
+				<tbody>
+					{supportCodePrefixes.map((entry) => (
+						<tr>
+							<td>{entry.prefix}</td>
+							<td>{entry.area}</td>
+							<td>{entry.games}</td>
+						</tr>
+					))}
+				</tbody>
+			</Table>
+		</Panel>
+
+		<div class="mt-6 grid grid-cols-[repeat(auto-fit,minmax(17rem,1fr))] gap-5">
+			<HelpTile
+				href="/help/errors/"
+				title="All error codes"
+				text="Every code with its causes and next steps"
+			/>
+			<HelpTile
+				href="/help/#report-a-problem"
+				title="Report a problem"
+				text="Prefilled GitHub issue from the launcher"
+			/>
+		</div>
+	</Section>
+</BaseLayout>
+
+<style>
+	.dot {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+	}
+
+	.dot-arknights {
+		background: var(--color-ak);
+	}
+
+	.dot-endfield {
+		background: var(--color-ef);
+	}
+
+	/* Column rules for the comparison and code tables. Table.astro renders
+	   the table element, so the selectors are global; the class names are
+	   unique to this page. */
+
+	:global(.compare table) {
+		min-width: 560px;
+	}
+
+	/* Game names head their columns, so they read as titles, not labels. */
+	:global(.compare thead th:not(:first-child)) {
+		color: var(--color-ink);
+		font-size: 0.85rem;
+		letter-spacing: 0;
+	}
+
+	:global(.compare th span) {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+
+	:global(.compare tbody th) {
+		width: 9rem;
+		color: var(--color-ink-3);
+		font-weight: 400;
+		font-size: 0.82rem;
+	}
+
+	:global(.compare td) {
+		color: var(--color-ink);
+	}
+
+	:global(.compare td small) {
+		display: block;
+		color: var(--color-ink-3);
+		font-size: 0.78rem;
+	}
+
+	/* Below the nav breakpoint the table stacks: each fact becomes a row
+	   with both games' values, each labeled, so the Endfield column is
+	   reachable without horizontal scrolling. */
+	@media (max-width: 900px) {
+		:global(.compare table) {
+			min-width: 0;
+		}
+
+		:global(.compare thead) {
+			display: none;
+		}
+
+		:global(.compare tr) {
+			display: grid;
+			gap: 0.45rem;
+			border-top: 1px solid var(--color-divider);
+			padding: 0.9rem 1rem;
+		}
+
+		:global(.compare tbody tr:first-child) {
+			border-top: 0;
+		}
+
+		:global(.compare th),
+		:global(.compare td) {
+			border-top: 0;
+			padding: 0;
+		}
+
+		:global(.compare th) {
+			width: auto;
+			font-size: 0.78rem;
+		}
+
+		:global(.compare td) {
+			display: grid;
+			grid-template-columns: 4.5rem minmax(0, 1fr);
+			align-items: baseline;
+			gap: 0.75rem;
+		}
+
+		:global(.compare td::before) {
+			content: attr(data-label);
+			color: var(--color-ink-3);
+			font-size: 0.78rem;
+		}
+
+		:global(.compare td small) {
+			grid-column: 2;
+		}
+	}
+
+	:global(.code-table td) {
+		vertical-align: baseline;
+	}
+
+	:global(.code-table td:first-child) {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--color-ink);
+		white-space: nowrap;
+	}
+</style>

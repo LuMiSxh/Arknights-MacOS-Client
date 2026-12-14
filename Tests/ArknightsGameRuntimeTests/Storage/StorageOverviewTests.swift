@@ -32,7 +32,7 @@ func storageResolverUsesEveryRegionAndPersistedInstallLocation() throws {
 	let context = StorageOverviewResolver.context(preferences: preferences, region: .global)
 	let locations = try StorageOverviewResolver.locations(paths: paths, context: context)
 
-	#expect(locations.count == 12)
+	#expect(locations.count == 16)
 	#expect(
 		locations.first { $0.category == .game(.japan) }?.urls.first?.path == customJapan.path
 	)

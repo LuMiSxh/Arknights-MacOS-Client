@@ -63,7 +63,9 @@ import CoreGraphics
 		var failure = Failure.none
 		var failureCode = SupportCode.gameClosedUnexpectedly
 		var runtime = Runtime.real
+		var activeGame = Game.arknights
 		var selectedRegion = GameRegion.global
+		var selectedEndfieldServer = EndfieldServer.global
 		var installedRegions: Set<GameRegion> = [.global]
 		var showStatusPill = false
 		var showVersionPill = true

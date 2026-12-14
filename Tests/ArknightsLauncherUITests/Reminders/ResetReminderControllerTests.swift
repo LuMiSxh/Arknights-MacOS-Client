@@ -186,6 +186,29 @@ private func fireDates(_ scheduler: FakeScheduler, region: GameRegion) -> [Date]
 		#expect(fireDates(harness.scheduler, region: .japan).count == 7)
 	}
 
+	@Test func endfieldRemindersScheduleWhileNoArknightsServerIsInstalled() async {
+		let harness = Harness(scheduler: FakeScheduler(), now: now, installed: [])
+		defer { harness.cleanUp() }
+		harness.settings.arknights.resetReminderRegions = [.global]
+		harness.settings.endfield.resetReminderZones = [.asia]
+		harness.settings.resetReminderTiming = .atReset
+		await harness.settle()
+
+		// Asia resets at 04:00 UTC+8, which is 20:00 UTC.
+		let expected = (0..<7).map {
+			date("2026-11-03T20:00:00Z").addingTimeInterval(Double($0) * 86_400)
+		}
+		let fires = harness.scheduler.pending.values
+			.filter { $0.identifier.hasPrefix("reset.endfield.asia.") }
+			.compactMap { notification -> Date? in
+				guard case .calendar(let components) = notification.trigger else { return nil }
+				return components.date
+			}
+			.sorted()
+		#expect(fires == expected)
+		#expect(fireDates(harness.scheduler, region: .global).isEmpty)
+	}
+
 	@Test func planNeverExceedsTheRequestLimitAndKeepsTheSoonest() {
 		let plan = ResetReminderPlan.notifications(
 			now: now, timing: .atReset, regions: [.global, .japan, .korea], windowDays: 7, limit: 5)

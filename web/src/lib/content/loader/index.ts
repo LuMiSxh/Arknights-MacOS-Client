@@ -146,18 +146,8 @@ export function getContent(): ContentIndex {
 	return (cached ??= loadIndex());
 }
 
-export function contentEntries(): string[] {
-	return [...getContent().byRoute.keys(), ...redirects.keys()].filter(
-		(route) => route !== '/changelog/'
-	);
-}
-
 export function redirectTarget(route: string): SiteRoute | undefined {
 	return redirects.get(siteRoute(route.endsWith('/') ? route : `${route}/`));
-}
-
-export function contentAtRoute(route: string): ContentNode | undefined {
-	return getContent().byRoute.get(route.endsWith('/') ? route : `${route}/`);
 }
 
 export function contentNeighbors(route: string): ContentNeighbors {

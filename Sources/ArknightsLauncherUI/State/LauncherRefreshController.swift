@@ -320,7 +320,8 @@ final class LauncherRefreshController {
 	}
 
 	private func isCurrentBrandingAssetLoad(_ token: TaskSlot.Token, region: GameRegion) -> Bool {
-		brandingSlot.owns(token) && installation.region == region && !Task.isCancelled
+		brandingSlot.owns(token) && settings.activeGame == .arknights
+			&& installation.region == region && !Task.isCancelled
 	}
 
 	private func canApplyBrandingArtwork(_ generation: UInt64, region: GameRegion) -> Bool {

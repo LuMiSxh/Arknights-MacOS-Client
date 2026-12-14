@@ -241,6 +241,39 @@ package struct AppPaths: Sendable {
 		)
 	}
 
+	package func endfieldDownloadsDirectory(for server: EndfieldServer) -> URL {
+		applicationSupportRoot.appending(
+			path: "Downloads/\(server.serverIdentifier)",
+			directoryHint: .isDirectory
+		)
+	}
+
+	package func endfieldStateDirectory(for server: EndfieldServer) -> URL {
+		applicationSupportRoot.appending(
+			path: "State/\(server.serverIdentifier)",
+			directoryHint: .isDirectory
+		)
+	}
+
+	package func endfieldInstallStateFile(for server: EndfieldServer, version: String) -> URL {
+		endfieldStateDirectory(for: server).appending(path: "install-\(version).json")
+	}
+
+	package func endfieldZipPlanFile(for server: EndfieldServer, version: String) -> URL {
+		endfieldStateDirectory(for: server).appending(path: "plan-\(version).json")
+	}
+
+	package static func endfieldGryphlinkDirectory(in prefix: URL) -> URL {
+		prefix.appending(
+			path: "drive_c/Program Files/GRYPHLINK",
+			directoryHint: .isDirectory
+		)
+	}
+
+	package var endfieldRuntimeLogFile: URL {
+		logsDirectory.appending(path: "endfield-runtime.log")
+	}
+
 	package func winePrefix(for publisher: GamePublisher) -> URL {
 		winePrefix(for: publisher, lane: runtimeLane)
 	}
@@ -452,7 +485,11 @@ package struct AppPaths: Sendable {
 	}
 
 	package var customArtwork: URL {
-		artworkDirectory.appending(path: "artwork")
+		customArtwork(for: .arknights)
+	}
+
+	package func customArtwork(for game: Game) -> URL {
+		customArtworkDirectory(for: game).appending(path: "artwork")
 	}
 
 	/// The persisted background video is named by its container, because AVFoundation picks the
@@ -463,15 +500,34 @@ package struct AppPaths: Sendable {
 	}
 
 	package func customVideo(_ container: CustomVideoContainer) -> URL {
-		artworkDirectory.appending(path: "artwork-video.\(container.rawValue)")
+		customVideo(container, for: .arknights)
+	}
+
+	package func customVideo(_ container: CustomVideoContainer, for game: Game) -> URL {
+		customArtworkDirectory(for: game).appending(path: "artwork-video.\(container.rawValue)")
 	}
 
 	package var customVideoFiles: [URL] {
-		CustomVideoContainer.allCases.map { customVideo($0) }
+		customVideoFiles(for: .arknights)
+	}
+
+	package func customVideoFiles(for game: Game) -> [URL] {
+		CustomVideoContainer.allCases.map { customVideo($0, for: game) }
 	}
 
 	package var customVideoPoster: URL {
-		artworkDirectory.appending(path: "artwork-video-poster")
+		customVideoPoster(for: .arknights)
+	}
+
+	package func customVideoPoster(for game: Game) -> URL {
+		customArtworkDirectory(for: game).appending(path: "artwork-video-poster")
+	}
+
+	private func customArtworkDirectory(for game: Game) -> URL {
+		switch game {
+		case .arknights: artworkDirectory
+		case .endfield: artworkDirectory.appending(path: "endfield", directoryHint: .isDirectory)
+		}
 	}
 
 	package var customAppIcon: URL {
@@ -507,6 +563,10 @@ package struct AppPaths: Sendable {
 
 	package var playtimeStatistics: URL {
 		applicationSupportRoot.appending(path: AppConstants.Playtime.statisticsFilename)
+	}
+
+	package var endfieldPlaytimeStatistics: URL {
+		applicationSupportRoot.appending(path: AppConstants.Playtime.endfieldStatisticsFilename)
 	}
 
 }

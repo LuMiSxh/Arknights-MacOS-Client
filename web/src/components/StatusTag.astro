@@ -1,0 +1,31 @@
+---
+import { statusLabel } from '$lib/games.js';
+
+interface Props {
+	game: Parameters<typeof statusLabel>[0];
+}
+
+const { game } = Astro.props;
+---
+
+<span class:list={['tag', game.slug]}>{statusLabel(game)}</span>
+
+<style>
+	.tag {
+		border: 1px solid var(--color-stroke);
+		border-radius: 999px;
+		padding: 0.15rem 0.65rem;
+		font-size: 0.66rem;
+		letter-spacing: 0.04em;
+	}
+
+	.arknights {
+		border-color: color-mix(in srgb, var(--color-ak) 35%, transparent);
+		color: var(--color-ak-ink);
+	}
+
+	.endfield {
+		border-color: color-mix(in srgb, var(--color-ef) 35%, transparent);
+		color: var(--color-ef-ink);
+	}
+</style>

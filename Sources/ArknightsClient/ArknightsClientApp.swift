@@ -389,6 +389,20 @@ struct ArknightsClientApp: App {
 		.windowResizability(.contentMinSize)
 		.commands {
 			CommandMenu("Game") {
+				Button("Arknights") {
+					model.selectGame(.arknights)
+				}
+				.keyboardShortcut("1", modifiers: .command)
+				.disabled(model.lifecycle.activity != .idle || model.activeGame == .arknights)
+
+				Button("Arknights: Endfield (Canary)") {
+					model.selectGame(.endfield)
+				}
+				.keyboardShortcut("2", modifiers: .command)
+				.disabled(model.lifecycle.activity != .idle || model.activeGame == .endfield)
+
+				Divider()
+
 				Button("Take Screenshot") {
 					model.screenshots.takeScreenshot()
 				}

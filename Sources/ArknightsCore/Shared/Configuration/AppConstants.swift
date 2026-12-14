@@ -44,6 +44,30 @@ package enum AppConstants {
 		package static let minimumGameWindowHeight: Double = 200
 	}
 
+	package enum Endfield {
+		package static let subChannel = "6"
+		package static let language = "en-us"
+		package static let applicationName = "Arknights Endfield"
+		package static let executableName = "Endfield.exe"
+		package static let starterExecutableName = "Games.exe"
+		package static let configFileName = "config.ini"
+		package static let officialLogoURL = URL(
+			string:
+				"https://web-static.hg-cdn.com/endfield/official-v4/_next/static/media/title.885fec59.png"
+		)!
+		package static let centralDirectoryRangeBudgetBytes = 64 * 1_024 * 1_024
+		package static let peakPartsOnDisk = 2
+		package static let backgroundVideoMaximumBytes = 256 * 1_024 * 1_024
+		package static let patchManifestMaximumBytes = 32 * 1_024 * 1_024
+		/// Upper bound for one patch archive or one patched file when the API declares no size.
+		package static let patchPayloadMaximumBytes: Int64 = 16 * 1_024 * 1_024 * 1_024
+		package static let configFileMaximumBytes = 1_024 * 1_024
+		package static let spoofedGPUVendorID = "10de"
+		package static let spoofedGPUDeviceID = "2684"
+		package static let spoofedGPUName = "NVIDIA GeForce RTX 4090"
+		package static let spoofedGPUDriverVersion = "581.15"
+	}
+
 	package enum Runtime {
 		/// The Dock and menu-bar name of the game process.
 		package static let applicationName = "Arknights"
@@ -116,9 +140,11 @@ package enum AppConstants {
 	}
 
 	package enum Presence {
-		/// Public Discord application ID from the Developer Portal. It is sent in the local
-		/// handshake and is not a secret.
+		/// Public Discord application IDs from the Developer Portal. They are sent in the local
+		/// handshake and are not secrets.
 		package static let discordApplicationID = "1539589207381770261"
+		// TODO: confirm this Endfield application ID exists in the Developer Portal; it cannot be checked offline.
+		package static let endfieldDiscordApplicationID = "1581789648479461468"
 		package static let messageMaximumBytes = 64 * 1_024
 		package static let connectionAttempts = 3
 		package static let initialRetryBackoff: Duration = .seconds(1)
@@ -320,6 +346,7 @@ package enum AppConstants {
 	package enum Playtime {
 		package static let schemaVersion = 1
 		static let statisticsFilename = "playtime.json"
+		static let endfieldStatisticsFilename = "endfield-playtime.json"
 		package static let statisticsMaximumBytes = 64 * 1_024
 		package static let dailyHistoryLimit = 31
 	}

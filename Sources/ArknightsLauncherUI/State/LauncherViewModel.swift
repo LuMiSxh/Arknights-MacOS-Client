@@ -14,9 +14,10 @@ import Observation
 package final class LauncherViewModel {
 	package let lifecycle: LauncherLifecycleStore
 	package let settings: LauncherPreferencesController
-	/// The game whose content Home shows. Fixed until a second game exists.
-	package let activeGame: Game = .arknights
+	/// The game whose content Home shows.
+	package var activeGame: Game { settings.activeGame }
 	package let arknights: ArknightsGame
+	package let endfield: EndfieldGame
 	package let runtimeSelection: RuntimeSelectionController
 	let environmentRefresh: GameEnvironmentRefreshController
 	package let intelTranslation: IntelTranslationController
@@ -54,6 +55,8 @@ package final class LauncherViewModel {
 	@ObservationIgnored var legacyDataDeletionTask: Task<Void, Never>?
 
 	@ObservationIgnored let runtimeInstallSlot = TaskSlot()
+	@ObservationIgnored let endfieldBrandingSlot = TaskSlot()
+	@ObservationIgnored let endfieldAPI = EndfieldLauncherAPI()
 
 	/// True when no activity and no refresh is in flight. Shared by the real and simulated actions.
 	package var canRequestDockLaunch: Bool {
@@ -98,6 +101,10 @@ package final class LauncherViewModel {
 		StartupTimeline.shared.attach(launcherLog)
 		let playtimeStatistics = PlaytimeStatisticsController(
 			fileURL: paths.playtimeStatistics,
+			log: launcherLog
+		)
+		let endfieldPlaytimeStatistics = EndfieldPlaytimeStatisticsController(
+			fileURL: paths.endfieldPlaytimeStatistics,
 			log: launcherLog
 		)
 		let lifecycle = LauncherLifecycleStore(log: launcherLog)
@@ -165,6 +172,7 @@ package final class LauncherViewModel {
 			artworkCache: resolvedArtworkCache,
 			launcherIconManager: iconManager,
 			region: { [weak installation] in installation?.region ?? .global },
+			activeGame: { [weak settings] in settings?.activeGame ?? .arknights },
 			usesDynamicTheme: { [weak settings] in settings?.usesDynamicTheme ?? true }
 		)
 		self.customization = customization
@@ -185,6 +193,13 @@ package final class LauncherViewModel {
 			log: launcherLog
 		)
 		self.refreshController = refreshController
+		let endfieldInstallation = EndfieldInstallationController(
+			lifecycle: lifecycle,
+			paths: paths,
+			preferences: preferences,
+			api: endfieldAPI,
+			log: launcherLog
+		)
 		let storage = StorageMaintenanceController(
 			lifecycle: lifecycle,
 			paths: paths,
@@ -200,7 +215,10 @@ package final class LauncherViewModel {
 			paths: paths,
 			preferences: preferences,
 			log: launcherLog,
-			regionProvider: { [weak installation] in installation?.region ?? .global }
+			regionProvider: { [weak installation] in installation?.region ?? .global },
+			endfieldServerProvider: { [weak endfieldInstallation] in
+				endfieldInstallation?.server ?? .global
+			}
 		)
 		self.storageOverview = storageOverview
 		let gameSession = GameSessionController(
@@ -240,7 +258,11 @@ package final class LauncherViewModel {
 			lifecycle: lifecycle,
 			preferences: settings,
 			log: launcherLog,
-			region: { [weak installation] in installation?.region ?? .global }
+			activeGame: { [weak settings] in settings?.activeGame ?? .arknights },
+			region: { [weak installation] in installation?.region ?? .global },
+			endfieldServer: { [weak endfieldInstallation] in
+				endfieldInstallation?.server ?? .global
+			}
 		)
 
 		let notificationScheduler = makeNotificationScheduler()
@@ -269,6 +291,25 @@ package final class LauncherViewModel {
 			storage: storage,
 			playtimeStatistics: playtimeStatistics,
 			preferences: settings.arknights
+		)
+		let endfieldSession = EndfieldSessionController(
+			lifecycle: lifecycle,
+			settings: settings,
+			paths: paths,
+			log: launcherLog,
+			playtimeStatistics: endfieldPlaytimeStatistics,
+			serverProvider: { [weak endfieldInstallation] in
+				endfieldInstallation?.server ?? .global
+			},
+			installDirectoryProvider: { [weak endfieldInstallation, paths] in
+				endfieldInstallation?.installDirectory ?? paths.endfieldGameInstall(for: .global)
+			}
+		)
+		endfield = EndfieldGame(
+			installation: endfieldInstallation,
+			gameSession: endfieldSession,
+			playtimeStatistics: endfieldPlaytimeStatistics,
+			preferences: settings.endfield
 		)
 
 		wireCallbacks()

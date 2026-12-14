@@ -7,9 +7,11 @@ import ArknightsGameRuntime
 import SwiftUI
 
 struct LauncherHUDView: View {
+	let activeGame: Game
 	let lifecycle: LauncherLifecycleStore
 	let settings: LauncherPreferencesController
 	let arknights: ArknightsGame
+	let endfield: EndfieldGame
 	let runtimeSelection: RuntimeSelectionController
 	let intelTranslation: IntelTranslationController
 	let communication: LauncherCommunicationController
@@ -18,8 +20,10 @@ struct LauncherHUDView: View {
 	let homeColorScheme: ColorScheme
 	let musicController: BackgroundMusicController
 	let actions: LauncherHUDActions
+	let selectGame: (Game) -> Void
 	let developerExpandedPill: ExpandedPill?
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Environment(\.launcherTheme) private var theme
 	@State private var expandedPill: ExpandedPill?
 
 	var body: some View {
@@ -29,8 +33,25 @@ struct LauncherHUDView: View {
 				.onTapGesture(perform: collapseExpandedPill)
 
 			VStack(spacing: LauncherTokens.Spacing.control) {
-				hudPillRow
-				controlBar
+				if activeGame == .arknights {
+					hudPillRow
+				}
+				HStack(alignment: .center, spacing: LauncherTokens.Spacing.control) {
+					GameSwitcherButton(
+						activeGame: activeGame,
+						isDisabled: lifecycle.activity != .idle,
+						isEndfieldSupported: endfield.gameSession.isSupportedOnThisMac,
+						isEndfieldInstalled: endfield.installation.isInstalled,
+						dismissedCanaryWarning: settings.endfield.dismissedCanaryWarning,
+						onSelectGame: selectGame,
+						onDismissCanaryWarning: {
+							settings.endfield.dismissedCanaryWarning = true
+						}
+					)
+					.launcherTheme(accent: accentColor)
+					.environment(\.colorScheme, homeColorScheme)
+					controlBar
+				}
 			}
 			.padding(LauncherTokens.Spacing.section)
 		}
@@ -57,7 +78,16 @@ struct LauncherHUDView: View {
 		.launcherAnimation(.state, value: homeColorScheme)
 	}
 
+	@ViewBuilder
 	private var controlBarContent: some View {
+		if activeGame == .endfield {
+			EndfieldControlBar(endfield: endfield, lifecycle: lifecycle)
+		} else {
+			arknightsControlBarContent
+		}
+	}
+
+	private var arknightsControlBarContent: some View {
 		HStack(spacing: LauncherTokens.Spacing.panel) {
 			LauncherActivityStatusView(
 				lifecycle: lifecycle,

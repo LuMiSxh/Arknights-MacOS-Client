@@ -1,0 +1,322 @@
+/* Design tokens. The website mirrors the launcher's design language
+   (docs/development/design.md): graphite ramp, hairlines, one shell accent
+   from the artwork, one accent per game. Dark-only.
+
+   Tailwind v4 turns every token below into utilities: colors
+   (text-ink-2, bg-group, border-hairline), fonts (font-display),
+   spacing (px-gutter, h-bar, h-touch), and radii (rounded-panel).
+   Page layout and typography use those utilities inline; the layers below
+   hold only what utilities cannot express: base defaults and repeated
+   multi-element patterns.
+
+   Placeholders: the shell accent and both game accents pend the new hero
+   artwork; the seam slant pends the artist's final degrees. */
+
+@theme {
+	/* Surfaces. */
+	--color-bg: #0b0c0e;
+	--color-sheet: #131417;
+	--color-sheet-solid: #15161a;
+	--color-sheet-veil: rgb(11 12 14 / 0.96);
+	--color-group: rgb(30 31 35 / 0.94);
+	--color-group-hover: rgb(38 39 44 / 0.94);
+	--color-control: rgb(255 255 255 / 0.08);
+	--color-control-hover: rgb(255 255 255 / 0.12);
+
+	/* Edges. */
+	--color-hairline: rgb(255 255 255 / 0.08);
+	--color-stroke: rgb(255 255 255 / 0.1);
+	--color-divider: rgb(255 255 255 / 0.06);
+
+	/* Text: three roles only. */
+	--color-ink: rgb(255 255 255 / 0.92);
+	--color-ink-2: rgb(255 255 255 / 0.62);
+	--color-ink-3: rgb(255 255 255 / 0.46);
+
+	/* Shared accent: neutral graphite. Game pages override the page-level
+	   context accent below; the shell itself never carries a game color. */
+	--color-accent: #9aa0a8;
+	--color-accent-ink: #d7dbe1;
+	--color-accent-glass: color-mix(
+		in srgb,
+		var(--color-accent) 14%,
+		transparent
+	);
+	--color-accent-stroke: color-mix(
+		in srgb,
+		var(--color-accent) 40%,
+		transparent
+	);
+	--color-accent-hover: color-mix(
+		in srgb,
+		var(--color-accent) 22%,
+		transparent
+	);
+
+	/* Game accents: placeholders pending the new hero artwork. */
+	--color-ak: #18d1ff;
+	--color-ak-ink: #8adcff;
+	--color-ak-on: #001318;
+	--color-ef: #ffd21f;
+	--color-ef-ink: #ffde59;
+	--color-ef-on: #231a00;
+
+	/* Warning tone, for the Endfield canary callout. */
+	--color-warning-stroke: rgb(234 176 100 / 0.25);
+	--color-warning-soft: rgb(234 176 100 / 0.05);
+
+	/* Semantic alert tones for bundled Markdown (design.md alert rules). */
+	--color-success: #6fd3a0;
+	--color-success-surface: #13241c;
+	--color-success-border: #2f5a45;
+	--color-warning: #eab064;
+	--color-warning-surface: #2a2115;
+	--color-warning-border: #6a5230;
+	--color-danger: #fa6b7a;
+	--color-danger-surface: #2c1519;
+	--color-danger-border: #6e3039;
+
+	--font-ui:
+		-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+	--font-display:
+		-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI',
+		sans-serif;
+	--font-mono:
+		ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+	/* Spacing roles. Named to avoid Tailwind utility collisions: a token
+	   named `bar` would generate a `top-bar` utility that fights the
+	   `.top-bar` component class. */
+	--spacing-gutter: clamp(1.25rem, 4vw, 5rem);
+	--spacing-topbar: 4.25rem;
+	--spacing-touch: 2.75rem;
+
+	/* Radii roles. */
+	--radius-control: 10px;
+	--radius-group: 12px;
+	--radius-panel: 16px;
+
+	/* Breakpoints: the nav collapse and the wide fact columns. */
+	--breakpoint-nav: 900px;
+	--breakpoint-wide: 1100px;
+
+	/* Motion roles. State changes (hover, selection) use --motion-fast;
+	   surfaces that appear (dialogs, menus, disclosures, page swaps) use
+	   --motion-base and enter with --ease-enter. No bounce anywhere. */
+	--ease-state: cubic-bezier(0.2, 0, 0, 1);
+	--ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+	--motion-fast: 140ms;
+	--motion-base: 220ms;
+}
+
+:root {
+	color-scheme: dark;
+
+	/* The seam between the two games: right-leaning "/". Placeholder
+	   degrees; the artist's final value replaces this. */
+	--seam-deg: 8deg;
+
+	/* Chart series live outside @theme so all four are always present for
+	   the chart island, which reads them at runtime. */
+	--color-chart-shared: #7d838c;
+	--color-chart-1: #7ea2db;
+	--color-chart-2: #eab064;
+	--color-chart-3: #a88cdb;
+	--color-chart-4: #7d838c;
+
+	/* Page-level accent. Shared pages keep the neutral shell accent; pages
+	   under a game's help tree switch to that game's color. */
+	--accent-context: var(--color-accent);
+	--accent-context-ink: var(--color-accent-ink);
+	--accent-context-stroke: var(--color-accent-stroke);
+}
+
+html[data-game='arknights'] {
+	--accent-context: var(--color-ak);
+	--accent-context-ink: var(--color-ak-ink);
+	--accent-context-stroke: color-mix(
+		in srgb,
+		var(--color-ak) 40%,
+		transparent
+	);
+}
+
+html[data-game='endfield'] {
+	--accent-context: var(--color-ef);
+	--accent-context-ink: var(--color-ef-ink);
+	--accent-context-stroke: color-mix(
+		in srgb,
+		var(--color-ef) 40%,
+		transparent
+	);
+}
+
+@media (prefers-contrast: more) {
+	:root {
+		--color-hairline: rgb(255 255 255 / 0.12);
+		--color-stroke: rgb(255 255 255 / 0.15);
+		--color-divider: rgb(255 255 255 / 0.09);
+		--color-ink-2: rgb(255 255 255 / 0.78);
+		--color-ink-3: rgb(255 255 255 / 0.62);
+	}
+}
+
+@layer base {
+	html {
+		scroll-padding-top: calc(var(--spacing-topbar) + 1.5rem);
+		background: var(--color-bg);
+		color: var(--color-ink);
+		scroll-behavior: smooth;
+	}
+
+	body {
+		margin: 0;
+		min-width: 320px;
+		/* Transparent, as in the current site: html owns the background so
+		   layers with negative z-index (hero art, the future backdrop) paint
+		   above the page color instead of behind it. */
+		background: transparent;
+		color: var(--color-ink);
+		font-family: var(--font-ui);
+		font-size: 1rem;
+		line-height: 1.6;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	::selection {
+		background: color-mix(in srgb, var(--accent-context) 45%, transparent);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--accent-context-ink);
+		outline-offset: 2px;
+	}
+
+	a {
+		color: inherit;
+	}
+
+	/* Every control eases its state colors; components that animate more
+	   than color set their own transition. */
+	a,
+	button,
+	summary {
+		transition:
+			color var(--motion-fast) var(--ease-state),
+			background-color var(--motion-fast) var(--ease-state),
+			border-color var(--motion-fast) var(--ease-state),
+			opacity var(--motion-fast) var(--ease-state);
+	}
+
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+
+	p,
+	li,
+	dd {
+		text-wrap: pretty;
+	}
+
+	/* Native dialogs fade and settle in, and fade out on close. */
+	dialog {
+		opacity: 0;
+		translate: 0 0.5rem;
+		transition:
+			opacity var(--motion-base) var(--ease-enter),
+			translate var(--motion-base) var(--ease-enter),
+			overlay var(--motion-base) allow-discrete,
+			display var(--motion-base) allow-discrete;
+	}
+
+	dialog[open] {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	@starting-style {
+		dialog[open] {
+			opacity: 0;
+			translate: 0 0.5rem;
+		}
+	}
+
+	dialog::backdrop {
+		opacity: 0;
+		transition:
+			opacity var(--motion-base) var(--ease-state),
+			overlay var(--motion-base) allow-discrete,
+			display var(--motion-base) allow-discrete;
+	}
+
+	dialog[open]::backdrop {
+		opacity: 1;
+	}
+
+	@starting-style {
+		dialog[open]::backdrop {
+			opacity: 0;
+		}
+	}
+
+	.skip-link {
+		position: fixed;
+		top: 0.75rem;
+		left: 0.75rem;
+		z-index: 30;
+		transform: translateY(-300%);
+		border-radius: 999px;
+		background: var(--color-ink);
+		padding: 0.6rem 1rem;
+		color: var(--color-bg);
+		font-size: 0.85rem;
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.skip-link:focus {
+		transform: translateY(0);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+
+		*,
+		*::before,
+		*::after {
+			transition-duration: 0.01ms !important;
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+		}
+	}
+
+	@media (forced-colors: active) {
+		:focus-visible {
+			outline-color: Highlight;
+		}
+
+		.panel,
+		.top-bar {
+			border-color: CanvasText;
+		}
+	}
+}
+
+/* Cross-document view transitions: page swaps crossfade while the top bar
+   and the docs rail stay in place. Browsers without support navigate as
+   before; reduced motion keeps the instant swap. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
+
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation-duration: var(--motion-base);
+		animation-timing-function: var(--ease-state);
+	}
+}

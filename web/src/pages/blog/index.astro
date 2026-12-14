@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import Panel from '../../components/Panel.astro';
+import { getContent } from '$lib/content/loader/index.js';
+import { withBase } from '$lib/urls.js';
+import { ChevronRight } from 'lucide-astro';
+
+const posts = getContent().blog;
+const title = 'Blog · Arknights Client';
+const description =
+	'Project news, test results, and release notes in long form.';
+---
+
+<BaseLayout title={title} description={description} path="/blog/">
+	<div class="docs-main">
+		<header class="content-header">
+			<Breadcrumbs trail={[{ title: 'Blog', route: '/blog/' }]} />
+			<PageHeading title="Blog" lead={description} />
+		</header>
+
+		<Panel title="Posts" titleId="blog-posts" level={2}>
+			{posts.length > 0 ? (
+				<nav class="row-list post-list" aria-label="Blog posts">
+					{posts.map((post) => (
+						<a href={withBase(post.route)}>
+							<span>
+								<small>
+									<time datetime={post.date}>
+										{post.date}
+									</time>
+								</small>
+								<strong>{post.title}</strong>
+								<small>{post.description}</small>
+							</span>
+							<ChevronRight
+								size={16}
+								stroke-width={1.5}
+								aria-hidden="true"
+							/>
+						</a>
+					))}
+				</nav>
+			) : (
+				<p>No posts yet.</p>
+			)}
+		</Panel>
+	</div>
+</BaseLayout>
+
+<style>
+	.post-list small:first-child {
+		margin-bottom: 0.15rem;
+		font-size: 0.72rem;
+	}
+</style>

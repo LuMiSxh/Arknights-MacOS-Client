@@ -5,9 +5,11 @@ import ArknightsInfrastructure
 import Foundation
 import Synchronization
 
+typealias PlaytimeStatisticsStore = ServerPlaytimeStatisticsStore<GameRegion>
+
 // Persists playtime statistics off the main actor. Save failures are logged; a load failure
 // starts from `.empty`.
-struct PlaytimeStatisticsStore: Sendable {
+struct ServerPlaytimeStatisticsStore<Server: PlaytimeServer>: Sendable {
 	let fileURL: URL
 	let log: LauncherLog
 
@@ -29,17 +31,17 @@ struct PlaytimeStatisticsStore: Sendable {
 
 	/// Returns `.empty` when the file is missing or unreadable. An unreadable file moves aside.
 	@concurrent
-	func load() async -> PlaytimeStatistics {
+	func load() async -> ServerPlaytimeStatistics<Server> {
 		loadSynchronously()
 	}
 
 	@concurrent
-	func save(_ statistics: PlaytimeStatistics) async {
+	func save(_ statistics: ServerPlaytimeStatistics<Server>) async {
 		write(statistics, sealing: false)
 	}
 
 	/// For application termination, where nothing can await the asynchronous path.
-	func loadSynchronously() -> PlaytimeStatistics {
+	func loadSynchronously() -> ServerPlaytimeStatistics<Server> {
 		do {
 			return try readStatistics()
 		} catch {
@@ -50,11 +52,11 @@ struct PlaytimeStatisticsStore: Sendable {
 	}
 
 	/// Writes the final snapshot and drops every later `save`, so an older one cannot overwrite it.
-	func saveSynchronously(_ statistics: PlaytimeStatistics) {
+	func saveSynchronously(_ statistics: ServerPlaytimeStatistics<Server>) {
 		write(statistics, sealing: true)
 	}
 
-	private func write(_ statistics: PlaytimeStatistics, sealing: Bool) {
+	private func write(_ statistics: ServerPlaytimeStatistics<Server>, sealing: Bool) {
 		let shouldWrite = gate.isSealed.withLock { isSealed in
 			guard sealing || !isSealed else { return false }
 			isSealed = isSealed || sealing
@@ -68,9 +70,10 @@ struct PlaytimeStatisticsStore: Sendable {
 		}
 	}
 
-	private func readStatistics() throws -> PlaytimeStatistics {
+	private func readStatistics() throws -> ServerPlaytimeStatistics<Server> {
 		do {
-			return try files.read(PlaytimeStatistics.self, at: fileURL)?.validated() ?? .empty
+			return try files.read(ServerPlaytimeStatistics<Server>.self, at: fileURL)?.validated()
+				?? .empty
 		} catch BoundedFileReadError.tooLarge {
 			throw PlaytimeStatisticsError.fileTooLarge
 		}

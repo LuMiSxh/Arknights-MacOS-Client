@@ -100,7 +100,9 @@ package final class ArknightsPreferences {
 		dismissedInGameResolutionNote = store.value(Key.dismissedInGameResolutionNote)
 		batterySaverEnabled = store.value(Key.batterySaverEnabled)
 		disabledRuntimePatches = Set(
-			RuntimePatch.allCases.filter { !store.value(Key.runtimePatchEnabled($0)) })
+			RuntimePatch.allCases.filter {
+				$0.games.contains(.arknights) && !store.value(Key.runtimePatchEnabled($0))
+			})
 		batterySaverFrameRateLimit = store.batterySaverFrameRateLimit()
 		resetReminderRegions = store.resetReminderRegions()
 	}
