@@ -58,7 +58,7 @@ struct InstallationPipelineIntegrationTests {
 		let configuration = try #require(model.arknights.installation.configuration)
 
 		let onboardingStore = OnboardingProgressStore(defaults: environment.defaults)
-		let onboarding = OnboardingCoordinator(store: onboardingStore, games: [.arknights])
+		let onboarding = OnboardingCoordinator(store: onboardingStore)
 		await onboarding.startIfNeeded(
 			isDeveloperMode: false,
 			isOnboardingPreview: false,
@@ -96,7 +96,7 @@ struct InstallationPipelineIntegrationTests {
 		}
 		#expect(!onboarding.isPresented, "Onboarding did not complete within ten steps")
 		#expect(!onboardingStore.needsOnboarding)
-		let completedOnboarding = OnboardingCoordinator(store: onboardingStore, games: [.arknights])
+		let completedOnboarding = OnboardingCoordinator(store: onboardingStore)
 		await completedOnboarding.startIfNeeded(
 			isDeveloperMode: false,
 			isOnboardingPreview: false,

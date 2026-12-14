@@ -8,154 +8,65 @@ toc: true
 
 # Wine prefix architecture
 
-A Wine prefix is the mutable Windows environment of the installed runtime. It holds the Wine registry,
-Windows profiles, browser sessions, DXMT libraries, caches, and migration state. The runtime itself is
-read-only in Application Support, and prefixes persist there across launcher updates.
-
-[`GameSessionController`](../../../Sources/ArknightsGameRuntime/Runtime/GameSessionController.swift)
-owns preparation and process lifetime. `WineRuntime` implements setup and process operations. `AppPaths`
-is the only source of prefix locations.
+A Wine prefix is the mutable Windows environment of the installed runtime: registry, profiles, browser sessions, DXMT libraries, caches, and migration state. The runtime itself is read-only, and prefixes persist across launcher updates. `GameSessionController` owns preparation and process lifetime, `WineRuntime` implements setup, and `AppPaths` is the only source of prefix locations.
 
 ## Prefix topology
 
-Each publisher family has its own prefix: Yostar (Global, Japan, Korea), Gryphline (Taiwan), and
-Hypergryph (China and China (Bilibili)). Each runtime lane also has its own prefix under
-`Environments/<publisher>-<lane>`: `<publisher>-x86` and `<publisher>-arm`. State, logins, registry, and
-processes never mix across families or lanes, and a lane switch keeps the other lane's environment.
-[Storage](../../help/storage.md#where-files-live) lists the default paths.
+Each publisher family (Yostar, Gryphline, Hypergryph) has its own prefix per runtime lane. State, logins, registry, and processes never mix across families or lanes, and a lane switch keeps the other lane's environment.
 
-Resolve the active path with `AppPaths.winePrefix(for:)`, never with a directory name chosen elsewhere.
-`AppPaths` applies the selected runtime lane to every publisher prefix, and tests and the isolated
-preview inject temporary roots. The launcher permits one install, maintenance operation, or Wine-backed
-session at a time; a session keeps its launch-time region and prefix until prefix-wide shutdown.
+```mermaid
+flowchart LR
+	AppPaths --> Prefix[Environments per publisher and lane]
+	GameSessionController --> WineRuntime
+	GameEnvironmentRefreshController --> WineRuntime
+	WineRuntime -->|preparePrefixIfNeeded| Prefix
+	WinePrefixConfigurator -->|G: L: C:| Prefix
+	RuntimeSelectionController -->|lane| AppPaths
+```
+
+Resolve the path with `AppPaths.winePrefix(for:lane:)`, never with a directory name chosen elsewhere. The launcher permits one install, maintenance operation, or Wine-backed session at a time. A session keeps its launch-time region and prefix until prefix-wide shutdown.
 
 ## Directory and drive contract
 
-The launcher owns this structure inside the prefix:
+`WinePrefixConfigurator` reconciles drive mappings before every launch. `C:` stays inside the prefix, `G:` points at only the selected game directory, and `L:` points at the central log directory. It removes every other mapping, including Wine's default `Z:` to the macOS root. A region switch changes `G:` and moves no game files.
 
-```text
-Environments/<publisher>-<lane>/
-├── .arknights-runtime-migrations.json
-├── dosdevices/{c: -> ../drive_c, g: -> selected game directory,
-│               l: -> ~/Library/Logs/com.lumisxh.arknights-client}
-├── drive_c/{users/<profile>, windows/{system32,syswow64}}/
-└── home/{.cache/dxmt, .config/user-dirs.dirs, .local/{share,state}, runtime, tmp}/
-```
-
-`WinePrefixConfigurator` reconciles drive mappings before every launch. It keeps `C:` inside the
-prefix, points `G:` at only the selected region's game directory, and points `L:` at the central log
-directory. It removes every other mapping, including Wine's default `Z:` mapping to the macOS root. A
-region switch changes `G:` and moves no game files.
-
-For the current macOS username and for `crossover`, the launcher replaces Wine's default Desktop,
-Documents, Downloads, Music, Pictures, and Videos links with real directories inside the prefix. Never
-redirect them into the user's macOS home.
+For the current macOS user and `crossover`, the launcher replaces Wine's Desktop, Documents, Downloads, Music, Pictures, and Videos links with real directories inside the prefix. Never redirect them into the user's macOS home.
 
 > [!WARNING]
-> The private home and the reduced drive map limit Windows-path access. They are not a macOS sandbox.
-> Wine and native runtime libraries run with the launcher user's permissions, so isolation does not
-> stop a native runtime component from accessing the host account.
+> The private home and the reduced drive map limit Windows-path access. They are not a macOS sandbox. Wine and native runtime libraries run with the launcher user's permissions.
 
 ## Environment isolation
 
-`WineRuntime+Environment.swift` builds the environment from an empty dictionary. It inherits only
-`LANG`, `LC_ALL`, `LC_CTYPE`, and `__CF_USER_TEXT_ENCODING`, when present, and forwards no other
-launcher variable. It points the home and prefix variables at `<prefix>/home` and the selected prefix,
-keeps XDG, GStreamer, DXMT, and temporary paths below the private home, restricts `PATH` to the selected
-runtime, `/usr/bin`, and `/bin`, and points the dynamic-library fallback path at the runtime libraries.
-It adds only launcher-owned synchronization, frame-rate, diagnostics, icon, audio, cursor, and
-compatibility overrides for the current launch.
-
-Launch-scoped options (MSYNC or ESYNC, Mac pointer, frame rate limit) change only the next process
-environment, not migrations. A frame rate cap sets `DXMT_CONFIG=d3d11.preferredMaxFrameRate=N` for
-N = 30, 60, or 120; DXMT reads it when it creates the swapchain. With no cap the launcher sets no
-`DXMT_CONFIG` value.
+`WineRuntime+Environment.swift` builds the environment from an empty dictionary. It inherits only locale variables, keeps home, XDG, GStreamer, DXMT, and temporary paths below `<prefix>/home`, and restricts `PATH` to the selected runtime, `/usr/bin`, and `/bin`. Launch-scoped options (sync mode, Mac pointer, frame rate limit) change only the next process environment, never migrations.
 
 ## Preparation and migrations
 
-`WineRuntime.preparePrefixIfNeeded` runs ordered, recorded migrations and reconciles drive mappings and
-private shell folders on every launch. Migration state lives in `.arknights-runtime-migrations.json`,
-keyed by the effective runtime revision `<runtime archive SHA-256>-prefix-<prefixRevision>`. Each lane
-keeps its own state, so a lane switch runs that lane's plan without touching the other environment. The
-plan comes from the selected runtime, not the game version:
+`WineRuntime.preparePrefixIfNeeded` runs ordered, recorded migrations, and reconciles drive mappings and shell folders on every launch. State lives in `.arknights-runtime-migrations.json`, keyed by the effective revision `<runtime archive SHA-256>-prefix-<prefixRevision>`. Each lane keeps its own state. The plan comes from the selected runtime, not the game version.
 
-1. `initialize-wine-prefix` runs `wineboot.exe -u`.
-2. `install-dxmt` copies the selected x64 DXMT libraries into `system32`.
-3. `configure-registry` installs stable DLL overrides, disables Wine's crash dialog, and maps the
-   Command keys to Control.
-4. `share-runtime-libraries` replaces `system32` and `syswow64` files that are byte-identical to the
-   runtime's builtins with APFS clones. It skips DXMT files, and launch continues when the volume
-   cannot clone.
-5. `remove-legacy-32-bit-libraries` runs only without `lib/wine/i386-windows` (runtime 0.7.0 and
-   later). It removes from `syswow64` only top-level regular files with Wine's builtin marker and the
-   DXMT library names the launcher installed there. Failures are logged, launch continues, and
-   cancellation leaves the step pending.
+- Each step is saved atomically, and an interruption resumes at the first incomplete step.
+- A different archive checksum or `prefixRevision` replays the whole plan. Missing or stale DXMT files invalidate `install-dxmt` and every later step. A new migration ID runs only that step.
+- Increment `prefixRevision` in `runtime.json` only to replay the plan for unchanged runtime bytes.
+- Registry work runs as one generated `.reg` script through one `regedit.exe`, in the prefix's Windows temp directory, because `regedit.exe` accepts only Windows paths.
+- `share-runtime-libraries` replaces identical builtin DLLs with APFS clones. A runtime update therefore leaves each prefix holding clones of the previous runtime until it migrates.
+- `GameEnvironmentRefreshController` migrates existing prefixes of the selected lane in the background through `refreshPrefixIfPending`, after a runtime install and at app start, only while idle. The pass holds a `.maintaining(.updatingGameEnvironments)` lease, runs one prefix at a time, and never creates a prefix. A launch cancels it, but its prefix shutdown still completes before the lease ends.
 
-Registry work runs as one generated `.reg` script through one `regedit.exe`, in the prefix's Windows temp
-directory because `regedit.exe` accepts only Windows paths; the script is removed after use. Display
-settings (Retina mode, `LogPixels`, precise scrolling) use the same path and are written only when a
-value differs.
-
-Replay rules:
-
-- Each step is saved atomically. An interruption resumes at the first incomplete step.
-- A different runtime archive checksum or `prefixRevision` starts the complete plan.
-- Missing or stale DXMT files invalidate `install-dxmt` and every later step.
-- A new migration ID runs only that step. Legacy single-file markers (version 0.1) are imported once
-  and removed.
-
-A runtime update leaves every prefix holding APFS clones of the previous runtime until the prefix
-migrates. `GameEnvironmentRefreshController` runs the same plan in the background for each installed
-publisher's existing prefix of the selected lane. It starts after a runtime install and at app start,
-only while the launcher is idle, through `refreshPrefixIfPending`. That method wraps
-`preparePrefixIfNeeded` with a spawn gate and a prefix-wide shutdown. The pass holds a
-`.maintaining(.updatingGameEnvironments)` lease, runs one prefix at a time, and never creates a prefix.
-A game launch cancels the pass, but the shutdown (`wineserver -k`, then `-w`) still completes before
-the lease ends. State is saved after each step.
-
-`prefixRevision` is a revision of the prefix contract, not the runtime version. Do not increment it
-when Wine or DXMT changes, because the archive checksum already changes the effective revision.
-Increment it only to replay the whole plan for unchanged runtime bytes.
-
-DXMT is prefix-owned and follows the migration path, because its Windows DLLs live in `drive_c`.
-Game-directory compatibility components are separate; see
-[Launch and process lifecycle](launch-and-process-lifecycle.md#compatibility-components).
+DXMT is prefix-owned and follows the migration path, because its DLLs live in `drive_c`. Game-directory compatibility components are separate; see [Compatibility components](launch-and-process-lifecycle.md#compatibility-components).
 
 ## Persistent and recreatable state
 
-Wine registry data, browser profiles, and sessions persist until someone deletes the prefix, which
-signs users out. DXMT libraries are reconciled from the runtime, DXMT and browser caches are recreatable
-by cache cleanup, and **Rebuild…** resets migration state.
-
-Game files, runtime binaries, and logs live outside the prefix. Cache discovery accepts only real
-directories inside the resolved prefix, never a symbolic link. Lifetimes for every persisted location
-are in [Data and persistence](data-and-persistence.md#location-contract).
+Registry data, browser profiles, and sessions persist until someone deletes the prefix, which signs users out. DXMT and browser caches are recreatable. Game files, runtime binaries, and logs live outside the prefix. Cache discovery accepts only real directories inside the resolved prefix, never a symlink.
 
 ## Maintenance operations
 
-- **Rebuild…** removes only current and legacy migration bookkeeping. The next launch reruns Wine
-  initialization, DXMT installation, and registry configuration. Profiles, sessions, unrelated registry
-  data, and game files stay.
-- **Delete Environment…** removes the whole prefix of the selected region family on a background task.
-  Game installations, preferences, artwork, and central logs stay outside every prefix.
+- **Rebuild…** removes only the migration bookkeeping. The next launch reruns initialization, DXMT installation, and registry configuration. Profiles, sessions, and game files stay.
+- **Delete Environment…** removes the whole prefix of the selected server's publisher family.
 
-Both operations require an idle lifecycle. Never delete files directly from UI code; route maintenance
-through `GameSessionController` to keep lifecycle ownership and error presentation. Shutdown rules are
-in [Failure and shutdown behavior](launch-and-process-lifecycle.md#failure-and-shutdown-behavior).
+Both need an idle lifecycle. Route maintenance through the game's session controller, never through UI code, to keep lifecycle ownership and error presentation.
 
 ## Change checklist
 
-When you change the prefix contract:
-
-1. Keep locations in `AppPaths`; a path contract change needs an explicit migration and a test.
-2. Choose one: recorded migration, per-launch reconciliation, or launch-scoped environment option.
-   Never use migration state for volatile configuration.
-3. Preserve the migration order, the atomic state write, and the selected prefix and session UUID
-   across every suspension and callback.
+1. A path contract change needs an explicit migration and a test.
+2. Choose one: recorded migration, per-launch reconciliation, or launch-scoped environment option. Never use migration state for volatile configuration.
+3. Preserve the migration order, the atomic state write, and the selected prefix and session UUID across every suspension.
 4. Preserve the private homes, the `G:` and `L:` mappings, and the removal of `Z:`.
-5. Update [Game runtime](../../help/runtime.md), [Storage](../../help/storage.md), and
-   [Data and persistence](data-and-persistence.md) when a user-visible path, reset consequence, or
-   persistence rule changes.
-
-Run `just check`. Runtime archive or live Wine changes also need the manual matrix in
-[Testing architecture](../testing.md).
+5. Update [Game runtime](../../help/runtime.md) and [Storage](../../help/storage.md) when a user-visible path or reset consequence changes.

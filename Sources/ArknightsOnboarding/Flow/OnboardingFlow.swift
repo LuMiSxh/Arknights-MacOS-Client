@@ -2,27 +2,13 @@
 
 import ArknightsCore
 
-/// The steps setup asks while it sets up `games`: every shell step, plus the steps of the games
-/// being set up. A game that is not being set up adds no step and writes no preference.
+/// The steps setup asks: every shell step, plus the game steps.
 nonisolated struct OnboardingFlow: Sendable {
-	let games: Set<Game>
-
-	init(games: some Sequence<Game>) {
-		self.games = Set(games)
-	}
-
-	var steps: [OnboardingStep] {
-		OnboardingStep.allCases.filter { step in
-			switch step.scope {
-			case .shell: true
-			case .game(let game): games.contains(game)
-			}
-		}
-	}
+	var steps: [OnboardingStep] { OnboardingStep.allCases }
 
 	/// The first game step, where setup starts when the game is not installed yet.
 	var firstGameStep: OnboardingStep? {
-		steps.first { $0.scope.game != nil }
+		steps.first { $0.scope == .game }
 	}
 
 	func next(after step: OnboardingStep) -> OnboardingStep? {

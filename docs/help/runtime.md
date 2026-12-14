@@ -27,11 +27,9 @@ The launcher picks the runtime for your Mac. You do not choose one during setup.
 | macOS 26.5 to 27   | **ARM64 (Apple Silicon)**. You can override it with **x86_64**.        |
 | macOS 28 and later | **ARM64 (Apple Silicon)**                                              |
 
-Apple says macOS 27 is the last release with general Rosetta support. From macOS 28, the launcher blocks the x86_64 runtime.
+From macOS 28, the launcher blocks the x86_64 runtime, because Apple ends general Rosetta support after macOS 27. See Apple's [Rosetta details](https://support.apple.com/en-au/102527) and [developer notice](https://developer.apple.com/news/?id=w5ngl9k2).
 
-The launcher does not rely on Rosetta for ARM64. See Apple's [Rosetta details](https://support.apple.com/en-au/102527) and [developer notice](https://developer.apple.com/news/?id=w5ngl9k2).
-
-The launcher decides again after every macOS or launcher update. If the runtime it needs is missing, Home shows **Runtime setup required**. Choose **Set Up Runtime** to download it. Your game environment (Wine prefix) for the other runtime stays on disk.
+The launcher decides again after every macOS or launcher update. If the runtime it needs is missing, Home shows **Runtime setup required**. Choose **Set Up Runtime** to download it. The game environment (Wine prefix) of the other runtime stays on disk.
 
 ## Rosetta 2
 
@@ -45,8 +43,6 @@ The x86_64 runtime needs Rosetta 2. macOS may ask you to install it during setup
 
 2. Restart the Mac and choose **Check Again**.
 3. On a macOS 27 beta, turn off Legacy Game Test Mode. See the next section.
-
-The ARM64 runtime does not need Rosetta 2.
 
 ## Legacy Game Test Mode on macOS 27 beta
 
@@ -74,8 +70,6 @@ The **Install** step shows the runtime the launcher picked. It offers no choice.
 
 While the runtime downloads, setup and the **Active runtime** panel show a progress bar and the downloaded size. Home also shows the percentage and speed. Choose **Pause** to stop the download in setup or in the **Active runtime** panel. Choose **Resume** to continue from the partial file. Pause works only while the runtime downloads, not while it installs.
 
-If the game is installed but the runtime is missing, Home shows **Runtime setup required**. Choose **Set Up Runtime** on Home to download it.
-
 ## Override the runtime in Settings
 
 Override the runtime only to work around a problem. The **Active runtime** panel in **Settings → Runtime** shows the runtime in use. It has no picker.
@@ -88,19 +82,16 @@ Override the runtime only to work around a problem. The **Active runtime** panel
 
 The warning title names the target, such as **Switch to x86_64?**.
 
-- **Switch** selects the runtime at once. If the runtime is not installed, Home shows **Runtime setup required** instead of **Play**. Choose **Set Up Runtime** to download it.
-- **Automatic** returns to the runtime the launcher picks. Home offers its setup when that runtime is missing.
+- **Switch** selects the runtime at once. It does not download it. If the runtime is missing, Home shows **Runtime setup required** instead of **Play**, and the **Active runtime** panel shows the download size.
+- **Automatic** returns to the runtime the launcher picks.
 
 The next game launch uses the new runtime. If a macOS update no longer allows your override, the launcher ignores it. While the game or a download is running, the menu is disabled. The panel shows the reason.
 
 ## What a switch changes
 
-- A switch does not download the runtime. If the new runtime is not installed, Home offers its setup and the **Active runtime** panel shows its download size.
-- The other runtime stays on disk.
+- Each runtime keeps its own game environment. A switch keeps both and copies no sign-ins, settings, or resources.
 - **Remove Other Runtime…** in the **Danger zone** deletes the runtime you are not using. Its game environment stays on disk.
 - **Remove Runtime…** in the **Danger zone** deletes the runtime you are using. Its game environment stays on disk. Set up the runtime again before you play.
-- Each runtime keeps its own game environment.
-- A switch keeps both game environments. It does not copy sign-ins, settings, or resources.
 
 The game may treat the new game environment as a fresh install. It can ask you to sign in and download resources again. See [Storage](storage.md#where-files-live) for the folders.
 

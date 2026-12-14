@@ -50,9 +50,8 @@ AUTOMATED_LABEL_COLOR = "B60205"
 AUTOMATED_LABEL_DESCRIPTION = "Created by repository automation"
 TAGGING_LABEL = "wallpaper-tagging"
 TAGGING_LABEL_COLOR = "d4c5f9"
-TAGGING_LABEL_DESCRIPTION = (
-    "Needs curated search tags (see docs/development/wallpaper-tagging.md)"
-)
+# GitHub limits a label description to 100 characters.
+TAGGING_LABEL_DESCRIPTION = "Needs curated search tags (see docs/development/architecture/communication-and-boundaries.md)"
 WALLPAPER_ID_MARKER = re.compile(r"<!--\s*wallpaper-id:\s*(\S+?)\s*-->")
 BASE_BRANCH = "main"
 BRANCH_PREFIX = "chore/wallpaper-tags-"
@@ -124,7 +123,7 @@ def issue_body(wallpapers: Sequence[GalleryWallpaper]) -> str:
         "## Automated wallpaper tagging\n\n"
         f"{len(wallpapers)} new wallpapers in the Global Fankit gallery need tags.\n\n"
         "If the run opened a pull request, merging it closes this issue. "
-        "See `docs/development/wallpaper-tagging.md`.\n\n"
+        "See `docs/development/architecture/communication-and-boundaries.md#wallpaper-tag-feed`.\n\n"
         f"{entries}\n"
     )
 

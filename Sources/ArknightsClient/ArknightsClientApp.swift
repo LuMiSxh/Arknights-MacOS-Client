@@ -352,8 +352,7 @@ struct ArknightsClientApp: App {
 		)
 		_onboarding = State(
 			wrappedValue: OnboardingCoordinator(
-				store: OnboardingProgressStore(defaults: model.preferences.defaults),
-				games: [model.activeGame]
+				store: OnboardingProgressStore(defaults: model.preferences.defaults)
 			)
 		)
 	}

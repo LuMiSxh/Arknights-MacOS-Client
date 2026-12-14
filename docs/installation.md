@@ -16,8 +16,6 @@ The launcher downloads the official PC game from its publisher. It contains no g
 4. Follow the setup assistant: choose your server, install the game, and pick how it looks. See [Install and set up Arknights](help/ak/installation.md).
 5. Choose **Play** and sign in.
 
-Read on for the launcher details.
-
 ## Requirements
 
 - An Apple silicon Mac: an M-series Mac, or the MacBook Neo (A18 Pro)
@@ -28,17 +26,9 @@ Read on for the launcher details.
 - An internet connection and free space for the game and its updates
 
 > [!NOTE]
-> The MacBook Neo has 8 GB of memory and no fan.
-> The game lists 8 GB of RAM, so macOS and the game share that memory.
-> Close other apps before you play.
+> The MacBook Neo has 8 GB of memory and no fan. Close other apps before you play.
 
-## Install the launcher
-
-1. Download `Arknights.Client.dmg` from [GitHub Releases](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/latest).
-2. Open the DMG and drag **Arknights Client** to **Applications**.
-3. Open the app.
-
-### If macOS blocks the app
+## If macOS blocks the app
 
 Releases are ad-hoc signed and not notarized. macOS can block the app. Continue only if the app came from the official release.
 
@@ -48,10 +38,6 @@ Releases are ad-hoc signed and not notarized. macOS can block the app. Continue 
 4. Confirm with **Open**.
 
 See [Apple’s steps](https://support.apple.com/en-au/102445). Never override an alert that the app is damaged or will damage your computer.
-
-## Set up a game
-
-The setup assistant installs and configures your game. For Arknights, see [Install and set up Arknights](help/ak/installation.md).
 
 ## Update the launcher
 

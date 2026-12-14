@@ -42,7 +42,6 @@ struct LauncherSettingsView: View {
 			SettingsNavigationRail(
 				selection: $selectedSection,
 				isDeveloperMode: isDeveloperMode,
-				activeGame: dependencies.activeGame,
 				lifecycle: dependencies.lifecycle,
 				game: dependencies.game,
 				runtimeSelection: dependencies.runtimeSelection,
@@ -206,33 +205,21 @@ struct LauncherSettingsView: View {
 		}
 	}
 
-	/// The active game's rows in the Appearance page. Each slot is empty for a game without one.
-	@ViewBuilder private var homeScreenGameRows: some View {
-		switch dependencies.activeGame {
-		case .arknights: ArknightsServerCountdownRow(preferences: arknights.preferences)
-		case .endfield: EmptyView()
-		}
+	private var homeScreenGameRows: some View {
+		ArknightsServerCountdownRow(preferences: arknights.preferences)
 	}
 
-	@ViewBuilder private var reminderGameRows: some View {
-		switch dependencies.activeGame {
-		case .arknights:
-			ArknightsResetReminderRegionsRow(
-				preferences: arknights.preferences, reminders: dependencies.reminders)
-		case .endfield: EmptyView()
-		}
+	private var reminderGameRows: some View {
+		ArknightsResetReminderRegionsRow(
+			preferences: arknights.preferences, reminders: dependencies.reminders)
 	}
 
-	@ViewBuilder private var runtimeGamePanels: some View {
-		switch dependencies.activeGame {
-		case .arknights:
-			ArknightsRuntimeSettingsPanels(
-				preferences: arknights.preferences,
-				lane: dependencies.runtimeSelection.selectedLane,
-				isLocked: arknights.gameSession.isGameActive
-			)
-		case .endfield: EmptyView()
-		}
+	private var runtimeGamePanels: some View {
+		ArknightsRuntimeSettingsPanels(
+			preferences: arknights.preferences,
+			lane: dependencies.runtimeSelection.selectedLane,
+			isLocked: arknights.gameSession.isGameActive
+		)
 	}
 
 	private var simulatesMissingXcode: Bool {
@@ -265,7 +252,6 @@ private struct SettingsNavigationRail: View {
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Binding var selection: SettingsSection
 	let isDeveloperMode: Bool
-	let activeGame: Game
 	let lifecycle: LauncherLifecycleStore
 	let game: (any ActiveGameContext)?
 	let runtimeSelection: RuntimeSelectionController
@@ -279,7 +265,7 @@ private struct SettingsNavigationRail: View {
 					let sections = visibleSections.filter { $0.group == group }
 					if !sections.isEmpty {
 						VStack(alignment: .leading, spacing: 2) {
-							NavigationRailCaption(text: group.caption(for: activeGame))
+							NavigationRailCaption(text: group.caption)
 								.padding(.horizontal, LauncherTokens.Spacing.control)
 							ForEach(sections) { section in
 								NavigationRailRow(
@@ -323,6 +309,6 @@ private struct SettingsNavigationRail: View {
 	}
 
 	private var visibleSections: [SettingsSection] {
-		SettingsSection.rail(for: activeGame, isDeveloperMode: isDeveloperMode)
+		SettingsSection.rail(isDeveloperMode: isDeveloperMode)
 	}
 }

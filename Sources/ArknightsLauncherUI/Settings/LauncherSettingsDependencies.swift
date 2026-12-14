@@ -7,7 +7,6 @@ import ArknightsGameRuntime
 /// Every controller and action the settings sheet reads. The composition root builds it once.
 /// Shell pages read the shell members; the game's own pages and slots read `arknights`.
 struct LauncherSettingsDependencies {
-	let activeGame: Game
 	let arknights: ArknightsGame
 	/// The active game's shell interface. `nil` while the active game has no module yet.
 	let game: (any ActiveGameContext)?
@@ -30,9 +29,8 @@ struct LauncherSettingsDependencies {
 extension LauncherViewModel {
 	var settingsDependencies: LauncherSettingsDependencies {
 		LauncherSettingsDependencies(
-			activeGame: activeGame,
 			arknights: arknights,
-			game: activeGame == .arknights ? arknights : nil,
+			game: arknights,
 			revealApplication: arknights.storage.revealApplication,
 			settings: settings,
 			customization: customization,

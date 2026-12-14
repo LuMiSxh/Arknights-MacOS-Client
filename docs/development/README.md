@@ -13,13 +13,13 @@ audience: developers
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Targets, ownership, boundaries   | [Architecture](architecture/README.md#targets)                                                                                                                                                                                       |
 | Install, launch, prefix, data    | [Installation](architecture/installation.md), [Launch and process lifecycle](architecture/launch-and-process-lifecycle.md), [Wine prefix](architecture/wine-prefix.md), [Data and persistence](architecture/data-and-persistence.md) |
-| Remote sources, announcements    | [Communication and boundaries](architecture/communication-and-boundaries.md)                                                                                                                                                         |
+| Remote sources, wallpaper tags   | [Communication and boundaries](architecture/communication-and-boundaries.md)                                                                                                                                                         |
 | Support codes, recovery          | [Error recovery](error-recovery.md)                                                                                                                                                                                                  |
 | Logs, levels, fields             | [Logging](logging.md)                                                                                                                                                                                                                |
 | UI                               | [Design](design.md)                                                                                                                                                                                                                  |
 | Tests                            | [Testing](testing.md)                                                                                                                                                                                                                |
 | Releases, Sparkle, runtime pins  | [Releases and updates](releases-and-updates.md)                                                                                                                                                                                      |
-| Licenses, wallpapers, benchmarks | [License automation](license-automation.md), [Wallpaper tagging](wallpaper-tagging.md), [Performance comparison](performance-comparison.md)                                                                                          |
+| Licenses, wallpapers, benchmarks | [License automation](license-automation.md), [Performance comparison](performance-comparison.md)                                                                                          |
 
 ## Before handing off a change
 
@@ -56,9 +56,8 @@ toc: true
 Use these terms in user help. Keep one term for each concept.
 
 - **Server**: a publisher server, such as Global, Japan, or China. User help says "server", not "region".
-- **Game**: an Arknights or Endfield title that the launcher installs and starts. User help names the game when the choice matters.
 - **Shell**: the launcher parts that no game owns, such as updates, storage, runtime, and settings. Shell pages stay at the top of `docs/help/`.
-- **`ak` and `ef`**: the game slugs for Arknights and Endfield. Game-only help lives in `docs/help/ak/` and `docs/help/ef/`, and the website serves it at `/help/ak/` and `/help/ef/`. `ef` stays empty until Endfield ships.
+- **`ak`**: the slug for Arknights-specific help. It lives in `docs/help/ak/`, and the website serves it at `/help/ak/`.
 - **Game environment**: the Wine prefix that runs the game. On the first mention on each page, write "game environment (Wine prefix)". Then write "game environment".
 - **Runtime**: the files that run the game. User help names the architecture when the choice matters.
 - **Lane**: one runtime architecture and its artifact. Use this term in developer documentation only, not in user help.
@@ -85,60 +84,9 @@ BASE_PATH=/Arknights-MacOS-Client pnpm build
 
 `just ci` does not run these checks, and a documentation-only edit does not trigger Pages. Run **Actions → Publish website → Run workflow** from `main`, or let the release workflow call it. Other branches fail before deployment.
 
-### Blog posts
+### Blog posts and fenced blocks
 
-Write each post as `docs/blog/YYYY-MM-DD-slug.md`. The date in the file name must match `date`. The blog is not part of the documentation tree.
-
-Frontmatter: `title` and `summary` are required; `date` is a real `YYYY-MM-DD`; `draft: true` hides the post in production but shows it under `pnpm dev`. The URL is `/blog/<slug>/`, with the slug taken from the file name and kept stable after publishing. The listing is `/blog/`.
-
-### Fenced blocks
-
-A `share-chart` block shows relative sizes and takes YAML or JSON:
-
-````markdown
-```share-chart
-title: Chip family
-items:
-  - label: M1
-    share: 0.31
-  - label: M2
-    share: 0.27
-```
-````
-
-- `title` is required. `type` is `bar` (default) or `pie`; a `pie` draws a donut with a legend.
-- `items` is a non-empty list of `label` and `share`. A `share` runs from 0 to 1; for a pie the shares add up to 0.98–1.02. The build fails otherwise.
-- The chart shows rounded percentages; screen readers hear coarse wording such as "about a third". Bars keep their order, and colours repeat after seven items, the seventh being neutral grey.
-- Quote a value that contains a colon, such as `"Chip family: TODO"`.
-
-A `contact` block adds a contact callout:
-
-````markdown
-```contact
-title: Help test the Taiwan server
-text: We look for a volunteer who plays on the Taiwan server.
-topic: testing
-```
-````
-
-- `title` and `text` are required. `topic` is `testing` or `translation`; the button adds `?topic=<Topic>` with a capitalized value to fill the hidden field. Add a topic in `contactTopics` in `web/src/lib/site.ts`.
-- The button opens the contact form from `contactFormUrl` in a new tab. Do not write the URL in the block, and add no other keys.
-
-A `chart` block shows benchmark data as JSON:
-
-````markdown
-```chart
-{
-  "src": "/benchmarks/comparison.json",
-  "metric": "cpu_percent",
-  "title": "CPU use",
-  "unit": "% of one core",
-  "caption": "Lower is better."
-}
-```
-````
-
-- `src` is required and starts with `/`; `//` fails the build. `mode` is `timeseries`, `summary`, or `stats`. `metric` is a name from `CHART_METRICS` in `web/src/lib/content/chart.ts`.
-- `title`, `unit`, and `caption` are optional text. `height` is an optional positive number.
-
-To add developer notes, use `<details>` and `<summary>` with no attributes and a blank line around the Markdown inside. Other raw HTML is escaped.
+- Write a post as `docs/blog/YYYY-MM-DD-slug.md`. The file name date must match `date`. The URL carries only the slug, so keep it stable after publishing. The blog is not part of the documentation tree.
+- A post needs `title`, `summary`, and `date`. `draft: true` hides it in production and shows it under `pnpm dev`.
+- Fenced `share-chart`, `contact`, and `chart` blocks are specified by `web/src/lib/content/share-chart.ts`, `contact-callout.ts`, and `chart.ts`. The build fails on an invalid block.
+- For developer notes inside a page, use `<details>` and `<summary>` with no attributes and a blank line around the Markdown. Other raw HTML is escaped.

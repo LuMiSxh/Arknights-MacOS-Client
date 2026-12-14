@@ -6,11 +6,7 @@ order: 30
 
 # Storage
 
-Each server keeps its own game files in a folder named after the server. Servers from the same publisher share one **game environment** (Wine prefix) for the selected runtime. Each runtime keeps its own game environment.
-
-Game environments are named after their publisher and architecture. The x86_64 runtime uses `Environments/<publisher>-x86`. The ARM64 runtime uses `Environments/<publisher>-arm`. A switch keeps both game environments.
-
-The launcher downloads one runtime for the selected architecture. To override or remove a runtime, see [Game runtime](runtime.md).
+Each server keeps its own game files in a folder named after the server. Servers from the same publisher share one **game environment** (Wine prefix) for the selected runtime. Each runtime keeps its own game environment, so a runtime switch keeps both. To override or remove a runtime, see [Game runtime](runtime.md).
 
 ## Where files live
 
@@ -28,12 +24,10 @@ Paths start with `~/Library/Application Support/com.lumisxh.arknights-client/` u
 | Caches               | `~/Library/Caches/com.lumisxh.arknights-client/`                                               |
 | Logs                 | `~/Library/Logs/com.lumisxh.arknights-client/`                                                 |
 
-A custom installation location replaces only the game folder of that server. **Settings → Storage** shows the space each part uses. macOS backups exclude game folders and game environments.
-
-To open the app data folder, go to **Settings → Storage → Logs and data**. Choose **Show in Finder** in the **App Data Folder** row.
+A custom installation location replaces only the game folder of that server. **Settings → Storage** shows the space each part uses. To open the app data folder, choose **Show in Finder** in the **App Data Folder** row of **Settings → Storage → Logs and data**. macOS backups exclude game folders and game environments.
 
 > [!WARNING]
-> The game can see everything in its installation folder. For a custom location, use a folder with only the game. **Uninstall Game…** in a custom folder removes only the files the launcher installed. Your other files stay. Files the game created later also stay.
+> The game can see everything in its installation folder. For a custom location, use a folder with only the game. **Uninstall Game…** removes only the files the launcher installed. Your other files and files the game created later stay.
 
 ## Logs
 
@@ -48,7 +42,7 @@ To open the app data folder, go to **Settings → Storage → Logs and data**. C
 | `chromium.log`                                                                | The sign-in window                     |
 | `sdklogs/<publisher>/`                                                        | Publisher SDK logs (see below)         |
 
-Logs can contain private paths, URLs, account IDs, or access keys. Do not attach them directly. To share logs in a problem report, choose **Help → Save Diagnostics…**. The launcher saves the file to Downloads. The file includes:
+Logs can contain private paths, URLs, account IDs, or access keys. Do not attach them directly. To share logs, choose **Help → Save Diagnostics…**. The launcher saves a zip file to Downloads. The file includes:
 
 - The launcher log and its previous session, and the game runtime and Unity logs from the last three game sessions.
 - `environment.json` with app, system, time zone, runtime, game, and settings details, and the last five launcher failures.
@@ -57,9 +51,9 @@ Logs can contain private paths, URLs, account IDs, or access keys. Do not attach
 - macOS crash reports from the last 7 days for the launcher, Wine, and the game.
 - The pinned runtime version.
 
-The file never holds save data, the game's event logs, or settings databases.
+The file holds no save data, event logs, or settings databases. Nothing is uploaded.
 
-The launcher redacts your home folder, user name, and URL queries. It also replaces the values of account, device, and credential keys, such as `uid`, `token`, `nickname`, and `cookie`, with `<redacted>`. It replaces bearer tokens, JWTs, and email addresses too, and leaves out any log that is not text. A secret without a known key name can remain, and IP addresses stay. Review the file before you attach it.
+The launcher redacts your home folder, user name, and URL queries. It replaces the values of account, device, and credential keys, such as `uid`, `token`, `nickname`, and `cookie`, with `<redacted>`. It does the same for bearer tokens, JWTs, and email addresses. A secret without a known key name can remain, and IP addresses stay. Review the file before you attach it.
 
 ## What cleanup removes
 
@@ -87,10 +81,10 @@ Removing only the app keeps game files, game environments, caches, and logs.
 
 ## After a launcher update
 
-This version moves data from launcher versions 0.6 and 0.7 to the new folder layout on the first start. Nothing downloads again. Custom locations are never touched.
+The first start moves data from launcher versions 0.6 and 0.7 to the current folder layout. Nothing downloads again. Custom locations are never touched.
 
 If the launcher shows **Quit the game first**, quit the game and choose **Try Again**.
 
 If the launcher reports a conflict, do not delete or merge either folder. [Report the problem](README.md#report-a-problem) with the launcher message.
 
-If the data folder comes from a launcher older than 0.6, the launcher shows **Data from an old launcher version**. Choose **Delete Data Folder**, then confirm **Delete**. The launcher removes its old data and starts a fresh setup. You do not need to relaunch it. Games installed in a custom folder are not deleted.
+If the data folder comes from a launcher older than 0.6, the launcher shows **Data from an old launcher version**. Choose **Delete Data Folder**, then confirm **Delete**. The launcher starts a fresh setup. Games in a custom folder stay.

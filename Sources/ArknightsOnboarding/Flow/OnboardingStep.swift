@@ -11,19 +11,10 @@ nonisolated enum OnboardingTravelDirection: Sendable {
 	case backward
 }
 
-/// Whether the launcher shell or one game asks a step's questions. Setup shows a game's steps
-/// only while it sets that game up.
+/// Whether the launcher shell or the game asks a step's questions.
 nonisolated enum OnboardingStepScope: Sendable {
 	case shell
-	case game(Game)
-
-	/// The game whose setup asks the step, or `nil` for a shell step.
-	var game: Game? {
-		switch self {
-		case .shell: nil
-		case .game(let game): game
-		}
-	}
+	case game
 }
 
 nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Sendable {
@@ -66,7 +57,7 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Senda
 	var scope: OnboardingStepScope {
 		switch self {
 		case .welcome, .look, .extras, .finish: .shell
-		case .region, .install, .display: .game(.arknights)
+		case .region, .install, .display: .game
 		}
 	}
 }
