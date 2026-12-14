@@ -157,13 +157,14 @@ struct AppearanceSettingsPage<HomeScreenGameRows: View>: View {
 				tone: .neutral, presentation: .compact,
 				action: customization.chooseCustomArtwork
 			)
-			CapsuleActionButton(
-				title: useDefaultTitle,
-				systemImage: "arrow.counterclockwise",
-				tone: .neutral,
-				presentation: .compact,
-				action: actions.resetArtwork
-			)
+			GlassActionMenu(title: useDefaultTitle, systemImage: "arrow.counterclockwise") {
+				Button(
+					"Server Artwork", systemImage: "globe",
+					action: actions.resetArtwork)
+				Button(
+					"Launcher Artwork", systemImage: "app.badge",
+					action: customization.applyLauncherArtwork)
+			}
 		}
 		.dropDestination(for: URL.self) { urls, _ in
 			guard let url = urls.first, isArtworkURL(url) else { return false }

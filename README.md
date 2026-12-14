@@ -11,7 +11,7 @@
 [![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-required-477acc?style=flat-square&labelColor=23252a)](https://lumisxh.github.io/Arknights-MacOS-Client/installation/#requirements)
 [![MPL-2.0 license](https://img.shields.io/badge/license-MPL--2.0-477acc?style=flat-square&labelColor=23252a)](LICENSE)
 
-<img src="Resources/github/landing-page.png" width="2928" height="1752" alt="Arknights Client ready to launch the official PC client on macOS" />
+<img src="Resources/github/landing-page.webp" width="3232" height="1790" alt="Arknights Client ready to launch the official PC client on macOS, showing commissioned artwork of Amiya and Perlica" />
 
 **[Download](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/latest)** · [Website](https://lumisxh.github.io/Arknights-MacOS-Client/) · [Installation](https://lumisxh.github.io/Arknights-MacOS-Client/installation/) · [Troubleshooting](https://lumisxh.github.io/Arknights-MacOS-Client/help/troubleshooting/) · [Changelog](https://lumisxh.github.io/Arknights-MacOS-Client/changelog/)
 

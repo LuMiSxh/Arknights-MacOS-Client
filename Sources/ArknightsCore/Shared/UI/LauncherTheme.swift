@@ -95,8 +95,9 @@ package struct LauncherTheme: Equatable, Sendable {
 			isDark ? Color.white.opacity(dark) : Color.black.opacity(light)
 		}
 
-		let primaryText = isDark ? Color.white.opacity(0.92) : Self.hex(0x16171A)
-		let sheetBase = isDark ? Self.hex(0x131417) : Self.hex(0xFAFAFB)
+		let primaryText = isDark ? Color.white.opacity(0.92) : Self.hex(0x16161E)
+		// Graphite tinted toward the commissioned artwork's dusk violet; the website uses the same base.
+		let sheetBase = isDark ? Self.hex(0x14141C) : Self.hex(0xF9F9FC)
 		let secondaryOpacity =
 			increasedContrast ? (isDark ? 0.78 : 0.82) : (isDark ? 0.62 : 0.68)
 		let tertiaryOpacity =

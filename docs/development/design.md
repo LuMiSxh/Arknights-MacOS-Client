@@ -95,8 +95,10 @@ Use the debug simulator. Check an empty server, an installed server, an active o
 ## Artwork, notices, and icons
 
 - The default image comes from the official Global launcher configuration and is cached locally. The service exposes one active image, so do not build a carousel from historical CDN URLs.
+- When no artwork is available, Home shows the bundled commissioned artwork with the fallback accent. It is the only artwork a release bundles.
+- **Use Default** offers **Server Artwork**, which removes the custom artwork, and **Launcher Artwork**, which saves the bundled artwork as custom artwork so server refreshes keep it.
 - Do not bundle official wallpapers in public releases. The [Global Fan Kit terms](https://www.arknights.global/fankit/precautions) do not clearly permit redistribution inside third-party software.
 - Show an official notice's HTML as native formatted text, once per app launch. Never run notice content in a web view.
-- The shipping icon is an Icon Composer document packaged as an asset catalog, which stops macOS 26 from placing a legacy ICNS on a gray backing plate.
+- The shipping icon is the commissioned silhouette artwork, full bleed in the squircle. Dynamic Theme rotates its glow hue. It is an Icon Composer document packaged as an asset catalog, which stops macOS 26 from placing a legacy ICNS on a gray backing plate.
 - Dynamic Theme recolours only the Launcher icon, never the Game icon. A custom image replaces one destination and ends automatic preset refreshes.
 - Never patch icon resources inside `Arknights.exe`. For **Use Default**, the Wine game process keeps the original executable icon, and the runtime draws it on the 412/512 grid with rounded corners when **Rounded Dock icon** is on.

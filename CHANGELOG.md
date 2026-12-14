@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- New app icon and fallback Home artwork, both commissioned for Arknights Client. With **Dynamic Theme** on, the icon glow takes the artwork's accent color.
+- **Settings → Appearance → Artwork → Use Default** is now a menu. **Server Artwork** restores the official server artwork, and **Launcher Artwork** applies the commissioned artwork. Onboarding offers both as **Server artwork** and **Launcher artwork**.
+
 ### Fixed
 
 - Updating or repairing a game now removes files that the new manifest no longer lists, including stale resource bundles left by earlier installs. Files the game downloads into `PersistentData`, crash logs, and other game-written data stay untouched.

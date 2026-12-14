@@ -33,11 +33,12 @@ RESOURCE_SUBDIRECTORY = Path("Resources")
 
 
 def icon_composer() -> Path:
+    # Xcode's `/usr/bin/ictool` shim on PATH lacks `--export-image`; prefer Icon Composer's.
+    if DEFAULT_ICON_COMPOSER.is_file():
+        return DEFAULT_ICON_COMPOSER
     discovered = shutil.which("ictool")
     if discovered:
         return Path(discovered)
-    if DEFAULT_ICON_COMPOSER.is_file():
-        return DEFAULT_ICON_COMPOSER
     fail("Icon Composer command not found; install Icon Composer or add ictool to PATH")
 
 

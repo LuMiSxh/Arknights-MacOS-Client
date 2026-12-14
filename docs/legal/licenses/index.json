@@ -44,13 +44,13 @@
     {
       "name": "Application icon",
       "version": "project",
-      "spdx": "MPL-2.0",
+      "spdx": "LicenseRef-Commissioned-Artwork",
       "source": "https://github.com/LuMiSxh/Arknights-MacOS-Client/tree/main/Resources",
       "files": [],
       "status": "verified",
-      "basis": "repository-authored",
+      "basis": "commissioned-artwork",
       "scope": "app",
-      "note": "(`just icon` generates it from `Resources/AppIcon.icon`)"
+      "note": "(commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved; `just icon` generates it from `Resources/AppIcon.icon`)"
     },
     {
       "name": "Wallpaper tag data",
@@ -66,13 +66,26 @@
     {
       "name": "App icon tint source image",
       "version": "project",
-      "spdx": "MPL-2.0",
+      "spdx": "LicenseRef-Commissioned-Artwork",
       "source": "https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/AppIconTintSource.png",
       "files": [],
       "status": "verified",
       "scope": "app",
       "paths": ["AppIconTintSource.png"],
-      "basis": "repository-authored"
+      "basis": "commissioned-artwork",
+      "note": "(commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved)"
+    },
+    {
+      "name": "Fallback Home artwork",
+      "version": "project",
+      "spdx": "LicenseRef-Commissioned-Artwork",
+      "files": [],
+      "status": "verified",
+      "basis": "commissioned-artwork",
+      "source": "https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/FallbackArtwork.jpg",
+      "scope": "app",
+      "paths": ["FallbackArtwork.jpg"],
+      "note": "(commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved)"
     },
     {
       "name": "Game icon background image",
@@ -191,6 +204,17 @@
       "scope": "website",
       "ecosystem": "npm",
       "package": "uplot"
+    },
+    {
+      "name": "Website hero artwork",
+      "version": "project",
+      "spdx": "LicenseRef-Commissioned-Artwork",
+      "files": [],
+      "status": "verified",
+      "basis": "commissioned-artwork",
+      "source": "https://github.com/LuMiSxh/Arknights-MacOS-Client/tree/main/web/static/artwork",
+      "scope": "website",
+      "note": "(commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved)"
     },
     {
       "name": "WineCX / Wine",

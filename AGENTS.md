@@ -7,7 +7,7 @@
 - Keep source, docs, tests, UI copy, and commits in English; the app ships English-only. Write docs in plain technical English: one idea per sentence, about 25 words or fewer, active voice, imperative steps, UI labels in **bold** exactly as shown, and glossary terms (`docs/development/README.md#terms`). `docs/help/**` and `docs/installation.md` are strict; architecture docs may use precise technical terms.
 - Use SwiftPM as the source of truth; do not add an Xcode project.
 - Keep the static SvelteKit site in `web/` (see `docs/development/README.md#documentation-website`); do not add Vitest.
-- Never commit game/runtime binaries, downloaded artwork, or `dist/`. Regenerate shipping icons only with `just icon`; the hero wallpaper in `web/static/artwork/` is the only artwork exception.
+- Never commit game/runtime binaries, downloaded artwork, or `dist/`. Regenerate shipping icons only with `just icon`. The commissioned artwork is the only artwork exception: the website hero in `web/static/artwork/`, the launcher fallback `FallbackArtwork.jpg`, and the icon source in `Resources/AppIcon.icon`. Commit downscaled exports, never the originals.
 - Do not install, launch, download, uninstall, or alter the user's game/runtime unless explicitly requested. Run `just preview`, `just dev app run`, and Xcode/SwiftUI previews only with user approval.
 - `just test FILTER`: unit tests whose name matches FILTER (regex, case-sensitive).
 - `just check swift`, `just check scripts`, `just check web`: focused lint and tests for one area.

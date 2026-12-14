@@ -93,7 +93,8 @@ package enum AppConstants {
 		/// Pixels per point for rendered icons, fixed so output never depends on the focused screen.
 		package static let renderScale: CGFloat = 2
 		package static let squircleCornerRadius: CGFloat = 92.3
-		package static let baseCyanHue: Double = 0.533
+		/// Hue of the glow in `AppIconTintSource.png`; Dynamic Theme rotates from it.
+		package static let baseCyanHue: Double = 0.544
 		package static let operatorFrameInset: CGFloat = 36
 		package static let operatorFrameOpacity: CGFloat = 1.0
 		package static let operatorFrameOutlineWidth: CGFloat = 1.5
