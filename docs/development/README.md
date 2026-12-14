@@ -67,8 +67,8 @@ Use these terms in user help. Keep one term for each concept.
 
 The SvelteKit site in `web/` builds `docs/` and `CHANGELOG.md` into the project website. It is dark-only and uses the tokens in `web/src/lib/styles/arknights-client.css`.
 
-- The home page shows one official Arknights Global wallpaper from `web/static/artwork/`, the only artwork the repository bundles. Show it uncropped at 16:9 and credit the artist, Hypergryph, and Yostar beside it.
-- `--site-accent-fill` is the accent `WallpaperColorExtractor` derives from that wallpaper; `--site-accent-ink` is its AA-readable text variant. Update both together.
+- The home page shows the project's commissioned artwork from `web/static/artwork/`. Show it uncropped at 16:9 and credit the artist beside it.
+- `--site-accent-fill` is the accent `WallpaperColorExtractor` derives from that artwork; `--site-accent-ink` is its AA-readable text variant. Update both together.
 - Keep `--site-accent-ink` a literal hex. `web/scripts/postbuild.mjs` checks its contrast against `--site-bg`.
 - Use the signal only for the primary download action, active navigation, and focus, with tinted fills. Keep secondary controls as quiet neutral capsules.
 

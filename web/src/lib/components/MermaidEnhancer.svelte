@@ -78,16 +78,16 @@
 				securityLevel: 'strict',
 				theme: 'base',
 				themeVariables: {
-					background: '#151619',
-					primaryColor: '#1b1c20',
+					background: '#16161e',
+					primaryColor: '#1c1c26',
 					primaryTextColor: '#f2f3f5',
-					primaryBorderColor: '#477acc',
-					secondaryColor: '#1b1c20',
-					tertiaryColor: '#0b0c0e',
+					primaryBorderColor: '#475dcc',
+					secondaryColor: '#1c1c26',
+					tertiaryColor: '#0c0c12',
 					lineColor: '#a1a6ae',
-					edgeLabelBackground: '#151619',
-					clusterBkg: '#151619',
-					clusterBorder: '#2a2c31'
+					edgeLabelBackground: '#16161e',
+					clusterBkg: '#16161e',
+					clusterBorder: '#2b2b38'
 				}
 			});
 

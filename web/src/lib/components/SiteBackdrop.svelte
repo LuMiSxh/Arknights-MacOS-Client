@@ -12,10 +12,10 @@
 	// Slow parallax: the artwork drifts up at a fraction of the scroll speed.
 	const drift = $derived(prefersReducedMotion.current ? 0 : scrollY * -0.12);
 
-	// Official Arknights Global wallpaper; the repository's only bundled artwork (see CLAUDE.md).
+	// Commissioned artwork; the repository bundles only this and the launcher fallback (see CLAUDE.md).
 	const widths = [960, 1600, 2400];
 	const file = (width: number, format: string) =>
-		asset(`/artwork/dissociative-recombination-${width}.${format}`);
+		asset(`/artwork/amiya-and-perlica-${width}.${format}`);
 	const srcset = (format: string) =>
 		widths.map((width) => `${file(width, format)} ${width}w`).join(', ');
 	// The sharp copy always spans the full window width and is never cropped at the sides.
@@ -63,18 +63,26 @@
 		filter: blur(48px) brightness(0.45) saturate(1.2);
 	}
 
-	/* Starts below the top bar so the artwork's own logo stays in view. */
+	/* Runs under the glass top bar, as the client artwork runs under the title bar. */
 	.backdrop-art {
 		position: absolute;
-		top: var(--top-bar-height);
+		top: 0;
 		left: 0;
 		width: 100%;
 		height: auto;
 		mask-image: linear-gradient(
 			to bottom,
-			#000 calc(100% - 4rem),
+			#000 calc(100% - 9rem),
 			transparent
 		);
+	}
+
+	/* Narrow screens show a short strip; the top bar would hide the faces. Matches the home
+	   page's narrow hero breakpoint. */
+	@media (max-width: 760px) {
+		.backdrop-art {
+			top: var(--top-bar-height);
+		}
 	}
 
 	/* Docs pages skip the image: accent and chart tones over the page background. */

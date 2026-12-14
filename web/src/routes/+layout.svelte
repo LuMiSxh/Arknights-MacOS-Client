@@ -94,8 +94,8 @@
 					Hypergryph, or Bilibili
 				</p>
 				<p class="footer-credit">
-					Artwork “Dissociative Recombination” by Krin · © Hypergryph
-					· © Yostar
+					Artwork by <a href="https://x.com/0yuri__ne0">Yuri ne</a>,
+					commissioned for Arknights Client
 				</p>
 			</div>
 			<nav class="footer-links" aria-label="Footer">

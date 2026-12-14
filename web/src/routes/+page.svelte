@@ -281,8 +281,11 @@
 <style>
 	.hero {
 		display: flex;
-		/* 16:9 artwork height, capped so the HUD pill stays above the fold below the top bar. */
-		min-height: min(56.25vw, calc(100svh - var(--top-bar-height)));
+		/* The 16:9 artwork starts under the top bar; capped so the HUD pill stays above the fold. */
+		min-height: min(
+			calc(56.25vw - var(--top-bar-height)),
+			calc(100svh - var(--top-bar-height))
+		);
 		flex-direction: column;
 		justify-content: flex-end;
 		padding: 0 var(--site-gutter) var(--site-space-5);
