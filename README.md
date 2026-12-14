@@ -6,10 +6,10 @@
 
 **Play Arknights PC on Apple Silicon Macs.** This free, unofficial launcher sets up the game. It runs the publisher's Windows game through a downloaded Wine and DXMT runtime.
 
-[![Release](https://img.shields.io/github/v/release/LuMiSxh/Arknights-MacOS-Client?style=flat-square&labelColor=23252a&color=477acc)](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases)
-[![macOS 15+](https://img.shields.io/badge/macOS-15%2B-477acc?style=flat-square&labelColor=23252a)](https://lumisxh.github.io/Arknights-MacOS-Client/help/runtime/)
-[![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-required-477acc?style=flat-square&labelColor=23252a)](https://lumisxh.github.io/Arknights-MacOS-Client/installation/#requirements)
-[![MPL-2.0 license](https://img.shields.io/badge/license-MPL--2.0-477acc?style=flat-square&labelColor=23252a)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/LuMiSxh/Arknights-MacOS-Client?style=flat-square&labelColor=1f1f2a&color=475dcc)](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases)
+[![macOS 15+](https://img.shields.io/badge/macOS-15%2B-475dcc?style=flat-square&labelColor=1f1f2a)](https://lumisxh.github.io/Arknights-MacOS-Client/help/runtime/)
+[![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-required-475dcc?style=flat-square&labelColor=1f1f2a)](https://lumisxh.github.io/Arknights-MacOS-Client/installation/#requirements)
+[![MPL-2.0 license](https://img.shields.io/badge/license-MPL--2.0-475dcc?style=flat-square&labelColor=1f1f2a)](LICENSE)
 
 <img src="Resources/github/landing-page.webp" width="3232" height="1790" alt="Arknights Client ready to launch the official PC client on macOS, showing commissioned artwork of Amiya and Perlica" />
 
