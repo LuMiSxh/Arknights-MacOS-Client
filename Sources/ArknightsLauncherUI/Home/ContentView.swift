@@ -53,8 +53,7 @@ package struct ContentView: View {
 			BackgroundMusicView(settings: model.settings, controller: musicController)
 			LauncherArtworkView(
 				background: model.customization.heroBackground,
-				themeCacheKey: model.customization.activeThemeCacheKey,
-				accentColor: model.customization.accentColor
+				themeCacheKey: model.customization.activeThemeCacheKey
 			)
 			.ignoresSafeArea(.container, edges: .top)
 			.environment(\.decorativeMotionEnabled, homeLayerMotionEnabled)

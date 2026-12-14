@@ -6,10 +6,6 @@
 # Rules: raw-color, raw-hue, raw-black, raw-white-foreground, numeric-radius, raw-animation,
 # raw-glass, system-font, font-weight, detached-task, off-grid-spacing.
 
-
-# Launcher home: the fallback artwork letter tint over the fallback surface.
-Sources/ArknightsLauncherUI/Home/LauncherArtworkView.swift:raw-color:1
-
 # Shared controls: HUD shadow and bottom fade over artwork; no theme role matches the alpha.
 Sources/ArknightsCore/Shared/UI/Components/ExpandableHUDPill.swift:raw-color:1
 # Preset gallery applying state: white text on a fixed dark scrim in both appearances.

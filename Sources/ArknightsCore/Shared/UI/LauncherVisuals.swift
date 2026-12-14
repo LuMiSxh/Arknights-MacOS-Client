@@ -3,8 +3,9 @@
 import SwiftUI
 
 package enum LauncherVisuals {
-	/// Fallback accent used only when artwork cannot provide a dynamic theme color.
-	package static let cyan = Color(red: 0.094, green: 0.82, blue: 1)
+	/// Fallback accent used only when artwork cannot provide a dynamic theme color. Matches the
+	/// app icon glow (#53CDF9).
+	package static let cyan = Color(red: 0.325, green: 0.804, blue: 0.976)
 
 	/// Opaque black for surfaces that must fully hide whatever sits behind them.
 	package static let opaqueDim = Color.black
@@ -45,8 +46,6 @@ package enum LauncherVisuals {
 		package static let artworkShadowOpacity = 0.3
 		/// Shadow under the Home wordmark.
 		package static let wordmarkShadow = Color.black.opacity(0.46)
-		/// Opacity of the letter drawn when no artwork is available.
-		package static let fallbackWordmarkOpacity = 0.07
 	}
 
 	/// Gradient stops and opacities for the readability scrim under the Home branding.

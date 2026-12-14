@@ -70,6 +70,8 @@ extension BundledResource {
 	package static let wallpaperTags = BundledResource(file: "WallpaperTags.json", origin: .package)
 	package static let appIconTintSource = BundledResource(
 		file: "AppIconTintSource.png", origin: .package)
+	package static let fallbackArtwork = BundledResource(
+		file: "FallbackArtwork.jpg", origin: .package)
 	package static let gameIconBackground = BundledResource(
 		file: "GameIconBackground.png", origin: .package)
 	package static let operatorIconFrame = BundledResource(

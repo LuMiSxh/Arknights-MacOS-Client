@@ -54,7 +54,7 @@ enum AppIconRenderer {
 	// The 1024-pixel render produced by `just icon`; the compiled ICNS tops out at 256 pixels.
 	static func bundledImage(_ resource: BundledResource) -> NSImage? {
 		do {
-			return NSImage(contentsOf: try resource.url())
+			return try resource.image()
 		} catch {
 			NSLog("ArknightsClient could not load \(resource.path): \(error)")
 			return nil

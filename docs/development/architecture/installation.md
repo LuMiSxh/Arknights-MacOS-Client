@@ -6,176 +6,69 @@ order: 20
 
 # Installation architecture
 
-[`InstallationController`](../../../Sources/ArknightsGameInstallation/Installation/InstallationController.swift)
-owns region, directory, readiness, progress, and tasks. `GameInstaller` does the filesystem and
-transfer work. `LauncherAPI` gets the version, manifest, and CDN URLs for a `GameRegion`. The
-controller and `LauncherLifecycleStore`, not the installer, choose the region, update the UI, and judge
-a partial install.
+`InstallationController` owns region, directory, readiness, progress, and tasks. `GameInstaller` does the filesystem and transfer work, and `LauncherAPI` gets the version, manifest, and CDN URLs. The controller and `LauncherLifecycleStore`, not the installer, choose the region, update the UI, and judge a partial install.
 
-Each publisher family has its own API:
+Publisher APIs differ:
 
-| Region | API |
-| ------ | --- |
-| Global, Japan, Korea | Same Yostar API shape and signature algorithm; base URLs and `game_tag` values differ |
-| Taiwan | Gryphline batch metadata and web-metadata endpoints; `game_files` is an encrypted JSON-lines manifest with MD5 checksums |
-| China, China (Bilibili) | Hypergryph batch metadata endpoint, one per distribution channel |
-
-The Gryphline adapter accepts only HTTPS responses from its allowlisted hosts and never starts the
-vendor launcher. It decrypts the manifest with the shared Hypergryph cipher, then applies the same
-path-safety and download checks as every other region.
-
-| Input or state | Owner |
-| -------------- | ----- |
-| Region, install directory, installed state | `InstallationController` with `LauncherPreferencesStore`; one path per region |
-| Game configuration | `LauncherRefreshController` and `LauncherAPI`: version, manifest location, executable name, launch parameters, disk requirement |
-| Manifest, CDN configuration, installed state | `GameInstaller`: paths, byte counts, CRC64 or MD5 checksums, download roots |
-| Exclusive operation | `LauncherLifecycleStore` plus an installer-root `flock` (`InstallLease`) |
-| Compatibility files | `GameCompatibilityManager`, restored before install, update, and repair |
+- Global, Japan, and Korea share the Yostar API shape and signature algorithm. Base URLs and `game_tag` values differ.
+- Taiwan uses Gryphline batch metadata. `game_files` is an encrypted JSON-lines manifest with MD5 checksums. The adapter accepts only allowlisted HTTPS hosts, never starts the vendor launcher, and then applies the same path and download checks as every other region.
+- China and China (Bilibili) use one Hypergryph batch metadata endpoint per distribution channel.
 
 > [!IMPORTANT]
-> - A normal update compares the installed and current manifests to reuse unchanged files. **Repair**
->   skips that shortcut: it checks every installed file and downloads missing or damaged files again.
-> - Installation is exclusive. Refreshes, Settings actions, and repeated clicks cannot start a second
->   installer.
+> - Installation is exclusive: `LauncherLifecycleStore` plus an installer-root `flock` (`InstallLease`). Refreshes, Settings actions, and repeated clicks cannot start a second installer.
+> - The operation token stays the authority for progress and completion, so a cancelled task that finishes late cannot clear a newer operation.
+> - **Repair** skips the normal update's manifest-diff shortcut. It checks every installed file with its provider checksum.
 
-The controller starts an operation only when the lifecycle is idle and the refresh path has loaded the
-region's game configuration. `GameInstaller` then fetches and validates the manifest and CDN
-configuration. The operation token stays the authority for progress and completion, so a cancelled
-task that finishes late cannot clear a newer operation. Each download streams to disk with bounded
-unwritten data, and cancelling stops the stream and task group. Completed files stay valid, and
-in-progress files keep the `.part` suffix for a later range request. A successful operation saves state
-even when every file already existed, which repairs a missing state file.
+```mermaid
+flowchart LR
+	M[fetch and validate manifest] --> C{file check}
+	C -->|valid| K[keep]
+	C -->|resumable .part| R[range request]
+	C -->|missing or damaged| N[download .part]
+	R --> H[hash .part]
+	N --> H
+	H -->|match| T[rename into place]
+	H -->|mismatch| N
+	T --> S[write installed state]
+```
 
-## Verification, download order, and progress
-
-File checks run in parallel. `GameInstaller.pendingDownloads` bounds them with
-`AppConstants.IO.verificationConcurrency` and keeps manifest order, so the download list does not depend
-on which check finishes first. `downloadOrder` sorts resumable files first, then remaining files largest
-first, then by path.
-
-`InstallProgressMonitor` reports transfer rate and stalls for the whole install; `install` cancels it
-and waits for it before returning. Only the `LauncherHUDProgressSurface` leaf view reads per-tick
-progress. The monitor and the shared transfer building blocks live in `ArknightsInfrastructure`, with
-limits from `ArknightsCore`. Each installer keeps its own download loop and verification policy.
+Cancelling keeps completed files and leaves in-progress files as `.part` for a later range request. A successful operation saves state even when every file already existed, which repairs a missing state file. To resume, keep the regional directory and its `.part` files. Deleting the directory is a full reset, not a repair.
 
 ## Manifest and path safety
 
-`GameInstaller` validates the complete manifest before downloads begin. A path can be relative or have
-one leading slash. It cannot contain empty components, `.` or `..`, backslashes, newlines, NUL bytes,
-or an escape from the install directory. Further rules:
+`GameInstaller` validates the complete manifest before downloads begin. The manifest is remote input.
 
-- Paths compare as case-insensitive, canonical Unicode keys, so no two entries target one file.
-- Validation reserves the state filename and every `.part` destination.
-- A file cannot shadow another file's parent directory.
-- Existing symlinks are rejected at every path component.
-- Partial files must be regular files with one hard link, so a resumed write cannot follow a link or
-  modify an unrelated inode.
+- A path cannot contain empty components, `.` or `..`, backslashes, newlines, NUL bytes, or an escape from the install directory.
+- Paths compare as case-insensitive, canonical Unicode keys, so no two entries target one file. Validation reserves the state filename and every `.part` destination, and a file cannot shadow another file's parent directory.
+- Existing symlinks are rejected at every path component. Partial files must be regular files with one hard link, so a resumed write cannot modify an unrelated inode.
 
 > [!CAUTION]
-> Never relax manifest path checks because a current manifest has only simple names. The manifest is
-> remote input. Path containment, symlink rejection, duplicate detection, and safe partial-file
-> handling are installer invariants, not format preferences.
+> Never relax these checks because a current manifest has only simple names. They are installer invariants, not format preferences.
 
-File promotion:
+File promotion: hold the advisory root lock from manifest fetch through state commit, reject symlinks with `lstat` and open with `O_NOFOLLOW`, hash the `.part` file, then rename atomically. A failed hash keeps the destination intact. The installer uses paths, not directory descriptors, and does not re-check file identity. The lock coordinates cooperating installers only.
 
-- The installer holds its advisory root lock from manifest fetch through state commit.
-- Before writing, it rejects symlinks with `lstat` at every component and opens files with
-  `O_NOFOLLOW`.
-- After a download completes, it hashes the `.part` file, then atomically renames the verified file to
-  the destination. A failed hash keeps the destination intact.
-- It writes and syncs installed-state records in the staging directory, then renames them atomically
-  into the install root.
+## Download behavior
 
-The installer uses paths, not open directory descriptors, and does not re-check file identity after
-hashing or renaming. The lock coordinates cooperating installers only. It does not stop uncooperative
-writers or another user who can write to the install directory.
+- Downloads resume from `.part` bytes. A response must be HTTP 200 or 206, and a resumed response must match the requested offset and manifest size. A changed entity restarts from zero. A checksum failure clears the unverified bytes before the retry.
+- Each transfer starts at the primary CDN and uses the fallback CDN on later attempts.
+- `DownloadHTTPPolicy` validates the source URL and every redirect: HTTPS, no credentials, no explicit port, allowlisted host.
+- File checks run in parallel but keep manifest order, so the download list does not depend on which check finishes first.
+- Only `HUDProgressSurface` reads per-tick progress.
 
-## Reuse, repair, and resume
+### Cross-region reuse
 
-| Mode | Existing file decision | Network behavior |
-| ---- | ---------------------- | ---------------- |
-| Fresh or incomplete | Same-size file is checked against the manifest; absent or mismatching files are pending | Existing `.part` bytes resume when safe |
-| Normal update | Same-size file with the expected hash in the previous manifest is reused | Only changed, missing, or incomplete files download |
-| Repair | Every file is checked with its provider checksum, ignoring the previous state | Missing or damaged files download again |
+Before downloading, `GameInstaller+Reuse` tries to clone the file from another region's installation, custom locations included. A donor needs a different directory, `Arknights.exe`, a decodable state file listing the file, and the same size with no sibling `.part`. A copy or checksum failure discards the copy and falls back to the normal download. Reuse never fails an installation. Reused bytes do not count towards the network total, so the ETA reflects real downloads.
 
-Before downloading a pending file, `GameInstaller+Reuse` tries another region's installation,
-including custom locations. A donor must be a different directory from the target (after symlink
-resolution), contain `Arknights.exe`, have a decodable installed-state file that lists the file's
-manifest path, and have the file at the same size with no sibling `.part`.
+### Obsolete files
 
-Files with resumable `.part` bytes are never replaced. The installer clones a donor file into a
-`reuse-*.tmp` file in the target's staging directory and passes it to `finishDownload` instead of a
-finished `.part`, so the same size check, checksum, promotion, and failure handling apply. A copy
-failure or checksum mismatch discards the copy and tries the next donor, then the normal download; reuse
-never fails an installation. Donors open read-only. Reused bytes advance progress and file count but
-not the network total, so the ETA reflects real downloads.
-
-Retry and validation:
-
-- Each transfer starts at the primary CDN; failed attempts retry with the configured backoff and use
-  the fallback CDN later.
-- A response must be HTTP 200 or 206, and a resumed response must match the requested byte offset and
-  manifest size. A changed entity restarts from zero, and a 200 answer to a range request truncates the
-  partial file.
-- An unexpected status, oversized response, size mismatch, or checksum mismatch fails the attempt; a
-  checksum failure clears the unverified bytes before the retry.
-
-The installer validates the source URL and every redirect before it accepts bytes. All must use HTTPS
-with no embedded credentials and no explicit port. Allowed hosts:
-
-| Region | Allowed hosts |
-| ------ | ------------- |
-| Global, Japan, Korea | Exactly `yo-star.com` or a hostname ending in `.yo-star.com` |
-| China | A hostname ending in `.hycdn.cn` |
-| Taiwan | Exactly `launcher.hg-cdn.com`, `ak-tw.hg-cdn.com`, or `gl-utils-public.hg-cdn.com` |
-
-`launcher.gryphline.com` serves the Taiwan metadata adapter, not game-file downloads.
-
-To resume a paused download, keep the regional directory and its `.part` files, then select
-**Resume** or **Install/Update**. Deleting the directory is a full reset, not a repair.
+After a successful operation, `ObsoleteGameFiles` removes files the previous state listed and the new manifest does not, and files under the resource tree that neither the manifest nor the game's resource indexes reference. It never enters paths the game writes (`GameInstallLayout.protectedComponents`), and an unreadable resource index skips the sweep. A failed deletion is logged, not fatal.
 
 ## Final state and region boundaries
 
-The installed-state file holds the publisher-reported game version and file basis, the manifest
-source, the install timestamp, and the manifest entries of the successful operation. A region counts
-as installed only when `Arknights.exe` and this state file both exist and decode. A partial directory
-or a `.part` file is not installed.
-
-Each region has an independent install directory, installed-state file, and persisted path, so regions
-install and update independently. Regions share a Wine prefix only within their publisher family; see
-[Wine prefix](wine-prefix.md#prefix-topology). The app blocks region selection during an exclusive
-activity. A selection clears only that region's in-memory readiness and persisted path, never another
-region's files. At launch, after readiness checks pass, `WinePrefixConfigurator` re-points the family's
-`G:` drive to the selected directory.
-
-## Signposts and profiling
-
-`InstallerSignposts` emits `OSSignposter` intervals under the subsystem `AppPaths.bundleIdentifier`
-and the category `Installer`. Replace the path with the app executable to record them:
-
-```bash
-xcrun xctrace record --template 'os_signpost' --output installer.trace --time-limit 60s \
-	--launch -- /path/to/ArknightsClient
-```
-
-Open `installer.trace` in Instruments and filter by the subsystem.
+A region counts as installed only when `Arknights.exe` and its decodable installed-state file both exist. Each region has an independent directory, state file, and persisted path. Regions share a Wine prefix only within their publisher family. See [Wine prefix](wine-prefix.md#prefix-topology). A selection clears only that region's in-memory readiness and persisted path, never another region's files. At launch, `WinePrefixConfigurator` re-points the family's `G:` drive to the selected directory.
 
 ## Uninstall
 
-`GameInstaller.uninstall(from:scope:)` runs under the install lease. The default `Games/<server>`
-folder is launcher-owned, so the whole folder goes to the Trash. Any other folder may hold user files.
-The uninstaller then validates every path in the installed state with the manifest path rules and skips
-links and non-regular files. It moves the listed files into one `Arknights Game Files` folder and
-trashes that folder; a failure moves the files back. It then deletes the installed state, the installer
-working folder, and `.part` files, and prunes folders that became empty. It removes the install folder
-only when it ends up empty.
+`GameInstaller.uninstall(from:scope:)` runs under the install lease. The default `Games/<server>` folder is launcher-owned, so the whole folder goes to the Trash. Any other folder may hold user files. The uninstaller validates every installed-state path with the manifest rules, moves only the listed files into one trashed folder, and restores them on failure. It removes the install folder only when it ends up empty.
 
-Without an installed-file list, it removes only the installed state and the installer working folder,
-leaves `.part` files, and returns `installedFilesUnknown`. The controller then reports that the folder
-stays, without Retry or Repair.
-
-Failures release the operation token before the app publishes the error. Sequence-numbered progress
-callbacks stop concurrent downloads from moving the UI backwards, and cancellation shows as a paused
-operation. For user recovery, see [Installation](../../installation.md),
-[Troubleshooting](../../help/troubleshooting.md), and [Storage](../../help/storage.md). Test rules are
-in [Testing architecture](../testing.md).
+Without an installed-file list, it removes only the state and working folder and returns `installedFilesUnknown`. The controller then reports that the folder stays, without Retry or Repair.

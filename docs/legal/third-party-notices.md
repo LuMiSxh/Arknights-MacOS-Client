@@ -23,7 +23,6 @@ The app bundles one compact file with the notices of its own components. This we
 | x86 | MoltenVK | 1.4.2, `db66022459ffb663aa2b50f6b018bc2e124f5edf` | Apache-2.0 | [KhronosGroup/MoltenVK commit](https://github.com/KhronosGroup/MoltenVK/tree/db66022459ffb663aa2b50f6b018bc2e124f5edf) |
 | arm | WineCX / Wine | 11.22, `9f8c4ae4d35c7ff4153267aba9618c026f5f5583` | LGPL-2.1-or-later | [wine/wine commit](https://gitlab.winehq.org/wine/wine/-/tree/9f8c4ae4d35c7ff4153267aba9618c026f5f5583) |
 | arm | DXMT | 0.80-438-g0060b56, `0060b56d03e841f345dd6c261342b43a8cf8ad4a` | LGPL-2.1-or-later | [3Shain/dxmt commit](https://github.com/3Shain/dxmt/tree/0060b56d03e841f345dd6c261342b43a8cf8ad4a) |
-| arm | Mesa | 27.0.0-devel-aef7195d, `aef7195d4f0eb45087c1d3c2baa596595efe6d96` | MIT | [mesa/mesa commit](https://gitlab.freedesktop.org/mesa/mesa/-/tree/aef7195d4f0eb45087c1d3c2baa596595efe6d96) |
 <!-- runtime:end components -->
 
 The x86_64 runtime contains WineCX, DXMT, and MoltenVK. The ARM64 runtime contains Wine, FEX, Mesa, and DXMT. Each runtime archive carries its own license index, license texts, and `NOTICE.md`, which stay with the installed runtime.
@@ -37,8 +36,8 @@ The client pins one runtime archive per architecture. The launcher downloads the
 
 | Runtime | Release | Archive SHA-256 | Archive size |
 | --- | --- | --- | --- |
-| x86 | [v1.0.5](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.5) | `97864e84bf2b9f766766e18f0babbbd27d161db8ba96872796aeb3413a22fef7` | 58092784 bytes |
-| arm | [v1.0.5](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.5) | `2283cb2155fcefa337565f03816e0e150d3240bee6689e5f8b82a7670543dae4` | 123867676 bytes |
+| x86 | [v1.0.6](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.6) | `42304ef60594d0d004fbda446c5439b9a6d8e91d9b35765671f3ea2c308afef2` | 58096132 bytes |
+| arm | [v1.0.6](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.6) | `f85f16e54bc2c82f2e9a3ea6cfc5af6ab4c47ede74c387acf91bfaf560a070a4` | 123390088 bytes |
 <!-- runtime:end build -->
 
 > [!IMPORTANT]
@@ -57,9 +56,10 @@ These components ship inside the app. `Not yet verified` means that the project 
 | --- | --- | --- | --- | --- |
 | [Sparkle](https://github.com/sparkle-project/Sparkle/tree/2.9.6) (with bundled bsdiff, sais-lite, ed25519, and signature-verifier notices) | 2.9.6 | `MIT` | Verified | [`sparkle.txt`](licenses/sparkle.txt) |
 | [YouTubePlayerKit](https://github.com/SvenTiigi/YouTubePlayerKit/tree/2.0.5) | 2.0.5 | `MIT` | Verified | [`youtubeplayerkit.txt`](licenses/youtubeplayerkit.txt) |
-| [Application icon](https://github.com/LuMiSxh/Arknights-MacOS-Client/tree/main/Resources) (`just icon` generates it from `Resources/AppIcon.icon`) | project | `MPL-2.0` | Verified | None |
+| [Application icon](https://github.com/LuMiSxh/Arknights-MacOS-Client/tree/main/Resources) (commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved; `just icon` generates it from `Resources/AppIcon.icon`) | project | `LicenseRef-Commissioned-Artwork` | Verified | None |
 | [Wallpaper tag data](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/WallpaperTags.json) | project | `MPL-2.0` | Verified | None |
-| [App icon tint source image](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/AppIconTintSource.png) | project | `MPL-2.0` | Verified | None |
+| [App icon tint source image](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/AppIconTintSource.png) (commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved) | project | `LicenseRef-Commissioned-Artwork` | Verified | None |
+| [Fallback Home artwork](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/FallbackArtwork.jpg) (commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved) | project | `LicenseRef-Commissioned-Artwork` | Verified | None |
 | [Game icon background image](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/GameIconBackground.png) | project | `MPL-2.0` | Verified | None |
 | [Operator icon frame graphic](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/OperatorIconFrame.svg) | project | `MPL-2.0` | Verified | None |
 <!-- licenses:end launcher -->
@@ -79,6 +79,7 @@ The documentation website embeds these packages. They are not part of the app. T
 | [@sveltejs/kit](https://github.com/sveltejs/kit/tree/@sveltejs/kit@2.70.3) | 2.70.4 | `MIT` | Verified | [`sveltejs-kit.txt`](licenses/sveltejs-kit.txt) |
 | [anasthasia](https://github.com/LuMiSxh/Anasthasia/tree/v0.2.4) | 0.2.4 | `BSD-3-Clause` | Verified | [`anasthasia.txt`](licenses/anasthasia.txt) |
 | [uPlot](https://github.com/leeoniya/uPlot/tree/1.6.32) | 1.6.32 | `MIT` | Verified | [`uplot.txt`](licenses/uplot.txt) |
+| [Website hero artwork](https://github.com/LuMiSxh/Arknights-MacOS-Client/tree/main/web/static/artwork) (commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved) | project | `LicenseRef-Commissioned-Artwork` | Verified | None |
 <!-- licenses:end website -->
 
 <!-- licenses:begin runtime -->

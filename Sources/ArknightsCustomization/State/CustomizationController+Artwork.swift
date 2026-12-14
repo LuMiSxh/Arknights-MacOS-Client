@@ -44,6 +44,15 @@ extension CustomizationController {
 		}
 	}
 
+	/// Saves the bundled commissioned artwork as custom artwork, so server refreshes keep it.
+	package func applyLauncherArtwork() {
+		do {
+			applyCustomArtwork(from: try BundledResource.fallbackArtwork.url())
+		} catch {
+			lifecycle.show(error)
+		}
+	}
+
 	// Removes the saved artwork and delegates the replacement refresh to the caller that owns
 	// the active region's metadata request.
 	package func resetArtwork(

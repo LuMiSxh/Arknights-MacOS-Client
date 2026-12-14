@@ -146,7 +146,6 @@ package enum LauncherTokens {
 		package static let hudProminentGlyph = Font.system(size: 16, weight: .medium)
 		static let menuChevron = Font.system(size: 9, weight: .semibold)
 		package static let tagGlyph = Font.system(size: 10, weight: .medium)
-		package static let fallbackWordmark = Font.system(size: 440, weight: .regular)
 		package static let wordmark = Font.system(.title, design: .serif)
 
 		private static let iconButtonGlyphMinimumSize: CGFloat = 15

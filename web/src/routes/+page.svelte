@@ -188,7 +188,8 @@
 			</li>
 		</ul>
 		<p class="footnote">
-			Runs the official PC client through Wine and DXMT. Read about
+			The launcher runs the official PC client through a Windows runtime.
+			See
 			<a href={resolve('/performance/')}>Performance</a>.
 		</p>
 	</section>
@@ -241,7 +242,7 @@
 	</section>
 
 	<section class="home-section" aria-labelledby="help-title">
-		<h2 id="help-title">Need help?</h2>
+		<h2 id="help-title">Help and troubleshooting</h2>
 		<nav class="help-tiles" aria-label="Help pages">
 			<a class="help-tile" href={resolve('/help/troubleshooting/')}>
 				<span class="help-tile-text">
@@ -280,8 +281,11 @@
 <style>
 	.hero {
 		display: flex;
-		/* 16:9 artwork height, capped so the HUD pill stays above the fold below the top bar. */
-		min-height: min(56.25vw, calc(100svh - var(--top-bar-height)));
+		/* The 16:9 artwork starts under the top bar; capped so the HUD pill stays above the fold. */
+		min-height: min(
+			calc(56.25vw - var(--top-bar-height)),
+			calc(100svh - var(--top-bar-height))
+		);
 		flex-direction: column;
 		justify-content: flex-end;
 		padding: 0 var(--site-gutter) var(--site-space-5);

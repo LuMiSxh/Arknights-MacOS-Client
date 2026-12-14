@@ -8,7 +8,6 @@ struct LauncherArtworkView: View {
 	@Environment(\.launcherTheme) private var theme
 	let background: HeroBackground?
 	let themeCacheKey: String?
-	let accentColor: Color
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.decorativeMotionEnabled) private var decorativeMotionEnabled
 	// The very first artwork this view ever shows is revealed instantly (it was loaded while
@@ -63,7 +62,7 @@ struct LauncherArtworkView: View {
 			.accessibilityLabel("Arknights artwork")
 		case nil:
 			fallbackArtwork
-				.accessibilityHidden(true)
+				.accessibilityLabel("Arknights artwork")
 		}
 	}
 
@@ -71,20 +70,23 @@ struct LauncherArtworkView: View {
 		.materialize(reduceMotion: reduceMotion, scale: 1.03)
 	}
 
-	private static let fallbackStripeWidth: CGFloat = 620
-	private static let fallbackStripeHeight: CGFloat = 8
+	private static let fallbackImage: NSImage? = {
+		do {
+			return try BundledResource.fallbackArtwork.image()
+		} catch {
+			NSLog("ArknightsClient could not load the fallback artwork: \(error)")
+			return nil
+		}
+	}()
 
+	@ViewBuilder
 	private var fallbackArtwork: some View {
-		ZStack {
+		if let image = Self.fallbackImage {
+			Image(nsImage: image)
+				.resizable()
+				.scaledToFill()
+		} else {
 			theme.sheetSolid
-			Text("A")
-				.font(LauncherTokens.Typography.fallbackWordmark)
-				.foregroundStyle(
-					.white.opacity(LauncherVisuals.Shade.fallbackWordmarkOpacity))
-			Rectangle()
-				.fill(accentColor.opacity(0.4))
-				.frame(width: Self.fallbackStripeWidth, height: Self.fallbackStripeHeight)
-				.rotationEffect(.degrees(-42))
 		}
 	}
 }

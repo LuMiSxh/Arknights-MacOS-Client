@@ -8,13 +8,9 @@ enum SettingsGroup: CaseIterable {
 	case launcher
 	case support
 
-	func caption(for activeGame: Game) -> String {
+	var caption: String {
 		switch self {
-		case .game:
-			switch activeGame {
-			case .arknights: "Arknights"
-			case .endfield: "Endfield"
-			}
+		case .game: "Arknights"
 		case .launcher: "Launcher"
 		case .support: "Support"
 		}
@@ -107,19 +103,13 @@ enum SettingsSection: Hashable, Identifiable {
 
 	static let initial = SettingsSection.arknights(.game)
 
-	/// The rail in display order: the active game's pages first, with the shared Runtime page
-	/// among them, then the launcher and support pages.
-	static func rail(for game: Game, isDeveloperMode: Bool) -> [SettingsSection] {
-		let gamePages: [SettingsSection] =
-			switch game {
-			case .arknights:
-				[
-					.arknights(.game), .arknights(.servers), .shell(.runtime),
-					.arknights(.storage), .arknights(.statistics),
-				]
-			case .endfield:
-				[.shell(.runtime)]
-			}
+	/// The rail in display order: the game pages first, with the shared Runtime page among them,
+	/// then the launcher and support pages.
+	static func rail(isDeveloperMode: Bool) -> [SettingsSection] {
+		let gamePages: [SettingsSection] = [
+			.arknights(.game), .arknights(.servers), .shell(.runtime),
+			.arknights(.storage), .arknights(.statistics),
+		]
 		let shellPages: [SettingsSection] = [
 			.shell(.appearance), .shell(.integration), .shell(.updates), .shell(.help),
 			.shell(.about),

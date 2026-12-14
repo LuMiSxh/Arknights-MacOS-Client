@@ -6,15 +6,15 @@
       "minimumMacOS": "15.0",
       "prefixRevision": 2,
       "runtime": {
-        "name": "Arknights macOS Runtime 1.0.5",
-        "version": "1.0.5",
-        "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-x86_64.tar.xz",
-        "sha256": "97864e84bf2b9f766766e18f0babbbd27d161db8ba96872796aeb3413a22fef7",
-        "sizeBytes": 58092784,
+        "name": "Arknights macOS Runtime 1.0.6",
+        "version": "1.0.6",
+        "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.6/runtime-x86_64.tar.xz",
+        "sha256": "42304ef60594d0d004fbda446c5439b9a6d8e91d9b35765671f3ea2c308afef2",
+        "sizeBytes": 58096132,
         "deltas": [
-          {"from": "1.0.3", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-x86_64-from-1.0.3.delta.tar.xz", "sha256": "a788090bd05ce11b3e2af3418851de0661080a477558e142369eb399a7c6eba1", "sizeBytes": 619984},
-          {"from": "1.0.2", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-x86_64-from-1.0.2.delta.tar.xz", "sha256": "163919d923bd721af6dc035604bd806df9ed18e9d2f865dce68e1acae070b69c", "sizeBytes": 620508},
-          {"from": "1.0.1", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-x86_64-from-1.0.1.delta.tar.xz", "sha256": "1a3f2f6bfbdff59e8bcaae3dbba06dc56f37ef71d05ff159b936cc773744ce78", "sizeBytes": 644128}
+          {"from": "1.0.5", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.6/runtime-x86_64-from-1.0.5.delta.tar.xz", "sha256": "46258b10892723fbcdc965635e653f99b461816fa5c0f78a8299c781440ffdb9", "sizeBytes": 557864},
+          {"from": "1.0.3", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.6/runtime-x86_64-from-1.0.3.delta.tar.xz", "sha256": "754147ee55b4a62b666a4c503553dbbeb31568885d81f86e8329673ccb4c5399", "sizeBytes": 676940},
+          {"from": "1.0.2", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.6/runtime-x86_64-from-1.0.2.delta.tar.xz", "sha256": "44f101f71858f82ef1c70e0ac68c954e517fad476b646fe651209c38313d4be9", "sizeBytes": 676380}
         ]
       },
       "interface": {
@@ -54,7 +54,7 @@
       },
       "provenance": {
         "buildRepository": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime",
-        "buildCommit": "e07fc9e929ff28ee6bcb36164ab2884c140a8fa3",
+        "buildCommit": "90d8917281658943d56f6365e447111ad83e2087",
         "wineRepository": "https://github.com/dappermint/winecx",
         "wineCommit": "a54b8240683e92bf4c15cb1ba6bf92a9539bd768",
         "dxmtRepository": "https://github.com/3Shain/dxmt",
@@ -73,19 +73,19 @@
       "minimumMacOS": "26.5",
       "prefixRevision": 2,
       "runtime": {
-        "name": "Arknights macOS Runtime 1.0.5",
-        "version": "1.0.5",
-        "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-arm64.tar.xz",
-        "sha256": "2283cb2155fcefa337565f03816e0e150d3240bee6689e5f8b82a7670543dae4",
-        "sizeBytes": 123867676,
+        "name": "Arknights macOS Runtime 1.0.6",
+        "version": "1.0.6",
+        "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.6/runtime-arm64.tar.xz",
+        "sha256": "f85f16e54bc2c82f2e9a3ea6cfc5af6ab4c47ede74c387acf91bfaf560a070a4",
+        "sizeBytes": 123390088,
         "deltas": [
-          {"from": "1.0.3", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-arm64-from-1.0.3.delta.tar.xz", "sha256": "3af8261ca94675103e8b8d273f2d324c5ed21d3bb66d3c9d878e9a5b8ff5db43", "sizeBytes": 11923900},
-          {"from": "1.0.2", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-arm64-from-1.0.2.delta.tar.xz", "sha256": "ddd50c9719e7101589e8d4e4a88038e3e570a44a30dfbbe2846c812ad7239131", "sizeBytes": 11928736},
-          {"from": "1.0.1", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.5/runtime-arm64-from-1.0.1.delta.tar.xz", "sha256": "fc1be40e42fceb36778741b5ef5ff271635f3b6e5330823506b18cb0205b96d4", "sizeBytes": 20890324}
+          {"from": "1.0.5", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.6/runtime-arm64-from-1.0.5.delta.tar.xz", "sha256": "077564d497b9ad6810cd136c40fc6aafa83d9a64eaa6ef6ea78363cdb33e9c6c", "sizeBytes": 1639652},
+          {"from": "1.0.3", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.6/runtime-arm64-from-1.0.3.delta.tar.xz", "sha256": "be5cd8f481e25d123b4a5930543eb2c6a8550ed8033804b393b9c016d277b794", "sizeBytes": 10630588},
+          {"from": "1.0.2", "url": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/v1.0.6/runtime-arm64-from-1.0.2.delta.tar.xz", "sha256": "bc221a8b55f4b9bd7193086953d1c06c452c49d1238109d8b3ba218b99d761c8", "sizeBytes": 10634156}
         ]
       },
       "interface": {
-        "executables": ["bin/wine64", "bin/wineserver", "bin/Endfield"],
+        "executables": ["bin/wine64", "bin/wineserver"],
         "requiredFiles": [
           "lib/wine/aarch64-unix/libarm64ecfex.so",
           "lib/wine/aarch64-unix/libwow64fex.so",
@@ -94,9 +94,7 @@
           "lib/wine/aarch64-unix/winemetal.so",
           "lib/wine/aarch64-windows/libarm64ecfex.dll",
           "lib/wine/aarch64-windows/libwow64fex.dll",
-          "lib/wine/aarch64-windows/winemetal.dll",
-          "lib/libvulkan_kosmickrisp.dylib",
-          "lib/wine/aarch64-windows/stepministrator.exe"
+          "lib/wine/aarch64-windows/winemetal.dll"
         ],
         "macDriver": "lib/wine/aarch64-unix/winemac.so",
         "launcher": {
@@ -118,20 +116,17 @@
       },
       "components": {
         "wine": "11.22",
-        "dxmt": "0.80-438-g0060b56",
-        "mesa": "27.0.0-devel-aef7195d"
+        "dxmt": "0.80-438-g0060b56"
       },
       "provenance": {
         "buildRepository": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime",
-        "buildCommit": "e07fc9e929ff28ee6bcb36164ab2884c140a8fa3",
+        "buildCommit": "90d8917281658943d56f6365e447111ad83e2087",
         "externalBuildRepository": "https://github.com/riverfog7/wine-build-new",
         "externalBuildCommit": "9f8c4ae4d35c7ff4153267aba9618c026f5f5583",
         "wineRepository": "https://gitlab.winehq.org/wine/wine",
         "wineCommit": "9f8c4ae4d35c7ff4153267aba9618c026f5f5583",
         "dxmtRepository": "https://github.com/3Shain/dxmt",
-        "dxmtCommit": "0060b56d03e841f345dd6c261342b43a8cf8ad4a",
-        "mesaRepository": "https://gitlab.freedesktop.org/mesa/mesa",
-        "mesaCommit": "aef7195d4f0eb45087c1d3c2baa596595efe6d96"
+        "dxmtCommit": "0060b56d03e841f345dd6c261342b43a8cf8ad4a"
       }
     }
   }

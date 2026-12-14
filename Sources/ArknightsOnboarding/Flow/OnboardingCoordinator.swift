@@ -29,9 +29,9 @@ package final class OnboardingCoordinator {
 	// Set while a returning player reruns a required setup schema; Skip Setup stays unavailable.
 	private(set) var requiredSchema: Int?
 
-	package init(store: OnboardingProgressStore, games: some Sequence<Game>) {
+	package init(store: OnboardingProgressStore) {
 		self.store = store
-		flow = OnboardingFlow(games: games)
+		flow = OnboardingFlow()
 	}
 
 	/// The steps this setup run asks, in order, for the rail.

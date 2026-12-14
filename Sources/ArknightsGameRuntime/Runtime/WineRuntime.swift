@@ -44,8 +44,6 @@ struct WineRuntime: Sendable {
 	let loaderBundleURLs: [URL]
 	let features: RuntimeFeatures
 	let pins: RuntimePins
-	// Present only when the runtime ships the complete Endfield set.
-	let endfield: EndfieldRuntimeSupport?
 	private let compatibilityManager: GameCompatibilityManager
 
 	init(
@@ -61,7 +59,6 @@ struct WineRuntime: Sendable {
 		loaderBundleURLs: [URL] = [],
 		features: RuntimeFeatures = .conservative,
 		pins: RuntimePins = RuntimePins(),
-		endfield: EndfieldRuntimeSupport? = nil,
 		compatibilityManager: GameCompatibilityManager
 	) {
 		self.executableURL = executableURL
@@ -76,7 +73,6 @@ struct WineRuntime: Sendable {
 		self.loaderBundleURLs = loaderBundleURLs
 		self.features = features
 		self.pins = pins
-		self.endfield = endfield
 		self.compatibilityManager = compatibilityManager
 	}
 
@@ -228,12 +224,6 @@ struct WineRuntime: Sendable {
 				dxmtCommit: manifest.provenance?.dxmtCommit,
 				mesaVersion: manifest.components?.mesa,
 				mesaCommit: manifest.provenance?.mesaCommit
-			),
-			endfield: EndfieldRuntimeSupport.discover(
-				runtimeRoot: runtimeRoot,
-				lane: manifest.architecture,
-				interface: manifest.interface,
-				fileManager: fileManager
 			),
 			compatibilityManager: compatibilityManager
 		)

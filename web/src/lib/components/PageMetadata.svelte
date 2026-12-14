@@ -17,7 +17,7 @@
 		absoluteSiteUrl('/share-card.jpg', configuredBasePath)
 	);
 	const socialImageAlt =
-		'Arknights Client share image, Dissociative Recombination artwork';
+		'Arknights Client share image: commissioned artwork of Amiya and Perlica';
 	// The owner opted out of search thumbnails; og:image still serves social links.
 	const robotsContent = $derived(
 		[robots, 'max-image-preview:none'].filter(Boolean).join(', ')

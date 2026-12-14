@@ -1,16 +1,16 @@
 /* The website mirrors the launcher, which is dark-only. The signal is the accent the launcher's
-   WallpaperColorExtractor derives from the hero artwork ("Dissociative Recombination"). */
+   WallpaperColorExtractor derives from the hero artwork. */
 :root,
 :root.dark {
 	color-scheme: dark;
 
-	/* Surfaces: neutral tints only. The accent never tints a surface. */
-	--site-bg: #0b0c0e;
-	--site-glass: rgb(23 24 26 / 0.62);
-	--site-sheet: rgb(19 20 23 / 0.9);
-	--site-modal: rgb(19 20 23 / 0.94);
+	/* Surfaces: graphite tinted toward the hero artwork's dusk violet. The accent never tints a surface. */
+	--site-bg: #0c0c12;
+	--site-glass: rgb(20 20 28 / 0.84);
+	--site-sheet: rgb(20 20 28 / 0.9);
+	--site-modal: rgb(20 20 28 / 0.94);
 	/* Sheet graphite lifted by about 5% white, nearly opaque so the artwork does not bleed through panels. */
-	--site-group-fill: rgb(30 31 35 / 0.94);
+	--site-group-fill: rgb(31 31 42 / 0.94);
 	--site-control-fill: rgb(255 255 255 / 0.08);
 	--site-hover-tint: rgb(255 255 255 / 0.04);
 	--site-hairline: rgb(255 255 255 / 0.08);
@@ -23,9 +23,9 @@
 	--site-text-tertiary: rgb(255 255 255 / 0.46);
 
 	/* Accent. The fill is pinned from the hero artwork. Never use it as text color; use accent-ink. */
-	--site-accent-fill: #477acc;
+	--site-accent-fill: #475dcc;
 	/* Accent fill mixed with 28% white, as in LauncherVisuals; a literal hex so postbuild can check contrast. */
-	--site-accent-ink: #7b9fda;
+	--site-accent-ink: #7b8ada;
 	--site-accent-glass-tint: color-mix(
 		in srgb,
 		var(--site-accent-fill) 14%,

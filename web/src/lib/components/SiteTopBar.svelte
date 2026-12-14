@@ -116,7 +116,7 @@
 {/snippet}
 
 <header class="top-bar glass-surface">
-	<ProductMark href={resolve('/')} {iconUrl} compact />
+	<ProductMark href={resolve('/')} {iconUrl} />
 	<nav class="top-nav" aria-label="Primary">
 		<div class="top-links">{@render sectionLinks()}</div>
 		<div class="top-tools">
@@ -184,7 +184,7 @@
 		height: var(--top-bar-height);
 		align-items: center;
 		gap: var(--site-space-4);
-		--glass-tint: rgb(19 20 23 / 0.8);
+		--glass-tint: rgb(20 20 28 / 0.8);
 		border: 0;
 		border-bottom: 1px solid var(--site-hairline);
 		padding-inline: var(--site-gutter);
@@ -309,7 +309,7 @@
 
 	/* Near-opaque so hero content behind the panel cannot read through its edge. */
 	.menu-panel {
-		--glass-tint: rgb(19 20 23 / 0.94);
+		--glass-tint: rgb(20 20 28 / 0.94);
 		position: fixed;
 		top: calc(var(--top-bar-height) + var(--site-space-2));
 		right: var(--site-gutter);

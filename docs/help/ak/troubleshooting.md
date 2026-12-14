@@ -11,7 +11,7 @@ For launcher, runtime, and start problems, see [Troubleshooting](../troubleshoot
 ## A server shows “Not installed”
 
 1. Select the server in **Settings → Installation**.
-2. Choose **Settings → Installation → Location → Change… → Locate Existing Installation…** and select the folder that directly contains `Arknights.exe`.
+2. Choose **Location → Change… → Locate Existing Installation…** and select the folder that directly contains `Arknights.exe`.
 3. If the server still shows **Not installed**, run **Repair**.
 
 ## Sign-in or Notices stay blank
@@ -31,6 +31,14 @@ An in-game window can take up to 90 seconds after first start, an update, or cac
 
 If the window works but your sign-in is rejected or the account is locked, contact your [publisher](README.md#publisher-support-routing).
 
+## China (Bilibili) login returns to the start
+
+On the first start of a new game environment, the security check can close. The login then shows its first page again.
+
+1. Quit the game, start it again, and sign in.
+2. If the security check still closes, quit the game and choose **Repair**.
+3. If it still fails, [report the problem](../README.md#report-a-problem).
+
 ## The game cannot connect
 
-Allow **Arknights Client** in **System Settings → Privacy & Security → Local Network**, then restart the game. If the account or game service also fails outside the launcher, contact your [publisher](README.md#publisher-support-routing).
+The game needs Local Network access to connect. Allow **Arknights Client** in **System Settings → Privacy & Security → Local Network**, then restart the game. If the account or game service also fails outside the launcher, contact your [publisher](README.md#publisher-support-routing).

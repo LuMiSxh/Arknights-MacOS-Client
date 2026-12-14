@@ -30,7 +30,7 @@ Follow [Rosetta 2](runtime.md#rosetta-2). On a macOS 27 beta, also turn off [Leg
 3. Reopen the launcher and choose **Resume**.
 4. If one file keeps failing, try later.
 
-Do not move or rename partly downloaded files or change the installation location during a download.
+Do not move or rename partly downloaded files during a download.
 
 ## An update or repair does not finish
 
@@ -39,7 +39,7 @@ When no other download runs, choose **Settings → Installation → Verify Files
 ## The game will not start
 
 - **Play is disabled:** Finish the download or pending update.
-- **No game window appears:** Quit any leftover Arknights process and try again. If the launcher shows an error code, follow its page.
+- **No game window appears:** Quit any leftover Arknights process and try again.
 - **The game closes right away:** After an update, start it once more. If it keeps closing, try another installed server. Then [report the problem](README.md#report-a-problem).
 
 For sign-in, Notices, or server problems, see [Arknights troubleshooting](ak/troubleshooting.md).
@@ -48,16 +48,14 @@ For sign-in, Notices, or server problems, see [Arknights troubleshooting](ak/tro
 
 1. If **Override in-game display settings** (**Settings → Game → Display**) is off, turn it on. You can also change the display settings in the game.
 2. Set **Rendering** to **MetalFX** in **Settings → Game → Display**. See [Display](ak/display.md#display).
-3. Pick **Compact**, a smaller **Window size**, a lower fullscreen **Resolution**, or **Fullscreen**. Fullscreen can skip a macOS compositing pass.
+3. Pick **Compact**, a smaller **Window size**, a lower fullscreen **Resolution**, or **Fullscreen**. Fullscreen can improve performance.
 4. If fullscreen looks grainy, set **Resolution** to **Native**.
 
 If the cursor lags, turn off VSync in the game. Tearing can occur.
 
 ## A launcher update is waiting
 
-Launcher updates wait until the game, a download, or a repair finishes. They never remove game files. After some updates, the first start moves game folders to a new layout. If it reports a conflict, do not delete either folder. See [Storage](storage.md#after-a-launcher-update).
-
-A critical launcher update has no **Later** button. Install it when the window appears.
+Launcher updates wait until the game, a download, or a repair finishes. A critical update has no **Later** button. Install it when the window appears. If the first start after an update reports a folder conflict, see [Storage](storage.md#after-a-launcher-update).
 
 ## Advanced diagnostics
 
@@ -75,19 +73,15 @@ To keep 1× scaling, choose **Standard** under **Rendering**. Log files are in [
 
 ## Runtime patches
 
-Use **Runtime patches** only when a maintainer asks, or when a problem started after a runtime update. Each switch turns off one fix that the runtime applies to Wine.
+Use **Runtime patches** only when a maintainer asks, or when a problem started after a runtime update. Each switch turns off one fix that the runtime includes. The game may break with a patch off.
 
 1. Quit the game. The switches stay locked while the game runs.
 2. Open **Settings → Runtime → Runtime patches**.
 3. Turn off one switch and confirm the warning.
 4. Start the game and check whether the problem is gone.
 
-Keep the defaults on unless you know what a patch does. The game may break or behave differently with a patch off. To undo a change, turn the switch back on. **Restore Defaults** turns every patch back on. The list shows only the patches that your runtime contains.
-
-**Rounded Dock icon** draws the game's Dock icon with rounded corners. Turn it off to show the icon as Wine reads it.
+To undo a change, turn the switch back on. **Restore Defaults** turns every patch back on. The list shows only the patches that your runtime contains.
 
 ## Debug logging
 
-Use **Debug logging** when a maintainer asks for detailed logs. Turn it on in **Settings → Help → Troubleshooting**.
-
-The next game start writes detailed Wine and graphics logs. The launcher log also records detailed steps. Logs grow quickly. Turn **Debug logging** off when you are done.
+Use **Debug logging** when a maintainer asks for detailed logs. Turn it on in **Settings → Help → Troubleshooting**. The next game start writes detailed runtime and graphics logs. Logs grow quickly, so turn it off when you are done.

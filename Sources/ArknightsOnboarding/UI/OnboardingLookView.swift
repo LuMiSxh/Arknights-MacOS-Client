@@ -8,7 +8,7 @@ struct OnboardingLookView: View {
 	@Environment(\.launcherTheme) private var theme
 	// Names the action cards of the artwork and Dock questions so each card has a stable identity.
 	private enum Action: Hashable {
-		case defaultArtwork, preset, ownImage, operatorIcons, standardIcons
+		case serverArtwork, launcherArtwork, preset, ownImage, operatorIcons, standardIcons
 	}
 
 	let customization: CustomizationController
@@ -28,9 +28,13 @@ struct OnboardingLookView: View {
 				question: "Which artwork should fill the launcher?",
 				actions: [
 					OnboardingAnswer(
-						value: Action.defaultArtwork, title: "Default artwork",
+						value: Action.serverArtwork, title: "Server artwork",
 						detail: "Official artwork for your server.",
-						systemImage: "arrow.counterclockwise", action: resetArtwork),
+						systemImage: "globe", action: resetArtwork),
+					OnboardingAnswer(
+						value: .launcherArtwork, title: "Launcher artwork",
+						detail: "Amiya and Perlica, commissioned for Arknights Client.",
+						systemImage: "app.badge", action: customization.applyLauncherArtwork),
 					OnboardingAnswer(
 						value: .preset, title: "Pick a preset…",
 						detail: "Browse ready-made artwork.",

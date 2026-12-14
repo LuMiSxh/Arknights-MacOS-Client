@@ -11,6 +11,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-14
+
+### Changed
+
+- Updated the runtime to 1.0.6. Wine and DXMT keep their versions. The ARM64 runtime no longer ships the Mesa Vulkan driver, so **Settings → Runtime → Technical details** no longer shows a Mesa row there.
+- New app icon and fallback Home artwork, both commissioned for Arknights Client. With **Dynamic Theme** on, the icon glow takes the artwork's accent color.
+- **Settings → Appearance → Artwork → Use Default** is now a menu. **Server Artwork** restores the official server artwork, and **Launcher Artwork** applies the commissioned artwork. Onboarding offers both as **Server artwork** and **Launcher artwork**.
+
 ### Fixed
 
 - Updating or repairing a game now removes files that the new manifest no longer lists, including stale resource bundles left by earlier installs. Files the game downloads into `PersistentData`, crash logs, and other game-written data stay untouched.
@@ -591,7 +599,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Native Liquid Glass interface with official branding, notices, custom artwork, and settings.
 - Reproducible local packaging and manually triggered GitHub draft releases.
 
-[unreleased]: https://github.com/LuMiSxh/Arknights-MacOS-Client/compare/v1.0.3...HEAD
+[unreleased]: https://github.com/LuMiSxh/Arknights-MacOS-Client/compare/v1.0.6...HEAD
+[1.0.6]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.6
+[1.0.5]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.5
+[1.0.4]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.4
 [1.0.3]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.3
 [1.0.2]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.2
 [1.0.1]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.1
