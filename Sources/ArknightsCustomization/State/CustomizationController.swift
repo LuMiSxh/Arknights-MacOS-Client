@@ -57,6 +57,8 @@ package final class CustomizationController {
 	let iconPublicationPreparer: IconPublicationPreparer
 	let accentExtractor: AccentExtractor
 	let dynamicIconRenderer: DynamicIconRenderer
+	/// `CFBundleVersion`; a new build re-persists the Dynamic Theme bundle icon.
+	let appBuild: String?
 	let homeLuminanceCache: HomeLuminanceCache
 	@ObservationIgnored var artworkOperationID: UUID?
 	@ObservationIgnored let passiveArtworkLoad = TaskSlot()
@@ -111,7 +113,7 @@ package final class CustomizationController {
 			launcherIconManager: launcherIconManager,
 			region: region,
 			usesDynamicTheme: usesDynamicTheme,
-			dataLoader: nil
+			appBuild: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
 		)
 	}
 
@@ -125,6 +127,7 @@ package final class CustomizationController {
 		launcherIconManager: LauncherIconManager,
 		region: @escaping @MainActor () -> GameRegion,
 		usesDynamicTheme: @escaping @MainActor () -> Bool,
+		appBuild: String? = nil,
 		dataLoader: DataLoader? = nil,
 		dataStager: DataStager? = nil,
 		iconCommitter: IconCommitter? = nil,
@@ -140,6 +143,7 @@ package final class CustomizationController {
 		self.launcherIconManager = launcherIconManager
 		self.region = region
 		self.usesDynamicTheme = usesDynamicTheme
+		self.appBuild = appBuild
 		self.dataLoader = dataLoader ?? CustomizationImageIO.load
 		self.dataStager = dataStager ?? CustomizationImageIO.stage
 		self.iconCommitter = iconCommitter ?? CustomizationImageIO.commit

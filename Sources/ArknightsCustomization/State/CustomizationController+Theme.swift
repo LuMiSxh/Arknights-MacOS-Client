@@ -103,19 +103,22 @@ extension CustomizationController {
 	func updateDynamicAppIcon(hue: Double?) {
 		guard !hasCustomAppIcon else { return }
 		if usesDynamicTheme(), let hue {
-			let hueChanged = !Self.hueIsUnchanged(
-				hue, from: preferences.lastAppliedDynamicIconHue())
+			let persisted = preferences.lastAppliedDynamicIcon()
+			let bundleIconIsStale =
+				persisted?.build != appBuild || !Self.hueIsUnchanged(hue, from: persisted?.hue)
 			// Always render: the initial `currentIcon` comes from Finder, which may return the
 			// bundle's custom icon inside the system's legacy-icon frame at a reduced size.
 			guard let tinted = dynamicIconRenderer(hue) else {
 				resetDynamicLauncherIcon()
 				return
 			}
-			applyDynamicLauncherIcon(tinted, persistToBundle: hueChanged)
-			if hueChanged { preferences.setLastAppliedDynamicIconHue(hue) }
+			applyDynamicLauncherIcon(tinted, persistToBundle: bundleIconIsStale)
+			if bundleIconIsStale {
+				preferences.setLastAppliedDynamicIcon(hue: hue, build: appBuild)
+			}
 		} else {
 			resetDynamicLauncherIcon()
-			preferences.setLastAppliedDynamicIconHue(nil)
+			preferences.clearLastAppliedDynamicIcon()
 		}
 	}
 
