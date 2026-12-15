@@ -11,6 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-15
+
+### Fixed
+
+- The ARM64 runtime no longer uses tens of gigabytes of memory while the game runs. The runtime is updated to 1.0.7, which fixes how the ARM64 emulator reserves memory for each game thread. The x86_64 runtime only changes its version number.
+
 ## [1.0.6] - 2026-12-14
 
 ### Changed
@@ -599,7 +605,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Native Liquid Glass interface with official branding, notices, custom artwork, and settings.
 - Reproducible local packaging and manually triggered GitHub draft releases.
 
-[unreleased]: https://github.com/LuMiSxh/Arknights-MacOS-Client/compare/v1.0.6...HEAD
+[unreleased]: https://github.com/LuMiSxh/Arknights-MacOS-Client/compare/v1.0.7...HEAD
+[1.0.7]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.7
 [1.0.6]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.6
 [1.0.5]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.5
 [1.0.4]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.4
