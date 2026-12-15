@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- With **Dynamic Theme** on, the Dock and Finder no longer show the old app icon after the launcher quits. The launcher now replaces the saved icon once after each update.
+
 ## [1.0.7] - 2026-12-15
 
 ### Fixed

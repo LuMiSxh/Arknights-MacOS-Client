@@ -73,6 +73,7 @@ package struct LauncherPreferencesStore {
 			case resetReminderTiming
 			case resetReminderRegions
 			case lastAppliedDynamicIconHue
+			case lastAppliedDynamicIconBuild
 
 			case preferencesMigrationVersion
 			case onboardingCompletedSchemaVersion = "onboarding.completedSchemaVersion"
@@ -140,6 +141,7 @@ package struct LauncherPreferencesStore {
 		static let resetReminderTiming = Name.resetReminderTiming.rawValue
 		static let resetReminderRegions = Name.resetReminderRegions.rawValue
 		package static let lastAppliedDynamicIconHue = Name.lastAppliedDynamicIconHue.rawValue
+		static let lastAppliedDynamicIconBuild = Name.lastAppliedDynamicIconBuild.rawValue
 
 		static let preferencesMigrationVersion = Name.preferencesMigrationVersion.rawValue
 		package static let onboardingCompletedSchemaVersion =
@@ -179,6 +181,7 @@ package struct LauncherPreferencesStore {
 				RawKey(onboardingCompletedSchemaVersion, resettable: false),
 				RawKey(onboardingCurrentStep, resettable: false),
 				RawKey(lastAppliedDynamicIconHue, resettable: false),
+				RawKey(lastAppliedDynamicIconBuild, resettable: false),
 			] + GameRegion.allCases.map { RawKey(installPath(for: $0), resettable: false) }
 			+ RuntimePatch.allCases.map { runtimePatchEnabled($0) }
 	}
@@ -436,17 +439,25 @@ package struct LauncherPreferencesStore {
 		themeCache.setLuminance(score, for: identity, limit: limit)
 	}
 
-	/// The hue last persisted to the app bundle's icon via `NSWorkspace.setIcon`.
-	package func lastAppliedDynamicIconHue() -> Double? {
-		defaults.object(forKey: Key.lastAppliedDynamicIconHue) as? Double
+	/// The hue and app build last persisted to the app bundle's icon via `NSWorkspace.setIcon`.
+	///
+	/// The build is part of the stamp because app updates keep the bundle's custom icon, so a
+	/// new tint source would otherwise never replace the icon rendered from the old one.
+	package func lastAppliedDynamicIcon() -> (hue: Double, build: String?)? {
+		guard let hue = defaults.object(forKey: Key.lastAppliedDynamicIconHue) as? Double else {
+			return nil
+		}
+		return (hue, defaults.string(forKey: Key.lastAppliedDynamicIconBuild))
 	}
 
-	package func setLastAppliedDynamicIconHue(_ hue: Double?) {
-		guard let hue else {
-			defaults.removeObject(forKey: Key.lastAppliedDynamicIconHue)
-			return
-		}
+	package func setLastAppliedDynamicIcon(hue: Double, build: String?) {
 		defaults.set(hue, forKey: Key.lastAppliedDynamicIconHue)
+		defaults.set(build, forKey: Key.lastAppliedDynamicIconBuild)
+	}
+
+	package func clearLastAppliedDynamicIcon() {
+		defaults.removeObject(forKey: Key.lastAppliedDynamicIconHue)
+		defaults.removeObject(forKey: Key.lastAppliedDynamicIconBuild)
 	}
 
 	private func acknowledgedACEWarningRegions() -> Set<String> {

@@ -49,7 +49,7 @@ extension CustomizationController {
 			try CustomizationImageIO.removeIfPresent(paths.operatorPresetAvatar)
 			guard restoreLauncherIcon() else { throw CustomizationError.cannotSetAppIcon }
 			setHasCustomAppIcon(false)
-			preferences.setLastAppliedDynamicIconHue(nil)
+			preferences.clearLastAppliedDynamicIcon()
 			updateThemeColor()
 		} catch {
 			lifecycle.show(error)
@@ -96,7 +96,7 @@ extension CustomizationController {
 			guard restoreLauncherIcon() else { throw CustomizationError.cannotSetAppIcon }
 			setHasCustomAppIcon(false)
 			setHasCustomGameIcon(false)
-			preferences.setLastAppliedDynamicIconHue(nil)
+			preferences.clearLastAppliedDynamicIcon()
 			updateThemeColor()
 		} catch {
 			lifecycle.show(error)
