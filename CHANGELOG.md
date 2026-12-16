@@ -13,13 +13,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- New **Settings → General** page with **After launching** (**Keep open**, **Hide**, **Hide and quit**) and **Skip launcher on startup**. **Launcher music** (from **Settings → Integration**) and **Setup assistant** (from **Settings → Help → Troubleshooting**) also moved here.
-- When the launcher hides after starting the game, closes while the game runs, or starts with **Skip launcher on startup**, it moves its controls (**Open Launcher**, **Settings…**, **Take Screenshot**, **Stop Game**, **Report a Problem…**, and **Quit Arknights Client**) to a macOS menu bar icon and hides its Dock icon so only Arknights appears in the Dock.
-- Holding **Option** while opening Arknights Client bypasses **Skip launcher on startup**; re-opening the app while headless brings the launcher window back. Updates, unseen announcements, setup, and launch failures open the launcher automatically.
+- **Settings → General** adds options to hide the launcher while playing (and optionally quit when the game closes) or skip the launcher on startup to launch the last server directly.
+- When the launcher is hidden or started without a window, its icon appears in the macOS menu bar with game status, screenshot, stop, launcher, and settings controls, and its Dock icon hides so only Arknights stays in the Dock. Hold Option while opening the app to show the launcher, or reopen the app to bring it back. Updates, unseen announcements, setup, and launch failures open the launcher automatically.
 
 ### Changed
 
-- Streamlined first-run onboarding from seven steps to three (**Server**, **Install**, and **Preferences**). The launcher update check runs silently on **Server** and interrupts only when an update is required, downloads start on **Install**, and **Preferences** covers display mode, artwork, **Launcher music**, and **After launching** while advanced options stay in **Settings**.
+- Moved launcher music (from **Settings → Integration**) and the setup assistant (from **Settings → Help**) into **Settings → General**.
+- Simplified first-run onboarding from seven steps to three: Server, Install, and Preferences. The update check now runs in the background on Server and stops only when an update is required, downloads start on Install, and Preferences covers display mode, artwork, launcher music, and after-launch behavior while advanced options stay in Settings.
 
 ### Fixed
 
