@@ -28,8 +28,9 @@ _CODES = {
 }
 
 
-def styled(text: str, code: str) -> str:
-    return f"\033[{code}m{text}\033[0m" if USE_COLOR else text
+def styled(text: str, code: str, *, enabled: bool | None = None) -> str:
+    use_color = USE_COLOR if enabled is None else enabled
+    return f"\033[{code}m{text}\033[0m" if use_color else text
 
 
 def _line(kind: str, message: str, indent: str = "") -> None:
