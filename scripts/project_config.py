@@ -6,10 +6,12 @@
 With github-env, print the release-job names as NAME=value lines for GITHUB_ENV.
 """
 
-import argparse
 from collections.abc import Callable
+from typing import Annotated
 
-from lib.common import run_main
+import typer
+from lib.common import fail, run_main
+from lib.console import make_app
 from lib.project_config import (
     SPARKLE_DELTA_SOURCE_COUNT,
     ProjectConfiguration,
@@ -17,23 +19,19 @@ from lib.project_config import (
 )
 
 FIELDS: dict[str, Callable[[ProjectConfiguration], str]] = {
-    "app-bundle-name": lambda configuration: configuration.app_bundle_name,
-    "display-name": lambda configuration: configuration.product.display_name,
-    "dmg-name": lambda configuration: configuration.dmg_name,
-    "executable-name": lambda configuration: configuration.product.executable_name,
-    "release-asset-stem": lambda configuration: configuration.release_asset_stem,
-    "sparkle-update-name": lambda configuration: configuration.sparkle_update_name,
-    "sparkle-delta-sources": lambda configuration: str(SPARKLE_DELTA_SOURCE_COUNT),
-    "marketing-version": lambda configuration: configuration.product.marketing_version,
-    "test-targets": lambda configuration: "\n".join(
-        configuration.package.test_target_names
-    ),
-    "swift-architecture-arguments": lambda configuration: " ".join(
-        f"--arch {architecture}"
-        for architecture in configuration.product.architecture_priority
+    "app-bundle-name": lambda cfg: cfg.app_bundle_name,
+    "display-name": lambda cfg: cfg.product.display_name,
+    "dmg-name": lambda cfg: cfg.dmg_name,
+    "executable-name": lambda cfg: cfg.product.executable_name,
+    "release-asset-stem": lambda cfg: cfg.release_asset_stem,
+    "sparkle-update-name": lambda cfg: cfg.sparkle_update_name,
+    "sparkle-delta-sources": lambda _: str(SPARKLE_DELTA_SOURCE_COUNT),
+    "marketing-version": lambda cfg: cfg.product.marketing_version,
+    "test-targets": lambda cfg: "\n".join(cfg.package.test_target_names),
+    "swift-architecture-arguments": lambda cfg: " ".join(
+        f"--arch {arch}" for arch in cfg.product.architecture_priority
     ),
 }
-
 
 # One run exports these names, so the release job parses Package.swift once.
 GITHUB_ENV_COMMAND = "github-env"
@@ -45,18 +43,27 @@ GITHUB_ENVIRONMENT: dict[str, str] = {
     "DELTA_SOURCES": "sparkle-delta-sources",
 }
 
+app = make_app(__doc__)
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("field", choices=(*FIELDS, GITHUB_ENV_COMMAND))
-    arguments = parser.parse_args()
+
+@app.command()
+def main(
+    field: Annotated[
+        str,
+        typer.Argument(help=f"One of: {', '.join((*FIELDS, GITHUB_ENV_COMMAND))}"),
+    ],
+) -> None:
+    if field not in FIELDS and field != GITHUB_ENV_COMMAND:
+        fail(
+            f"unknown field {field!r}; expected one of {', '.join((*FIELDS, GITHUB_ENV_COMMAND))}"
+        )
     configuration = load_project_configuration()
-    if arguments.field == GITHUB_ENV_COMMAND:
-        for name, field in GITHUB_ENVIRONMENT.items():
-            print(f"{name}={FIELDS[field](configuration)}")
+    if field == GITHUB_ENV_COMMAND:
+        for name, key in GITHUB_ENVIRONMENT.items():
+            print(f"{name}={FIELDS[key](configuration)}")
         return
-    print(FIELDS[arguments.field](configuration))
+    print(FIELDS[field](configuration))
 
 
 if __name__ == "__main__":
-    run_main(main)
+    run_main(app)

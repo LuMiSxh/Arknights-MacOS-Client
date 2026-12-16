@@ -88,8 +88,8 @@ package final class DecorativeMotionVisibility {
 		isLowPowerModeEnabled = lowPowerModeProvider()
 		let windowIsShowing =
 			window.map {
-				NSApp.isActive && !NSApp.isHidden && $0.isVisible && !$0.isMiniaturized
-					&& $0.occlusionState.contains(.visible)
+				(NSApp?.isActive ?? false) && !(NSApp?.isHidden ?? false) && $0.isVisible
+					&& !$0.isMiniaturized && $0.occlusionState.contains(.visible)
 			} ?? true
 		isEnabled = windowIsShowing && !isGameActive && !isLowPowerModeEnabled
 	}

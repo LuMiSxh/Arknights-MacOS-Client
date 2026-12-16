@@ -20,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	/// A launch requested from a notification before the scene created the model (cold start).
 	private var pendingLaunchRegion: GameRegion?
 	weak var launcherUpdater: LauncherUpdaterController?
-	var terminateApplication: () -> Void = { NSApp.terminate(nil) }
+	var terminateApplication: () -> Void = { NSApp?.terminate(nil) }
 	var stopGame: (() -> Void)?
 	var openSettings: (() -> Void)?
 	var blockingPresentationForQuit: (() -> LauncherPresentationDestination?)?
@@ -67,12 +67,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	}
 
 	func setActivationPolicy(regular: Bool) {
+		guard let app = NSApp else { return }
 		if regular {
-			NSApp.setActivationPolicy(.regular)
-			NSApp.activate(ignoringOtherApps: true)
+			app.setActivationPolicy(.regular)
+			app.activate(ignoringOtherApps: true)
 			fixQuitMenuItemTarget()
 		} else {
-			NSApp.setActivationPolicy(.accessory)
+			app.setActivationPolicy(.accessory)
 		}
 	}
 
@@ -85,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	// A key SwiftUI sheet can prevent the default nil target from reaching NSApp.
 	private func fixQuitMenuItemTarget() {
 		guard
-			let item = NSApp.mainMenu?.items.lazy.compactMap({ $0.submenu }).flatMap(\.items)
+			let item = NSApp?.mainMenu?.items.lazy.compactMap({ $0.submenu }).flatMap(\.items)
 				.first(where: { $0.action == #selector(NSApplication.terminate(_:)) })
 		else { return }
 		item.target = self
@@ -160,7 +161,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 				launcherUpdater?.canTerminateForUpdate == true
 			else { return }
 		}
-		guard NSApp.windows.contains(where: { $0.attachedSheet != nil }) else {
+		guard NSApp?.windows.contains(where: { $0.attachedSheet != nil }) == true else {
 			terminateApplication()
 			return
 		}
@@ -185,7 +186,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	}
 
 	private func sheetDidEnd(installationID: UUID?) {
-		guard !NSApp.windows.contains(where: { $0.attachedSheet != nil }) else { return }
+		guard NSApp?.windows.contains(where: { $0.attachedSheet != nil }) != true else { return }
 		terminateOnce(installationID: installationID)
 	}
 
@@ -340,10 +341,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	}
 
 	private func bringExistingMainWindowToFront() {
-		NSApp.activate(ignoringOtherApps: true)
+		guard let app = NSApp else { return }
+		app.activate(ignoringOtherApps: true)
 		let window =
-			NSApp.mainWindow ?? NSApp.keyWindow
-			?? NSApp.windows.first(where: \.canBecomeMain)
+			app.mainWindow ?? app.keyWindow
+			?? app.windows.first(where: \.canBecomeMain)
 		window?.deminiaturize(nil)
 		window?.makeKeyAndOrderFront(nil)
 	}
@@ -450,11 +452,11 @@ struct ArknightsClientApp: App {
 			)
 			.frame(minWidth: 880, minHeight: 560)
 			.onChange(of: model.settings.launcherAppearance, initial: true) { _, appearance in
-				NSApp.appearance = appearance.nsAppearance
+				NSApp?.appearance = appearance.nsAppearance
 			}
 			.onAppear {
 				registerWindowActions()
-				NSApp.activate(ignoringOtherApps: true)
+				NSApp?.activate(ignoringOtherApps: true)
 			}
 			.onDisappear {
 				appDelegate.openSettings = nil

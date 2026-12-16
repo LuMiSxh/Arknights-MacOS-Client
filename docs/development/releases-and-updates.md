@@ -10,7 +10,7 @@ Each release is an Apple Silicon DMG with the launcher and its licenses. It cont
 
 ## Creating a release
 
-Run `just dev dmg` for a local DMG. The build needs no runtime.
+Run `just dmg` for a local DMG. The build needs no runtime.
 
 > [!IMPORTANT]
 > Merge the release branch, update local `main`, and run `just release X.Y.Z` from clean, pushed `main`, or start **Draft release** on `main`. The workflow rejects other branches, malformed versions, and existing tags or releases.
@@ -72,7 +72,7 @@ The script reads the release's manifests and `SHA256SUMS` over HTTPS, writes `ru
 - `prefixRevision`, increased when a configuration change must reach existing prefixes. The archive checksum already changes the effective revision, so a binary-only refresh replays the migrations without an increase.
 - The component list in `docs/legal/licenses/index.json`, only when the launcher itself gains a component.
 
-To add a generated `runtime` block, register a render function in `scripts/lib/runtime_update.py` and add a test. [License automation](license-automation.md#generated-blocks) owns the marker rules.
+To add a generated `runtime` block, register a render function in `scripts/update_runtime.py` and add a test. [License automation](license-automation.md#generated-blocks) owns the marker rules.
 
 ## Versioning and changelog
 

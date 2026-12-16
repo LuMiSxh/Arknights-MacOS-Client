@@ -59,8 +59,9 @@ final class LauncherUpdateUserDriver: NSObject, SPUUserDriver {
 	private let automaticRetryScheduler: (@escaping @MainActor () -> Void) -> Task<Void, Never>
 
 	static func activateApplicationInFront() {
-		NSApp.activate(ignoringOtherApps: true)
-		(NSApp.keyWindow ?? NSApp.windows.first(where: \.isVisible))?.makeKeyAndOrderFront(nil)
+		guard let app = NSApp else { return }
+		app.activate(ignoringOtherApps: true)
+		(app.keyWindow ?? app.windows.first(where: \.isVisible))?.makeKeyAndOrderFront(nil)
 	}
 
 	init(

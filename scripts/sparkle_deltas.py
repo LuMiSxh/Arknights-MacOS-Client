@@ -10,17 +10,17 @@ feed again, because the feed signature covers those URLs. `finalize` touches onl
 the item of the new build; older items in the feed stay as they were published.
 """
 
-import argparse
 import json
 import os
 import shutil
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated
 from urllib.parse import quote, unquote, urlparse
 
-from lib import sparkle_appcast
+import appcast as sparkle_appcast
+import typer
 from lib.common import ScriptError, fail, run, run_main
-from lib.console import info, success, warning
+from lib.console import info, make_app, success, warning
 from lib.project_config import (
     MINIMUM_MIGRATABLE_BUILD,
     SPARKLE_ARCHIVE_SUFFIXES,
@@ -73,31 +73,39 @@ def select_sources(
     return sources[:count]
 
 
-def fetch(arguments: argparse.Namespace) -> None:
+app = make_app(__doc__, no_args_is_help=True)
+
+
+@app.command("fetch")
+def cmd_fetch(
+    repository: Annotated[str, typer.Option("--repository")],
+    current_version: Annotated[str, typer.Option("--current-version")],
+    update_name: Annotated[str, typer.Option("--update-name")],
+    destination: Annotated[Path, typer.Option("--destination")],
+    count: Annotated[int, typer.Option("--count")] = SPARKLE_DELTA_SOURCE_COUNT,
+) -> None:
     """Download previous archives; every failure only costs deltas, never the release."""
     stem = load_project_configuration().release_asset_stem
     try:
         releases = json.loads(
             run(
-                ["gh", "api", f"repos/{arguments.repository}/releases?per_page=100"],
+                ["gh", "api", f"repos/{repository}/releases?per_page=100"],
                 capture=True,
             ).stdout
         )
         sources = select_sources(
             releases,
-            current_version=arguments.current_version,
+            current_version=current_version,
             stem=stem,
-            update_name=arguments.update_name,
-            count=arguments.count,
+            update_name=update_name,
+            count=count,
         )
     except (ScriptError, ValueError, KeyError, TypeError) as error:
         warning(f"Skipping Sparkle deltas: could not list releases: {error}")
         return
-    arguments.destination.mkdir(parents=True, exist_ok=True)
+    destination.mkdir(parents=True, exist_ok=True)
     fetched = 0
     for version, tag, asset in sources:
-        # `generate_appcast` picks the extractor from the extension, so keep each
-        # source's own format (older releases are zip, newer ones tar.xz).
         suffix = next(s for s in SPARKLE_ARCHIVE_SUFFIXES if asset.endswith(s))
         try:
             run(
@@ -107,11 +115,11 @@ def fetch(arguments: argparse.Namespace) -> None:
                     "download",
                     tag,
                     "--repo",
-                    arguments.repository,
+                    repository,
                     "--pattern",
                     asset,
                     "--output",
-                    arguments.destination / f"{stem}.{version}{suffix}",
+                    destination / f"{stem}.{version}{suffix}",
                     "--clobber",
                 ],
                 capture=True,
@@ -174,16 +182,26 @@ def finalize_deltas(
     return published
 
 
-def finalize(arguments: argparse.Namespace) -> None:
+@app.command("finalize")
+def cmd_finalize(
+    directory: Annotated[Path, typer.Option("--directory")],
+    appcast: Annotated[Path, typer.Option("--appcast")],
+    output: Annotated[Path, typer.Option("--output")],
+    sign_update: Annotated[Path, typer.Option("--sign-update")],
+    repository: Annotated[str, typer.Option("--repository")],
+    release_version: Annotated[str, typer.Option("--release-version")],
+    build: Annotated[int, typer.Option("--build")],
+) -> None:
+    """Rename deltas, rewrite their URLs, and re-sign the appcast."""
     published = finalize_deltas(
-        arguments.directory,
-        arguments.appcast,
-        arguments.output,
-        arguments.sign_update,
+        directory,
+        appcast,
+        output,
+        sign_update,
         os.environ.get("SPARKLE_ED25519_PRIVATE_KEY", ""),
-        build=arguments.build,
+        build=build,
         minimum_build=MINIMUM_MIGRATABLE_BUILD,
-        info_link=release_page_url(arguments.repository, arguments.release_version),
+        info_link=release_page_url(repository, release_version),
         critical=os.environ.get("UPDATE_CRITICAL") == "true",
     )
     if published:
@@ -194,30 +212,5 @@ def finalize(arguments: argparse.Namespace) -> None:
         )
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    commands = parser.add_subparsers(dest="command", required=True)
-    fetch_parser = commands.add_parser("fetch", help="download delta source archives")
-    fetch_parser.add_argument("--repository", required=True)
-    fetch_parser.add_argument("--current-version", required=True)
-    fetch_parser.add_argument("--update-name", required=True)
-    fetch_parser.add_argument("--destination", type=Path, required=True)
-    fetch_parser.add_argument("--count", type=int, default=SPARKLE_DELTA_SOURCE_COUNT)
-    fetch_parser.set_defaults(handler=fetch)
-    finalize_parser = commands.add_parser(
-        "finalize", help="rename deltas, rewrite their URLs, and re-sign the appcast"
-    )
-    finalize_parser.add_argument("--directory", type=Path, required=True)
-    finalize_parser.add_argument("--appcast", type=Path, required=True)
-    finalize_parser.add_argument("--output", type=Path, required=True)
-    finalize_parser.add_argument("--sign-update", type=Path, required=True)
-    finalize_parser.add_argument("--repository", required=True)
-    finalize_parser.add_argument("--release-version", required=True)
-    finalize_parser.add_argument("--build", type=int, required=True)
-    finalize_parser.set_defaults(handler=finalize)
-    arguments = parser.parse_args()
-    arguments.handler(arguments)
-
-
 if __name__ == "__main__":
-    run_main(main)
+    run_main(app)

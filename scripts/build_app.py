@@ -3,7 +3,6 @@
 
 """Build and ad-hoc sign the native application bundle."""
 
-import argparse
 import base64
 import binascii
 import os
@@ -11,7 +10,9 @@ import plistlib
 import shutil
 import tempfile
 from pathlib import Path
+from typing import Annotated, Literal
 
+import typer
 from build_compatibility import build as build_compatibility
 from lib.bundled_resources import app_resources, stage_app_resources
 from lib.common import (
@@ -27,14 +28,14 @@ from lib.common import (
     run,
     run_main,
 )
-from lib.console import info, success, warning
-from lib.licenses import stage_bundle
+from lib.console import info, make_app, success, warning
 from lib.project_config import (
     INFO_PLIST,
     ProjectConfiguration,
     load_project_configuration,
 )
-from lib.swift_build import run_swift_build
+from licenses import stage_bundle
+from swift_build import run_swift_build
 
 SPARKLE_FRAMEWORK_NAME = "Sparkle.framework"
 SPARKLE_PUBLIC_KEY_BYTES = 32
@@ -238,19 +239,22 @@ def build(
     return app_bundle
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--configuration", choices=("debug", "release"), default="release"
-    )
-    parser.add_argument(
-        "--strict-licenses",
-        action="store_true",
-        help="fail on an unverified license",
-    )
-    arguments = parser.parse_args()
-    build(arguments.configuration, strict_licenses=arguments.strict_licenses)
+app = make_app(__doc__)
+
+
+@app.command()
+def main(
+    configuration: Annotated[
+        Literal["debug", "release"],
+        typer.Option("--configuration", help="SwiftPM build configuration."),
+    ] = "release",
+    strict_licenses: Annotated[
+        bool,
+        typer.Option("--strict-licenses", help="Fail on an unverified license."),
+    ] = False,
+) -> None:
+    build(configuration, strict_licenses=strict_licenses)
 
 
 if __name__ == "__main__":
-    run_main(main)
+    run_main(app)

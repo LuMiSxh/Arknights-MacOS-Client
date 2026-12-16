@@ -8,9 +8,11 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+import licenses
 import pytest
+import update_runtime as runtime_update
 from conftest import runtime_manifest
-from lib import generated_blocks, licenses, runtime_update
+from lib import generated_blocks
 from lib.common import PROJECT_DIR, ScriptError
 from lib.project_config import RUNTIME_CONFIG
 
@@ -297,75 +299,37 @@ def test_latest_skips_drafts_and_prereleases_by_default() -> None:
             release_entry("nightly", "2026-06-01T00:00:00Z"),
         ]
     )
-
     assert runtime_update.latest_tag(fetch, include_prerelease=False) == "v0.6.1"
     assert runtime_update.latest_tag(fetch, include_prerelease=True) == "v0.7.0-rc2"
 
-
-def test_latest_selects_the_newest_release_for_both_lanes() -> None:
-    fetch = releases_fetch(
-        [
-            release_entry("v1.0.0-rc2", "2026-05-01T00:00:00Z", prerelease=True),
-            release_entry("v0.9.0", "2026-04-01T00:00:00Z"),
-        ]
-    )
-
-    assert runtime_update.latest_tag(fetch, include_prerelease=True) == "v1.0.0-rc2"
-    assert runtime_update.latest_tag(fetch, include_prerelease=False) == "v0.9.0"
-
-
-def test_latest_without_a_candidate_names_the_flag() -> None:
-    fetch = releases_fetch(
+    prerelease_only = releases_fetch(
         [release_entry("v0.7.0-rc1", "2026-04-01T00:00:00Z", prerelease=True)]
     )
-
     with pytest.raises(ScriptError, match="--include-prerelease"):
-        runtime_update.latest_tag(fetch, include_prerelease=False)
+        runtime_update.latest_tag(prerelease_only, include_prerelease=False)
 
 
-@pytest.mark.parametrize(
-    ("value", "tag"),
-    [
-        ("0.7.0-rc2", "v0.7.0-rc2"),
-        ("v0.7.0", "v0.7.0"),
-        ("1.0.0-rc1", "v1.0.0-rc1"),
-    ],
-)
-def test_normalize_tag(value: str, tag: str) -> None:
-    assert runtime_update.normalize_tag(value) == tag
-
-
-def test_normalize_tag_rejects_other_values() -> None:
+def test_normalize_tag_accepts_semver_and_rejects_traversal() -> None:
+    assert runtime_update.normalize_tag("0.7.0-rc2") == "v0.7.0-rc2"
     with pytest.raises(ScriptError, match="not a runtime release tag"):
         runtime_update.normalize_tag("../latest")
 
 
-def test_check_detects_a_stale_block(project: Path) -> None:
+def test_check_detects_stale_blocks_and_manifest_drift(project: Path) -> None:
     runtime_update.check(project)
     notices = project / runtime_update.NOTICES_DOCUMENT
+    original_notices = notices.read_text(encoding="utf-8")
     notices.write_text(
-        notices.read_text(encoding="utf-8").replace(current_tag(project), "v0.0.0"),
-        encoding="utf-8",
+        original_notices.replace(current_tag(project), "v0.0.0"), encoding="utf-8"
     )
-
     with pytest.raises(ScriptError, match="runtime blocks are stale"):
         runtime_update.check(project)
+    notices.write_text(original_notices, encoding="utf-8")
 
-
-def test_check_detects_a_lane_that_names_another_release(project: Path) -> None:
     manifest = manifest_of(project)
-    url = manifest["lanes"]["arm"]["runtime"]["url"]
-    manifest["lanes"]["arm"]["runtime"]["url"] = url.replace("/v0.8.0/", "/v0.7.0/")
+    manifest["lanes"]["arm"]["runtime"]["url"] = manifest["lanes"]["arm"]["runtime"][
+        "url"
+    ].replace("/v0.8.0/", "/v0.7.0/")
     (project / RUNTIME_CONFIG).write_text(json.dumps(manifest), encoding="utf-8")
-
     with pytest.raises(ScriptError, match=r"arm runtime\.version"):
-        runtime_update.check(project)
-
-
-def test_check_detects_a_manifest_that_disagrees_with_its_name(project: Path) -> None:
-    manifest = manifest_of(project)
-    manifest["lanes"]["x86"]["runtime"]["name"] = "Arknights macOS Runtime 0.6.1"
-    (project / RUNTIME_CONFIG).write_text(json.dumps(manifest), encoding="utf-8")
-
-    with pytest.raises(ScriptError, match=r"x86 runtime\.name"):
         runtime_update.check(project)

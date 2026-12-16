@@ -3,19 +3,20 @@
 
 """Build and verify the distributable application disk image."""
 
-import argparse
 import sys
 import tempfile
 from pathlib import Path
+from typing import Annotated
 
+import typer
 from build_app import build
 from lib.common import run, run_main
-from lib.console import info, success
+from lib.console import info, make_app, success
 from lib.project_config import ProjectConfiguration, load_project_configuration
 
 
 def dmgbuild_arguments(
-    app: Path,
+    app_bundle: Path,
     destination: Path,
     configuration: ProjectConfiguration,
 ) -> list[str | Path]:
@@ -27,7 +28,7 @@ def dmgbuild_arguments(
         "--settings",
         project / "scripts/lib/dmg_settings.py",
         "-D",
-        f"app_bundle={app}",
+        f"app_bundle={app_bundle}",
         "-D",
         f"app_name={configuration.app_bundle_name}",
         configuration.product.display_name,
@@ -41,7 +42,7 @@ def build_dmg(
 ) -> Path:
     configuration = configuration or load_project_configuration()
     project = configuration.project_directory
-    app = build(
+    app_bundle = build(
         project_configuration=configuration,
         strict_licenses=strict_licenses,
     )
@@ -50,7 +51,11 @@ def build_dmg(
     with tempfile.TemporaryDirectory(prefix=".dmg-build.", dir=dist) as name:
         staged = Path(name) / destination.name
         info("Creating the compressed disk image")
-        run(dmgbuild_arguments(app, staged, configuration), cwd=project, capture=True)
+        run(
+            dmgbuild_arguments(app_bundle, staged, configuration),
+            cwd=project,
+            capture=True,
+        )
         info("Verifying the disk image")
         run(["hdiutil", "verify", "-quiet", staged], capture=True)
         staged.replace(destination)
@@ -58,16 +63,18 @@ def build_dmg(
     return destination
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--strict-licenses",
-        action="store_true",
-        help="fail on an unverified license",
-    )
-    arguments = parser.parse_args()
-    build_dmg(strict_licenses=arguments.strict_licenses)
+app = make_app(__doc__)
+
+
+@app.command()
+def main(
+    strict_licenses: Annotated[
+        bool,
+        typer.Option("--strict-licenses", help="Fail on an unverified license."),
+    ] = False,
+) -> None:
+    build_dmg(strict_licenses=strict_licenses)
 
 
 if __name__ == "__main__":
-    run_main(main)
+    run_main(app)

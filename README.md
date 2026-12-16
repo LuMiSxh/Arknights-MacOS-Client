@@ -62,8 +62,8 @@ just check
 | `just check`       | Run source checks and network-denied Python and Swift tests |
 | `just integration` | Run the network-denied onboarding-to-download workflow      |
 | `just ci`          | Run deterministic tests and build the release configuration |
-| `just dev app run` | Build the app and open it                                   |
-| `just dev web`     | Start the local documentation website                       |
+| `just app run`     | Build the app and open it                                   |
+| `just web`         | Start the local documentation website                       |
 
 Run `just --list` for all commands. [`runtime.json`](scripts/config/runtime.json) pins the tested runtime for each architecture. Contributor documentation is in [`docs/development/`](docs/development/README.md) and [`docs/legal/`](docs/legal/README.md).
 

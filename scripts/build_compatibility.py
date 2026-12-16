@@ -3,14 +3,14 @@
 
 """Build the game compatibility components bundled with the launcher."""
 
-import argparse
 import struct
 import sys
 import tempfile
 import tomllib
 from pathlib import Path
-from typing import Literal, NotRequired, TypedDict
+from typing import Annotated, Literal, NotRequired, TypedDict
 
+import typer
 from lib.common import (
     BUILD_DIR,
     PROJECT_DIR,
@@ -20,7 +20,7 @@ from lib.common import (
     run,
     run_main,
 )
-from lib.console import child_output, success
+from lib.console import child_output, make_app, success
 
 BuildResult = tuple[Path, ...]
 SUPPORT_ROOT = PROJECT_DIR / "RuntimeSupport"
@@ -173,26 +173,30 @@ def build(output_root: Path, components: tuple[str, ...] | None = None) -> Build
     return tuple(built)
 
 
-def main() -> None:
-    component_names = tuple(component["name"] for component in load_components())
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--component",
-        action="append",
-        choices=component_names,
-        dest="components",
-        help="Build one component; repeat for multiple components (default: all).",
-    )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=BUILD_DIR / "helpers",
-    )
-    arguments = parser.parse_args()
-    components = tuple(arguments.components) if arguments.components else None
-    for path in build(arguments.output, components):
+app = make_app(__doc__)
+
+
+@app.command()
+def main(
+    components: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--component",
+            help="Build one component; repeat for multiple components (default: all).",
+        ),
+    ] = None,
+    output_dir: Annotated[
+        Path, typer.Option("--output", help="Output directory.")
+    ] = BUILD_DIR / "helpers",
+) -> None:
+    available = {c["name"] for c in load_components()}
+    if components:
+        unknown = [name for name in components if name not in available]
+        if unknown:
+            fail(f"unknown compatibility component(s): {', '.join(unknown)}")
+    for path in build(output_dir, tuple(components) if components else None):
         success(f"Built {path}")
 
 
 if __name__ == "__main__":
-    run_main(main)
+    run_main(app)

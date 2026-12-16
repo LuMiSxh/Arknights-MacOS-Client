@@ -1,26 +1,52 @@
 # SPDX-License-Identifier: MPL-2.0
 
-import json
+from __future__ import annotations
 
-import pytest
+import json
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+
 from lib.common import ScriptError
-from release_statistics import release_downloads, render_statistics, traffic_referrers
+
+if TYPE_CHECKING:
+    import pytest
+from release_statistics import (
+    RuntimeReleaseStats,
+    TrafficViewsSummary,
+    estimate_active_users,
+    fetch_traffic_referrers,
+    fetch_traffic_views,
+    release_downloads,
+    release_windows,
+    runtime_downloads,
+)
 
 NAME = "Arknights Client"
 
 
-def release(tag: str, assets: dict[str, int], *, draft: bool = False) -> dict:
-    return {
+def _release(
+    tag: str,
+    assets: dict[str, int],
+    *,
+    draft: bool = False,
+    prerelease: bool = False,
+    published_at: str | None = None,
+) -> dict[str, object]:
+    payload: dict[str, object] = {
         "tag_name": tag,
         "draft": draft,
+        "prerelease": prerelease,
         "assets": [{"name": n, "download_count": c} for n, c in assets.items()],
     }
+    if published_at is not None:
+        payload["published_at"] = published_at
+    return payload
 
 
-def test_splits_dmg_sparkle_and_recipe_without_counting_other_assets() -> None:
+def test_splits_client_assets_and_handles_legacy_versioned_archives() -> None:
     pages = [
         [
-            release(
+            _release(
                 "v0.2.0",
                 {
                     "Arknights.Client.dmg": 12,
@@ -29,49 +55,96 @@ def test_splits_dmg_sparkle_and_recipe_without_counting_other_assets() -> None:
                     "Arknights.Client42-41.delta": 6,
                     "Other42-41.delta": 70,
                     "Other.dmg": 1,
-                    "Other 0.2.0.zip": 400,
                     "Runtime-Build-Recipe.tar.gz": 4,
                     "SHA256SUMS": 3,
                 },
             ),
-            release("v0.3.0", {"Arknights.Client.dmg": 99}, draft=True),
+            _release("v0.1.0", {"Arknights.Client.0.1.0.zip": 5}),
+            _release("v0.3.0", {"Arknights.Client.dmg": 99}, draft=True),
         ]
     ]
 
-    assert release_downloads(pages, display_name=NAME) == [("0.2.0", 12, 17, 4)]
+    assert release_downloads(pages, display_name=NAME) == [
+        ("0.2.0", 12, 17, 4),
+        ("0.1.0", 0, 5, 0),
+    ]
 
 
-def test_counts_legacy_versioned_sparkle_asset() -> None:
-    pages = [[release("v0.1.0", {"Arknights.Client.0.1.0.zip": 5})]]
+def test_estimates_active_users_from_mature_stable_windows() -> None:
+    now = datetime(2026, 12, 16, 12, 0, tzinfo=UTC)
+    pages = [
+        [
+            _release(
+                "v1.0.7",
+                {"Arknights.Client.dmg": 10, "Arknights.Client.tar.xz": 70},
+                published_at="2026-12-15T12:00:00Z",
+            ),
+            _release(
+                "v1.0.6",
+                {"Arknights.Client.dmg": 8, "Arknights.Client.tar.xz": 50},
+                published_at="2026-12-14T12:00:00Z",
+            ),
+            _release(
+                "v1.0.5",
+                {"Arknights.Client.dmg": 55, "Arknights.Client.tar.xz": 145},
+                published_at="2026-12-08T12:00:00Z",
+            ),
+            _release(
+                "v1.0.3",
+                {"Arknights.Client.dmg": 29, "Arknights.Client.tar.xz": 140},
+                published_at="2026-12-01T12:00:00Z",
+            ),
+            _release(
+                "v1.0.3-rc1",
+                {"Arknights.Client.dmg": 999, "Arknights.Client.tar.xz": 999},
+                prerelease=True,
+                published_at="2026-11-28T12:00:00Z",
+            ),
+        ]
+    ]
 
-    assert release_downloads(pages, display_name=NAME) == [("0.1.0", 0, 5, 0)]
+    estimate = estimate_active_users(release_windows(pages, display_name=NAME, now=now))
+    assert estimate is not None
+    assert estimate.sample_versions == ("1.0.5", "1.0.3")
+    assert (estimate.low, estimate.high) == (142, 248)
 
 
-def test_renders_rows_and_totals() -> None:
-    output = render_statistics([("0.2.0", 10, 20, 1), ("0.1.0", 30, 5, 0)])
+def test_runtime_downloads_splits_lanes_and_ignores_sources_and_prereleases() -> None:
+    pages = [
+        [
+            _release("v1.1.0-rc1", {"runtime-arm64.tar.xz": 50}, prerelease=True),
+            _release(
+                "v1.0.7",
+                {
+                    "runtime-arm64.tar.xz": 16,
+                    "runtime-arm64-from-1.0.6.delta.tar.xz": 20,
+                    "runtime-arm64-from-1.0.5.delta.tar.xz": 28,
+                    "runtime-x86_64.tar.xz": 2,
+                    "runtime-x86_64-from-1.0.5.delta.tar.xz": 4,
+                    "source-arm64.tar.xz": 99,
+                    "runtime-arm64.json": 10,
+                },
+            ),
+        ]
+    ]
 
-    assert "0.2.0" in output
-    assert "Total app deliveries: 65" in output
-    assert "Total DMG/manual package downloads: 40" in output
-    assert "Total Sparkle update downloads: 25" in output
-    assert "Total recipe downloads: 1" in output
-    assert render_statistics([]) == "No published releases found."
+    assert runtime_downloads(pages) == [RuntimeReleaseStats("1.0.7", 16, 48, 2, 4)]
 
 
-def test_traffic_falls_back_when_gh_fails(monkeypatch: pytest.MonkeyPatch) -> None:
-    def gh_fails(command: list[str]) -> str:
+def test_traffic_endpoints_parse_and_fall_back_when_gh_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    payload = json.dumps(
+        {"count": 443, "uniques": 168, "views": [{"uniques": 10}, {"uniques": 24}]}
+    )
+    monkeypatch.setattr("release_statistics.output", lambda _: payload)
+    assert fetch_traffic_views("owner/repo") == TrafficViewsSummary(
+        days=2, views=443, uniques=168, avg_daily_uniques=17.0, peak_daily_uniques=24
+    )
+
+    def gh_fails(_: list[str]) -> str:
         raise ScriptError("command failed (1): gh api")
 
     monkeypatch.setattr("release_statistics.output", gh_fails)
-
-    assert traffic_referrers("owner/repo") == (
-        "Traffic data unavailable (requires repo owner access)."
-    )
-
-
-def test_traffic_formatting_bug_propagates(monkeypatch: pytest.MonkeyPatch) -> None:
-    payload = json.dumps([{"referrer": "github.com", "count": 3, "uniques": None}])
-    monkeypatch.setattr("release_statistics.output", lambda command: payload)
-
-    with pytest.raises(TypeError):
-        traffic_referrers("owner/repo")
+    assert fetch_traffic_views("owner/repo") is None
+    assert fetch_traffic_referrers("owner/repo") is None

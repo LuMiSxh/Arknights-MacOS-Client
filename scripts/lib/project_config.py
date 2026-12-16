@@ -2,13 +2,25 @@
 
 """Read and validate the project metadata used by packaging scripts."""
 
+from __future__ import annotations
+
 import json
 import plistlib
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Annotated, Any
+
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StrictStr,
+    ValidationError,
+    field_validator,
+)
 
 from lib.common import PROJECT_DIR, fail, is_safe_relative_path, output, require_file
 
@@ -43,6 +55,8 @@ DESIGN_LINT_EXEMPT_FILES = (
 )
 DESIGN_LINT_ALLOWLIST = Path("scripts/config/design-lint-allowlist.txt")
 
+_IGNORE_EXTRA = ConfigDict(extra="ignore", frozen=True, populate_by_name=True)
+
 
 def sparkle_archive_names(stem: str, version: str) -> set[str]:
     """Return every asset name a release's Sparkle update archive may have used."""
@@ -71,30 +85,99 @@ def release_page_url(repository: str, version: str) -> str:
     return f"https://github.com/{repository}/releases/tag/v{version}"
 
 
-@dataclass(frozen=True, slots=True)
-class ProductMetadata:
+def _safe_component(value: str) -> str:
+    if value in {".", ".."} or "/" in value or "\\" in value or "\0" in value:
+        raise ValueError("must be a safe path component")
+    return value
+
+
+def _safe_relative_path(value: object) -> Path:
+    if isinstance(value, Path):
+        value = value.as_posix()
+    if not is_safe_relative_path(value):
+        raise ValueError("must be a safe relative path")
+    return Path(*PurePosixPath(value).parts)
+
+
+NonEmptyStr = Annotated[StrictStr, Field(min_length=1)]
+SafeComponent = Annotated[NonEmptyStr, AfterValidator(_safe_component)]
+SafePath = Annotated[Path, BeforeValidator(_safe_relative_path)]
+
+
+class ProductMetadata(BaseModel):
     """Product properties declared by the app's Info.plist."""
 
-    display_name: str
-    bundle_name: str
-    executable_name: str
-    bundle_identifier: str
-    marketing_version: str
-    icon_name: str
-    icon_file: str
-    minimum_macos_version: str
-    architecture_priority: tuple[str, ...]
+    model_config = _IGNORE_EXTRA
+
+    display_name: SafeComponent = Field(alias="CFBundleDisplayName")
+    bundle_name: SafeComponent = Field(alias="CFBundleName")
+    executable_name: SafeComponent = Field(alias="CFBundleExecutable")
+    bundle_identifier: NonEmptyStr = Field(alias="CFBundleIdentifier")
+    marketing_version: NonEmptyStr = Field(alias="CFBundleShortVersionString")
+    icon_name: SafeComponent = Field(alias="CFBundleIconName")
+    icon_file: SafeComponent = Field(alias="CFBundleIconFile")
+    minimum_macos_version: NonEmptyStr = Field(alias="LSMinimumSystemVersion")
+    architecture_priority: tuple[NonEmptyStr, ...] = Field(
+        alias="LSArchitecturePriority"
+    )
+
+    @field_validator("architecture_priority")
+    @classmethod
+    def _validate_architectures(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        if len(values) != len(set(values)):
+            raise ValueError("LSArchitecturePriority must not contain duplicates")
+        if any(ARCHITECTURE_PATTERN.fullmatch(v) is None for v in values):
+            raise ValueError(
+                "LSArchitecturePriority must contain Swift architecture names"
+            )
+        return values
 
     @property
     def icon_filename(self) -> str:
-        if Path(self.icon_file).suffix:
-            return self.icon_file
-        return f"{self.icon_file}.icns"
+        return (
+            self.icon_file if Path(self.icon_file).suffix else f"{self.icon_file}.icns"
+        )
 
 
-@dataclass(frozen=True, slots=True)
-class PackageMetadata:
+class _PackagePlatform(BaseModel):
+    model_config = _IGNORE_EXTRA
+    platform_name: str = Field(default="", alias="platformName")
+    version: NonEmptyStr
+
+
+class _PackageProduct(BaseModel):
+    model_config = _IGNORE_EXTRA
+    name: SafeComponent
+    type: dict[str, Any]
+
+
+class _PackageResource(BaseModel):
+    model_config = _IGNORE_EXTRA
+    path: SafePath
+    rule: dict[str, Any]
+
+
+class _PackageTarget(BaseModel):
+    model_config = _IGNORE_EXTRA
+    name: NonEmptyStr
+    type: str = ""
+    path: SafePath | None = None
+    resources: tuple[_PackageResource, ...] = ()
+
+
+class _PackageDump(BaseModel):
+    model_config = _IGNORE_EXTRA
+    name: SafeComponent
+    platforms: tuple[_PackagePlatform, ...]
+    products: tuple[_PackageProduct, ...]
+    targets: tuple[_PackageTarget, ...]
+    dependencies: tuple[dict[str, Any], ...] = ()
+
+
+class PackageMetadata(BaseModel):
     """Build properties resolved by SwiftPM's package manifest evaluation."""
+
+    model_config = ConfigDict(frozen=True)
 
     name: str
     macos_version: str
@@ -111,9 +194,10 @@ class PackageMetadata:
         return versions[identity]
 
 
-@dataclass(frozen=True, slots=True)
-class ProjectConfiguration:
+class ProjectConfiguration(BaseModel):
     """Validated metadata and paths derived from both project declarations."""
+
+    model_config = ConfigDict(frozen=True)
 
     project_directory: Path
     product: ProductMetadata
@@ -155,10 +239,15 @@ def load_project_configuration(
     project_dir = project_dir.resolve()
     plist = _read_plist(project_dir / INFO_PLIST)
     dump = _read_package_dump(project_dir, package_dump)
-    product = _product_metadata(plist)
-    package = _package_metadata(dump)
-    _validate_agreement(product, package, project_dir)
-    return ProjectConfiguration(project_dir, product, package)
+    try:
+        product = ProductMetadata.model_validate(plist)
+        package = _package_metadata(_PackageDump.model_validate(dump))
+    except ValidationError as error:
+        fail(f"invalid project configuration: {error}")
+    _validate_agreement(product, package)
+    return ProjectConfiguration(
+        project_directory=project_dir, product=product, package=package
+    )
 
 
 def _read_plist(path: Path) -> Mapping[str, Any]:
@@ -192,86 +281,35 @@ def _read_package_dump(
     return value
 
 
-def _product_metadata(plist: Mapping[str, Any]) -> ProductMetadata:
-    return ProductMetadata(
-        display_name=_safe_component(
-            _string(plist, "CFBundleDisplayName"), "CFBundleDisplayName"
-        ),
-        bundle_name=_safe_component(_string(plist, "CFBundleName"), "CFBundleName"),
-        executable_name=_safe_component(
-            _string(plist, "CFBundleExecutable"), "CFBundleExecutable"
-        ),
-        bundle_identifier=_string(plist, "CFBundleIdentifier"),
-        marketing_version=_string(plist, "CFBundleShortVersionString"),
-        icon_name=_safe_component(
-            _string(plist, "CFBundleIconName"), "CFBundleIconName"
-        ),
-        icon_file=_safe_component(
-            _string(plist, "CFBundleIconFile"), "CFBundleIconFile"
-        ),
-        minimum_macos_version=_string(plist, "LSMinimumSystemVersion"),
-        architecture_priority=tuple(
-            _architecture(value)
-            for value in _unique_strings(plist, "LSArchitecturePriority")
-        ),
-    )
-
-
-def _package_metadata(dump: Mapping[str, Any]) -> PackageMetadata:
-    targets = _objects(dump, "targets")
-    products = _objects(dump, "products")
-    executable_products = [
-        item for item in products if "executable" in _object(item, "type")
-    ]
+def _package_metadata(dump: _PackageDump) -> PackageMetadata:
+    executable_products = [p for p in dump.products if "executable" in p.type]
     if len(executable_products) != 1:
         fail("package must declare exactly one executable product")
-    executable_product = executable_products[0]
-    product_name = _safe_component(
-        _string(executable_product, "name"), "executable product name"
-    )
-    resource_target = _resource_target(targets)
-    return PackageMetadata(
-        name=_safe_component(_string(dump, "name"), "package name"),
-        macos_version=_macos_version(dump),
-        executable_product_name=product_name,
-        resource_target_path=_safe_relative_path(
-            _string(resource_target, "path"), "resource target path"
-        ),
-        copy_resource_paths=_copied_resources(resource_target),
-        exact_dependency_versions=_exact_dependency_versions(dump),
-        test_target_names=tuple(
-            _string(target, "name")
-            for target in targets
-            if target.get("type") == "test"
-        ),
-    )
-
-
-def _resource_target(targets: list[Mapping[str, Any]]) -> Mapping[str, Any]:
-    """Return the single non-test target that declares resources."""
-    owners = [
-        item for item in targets if item.get("type") != "test" and item.get("resources")
-    ]
-    if len(owners) != 1:
+    macos_versions = [p.version for p in dump.platforms if p.platform_name == "macos"]
+    if len(macos_versions) != 1:
+        fail("package must declare exactly one macOS platform")
+    resource_owners = [t for t in dump.targets if t.type != "test" and t.resources]
+    if len(resource_owners) != 1 or resource_owners[0].path is None:
         fail("package must declare resources on exactly one non-test target")
-    return owners[0]
-
-
-def _exact_dependency_versions(
-    dump: Mapping[str, Any],
-) -> tuple[tuple[str, str], ...]:
-    """Read `.exact` source-control requirements; SwiftPM guarantees the structure."""
-    return tuple(
+    owner = resource_owners[0]
+    exact_deps = tuple(
         (source["identity"], source["requirement"]["exact"][0])
-        for dependency in _objects(dump, "dependencies")
-        for source in dependency.get("sourceControl", [])
+        for dep in dump.dependencies
+        for source in dep.get("sourceControl", [])
         if "exact" in source["requirement"]
     )
+    return PackageMetadata(
+        name=dump.name,
+        macos_version=macos_versions[0],
+        executable_product_name=executable_products[0].name,
+        resource_target_path=owner.path,
+        copy_resource_paths=tuple(r.path for r in owner.resources if "copy" in r.rule),
+        exact_dependency_versions=exact_deps,
+        test_target_names=tuple(t.name for t in dump.targets if t.type == "test"),
+    )
 
 
-def _validate_agreement(
-    product: ProductMetadata, package: PackageMetadata, project_directory: Path
-) -> None:
+def _validate_agreement(product: ProductMetadata, package: PackageMetadata) -> None:
     if product.display_name != product.bundle_name:
         fail("CFBundleDisplayName and CFBundleName must agree")
     if product.executable_name != package.executable_product_name:
@@ -280,79 +318,3 @@ def _validate_agreement(
         fail("CFBundleIconName and CFBundleIconFile must agree")
     if package.macos_version != product.minimum_macos_version:
         fail("package macOS platform must match LSMinimumSystemVersion")
-
-
-def _copied_resources(target: Mapping[str, Any]) -> tuple[Path, ...]:
-    return tuple(
-        _safe_relative_path(_string(resource, "path"), "resource path")
-        for resource in _objects(target, "resources")
-        if "copy" in _object(resource, "rule")
-    )
-
-
-def _macos_version(dump: Mapping[str, Any]) -> str:
-    versions = [
-        _string(platform, "version")
-        for platform in _objects(dump, "platforms")
-        if platform.get("platformName") == "macos"
-    ]
-    if len(versions) != 1:
-        fail("package must declare exactly one macOS platform")
-    return versions[0]
-
-
-def _string(value: Mapping[str, Any], key: str) -> str:
-    item = value.get(key)
-    if not isinstance(item, str) or not item:
-        fail(f"{key} must be a nonempty string")
-    return item
-
-
-def _strings(value: Mapping[str, Any], key: str) -> list[str]:
-    item = value.get(key)
-    if not isinstance(item, list) or not all(
-        isinstance(entry, str) and entry for entry in item
-    ):
-        fail(f"{key} must be a list of nonempty strings")
-    return item
-
-
-def _unique_strings(value: Mapping[str, Any], key: str) -> list[str]:
-    items = _strings(value, key)
-    if len(items) != len(set(items)):
-        fail(f"{key} must not contain duplicates")
-    return items
-
-
-def _objects(value: Mapping[str, Any], key: str) -> list[Mapping[str, Any]]:
-    item = value.get(key)
-    if not isinstance(item, list) or not all(
-        isinstance(entry, Mapping) for entry in item
-    ):
-        fail(f"{key} must be a list of dictionaries")
-    return item
-
-
-def _object(value: Mapping[str, Any], key: str) -> Mapping[str, Any]:
-    item = value.get(key)
-    if not isinstance(item, Mapping):
-        fail(f"{key} must be a dictionary")
-    return item
-
-
-def _safe_component(value: str, name: str) -> str:
-    if value in {".", ".."} or "/" in value or "\\" in value or "\0" in value:
-        fail(f"{name} must be a safe path component")
-    return value
-
-
-def _safe_relative_path(value: str, name: str) -> Path:
-    if not is_safe_relative_path(value):
-        fail(f"{name} must be a safe relative path")
-    return Path(*PurePosixPath(value).parts)
-
-
-def _architecture(value: str) -> str:
-    if ARCHITECTURE_PATTERN.fullmatch(value) is None:
-        fail("LSArchitecturePriority must contain Swift architecture names")
-    return value

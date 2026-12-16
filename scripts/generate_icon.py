@@ -3,11 +3,12 @@
 
 """Regenerate the layered app icon, README preview, and fallback assets."""
 
-import argparse
 import shutil
 import subprocess
 from pathlib import Path
+from typing import Annotated
 
+import typer
 from lib.common import (
     BUILD_DIR,
     PROJECT_DIR,
@@ -19,7 +20,7 @@ from lib.common import (
     run,
     run_main,
 )
-from lib.console import info, success, warning
+from lib.console import info, make_app, success, warning
 from lib.project_config import (
     ASSET_CATALOG,
     ProjectConfiguration,
@@ -185,16 +186,21 @@ def generate(
     success("Built the asset-catalog app icon fallback")
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--allow-fallback",
-        action="store_true",
-        help="ship the asset-catalog fallback when native .icon compilation fails",
-    )
-    arguments = parser.parse_args()
-    generate(allow_fallback=arguments.allow_fallback)
+app = make_app(__doc__)
+
+
+@app.command()
+def main(
+    allow_fallback: Annotated[
+        bool,
+        typer.Option(
+            "--allow-fallback",
+            help="Ship the asset-catalog fallback when native .icon compilation fails.",
+        ),
+    ] = False,
+) -> None:
+    generate(allow_fallback=allow_fallback)
 
 
 if __name__ == "__main__":
-    run_main(main)
+    run_main(app)

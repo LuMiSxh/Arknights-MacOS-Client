@@ -2,18 +2,16 @@
 
 import hashlib
 import io
-import subprocess
 import tarfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 import download_runtime
+import httpx
 import pytest
-from runtime_config import (
-    DXMTLayout,
-    RuntimeFeatures,
-    RuntimeLayout,
-    RuntimeSymlink,
-)
+from conftest import runtime_manifest
+from runtime_config import RuntimeLayout
+
+URL = "https://example.invalid/runtime.tar.gz"
 
 
 def digest(value: bytes) -> str:
@@ -21,23 +19,7 @@ def digest(value: bytes) -> str:
 
 
 def layout() -> RuntimeLayout:
-    return RuntimeLayout(
-        features=RuntimeFeatures(True, True, True),
-        executables=(PurePosixPath("bin/wine64"), PurePosixPath("bin/wineserver")),
-        required_files=(
-            PurePosixPath("lib/wine/aarch64-unix/winecoreaudio.so"),
-            PurePosixPath("lib/wine/aarch64-windows/winemetal.dll"),
-        ),
-        mac_driver=PurePosixPath("lib/wine/aarch64-unix/winemac.so"),
-        launcher=RuntimeSymlink(
-            path=PurePosixPath("bin/Arknights"), target=PurePosixPath("wine64")
-        ),
-        dxmt=DXMTLayout(
-            payload_directory=PurePosixPath("DXMT"),
-            destinations=(("x64", "system32"),),
-            libraries=("d3d10core.dll", "d3d11.dll", "dxgi.dll"),
-        ),
-    )
+    return RuntimeLayout.model_validate(runtime_manifest()["lanes"]["arm"]["interface"])
 
 
 def create_runtime(runtime: Path) -> None:
@@ -53,135 +35,82 @@ def create_runtime(runtime: Path) -> None:
     launcher.symlink_to(files.launcher.target)
 
 
-URL = "https://example.invalid/runtime.tar.gz"
-
-
-class FakeCurl:
-    """Stand-in for the curl subprocess that appends `body` to the `.part` file."""
-
-    def __init__(self, body: bytes, returncode: int = 0) -> None:
-        self.body, self.returncode = body, returncode
-        self.commands: list[list[str]] = []
-
-    def __call__(self, command: list[str], **_: object) -> subprocess.CompletedProcess:
-        self.commands.append(command)
-        partial = Path(command[command.index("--output") + 1])
-        with partial.open("ab") as file:
-            file.write(self.body)
-        return subprocess.CompletedProcess(command, self.returncode)
-
-
-def test_download_runs_hardened_resumable_curl_and_renames(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_download_resumes_over_https_and_skips_verified_cache(tmp_path: Path) -> None:
     output = tmp_path / "runtime.tar.gz"
     partial = tmp_path / "runtime.tar.gz.part"
     partial.write_bytes(b"prefix")
-    curl = FakeCurl(b"suffix")
-    monkeypatch.setattr(subprocess, "run", curl)
+    seen_headers: list[dict[str, str]] = []
 
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_headers.append(dict(request.headers))
+        return httpx.Response(206, content=b"suffix")
+
+    transport = httpx.MockTransport(handler)
+    expected = digest(b"prefixsuffix")
     download_runtime.download(
-        URL, output, digest(b"prefixsuffix"), "fixture-agent", len(b"prefixsuffix")
+        URL, output, expected, "fixture-agent", 12, transport=transport
     )
-
-    command = curl.commands[0]
-    assert command[0] == "curl"
-    assert command[-1] == URL
-    for flag in ("--fail", "--location"):
-        assert flag in command
-    assert command[command.index("--proto") + 1] == "=https"
-    assert command[command.index("--proto-redir") + 1] == "=https"
-    assert command[command.index("--continue-at") + 1] == "-"
-    assert command[command.index("--user-agent") + 1] == "fixture-agent"
+    assert seen_headers[0]["range"] == "bytes=6-"
+    assert seen_headers[0]["user-agent"] == "fixture-agent"
     assert output.read_bytes() == b"prefixsuffix"
     assert not partial.exists()
 
+    # Second call hits verified cache without making another request.
+    download_runtime.download(
+        URL, output, expected, "fixture-agent", 12, transport=transport
+    )
+    assert len(seen_headers) == 1
 
-def test_download_skips_curl_for_verified_cache(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+
+@pytest.mark.parametrize(
+    ("body", "expected_hash_source", "expected_size", "ceiling", "match"),
+    [
+        (b"tampered", b"runtime", None, None, "SHA-256"),
+        (b"runtime", b"runtime", 8, None, "size verification"),
+        (b"x" * 11, b"x" * 11, None, 10, "size limit"),
+    ],
+)
+def test_download_rejects_invalid_archive_and_removes_partial(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    body: bytes,
+    expected_hash_source: bytes,
+    expected_size: int | None,
+    ceiling: int | None,
+    match: str,
 ) -> None:
     output = tmp_path / "runtime.tar.gz"
-    output.write_bytes(b"runtime")
-    curl = FakeCurl(b"")
-    monkeypatch.setattr(subprocess, "run", curl)
+    if ceiling is not None:
+        monkeypatch.setattr(download_runtime, "MAXIMUM_RUNTIME_ARCHIVE_BYTES", ceiling)
+    transport = httpx.MockTransport(lambda _: httpx.Response(200, content=body))
 
-    download_runtime.download(URL, output, digest(b"runtime"), "fixture-agent", 7)
-
-    assert curl.commands == []
-
-
-def test_download_rejects_checksum_mismatch_and_removes_partial(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    output = tmp_path / "runtime.tar.gz"
-    monkeypatch.setattr(subprocess, "run", FakeCurl(b"tampered"))
-
-    with pytest.raises(RuntimeError, match="SHA-256"):
-        download_runtime.download(URL, output, digest(b"runtime"), "fixture-agent")
-
-    assert not output.exists()
-    assert not (tmp_path / "runtime.tar.gz.part").exists()
-
-
-def test_download_rejects_a_wrong_size_and_removes_partial(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    output = tmp_path / "runtime.tar.gz"
-    body = b"runtime"
-    monkeypatch.setattr(subprocess, "run", FakeCurl(body))
-
-    with pytest.raises(RuntimeError, match="size verification"):
+    with pytest.raises(RuntimeError, match=match):
         download_runtime.download(
-            URL, output, digest(body), "fixture-agent", len(body) + 1
+            URL,
+            output,
+            digest(expected_hash_source),
+            "fixture-agent",
+            expected_size,
+            transport=transport,
         )
 
     assert not output.exists()
     assert not (tmp_path / "runtime.tar.gz.part").exists()
 
 
-def test_download_enforces_archive_ceiling(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    output = tmp_path / "runtime.tar.gz"
-    monkeypatch.setattr(download_runtime, "MAXIMUM_RUNTIME_ARCHIVE_BYTES", 10)
-    monkeypatch.setattr(subprocess, "run", FakeCurl(b"x" * 11))
-
-    with pytest.raises(RuntimeError, match="size limit"):
-        download_runtime.download(URL, output, digest(b"x" * 11), "fixture-agent")
-
-    assert not output.exists()
-    assert not (tmp_path / "runtime.tar.gz.part").exists()
-
-
-def test_download_preserves_partial_after_curl_failure(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_download_preserves_partial_after_network_failure(tmp_path: Path) -> None:
     output = tmp_path / "runtime.tar.gz"
     partial = tmp_path / "runtime.tar.gz.part"
-    monkeypatch.setattr(subprocess, "run", FakeCurl(b"prefix", returncode=18))
+    partial.write_bytes(b"prefix")
+    transport = httpx.MockTransport(lambda _: httpx.Response(503))
 
     with pytest.raises(RuntimeError, match="unable to download"):
-        download_runtime.download(URL, output, digest(b""), "fixture-agent")
+        download_runtime.download(
+            URL, output, digest(b""), "fixture-agent", transport=transport
+        )
 
     assert partial.read_bytes() == b"prefix"
     assert not output.exists()
-
-
-def test_accepts_complete_runtime_layout(tmp_path: Path) -> None:
-    create_runtime(tmp_path)
-
-    assert download_runtime.runtime_is_valid(tmp_path, layout())
-
-
-def test_accepts_executable_symlink_within_runtime(tmp_path: Path) -> None:
-    files = layout()
-    create_runtime(tmp_path)
-    executable = tmp_path / files.executables[0]
-    target = executable.with_name("internal-executable")
-    executable.replace(target)
-    executable.symlink_to(target.name)
-
-    assert download_runtime.runtime_is_valid(tmp_path, files)
 
 
 @pytest.mark.parametrize(
@@ -206,8 +135,7 @@ def test_rejects_invalid_runtime_layout(tmp_path: Path, mutation: str) -> None:
         required.symlink_to(target.name)
     else:
         outside = tmp_path / "outside"
-        executable = runtime / files.executables[0]
-        escaped_parent = executable.parent
+        escaped_parent = (runtime / files.executables[0]).parent
         outside_parent = outside / escaped_parent.relative_to(runtime)
         outside_parent.parent.mkdir(parents=True, exist_ok=True)
         escaped_parent.replace(outside_parent)
@@ -215,17 +143,29 @@ def test_rejects_invalid_runtime_layout(tmp_path: Path, mutation: str) -> None:
     assert not download_runtime.runtime_is_valid(runtime, files)
 
 
-@pytest.mark.parametrize("missing", layout().required_paths, ids=str)
-def test_rejects_every_missing_declared_runtime_path(
-    tmp_path: Path, missing: PurePosixPath
+def test_runtime_is_valid_checks_declared_paths_and_internal_symlinks(
+    tmp_path: Path,
 ) -> None:
+    files = layout()
     create_runtime(tmp_path)
-    (tmp_path / missing).unlink()
+    assert download_runtime.runtime_is_valid(tmp_path, files)
 
-    assert not download_runtime.runtime_is_valid(tmp_path, layout())
+    # Internal executable symlink stays valid.
+    executable = tmp_path / files.executables[0]
+    target = executable.with_name("internal-executable")
+    executable.replace(target)
+    executable.symlink_to(target.name)
+    assert download_runtime.runtime_is_valid(tmp_path, files)
+
+    # Removing any declared path invalidates the runtime.
+    for index, missing in enumerate(files.required_paths):
+        copy = tmp_path / f"case-{index}"
+        create_runtime(copy)
+        (copy / missing).unlink()
+        assert not download_runtime.runtime_is_valid(copy, files), missing
 
 
-def archive_bytes() -> bytes:
+def _archive_bytes() -> bytes:
     files = layout()
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:xz") as archive:
@@ -244,27 +184,20 @@ def archive_bytes() -> bytes:
         launcher.linkname = str(files.launcher.target)
         archive.addfile(launcher)
         for library in files.dxmt.libraries:
-            data = b""
             info = tarfile.TarInfo(f"Runtime/DXMT/x64/{library}")
-            info.size = 0
-            archive.addfile(info, io.BytesIO(data))
-        notice = b"notice"
-        info = tarfile.TarInfo("Runtime/NOTICE.md")
-        info.size = len(notice)
-        archive.addfile(info, io.BytesIO(notice))
-        license_text = b"MIT"
-        info = tarfile.TarInfo("Runtime/Licenses/index.json")
-        info.size = len(license_text)
-        archive.addfile(info, io.BytesIO(license_text))
+            archive.addfile(info, io.BytesIO(b""))
+        for extra in ("Licenses/index.json", "NOTICE.md"):
+            info = tarfile.TarInfo(f"Runtime/{extra}")
+            archive.addfile(info, io.BytesIO(b""))
     return buffer.getvalue()
 
 
 def test_prepare_runtime_selects_the_lane_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    payload = archive_bytes()
+    payload = _archive_bytes()
     monkeypatch.setattr(download_runtime, "BUILD_DIR", tmp_path / ".build")
-    monkeypatch.setattr(subprocess, "run", FakeCurl(payload))
+    transport = httpx.MockTransport(lambda _: httpx.Response(200, content=payload))
     other = tmp_path / ".build/runtime-x86"
     other.mkdir(parents=True)
     (other / "keep").write_text("untouched", encoding="utf-8")
@@ -276,6 +209,7 @@ def test_prepare_runtime_selects_the_lane_directory(
         layout(),
         "arm",
         "fixture-agent",
+        transport=transport,
     )
 
     assert destination == tmp_path / ".build/runtime-arm"
