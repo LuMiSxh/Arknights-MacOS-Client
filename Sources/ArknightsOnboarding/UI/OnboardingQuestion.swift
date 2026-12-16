@@ -18,13 +18,12 @@ struct OnboardingAnswer<Value: Hashable>: Identifiable {
 }
 
 // Asks one setup question and applies the picked answer immediately, so players configure the
-// launcher by answering instead of reading individual settings. A question picks one answer,
-// several answers, or offers action cards that open a chooser.
+// launcher by answering instead of reading individual settings. A question picks one answer
+// or offers action cards that open a chooser.
 struct OnboardingQuestion<Value: Hashable, Accessory: View>: View {
 	@Environment(\.launcherTheme) private var theme
 	private enum Interaction {
 		case single(Binding<Value?>)
-		case multiple(Binding<Set<Value>>)
 		case action
 	}
 
@@ -82,7 +81,6 @@ struct OnboardingQuestion<Value: Hashable, Accessory: View>: View {
 	private func isSelected(_ answer: OnboardingAnswer<Value>) -> Bool {
 		switch interaction {
 		case .single(let selection): selection.wrappedValue == answer.value
-		case .multiple(let selections): selections.wrappedValue.contains(answer.value)
 		case .action: false
 		}
 	}
@@ -90,7 +88,6 @@ struct OnboardingQuestion<Value: Hashable, Accessory: View>: View {
 	private func trailingGlyph(isSelected: Bool) -> String {
 		switch interaction {
 		case .single: isSelected ? "checkmark.circle.fill" : "circle"
-		case .multiple: isSelected ? "checkmark.square.fill" : "square"
 		case .action: "chevron.forward"
 		}
 	}
@@ -99,12 +96,6 @@ struct OnboardingQuestion<Value: Hashable, Accessory: View>: View {
 		switch interaction {
 		case .single(let selection):
 			selection.wrappedValue = answer.value
-		case .multiple(let selections):
-			if selections.wrappedValue.contains(answer.value) {
-				selections.wrappedValue.remove(answer.value)
-			} else {
-				selections.wrappedValue.insert(answer.value)
-			}
 		case .action:
 			answer.action?()
 		}
@@ -180,16 +171,6 @@ extension OnboardingQuestion where Accessory == EmptyView {
 			question: question, answers: answers,
 			interaction: .single(selection), isDisabled: isDisabled,
 			footnote: footnote, accessory: EmptyView())
-	}
-
-	init(
-		question: String, answers: [OnboardingAnswer<Value>],
-		selections: Binding<Set<Value>>
-	) {
-		self.init(
-			question: question, answers: answers,
-			interaction: .multiple(selections), isDisabled: false,
-			footnote: nil, accessory: EmptyView())
 	}
 }
 

@@ -3,8 +3,9 @@
 import ArknightsCore
 import Foundation
 
-// Raw values start at 10 so a step saved by 0.6.1, which used 0 through 6, never decodes and
-// setup resumes at the system check instead of landing on an unrelated question.
+// Raw values start above 10 so steps saved by 0.6.1 (0 through 6) never decode and setup
+// starts cleanly at Server. Existing 1.0 raw values for Server (11) and Install (16) keep
+// their meaning.
 /// Which way a step change travels, so the page transition and Back agree.
 nonisolated enum OnboardingTravelDirection: Sendable {
 	case forward
@@ -18,46 +19,32 @@ nonisolated enum OnboardingStepScope: Sendable {
 }
 
 nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Sendable {
-	case welcome = 10
-	case region = 11
-	// Added after the earlier 1.0 steps, so a saved step keeps its meaning. Setup 1.0 reuses raw
-	// value 16 for Install, so a step saved on the old Runtime step resumes there.
+	case server = 11
 	case install = 16
-	case display = 12
-	case look = 13
-	case extras = 14
-	case finish = 15
+	case preferences = 17
 
 	var id: Int { rawValue }
 
 	var title: String {
 		switch self {
-		case .welcome: "System Check"
-		case .region: "Server"
+		case .server: "Server"
 		case .install: "Install"
-		case .display: "Display"
-		case .look: "Look"
-		case .extras: "Updates and Integrations"
-		case .finish: "Ready"
+		case .preferences: "Preferences"
 		}
 	}
 
 	var systemImage: String {
 		switch self {
-		case .welcome: "checkmark.shield"
-		case .region: "globe"
+		case .server: "globe"
 		case .install: "shippingbox"
-		case .display: "display"
-		case .look: "paintbrush"
-		case .extras: "slider.horizontal.3"
-		case .finish: "flag.checkered"
+		case .preferences: "slider.horizontal.3"
 		}
 	}
 
 	var scope: OnboardingStepScope {
 		switch self {
-		case .welcome, .look, .extras, .finish: .shell
-		case .region, .install, .display: .game
+		case .server, .install: .game
+		case .preferences: .shell
 		}
 	}
 }

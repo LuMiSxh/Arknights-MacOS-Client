@@ -10,7 +10,7 @@ import Foundation
 package struct OnboardingProgressStore {
 
 	// Schemas returning players must finish before Skip Setup returns. Give each one a reason in
-	// `OnboardingWelcomeView.requiredSetupReason(schema:)`.
+	// `OnboardingRegionView.requiredSetupReason(schema:)`.
 	static let requiredSchemaVersions: Set<Int> = [2, 3, 4]
 
 	private typealias Key = LauncherPreferencesStore.Key

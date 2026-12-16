@@ -10,7 +10,7 @@ Change how the launcher behaves at startup and while you play in **Settings → 
 
 ## After launching
 
-Choose what happens once the game window opens:
+Choose what happens once the game window opens (also available in the **Preferences** step of setup):
 
 - **Keep open** leaves the launcher open behind the game. This is the default.
 - **Hide** closes the launcher window and hides its Dock icon while you play. The launcher reopens when the game closes.
