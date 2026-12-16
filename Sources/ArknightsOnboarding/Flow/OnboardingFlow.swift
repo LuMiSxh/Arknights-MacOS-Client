@@ -2,7 +2,7 @@
 
 import ArknightsCore
 
-/// The steps setup asks: every shell step, plus the game steps.
+/// The steps setup asks, in display order: Server, Install, then Preferences.
 nonisolated struct OnboardingFlow: Sendable {
 	var steps: [OnboardingStep] { OnboardingStep.allCases }
 
@@ -19,20 +19,14 @@ nonisolated struct OnboardingFlow: Sendable {
 		neighbor(of: step, offset: -1)
 	}
 
-	/// Where setup opens after the system check. A saved step holds unless the game is not
-	/// installed yet, which asks the game steps again from their first step.
+	/// Where setup opens after Server confirms the launcher is up to date. A saved step holds
+	/// unless the game is not installed yet, which resumes at Install.
 	func resumeStep(saved: OnboardingStep?, gameIsInstalled: Bool) -> OnboardingStep {
-		let candidates = steps.filter { $0 != .welcome }
-		let fallback = firstGameStep ?? candidates.first ?? .finish
-		guard let saved, candidates.contains(saved) else { return fallback }
-		guard
-			!gameIsInstalled,
-			let firstGameStep,
-			let savedIndex = candidates.firstIndex(of: saved),
-			let gameIndex = candidates.firstIndex(of: firstGameStep),
-			savedIndex > gameIndex
-		else { return saved }
-		return firstGameStep
+		guard let saved, saved != .server else { return .install }
+		if !gameIsInstalled, saved == .preferences {
+			return .install
+		}
+		return saved
 	}
 
 	private func neighbor(of step: OnboardingStep, offset: Int) -> OnboardingStep? {

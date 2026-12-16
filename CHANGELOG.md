@@ -11,6 +11,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Settings → General** adds options to hide the launcher while playing (and optionally quit when the game closes) or skip the launcher on startup to launch the last server directly.
+- When the launcher is hidden or started without a window, its icon appears in the macOS menu bar with game status, screenshot, stop, launcher, and settings controls, and its Dock icon hides so only Arknights stays in the Dock. Hold Option while opening the app to show the launcher, or reopen the app to bring it back. Updates, unseen announcements, setup, and launch failures open the launcher automatically.
+
+### Changed
+
+- Moved launcher music (from **Settings → Integration**) and the setup assistant (from **Settings → Help**) into **Settings → General**.
+- Simplified first-run onboarding from seven steps to three: Server, Install, and Preferences. The update check now runs in the background on Server and stops only when an update is required, downloads start on Install, and Preferences covers display mode, artwork, launcher music, and after-launch behavior while advanced options stay in Settings.
+
 ### Fixed
 
 - With **Dynamic Theme** on, the Dock and Finder no longer show the old app icon after the launcher quits. The launcher now replaces the saved icon once after each update.

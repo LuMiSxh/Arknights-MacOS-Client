@@ -14,6 +14,7 @@ package enum IssueReportSource: String, CaseIterable, Sendable {
 	case error
 	case settings
 	case helpMenu = "help-menu"
+	case menuBar = "menu-bar"
 	case dock
 	case onboarding
 }

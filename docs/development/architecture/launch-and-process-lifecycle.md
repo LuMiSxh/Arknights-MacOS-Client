@@ -115,6 +115,14 @@ Application termination closes the gate, turns Game Mode off, and runs `wineserv
 
 Cancellation is scoped to the current session. It deletes no game files or prefix and cannot clear state that a newer launch owns.
 
+### Window hiding and headless startup
+
+`LauncherWindowController` coordinates main-window visibility, Dock activation policy, and the macOS menu bar extra across **After launching** and **Skip launcher on startup**.
+
+- With **After launching** set to **Hide** or **Hide and quit**, the controller waits until `WineWindowReadiness` publishes `.runningGame`, closes the main window, switches `NSApp` to `.accessory`, and shows the menu bar extra. Closing the window manually while a game is active enters the same headless state instead of terminating the game.
+- With **Skip launcher on startup** on, the main window launches suppressed unless Option is held, setup is required, or startup finds a blocker (game update, launcher update, unseen announcement, missing runtime/Rosetta, ACE warning, or failure).
+- Clean session exit runs `onGameSessionEnded` after prefix shutdown, SDK log collection, and Game Mode teardown finish. A crash or failure always restores `.regular` and reopens the launcher window.
+
 ## Host checks and compatibility profiles
 
 - **Intel translation probe:** The launcher does not trust Rosetta's files alone. It runs `/usr/bin/arch -x86_64 /usr/bin/true`. On macOS 27, when Apple's beta-only `game-test-tool` exists, it reports Legacy Game Test Mode separately (`RT-BLK`). It blocks macOS 28 and later by policy (`RosettaAvailability`).

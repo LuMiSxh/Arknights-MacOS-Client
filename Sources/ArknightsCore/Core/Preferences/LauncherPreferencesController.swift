@@ -90,6 +90,21 @@ package final class LauncherPreferencesController {
 			}
 		}
 	}
+	package var afterLaunchBehavior: LauncherAfterLaunchBehavior = .keepOpen {
+		didSet {
+			writer.persist(
+				Key.afterLaunchBehavior, from: oldValue.rawValue, to: afterLaunchBehavior.rawValue
+			) {
+				store.setAfterLaunchBehavior(afterLaunchBehavior)
+			}
+		}
+	}
+	package var skipsLauncherOnStartup = Key.skipsLauncherOnStartup.defaultValue {
+		didSet {
+			writer.persist(
+				skipsLauncherOnStartup, from: oldValue, for: Key.skipsLauncherOnStartup)
+		}
+	}
 	package var homeTheme: HomeTheme = .automatic {
 		didSet {
 			writer.persist(Key.homeTheme, from: oldValue.rawValue, to: homeTheme.rawValue) {
@@ -210,6 +225,8 @@ package final class LauncherPreferencesController {
 		screenshotDirectory = store.screenshotDirectory()
 		launcherAppearance = store.launcherAppearance()
 		updateChannel = store.updateChannel()
+		afterLaunchBehavior = store.afterLaunchBehavior()
+		skipsLauncherOnStartup = store.value(Key.skipsLauncherOnStartup)
 		homeTheme = store.homeTheme()
 		brandingTheme = store.brandingTheme()
 		resetReminderTiming = store.resetReminderTiming()

@@ -13,14 +13,7 @@ private let timingOptions: [(value: ResetReminderTiming, title: String)] = [
 	(.minutes120, "2 hours before"),
 ]
 
-private let musicURLMinimumWidth: CGFloat = 220
-private let musicURLIdealWidth: CGFloat = 252
-private let musicURLMaximumWidth: CGFloat = 280
-private let volumeSliderWidth: CGFloat = 140
-private let volumeLabelMinimumWidth: CGFloat = 36
-
 struct IntegrationSettingsPage<ReminderGameRows: View>: View {
-	@Environment(\.launcherTheme) private var theme
 	@Bindable var settings: LauncherPreferencesController
 	let reminders: ResetReminderController
 	let screenshots: GameScreenshotController
@@ -29,7 +22,7 @@ struct IntegrationSettingsPage<ReminderGameRows: View>: View {
 	var body: some View {
 		SettingsPage(
 			title: "Integration",
-			subtitle: "Notifications, music, and Discord while the launcher is open"
+			subtitle: "Notifications, screenshots, and Discord while the launcher is open"
 		) {
 			SettingsPanel(title: "Notifications") {
 				SettingsActionRow(
@@ -52,83 +45,6 @@ struct IntegrationSettingsPage<ReminderGameRows: View>: View {
 						actionTitle: "Open System Settings",
 						action: reminders.openSystemNotificationSettings
 					)
-				}
-			}
-
-			SettingsPanel(title: "Music") {
-				SettingsActionRow(
-					title: "Launcher music",
-					detail: "Plays a YouTube playlist in the launcher. Pauses while the game runs."
-				) {
-					SettingsToggle(
-						"Launcher music",
-						isOn: $settings.playsLauncherMusic,
-					)
-				}
-
-				if settings.playsLauncherMusic {
-					SettingsHairline()
-					SettingsActionRow(
-						title: "Music URL",
-						detail: "Sets the YouTube video or playlist that plays."
-					) {
-						ThemedTextField(
-							"Music URL",
-							prompt: "YouTube link",
-							text: $settings.launcherMusicURL,
-							systemImage: "link",
-						)
-						.frame(
-							minWidth: musicURLMinimumWidth,
-							idealWidth: musicURLIdealWidth,
-							maxWidth: musicURLMaximumWidth
-						)
-					}
-					SettingsHairline()
-					SettingsActionRow(
-						title: "Volume"
-					) {
-						HStack(spacing: LauncherTokens.Spacing.control) {
-							Image(systemName: "speaker.fill")
-								.font(.caption)
-								.foregroundStyle(theme.textSecondary)
-								.accessibilityHidden(true)
-							SettingsSlider(
-								value: $settings.launcherMusicVolume,
-								range: 0...1,
-								step: 0.05,
-								width: volumeSliderWidth
-							)
-							.accessibilityLabel("Volume")
-							.accessibilityValue(
-								Text(
-
-									"\(Int(settings.launcherMusicVolume * 100))%"
-								)
-							)
-							Image(systemName: "speaker.wave.3.fill")
-								.font(.caption)
-								.foregroundStyle(theme.textSecondary)
-								.accessibilityHidden(true)
-							Text(
-
-								"\(Int(settings.launcherMusicVolume * 100))%"
-							)
-							.font(LauncherTokens.Typography.progressCaption)
-							.foregroundStyle(theme.textSecondary)
-							.frame(minWidth: volumeLabelMinimumWidth, alignment: .trailing)
-						}
-					}
-					SettingsHairline()
-					SettingsActionRow(
-						title: "Now playing",
-						detail: "Shows the current track and playback controls on the Home screen."
-					) {
-						SettingsToggle(
-							"Now playing",
-							isOn: $settings.showsPlayingMusic,
-						)
-					}
 				}
 			}
 

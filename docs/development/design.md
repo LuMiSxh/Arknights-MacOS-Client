@@ -42,7 +42,7 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 ## Setup
 
 - Setup starts no download until the server, runtime, and install location are chosen. Downloads and runtime installs start only in the Install step.
-- Accepting every default produces a working setup. Each step asks what matters for the first launch and puts the rest under **More options**.
+- Accepting every default produces a working setup. Setup asks only what matters for the first launch (Server, Install, and Preferences) and leaves advanced options in Settings.
 - Every choice applies at once, with the same actions as Settings.
 - **Back** never cancels work.
 - A rerun after a release explains why it is required, reuses current choices, and hides Skip Setup until the user finishes.

@@ -22,7 +22,7 @@ package final class OnboardingCoordinator {
 	let installRunner = OnboardingInstallRunner()
 
 	package private(set) var isPresented = false
-	private(set) var step: OnboardingStep = .welcome
+	private(set) var step: OnboardingStep = .server
 	private(set) var direction: OnboardingTravelDirection = .forward
 	private(set) var updateState: OnboardingUpdateState = .checking
 	private(set) var intelTranslationState: IntelTranslationState = .waitingForLauncherCheck
@@ -120,7 +120,7 @@ package final class OnboardingCoordinator {
 	}
 
 	func advance() {
-		if step == .welcome {
+		if step == .server {
 			guard updateState.allowsSetup else { return }
 			let target = flow.resumeStep(saved: resumeStep, gameIsInstalled: gameWasInstalled)
 			resumeStep = nil
@@ -168,7 +168,7 @@ package final class OnboardingCoordinator {
 	) async {
 		gameWasInstalled = gameIsInstalled
 		resumeStep = store.savedStep
-		step = .welcome
+		step = .server
 		isPresented = true
 		await runChecks(
 			checkForUpdates: checkForUpdates, checkIntelTranslation: checkIntelTranslation)

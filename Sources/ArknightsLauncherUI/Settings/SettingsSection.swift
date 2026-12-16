@@ -20,6 +20,7 @@ enum SettingsGroup: CaseIterable {
 /// Pages that belong to the launcher shell, whichever game is active.
 enum ShellSettingsSection {
 	case runtime
+	case general
 	case appearance
 	case integration
 	case updates
@@ -32,7 +33,7 @@ enum ShellSettingsSection {
 	var group: SettingsGroup {
 		switch self {
 		case .runtime: .game
-		case .appearance, .integration, .updates: .launcher
+		case .general, .appearance, .integration, .updates: .launcher
 		case .help, .about: .support
 		#if DEBUG
 			case .developer: .support
@@ -43,6 +44,7 @@ enum ShellSettingsSection {
 	var title: String {
 		switch self {
 		case .runtime: "Runtime"
+		case .general: "General"
 		case .appearance: "Appearance"
 		case .integration: "Integration"
 		case .updates: "Updates"
@@ -57,6 +59,7 @@ enum ShellSettingsSection {
 	var systemImage: String {
 		switch self {
 		case .runtime: "cpu"
+		case .general: "gearshape"
 		case .appearance: "paintbrush"
 		case .integration: "puzzlepiece.extension"
 		case .updates: "arrow.trianglehead.2.clockwise"
@@ -111,8 +114,8 @@ enum SettingsSection: Hashable, Identifiable {
 			.arknights(.storage), .arknights(.statistics),
 		]
 		let shellPages: [SettingsSection] = [
-			.shell(.appearance), .shell(.integration), .shell(.updates), .shell(.help),
-			.shell(.about),
+			.shell(.general), .shell(.appearance), .shell(.integration), .shell(.updates),
+			.shell(.help), .shell(.about),
 		]
 		#if DEBUG
 			return gamePages + shellPages + (isDeveloperMode ? [.shell(.developer)] : [])

@@ -98,6 +98,44 @@ struct AppDelegateQuitTests {
 
 		#expect(fixture.terminationCount == 1)
 	}
+
+	@Test
+	func lastWindowCloseStaysAliveWhileGameIsActiveAndReopenRevealsLauncher() {
+		_ = NSApplication.shared
+		let suite = "AppDelegateQuitTests.\(UUID().uuidString)"
+		let defaults = UserDefaults(suiteName: suite)!
+		defer { defaults.removePersistentDomain(forName: suite) }
+		let root = FileManager.default.temporaryDirectory.appending(
+			path: "AppDelegateQuitTests.\(UUID().uuidString)", directoryHint: .isDirectory)
+		defer { try? FileManager.default.removeItem(at: root) }
+		let paths = AppPaths(
+			applicationSupportDirectory: root.appending(
+				path: "Support", directoryHint: .isDirectory),
+			cachesDirectory: root.appending(path: "Caches", directoryHint: .isDirectory),
+			libraryDirectory: root.appending(path: "Library", directoryHint: .isDirectory)
+		)
+		let preferences = LauncherPreferencesStore(
+			defaults: defaults, themeCacheURL: paths.themeCache)
+		preferences.set(false, for: LauncherPreferencesStore.Key.automaticGameUpdates)
+		preferences.set(false, for: LauncherPreferencesStore.Key.automaticLauncherUpdates)
+		preferences.set(false, for: LauncherPreferencesStore.Key.announcementsEnabled)
+		preferences.set(true, for: LauncherPreferencesStore.Key.skipsLauncherOnStartup)
+		defaults.set(
+			AppConstants.Onboarding.schemaVersion,
+			forKey: LauncherPreferencesStore.Key.onboardingCompletedSchemaVersion)
+		let model = LauncherViewModel(paths: paths, preferences: preferences, arguments: [])
+		let delegate = AppDelegate()
+		delegate.attach(model: model)
+		var opened = 0
+		model.windowController.registerWindowActions(open: { opened += 1 }, close: {})
+
+		#expect(!delegate.applicationShouldTerminateAfterLastWindowClosed(NSApp))
+
+		_ = delegate.applicationShouldHandleReopen(NSApp, hasVisibleWindows: false)
+		#expect(opened == 1)
+		#expect(!model.windowController.isHeadless)
+		#expect(delegate.applicationShouldTerminateAfterLastWindowClosed(NSApp))
+	}
 }
 
 enum QuitScenario: String, CaseIterable, Equatable, Sendable {

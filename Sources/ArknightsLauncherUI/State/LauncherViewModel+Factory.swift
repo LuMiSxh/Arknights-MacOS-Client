@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import AppKit
 import ArknightsCore
 import Foundation
 
@@ -45,7 +46,8 @@ extension LauncherViewModel {
 		return LauncherViewModel(
 			paths: paths,
 			preferences: LauncherPreferencesStore(themeCacheURL: paths.themeCache),
-			arguments: arguments
+			arguments: arguments,
+			isOptionKeyPressed: NSEvent.modifierFlags.contains(.option)
 		)
 	}
 }

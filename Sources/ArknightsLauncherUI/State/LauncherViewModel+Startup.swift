@@ -3,6 +3,7 @@
 import ArknightsCore
 import ArknightsGameInstallation
 import ArknightsGameRuntime
+import ArknightsOnboarding
 import Foundation
 
 extension LauncherViewModel {
@@ -10,9 +11,16 @@ extension LauncherViewModel {
 	package convenience init(
 		paths: AppPaths,
 		preferences: LauncherPreferencesStore,
-		arguments: [String]
+		arguments: [String],
+		isOptionKeyPressed: Bool = false
 	) {
-		self.init(api: LauncherAPI(), paths: paths, preferences: preferences, arguments: arguments)
+		self.init(
+			api: LauncherAPI(),
+			paths: paths,
+			preferences: preferences,
+			arguments: arguments,
+			isOptionKeyPressed: isOptionKeyPressed
+		)
 	}
 
 	// Launch arguments that shape the startup sequence. A retry after a storage failure reuses them.
@@ -91,18 +99,21 @@ extension LauncherViewModel {
 			if migration.requiresLegacyDataNotice {
 				if let activityLease { lifecycle.end(activityLease) }
 				presentLegacyDataNotice()
+				windowController.completeHeadlessStartup(launched: false)
 				customization.markInitialArtworkLoadComplete()
 				return false
 			}
 			if migration.wineIsRunning {
 				if let activityLease { lifecycle.end(activityLease) }
 				presentStorageInUseFailure()
+				windowController.completeHeadlessStartup(launched: false)
 				customization.markInitialArtworkLoadComplete()
 				return false
 			}
 			if let failure = migration.failure {
 				if let activityLease { lifecycle.end(activityLease) }
 				presentStorageMigrationFailure(failure)
+				windowController.completeHeadlessStartup(launched: false)
 				customization.markInitialArtworkLoadComplete()
 				return false
 			}
@@ -239,12 +250,30 @@ extension LauncherViewModel {
 			_ = await communication.checkLauncherUpdates(presentUpdate: true).value
 			StartupTimeline.shared.endStep("launcher update probe")
 		}
+		var announcementTask: Task<Void, Never>?
 		if settings.announcementsEnabled {
 			StartupTimeline.shared.beginStep("announcements")
-			communication.checkAnnouncements(isEnabled: true)
+			announcementTask = communication.checkAnnouncements(isEnabled: true)
 			StartupTimeline.shared.endStep("announcements")
 		}
-		if startupOptions.launchOnStart {
+		if windowController.isHeadlessStartupInProgress {
+			if let announcementTask {
+				await announcementTask.value
+			}
+			if windowController.userInterruptedHeadlessStartup {
+				windowController.clearHeadlessStartup()
+			} else if hasPendingExternalLaunch || arknights.gameSession.isLaunchPendingOrActive {
+				windowController.markExternalHeadlessLaunchStarted()
+			} else if canSkipLauncherOnStartup() {
+				StartupTimeline.shared.beginStep("launch request")
+				arknights.gameSession.launch()
+				StartupTimeline.shared.endStep("launch request")
+				windowController.completeHeadlessStartup(
+					launched: arknights.gameSession.isLaunchPendingOrActive)
+			} else {
+				windowController.completeHeadlessStartup(launched: false)
+			}
+		} else if startupOptions.launchOnStart {
 			StartupTimeline.shared.beginStep("launch request")
 			arknights.gameSession.launch()
 			StartupTimeline.shared.endStep("launch request")
@@ -260,5 +289,23 @@ extension LauncherViewModel {
 		StartupTimeline.shared.endStep("prefix refresh request")
 		StartupTimeline.shared.mark("startup work done")
 		return true
+	}
+
+	func canSkipLauncherOnStartup() -> Bool {
+		let region = arknights.installation.region
+		let needsOnboarding = OnboardingProgressStore(defaults: preferences.defaults)
+			.needsOnboarding
+		return !needsOnboarding
+			&& lifecycle.state.presentation.failure == nil
+			&& !communication.shouldShowLauncherUpdateButton
+			&& !communication.launcherUpdateUserDriver.isPresented
+			&& communication.popup == nil
+			&& arknights.installation.isInstalled
+			&& !arknights.installation.isGameUpdateAvailable
+			&& arknights.gameSession.canLaunch
+			&& !Self.shouldPresentACEWarning(
+				for: region,
+				acknowledged: preferences.hasAcknowledgedACEWarning(for: region)
+			)
 	}
 }

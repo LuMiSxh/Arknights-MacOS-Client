@@ -20,8 +20,8 @@ struct OnboardingProgressStoreTests {
 
 		let store = OnboardingProgressStore(defaults: defaults)
 		#expect(store.needsOnboarding)
-		store.save(step: .look)
-		#expect(store.savedStep == .look)
+		store.save(step: .preferences)
+		#expect(store.savedStep == .preferences)
 		#expect(store.needsOnboarding)
 		store.complete()
 		#expect(!store.needsOnboarding)

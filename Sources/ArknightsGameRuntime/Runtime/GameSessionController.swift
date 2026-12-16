@@ -17,6 +17,16 @@ struct GameSessionTerminalFailure {
 	let blocksGameLaunch: Bool
 }
 
+package struct GameSessionEndOutcome: Equatable, Sendable {
+	package let sessionID: UUID
+	package let hadFailure: Bool
+
+	package init(sessionID: UUID, hadFailure: Bool) {
+		self.sessionID = sessionID
+		self.hadFailure = hadFailure
+	}
+}
+
 /// Owns Wine discovery, launch, process monitoring, and prefix maintenance.
 @MainActor
 @Observable
@@ -31,6 +41,8 @@ package final class GameSessionController {
 	/// owns the Wine runtime, so the composition root points this at `RuntimeSelectionController`.
 	@ObservationIgnored package var onInstalledRuntimeChanged: (InstalledRuntimeDetails?) -> Void =
 		{ _ in }
+	/// Fires after a game session finishes cleanup, SDK log collection, and Game Mode teardown.
+	@ObservationIgnored package var onGameSessionEnded: (GameSessionEndOutcome) -> Void = { _ in }
 	package var isGameActive: Bool { lifecycle.activity.isGameActive }
 	var activeGameSessionID: UUID? { lifecycle.activity.activeGameSessionID }
 	package var canStopGame: Bool { Self.canStopGame(for: lifecycle.activity) }

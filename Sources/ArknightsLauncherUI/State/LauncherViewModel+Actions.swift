@@ -152,6 +152,8 @@ extension LauncherViewModel: LauncherActions {
 	}
 
 	package func launchFromDock(region: GameRegion) async -> Bool {
+		hasPendingExternalLaunch = true
+		defer { hasPendingExternalLaunch = false }
 		// A reminder can open the launcher cold, before startup and its first refresh finish.
 		guard await waitForStartup() else { return false }
 		await refreshController.waitForCurrentRefresh()
@@ -171,7 +173,11 @@ extension LauncherViewModel: LauncherActions {
 			arknights.gameSession.canLaunch
 		else { return false }
 		launch()
-		return arknights.gameSession.isLaunchPendingOrActive
+		let started = arknights.gameSession.isLaunchPendingOrActive
+		if started, !windowController.isMainWindowVisible {
+			windowController.markExternalHeadlessLaunchStarted()
+		}
+		return started
 	}
 
 	// MARK: - Files and settings

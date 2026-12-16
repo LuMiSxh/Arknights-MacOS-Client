@@ -76,17 +76,14 @@ package struct OnboardingView: View {
 				ScrollView {
 					Group {
 						switch coordinator.step {
-						case .welcome:
-							OnboardingWelcomeView(
-								updateState: coordinator.updateState,
-								requiredSchema: coordinator.requiredSchema,
-								retry: retryUpdateCheck
-							)
-						case .region:
+						case .server:
 							OnboardingRegionView(
 								installation: installation,
+								updateState: coordinator.updateState,
+								requiredSchema: coordinator.requiredSchema,
 								canSwitchRegion: canSwitchRegion,
-								selectRegion: actions.selectRegion
+								selectRegion: actions.selectRegion,
+								retryUpdateCheck: retryUpdateCheck
 							)
 						case .install:
 							OnboardingInstallView(
@@ -101,29 +98,14 @@ package struct OnboardingView: View {
 								retryIntelTranslation: retryIntelTranslation,
 								installRosetta: installRosetta
 							)
-						case .display:
-							OnboardingDisplayView(
-								preferences: gamePreferences,
-								lifecycle: lifecycle
-							)
-						case .look:
-							OnboardingLookView(
-								customization: customization,
+						case .preferences:
+							OnboardingPreferencesView(
 								preferences: preferences,
 								gamePreferences: gamePreferences,
-								resetArtwork: actions.resetArtwork,
-								browseArtwork: { presentedGallery = .artwork },
-								browseOperators: { presentedGallery = .operatorIcons }
-							)
-						case .extras:
-							OnboardingExtrasView(
-								preferences: preferences
-							)
-						case .finish:
-							OnboardingFinishView(
-								installation: installation,
+								customization: customization,
 								lifecycle: lifecycle,
-								install: actions.installOrUpdate
+								resetArtwork: actions.resetArtwork,
+								browseArtwork: { presentedGallery = .artwork }
 							)
 						}
 					}
@@ -145,7 +127,7 @@ package struct OnboardingView: View {
 
 				FloatingActionBar {
 					if coordinator.updateState.allowsSetup && coordinator.requiredSchema == nil
-						&& coordinator.step != .finish
+						&& coordinator.step != .preferences
 					{
 						CapsuleActionButton(
 							title: "Skip Setup",
@@ -166,12 +148,12 @@ package struct OnboardingView: View {
 							}
 						} message: {
 							Text(
-								"Setup picks your server, how the game looks on your screen, and how the launcher behaves. You can run it again from Settings → Help → Troubleshooting."
+								"Setup picks your server, installs the game, and sets basic preferences. You can run it again from Settings → General."
 							)
 						}
 					}
 					Spacer()
-					if coordinator.step != .welcome {
+					if coordinator.step != .server {
 						CapsuleActionButton(
 							title: "Back",
 							systemImage: "chevron.backward",
@@ -231,7 +213,7 @@ package struct OnboardingView: View {
 	}
 
 	private var primaryTitle: String {
-		if coordinator.step == .welcome {
+		if coordinator.step == .server {
 			return switch coordinator.updateState {
 			case .checking: OnboardingUpdateState.checkingTitle
 			case .current, .checkFailed: "Continue"
@@ -239,12 +221,12 @@ package struct OnboardingView: View {
 			}
 		}
 		if coordinator.step == .install { return installPlan.primaryTitle }
-		if coordinator.step == .finish { return "Finish Setup" }
+		if coordinator.step == .preferences { return "Finish Setup" }
 		return "Continue"
 	}
 
 	private var canPerformPrimaryAction: Bool {
-		if coordinator.step == .welcome {
+		if coordinator.step == .server {
 			switch coordinator.updateState {
 			case .checking:
 				return false
@@ -259,19 +241,19 @@ package struct OnboardingView: View {
 	}
 
 	private var primarySystemImage: String {
-		if coordinator.step == .welcome, case .updateRequired = coordinator.updateState {
+		if coordinator.step == .server, case .updateRequired = coordinator.updateState {
 			return "arrow.down.app"
 		}
 		if coordinator.step == .install, installPlan.needsDownload {
 			return installation.hasPartialDownload && !installPlan.runtimeNeedsDownload
 				? "arrow.clockwise" : "arrow.down"
 		}
-		if coordinator.step == .finish { return "checkmark" }
+		if coordinator.step == .preferences { return "checkmark" }
 		return "chevron.forward"
 	}
 
 	private func performPrimaryAction() {
-		if coordinator.step == .welcome,
+		if coordinator.step == .server,
 			case .updateRequired = coordinator.updateState
 		{
 			actions.openLauncherUpdate()

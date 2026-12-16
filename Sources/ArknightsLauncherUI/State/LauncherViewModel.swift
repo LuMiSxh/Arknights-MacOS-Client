@@ -5,6 +5,7 @@ import ArknightsCustomization
 import ArknightsGameInstallation
 import ArknightsGameRuntime
 import ArknightsInfrastructure
+import ArknightsOnboarding
 import ArknightsPresence
 import Foundation
 import Observation
@@ -25,6 +26,7 @@ package final class LauncherViewModel {
 	let discordPresence: DiscordPresenceController
 	let reminders: ResetReminderController
 	package let screenshots: GameScreenshotController
+	package let windowController: LauncherWindowController
 
 	let presetCatalog: PresetCatalogService
 	package let preferences: LauncherPreferencesStore
@@ -46,6 +48,7 @@ package final class LauncherViewModel {
 	let selectionStore: RuntimeSelectionStore
 	@ObservationIgnored var startupTask: Task<Bool, Never>?
 	@ObservationIgnored var startupOptions = StartupOptions()
+	@ObservationIgnored var hasPendingExternalLaunch = false
 	@ObservationIgnored var storageMigrationFailureID: UUID?
 	/// Set by the app composition to the sheet-aware quit path.
 	@ObservationIgnored package var requestApplicationQuit: @MainActor () -> Void = {}
@@ -56,6 +59,17 @@ package final class LauncherViewModel {
 	/// True when no activity and no refresh is in flight. Shared by the real and simulated actions.
 	package var canRequestDockLaunch: Bool {
 		lifecycle.activity == .idle && !lifecycle.state.refresh.isChecking
+	}
+
+	/// True while the running or starting game can be stopped from menus.
+	package var canStopGame: Bool {
+		arknights.gameSession.canStopGame
+	}
+
+	/// Short status line shown at the top of the menu bar menu while headless.
+	package var menuBarStatusText: String {
+		let region = arknights.gameSession.activeGameRegion ?? arknights.installation.region
+		return windowController.menuBarStatusText(region: region)
 	}
 
 	/// True while a storage migration owns the launcher; checks and downloads wait.
@@ -80,7 +94,8 @@ package final class LauncherViewModel {
 			-> IntelTranslationProcessResult = {
 				try await RosettaInstaller.install()
 			},
-		arguments: [String] = ProcessInfo.processInfo.arguments
+		arguments: [String] = ProcessInfo.processInfo.arguments,
+		isOptionKeyPressed: Bool = false
 	) {
 		self.preferences = preferences
 		self.paths = paths
@@ -269,13 +284,29 @@ package final class LauncherViewModel {
 			preferences: settings.arknights
 		)
 
+		let parsedStartupOptions = StartupOptions(arguments: arguments)
+		startupOptions = parsedStartupOptions
+		#if DEBUG
+			let isDeveloperPreview = DeveloperSimulationState.isPreviewArgument(arguments)
+		#else
+			let isDeveloperPreview = false
+		#endif
+		let startsHeadless =
+			!isDeveloperPreview
+			&& settings.skipsLauncherOnStartup
+			&& !isOptionKeyPressed
+			&& !parsedStartupOptions.installOnLaunch
+			&& !OnboardingProgressStore(defaults: preferences.defaults).needsOnboarding
+		windowController = LauncherWindowController(
+			lifecycle: lifecycle,
+			settings: settings,
+			startsHeadless: startsHeadless
+		)
+
 		wireCallbacks()
 
 		#if DEBUG
-			developerSimulation =
-				DeveloperSimulationState.isPreviewArgument(arguments)
-				? DeveloperSimulationState()
-				: nil
+			developerSimulation = isDeveloperPreview ? DeveloperSimulationState() : nil
 			if let developerSimulation {
 				applyDeveloperSimulation(developerSimulation)
 				Task { [weak self] in
@@ -289,7 +320,6 @@ package final class LauncherViewModel {
 			}
 		#endif
 
-		startupOptions = StartupOptions(arguments: arguments)
 		beginStartup()
 		reminders.start()
 		screenshots.start()

@@ -45,12 +45,12 @@ struct OnboardingCoordinatorTests {
 		#expect(intelChecks == (updateIsAvailable ? 0 : 1), Comment(rawValue: caseLabel))
 		coordinator.advance()
 		#expect(
-			coordinator.step == (updateIsAvailable ? .welcome : .region),
+			coordinator.step == (updateIsAvailable ? .server : .install),
 			Comment(rawValue: caseLabel)
 		)
 		coordinator.skip()
 		if updateIsAvailable {
-			#expect(coordinator.step == .welcome, Comment(rawValue: caseLabel))
+			#expect(coordinator.step == .server, Comment(rawValue: caseLabel))
 		} else {
 			#expect(!coordinator.isPresented, Comment(rawValue: caseLabel))
 			#expect(!store.needsOnboarding, Comment(rawValue: caseLabel))
@@ -131,5 +131,33 @@ struct OnboardingCoordinatorTests {
 		coordinator.finish()
 		#expect(!store.needsOnboarding)
 		#expect(store.pendingRequiredSchema == nil)
+	}
+
+	@Test
+	func setupCompletesAcrossServerInstallAndPreferences() async {
+		let (defaults, suiteName) = makeIsolatedDefaults("OnboardingCoordinatorTests")
+		defer { defaults.removePersistentDomain(forName: suiteName) }
+		let store = OnboardingProgressStore(defaults: defaults)
+		let coordinator = OnboardingCoordinator(store: store)
+
+		await coordinator.startIfNeeded(
+			isDeveloperMode: false,
+			isOnboardingPreview: false,
+			gameIsInstalled: false,
+			checkForUpdates: { .current },
+			checkIntelTranslation: { .available }
+		)
+		#expect(coordinator.steps == [.server, .install, .preferences])
+		#expect(coordinator.step == .server)
+
+		coordinator.advance()
+		#expect(coordinator.step == .install)
+
+		coordinator.advance()
+		#expect(coordinator.step == .preferences)
+
+		coordinator.advance()
+		#expect(!coordinator.isPresented)
+		#expect(!store.needsOnboarding)
 	}
 }
