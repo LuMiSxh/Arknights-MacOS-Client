@@ -109,11 +109,15 @@ struct LauncherPreferencesStoreTests {
 		defaults.set(4, forKey: Key.preferencesMigrationVersion)
 		store.set(false, for: Key.automaticLauncherUpdates)
 		store.setScreenshotShortcut(.standard)
+		store.setAfterLaunchBehavior(.hideAndQuit)
+		store.set(true, for: Key.skipsLauncherOnStartup)
 
 		store.removeResettablePreferences()
 
 		#expect(defaults.object(forKey: Key.automaticLauncherUpdates.name) == nil)
 		#expect(defaults.object(forKey: Key.screenshotShortcut) == nil)
+		#expect(store.afterLaunchBehavior() == .keepOpen)
+		#expect(store.value(Key.skipsLauncherOnStartup) == false)
 		#expect(defaults.string(forKey: Key.installPath(for: .global)) == "/Games/Global")
 		#expect(defaults.string(forKey: Key.selectedRegion) == "japan")
 		#expect(defaults.integer(forKey: Key.preferencesMigrationVersion) == 4)

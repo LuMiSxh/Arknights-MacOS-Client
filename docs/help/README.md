@@ -11,6 +11,7 @@ Find the page for your task or problem.
 - Something does not work → [Troubleshooting](troubleshooting.md)
 - The launcher shows a code such as `IN-DLD` → [Error codes](errors/README.md)
 - File locations and cleanup → [Storage](storage.md)
+- Hide the launcher while playing, or skip the launcher on startup → [Startup and window behavior](general.md)
 - Save a picture of the game window, or show your session on Discord → [Screenshots and Discord presence](integration.md)
 - Supported macOS versions, or override the game runtime → [Game runtime](runtime.md)
 - Arknights install, sign-in, display, daily reset, or publisher support → [Arknights](ak/README.md)

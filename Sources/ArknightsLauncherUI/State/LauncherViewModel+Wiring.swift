@@ -54,6 +54,9 @@ extension LauncherViewModel {
 		arknights.gameSession.onInstalledRuntimeChanged = { [weak self] details in
 			self?.runtimeSelection.installedRuntime = details
 		}
+		arknights.gameSession.onGameSessionEnded = { [weak self] outcome in
+			self?.windowController.gameSessionDidEnd(outcome)
+		}
 		arknights.gameSession.yieldMaintenanceToLaunch = { [weak self] in
 			await self?.environmentRefresh.cancelAndWait()
 		}

@@ -21,7 +21,7 @@ package struct OnboardingProgressStore {
 		self.defaults = defaults
 	}
 
-	var needsOnboarding: Bool {
+	package var needsOnboarding: Bool {
 		defaults.integer(forKey: Key.onboardingCompletedSchemaVersion)
 			< AppConstants.Onboarding.schemaVersion
 	}

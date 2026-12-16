@@ -23,7 +23,7 @@ To use another key, choose **Record Shortcut…** and press the keys. Press **Es
 
 Each shortcut needs **⌃**, **⌥**, or **⌘**, unless it is an **F1** to **F20** key on its own.
 
-While the game runs, you can also choose **Game → Take Screenshot** or **Take Screenshot** in the Dock menu.
+While the game runs, you can also choose **Game → Take Screenshot**, **Take Screenshot** in the Dock menu, or **Take Screenshot** in the menu bar icon menu when the launcher is hidden.
 
 ### Where files go
 

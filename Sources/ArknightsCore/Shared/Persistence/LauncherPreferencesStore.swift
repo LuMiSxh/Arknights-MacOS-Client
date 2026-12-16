@@ -82,6 +82,8 @@ package struct LauncherPreferencesStore {
 			case homeTheme
 			case brandingTheme
 			case updateChannel
+			case afterLaunchBehavior
+			case skipsLauncherOnStartup
 		}
 
 		package static let automaticLauncherUpdates = ScalarKey(
@@ -123,6 +125,8 @@ package struct LauncherPreferencesStore {
 			Name.debugLoggingEnabled.rawValue, default: false)
 		package static let screenshotNotifies = ScalarKey(
 			Name.screenshotNotifies.rawValue, default: true)
+		package static let skipsLauncherOnStartup = ScalarKey(
+			Name.skipsLauncherOnStartup.rawValue, default: false)
 		static let screenshotShortcut = Name.screenshotShortcut.rawValue
 		// The app is not sandboxed, so a plain path is enough and no bookmark is needed.
 		static let screenshotDirectory = Name.screenshotDirectory.rawValue
@@ -151,6 +155,7 @@ package struct LauncherPreferencesStore {
 		static let homeTheme = Name.homeTheme.rawValue
 		static let brandingTheme = Name.brandingTheme.rawValue
 		static let updateChannel = Name.updateChannel.rawValue
+		static let afterLaunchBehavior = Name.afterLaunchBehavior.rawValue
 
 		// Every persisted name this store owns. Per-value families such as
 		// `installPath.<region>` are written under dynamic names and are not listed here.
@@ -161,7 +166,7 @@ package struct LauncherPreferencesStore {
 				launcherMusicURL, showsPlayingMusic, showsDiscordPresence, launcherMusicVolume,
 				launcherMusicMuted, usesDynamicTheme,
 				usesHardwareCursor, dismissedInGameResolutionNote, batterySaverEnabled,
-				screenshotNotifies,
+				screenshotNotifies, skipsLauncherOnStartup,
 				debugLoggingEnabled,
 				RawKey(screenshotShortcut, resettable: true),
 				RawKey(screenshotDirectory, resettable: true),
@@ -172,6 +177,7 @@ package struct LauncherPreferencesStore {
 				RawKey(homeTheme, resettable: true),
 				RawKey(brandingTheme, resettable: true),
 				RawKey(updateChannel, resettable: true),
+				RawKey(afterLaunchBehavior, resettable: true),
 				RawKey(resetReminderTiming, resettable: true),
 				RawKey(resetReminderRegions, resettable: true),
 				RawKey(seenAnnouncementIDs, resettable: false),
@@ -303,6 +309,15 @@ package struct LauncherPreferencesStore {
 
 	package func setUpdateChannel(_ channel: UpdateChannel) {
 		defaults.set(channel.rawValue, forKey: Key.updateChannel)
+	}
+
+	package func afterLaunchBehavior() -> LauncherAfterLaunchBehavior {
+		defaults.string(forKey: Key.afterLaunchBehavior)
+			.flatMap(LauncherAfterLaunchBehavior.init(rawValue:)) ?? .keepOpen
+	}
+
+	package func setAfterLaunchBehavior(_ behavior: LauncherAfterLaunchBehavior) {
+		defaults.set(behavior.rawValue, forKey: Key.afterLaunchBehavior)
 	}
 
 	package func homeTheme() -> HomeTheme {

@@ -10,6 +10,10 @@ import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+	/// Set during `ArknightsClientApp.init()` so headless launches attach the model before any
+	/// window opens.
+	static var bootstrapModel: LauncherViewModel?
+
 	weak var model: LauncherViewModel? {
 		didSet { launchPendingRegion() }
 	}
@@ -30,12 +34,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	// focus stays with whatever app was active before (the terminal, an IDE). Mouse
 	// clicks still reach controls since those don't require being the active app.
 	func applicationDidFinishLaunching(_ notification: Notification) {
-		NSApp.setActivationPolicy(.regular)
-		NSApp.activate(ignoringOtherApps: true)
+		if model == nil, let pending = Self.bootstrapModel {
+			Self.bootstrapModel = nil
+			attach(model: pending)
+		}
+		if let model {
+			model.windowController.applyInitialActivationPolicy()
+		} else {
+			setActivationPolicy(regular: true)
+		}
 		fixQuitMenuItemTarget()
 		installQuitKeyMonitor()
 		installQuitEventHandler()
 		installNotificationDelegate()
+	}
+
+	func attach(model: LauncherViewModel) {
+		guard self.model !== model else { return }
+		self.model = model
+		launcherUpdater = model.communication.launcherUpdater
+		stopGame = { model.actions.stopGameForApplicationTermination() }
+		model.requestApplicationQuit = { [weak self] in
+			self?.requestQuitFromApplication()
+		}
+		model.windowController.requestApplicationQuit = { [weak self] in
+			self?.requestQuitFromApplication()
+		}
+		model.windowController.applyActivationPolicy = { [weak self] isRegular in
+			self?.setActivationPolicy(regular: isRegular)
+		}
+		NSApp?.appearance = model.settings.launcherAppearance.nsAppearance
+	}
+
+	func setActivationPolicy(regular: Bool) {
+		if regular {
+			NSApp.setActivationPolicy(.regular)
+			NSApp.activate(ignoringOtherApps: true)
+			fixQuitMenuItemTarget()
+		} else {
+			NSApp.setActivationPolicy(.accessory)
+		}
 	}
 
 	// `UNUserNotificationCenter.current()` traps outside an app bundle, as in `swift run`.
@@ -178,7 +216,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	}
 
 	func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-		true
+		guard let model else { return true }
+		return !model.windowController.keepsApplicationAliveWithoutWindows
+	}
+
+	func applicationShouldHandleReopen(
+		_ sender: NSApplication, hasVisibleWindows flag: Bool
+	) -> Bool {
+		if !flag {
+			showMainWindow()
+		}
+		return true
 	}
 
 	func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
@@ -219,7 +267,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		)
 		settingsItem.keyEquivalentModifierMask = [.command]
 		settingsItem.target = self
-		settingsItem.isEnabled = openSettings != nil
+		settingsItem.isEnabled = model != nil || openSettings != nil
 		menu.addItem(settingsItem)
 		let reportItem = NSMenuItem(
 			title: "Report a Problem…",
@@ -271,11 +319,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	}
 
 	@objc private func showSettings() {
+		openLauncherSettings()
+	}
+
+	func openLauncherSettings() {
+		if let model {
+			model.windowController.revealLauncher(openSettings: true)
+			if model.windowController.isMainWindowVisible {
+				bringExistingMainWindowToFront()
+			}
+			return
+		}
 		showMainWindow()
 		openSettings?()
 	}
 
-	fileprivate func showMainWindow() {
+	func showMainWindow() {
+		model?.windowController.revealLauncher()
+		bringExistingMainWindowToFront()
+	}
+
+	private func bringExistingMainWindowToFront() {
 		NSApp.activate(ignoringOtherApps: true)
 		let window =
 			NSApp.mainWindow ?? NSApp.keyWindow
@@ -324,9 +388,15 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
 	}
 }
 
+private enum LauncherWindowID {
+	static let main = "main"
+}
+
 @main
 struct ArknightsClientApp: App {
 	@NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+	@Environment(\.openWindow) private var openWindow
+	@Environment(\.dismissWindow) private var dismissWindow
 	@State private var model: LauncherViewModel
 	@State private var musicController: BackgroundMusicController
 	@State private var onboarding: OnboardingCoordinator
@@ -335,6 +405,7 @@ struct ArknightsClientApp: App {
 		StartupTimeline.shared.mark("app entry")
 		let model = LauncherViewModel.makeDefault()
 		StartupTimeline.shared.mark("composition done")
+		AppDelegate.bootstrapModel = model
 		_model = State(wrappedValue: model)
 		#if DEBUG
 			let initialMusicTitle = model.developerAccessibilityMusicTitle
@@ -358,7 +429,15 @@ struct ArknightsClientApp: App {
 	}
 
 	var body: some Scene {
-		WindowGroup("Arknights Client") {
+		let registerWindowActions = {
+			appDelegate.attach(model: model)
+			model.windowController.registerWindowActions(
+				open: { openWindow(id: LauncherWindowID.main) },
+				close: { dismissWindow(id: LauncherWindowID.main) }
+			)
+		}
+
+		Window("Arknights Client", id: LauncherWindowID.main) {
 			ContentView(
 				model: model,
 				musicController: musicController,
@@ -373,19 +452,23 @@ struct ArknightsClientApp: App {
 			.onChange(of: model.settings.launcherAppearance, initial: true) { _, appearance in
 				NSApp.appearance = appearance.nsAppearance
 			}
-			.onAppear { [appDelegate] in
-				appDelegate.model = model
-				appDelegate.launcherUpdater = model.communication.launcherUpdater
-				appDelegate.stopGame = { model.actions.stopGameForApplicationTermination() }
-				model.requestApplicationQuit = { [weak appDelegate] in
-					appDelegate?.requestQuitFromApplication()
-				}
+			.onAppear {
+				registerWindowActions()
 				NSApp.activate(ignoringOtherApps: true)
+			}
+			.onDisappear {
+				appDelegate.openSettings = nil
+				appDelegate.blockingPresentationForQuit = nil
+				appDelegate.dismissPresentationForQuit = nil
 			}
 		}
 		.windowStyle(.hiddenTitleBar)
 		.defaultSize(width: 1040, height: 680)
 		.windowResizability(.contentMinSize)
+		.defaultLaunchBehavior(model.windowController.startsHeadless ? .suppressed : .presented)
+		.onChange(of: model.windowController.presentationRevision, initial: true) { _, _ in
+			registerWindowActions()
+		}
 		.commands {
 			CommandMenu("Game") {
 				Button("Take Screenshot") {
@@ -410,6 +493,44 @@ struct ArknightsClientApp: App {
 						SupportLinks.contact(for: model.arknights.installation.region))
 				}
 			}
+		}
+		MenuBarExtra(
+			"Arknights Client",
+			systemImage: "gamecontroller.fill",
+			isInserted: Binding(
+				get: { model.windowController.showsMenuBarItem },
+				set: { _ in }
+			)
+		) {
+			Text(model.menuBarStatusText)
+			Divider()
+			Button("Open Launcher") {
+				registerWindowActions()
+				appDelegate.showMainWindow()
+			}
+			Button("Settings…") {
+				registerWindowActions()
+				appDelegate.openLauncherSettings()
+			}
+			Divider()
+			Button("Take Screenshot") {
+				model.screenshots.takeScreenshot()
+			}
+			.disabled(!model.screenshots.canTakeScreenshot)
+			Button("Stop Game") {
+				model.actions.stopGame()
+			}
+			.disabled(!model.canStopGame)
+			Divider()
+			Button("Report a Problem…") {
+				model.openProblemReport(source: .menuBar)
+			}
+			Button("Quit Arknights Client") {
+				appDelegate.requestQuitFromApplication()
+			}
+		}
+		.onChange(of: model.windowController.presentationRevision, initial: true) { _, _ in
+			registerWindowActions()
 		}
 		Window("Measure Game Window", id: GameWindowMeasureView.sceneID) {
 			GameWindowMeasureView(model: model)

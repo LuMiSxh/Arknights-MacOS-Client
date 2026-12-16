@@ -13,6 +13,7 @@ package final class LauncherLifecycleStore {
 	package let log: LauncherLog
 	package private(set) var isLauncherUpdatePending = false
 	private var activityObservers: [UUID: () -> Void] = [:]
+	private var failureObservers: [UUID: (LauncherFailurePresentation) -> Void] = [:]
 	private var currentLease: ActivityLease?
 
 	package var activity: LauncherActivity {
@@ -119,6 +120,19 @@ package final class LauncherLifecycleStore {
 
 	package func removeActivityObserver(_ id: UUID) {
 		activityObservers[id] = nil
+	}
+
+	@discardableResult
+	package func observeFailurePresentations(
+		_ observer: @escaping (LauncherFailurePresentation) -> Void
+	) -> UUID {
+		let id = UUID()
+		failureObservers[id] = observer
+		return id
+	}
+
+	package func removeFailureObserver(_ id: UUID) {
+		failureObservers[id] = nil
 	}
 
 	package func show(
@@ -233,6 +247,9 @@ package final class LauncherLifecycleStore {
 			return false
 		}
 		state.presentation.failure = failure
+		for observer in Array(failureObservers.values) {
+			observer(failure)
+		}
 		log.error(
 			.app, "failure-presented",
 			[

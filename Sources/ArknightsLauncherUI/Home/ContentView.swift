@@ -22,6 +22,7 @@ package struct ContentView: View {
 	@State var confirmation: LauncherConfirmation?
 	@State var decorativeMotionVisibility = DecorativeMotionVisibility()
 	@State private var isTerminating = false
+	@State private var windowInstanceID = UUID()
 	@State var windowSize = CGSize.zero
 	@State var settingsSection = SettingsSection.initial
 
@@ -195,6 +196,15 @@ package struct ContentView: View {
 						hasPendingPopup: model.communication.popup != nil)
 				}
 				registerQuitDismissal(dismissPresentationForQuit)
+				model.windowController.openSettingsInWindow = requestSettings
+				model.windowController.hasBlockingModalPresentation = {
+					isHomeCovered || confirmation != nil
+						|| model.arknights.pendingACEWarningRegion != nil
+				}
+				model.windowController.mainWindowDidAppear(instanceID: windowInstanceID)
+			}
+			.onDisappear {
+				model.windowController.mainWindowDidClose(instanceID: windowInstanceID)
 			}
 			.onChange(of: model.arknights.gameSession.canLaunch, initial: true) { _, canLaunch in
 				if canLaunch { StartupTimeline.shared.mark("home interactive") }
@@ -230,7 +240,7 @@ package struct ContentView: View {
 				guard completed else { return }
 				Task { await startOnboardingIfNeeded() }
 			}
-			.onChange(of: model.communication.launcherUpdateUserDriver.isPresented) {
+			.onChange(of: model.communication.launcherUpdateUserDriver.isPresented, initial: true) {
 				_, isPresented in
 				if isPresented {
 					presentation.request(.update)

@@ -239,9 +239,11 @@ extension GameSessionController {
 				await processMonitorTask.value
 			}
 			guard !Task.isCancelled, activeGameSessionID == sessionID else { return }
-			finishGameSession(sessionID)
+			let hadFailure = finishGameSession(sessionID)
 			await SDKLogCollector.collect(
 				publisher: region.publisher, paths: paths, lane: lane, log: log)
+			await gameModeChain?.value
+			onGameSessionEnded(GameSessionEndOutcome(sessionID: sessionID, hadFailure: hadFailure))
 		}
 	}
 
@@ -284,13 +286,16 @@ extension GameSessionController {
 			return
 		}
 		guard activeGameSessionID == sessionID else { return }
-		finishGameSession(sessionID)
+		let hadFailure = finishGameSession(sessionID)
 		await SDKLogCollector.collect(
 			publisher: region.publisher, paths: paths, lane: lane, log: log)
+		await gameModeChain?.value
+		onGameSessionEnded(GameSessionEndOutcome(sessionID: sessionID, hadFailure: hadFailure))
 	}
 
-	func finishGameSession(_ sessionID: UUID) {
-		guard activeGameSessionID == sessionID else { return }
+	@discardableResult
+	func finishGameSession(_ sessionID: UUID) -> Bool {
+		guard activeGameSessionID == sessionID else { return false }
 		let terminalFailure = takeTerminalFailure(for: sessionID)
 		let sessionRegion = session?.region ?? installation.region
 		playtimeStatistics.finish(sessionID: sessionID)
@@ -311,6 +316,7 @@ extension GameSessionController {
 			)
 		}
 		log.debug(.session, "stopped")
+		return terminalFailure != nil
 	}
 
 	private func markGameSessionStopping(_ sessionID: UUID, processIdentifier: Int32?) {

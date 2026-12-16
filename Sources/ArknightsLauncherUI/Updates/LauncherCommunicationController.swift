@@ -83,21 +83,22 @@ package final class LauncherCommunicationController {
 		launcherUpdater.userDriver
 	}
 
-	package func checkAnnouncements(isEnabled: Bool) {
+	@discardableResult
+	package func checkAnnouncements(isEnabled: Bool) -> Task<Void, Never>? {
 		guard isEnabled else {
 			announcementTask?.cancel()
 			announcementTask = nil
-			return
+			return nil
 		}
 		guard
 			let endpointString = Bundle.main.object(
 				forInfoDictionaryKey: "LauncherAnnouncementsURL"
 			) as? String,
 			let endpoint = URL(string: endpointString)
-		else { return }
+		else { return nil }
 
 		announcementTask?.cancel()
-		announcementTask = Task { [weak self] in
+		let task = Task { [weak self] in
 			guard let self else { return }
 			do {
 				let announcements = try await announcementService.announcements(from: endpoint)
@@ -130,6 +131,8 @@ package final class LauncherCommunicationController {
 				log.error(.app, "announcement-check-failed", error: error)
 			}
 		}
+		announcementTask = task
+		return task
 	}
 
 	func presentNoticeIfNeeded(_ branding: LauncherBranding) {

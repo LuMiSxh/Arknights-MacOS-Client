@@ -29,7 +29,9 @@ func makeModel(
 			IntelTranslationProcessResult(status: 0, output: "test")
 		},
 	arguments: [String] = [],
-	prepareStorage: ((AppPaths) -> Void)? = nil
+	isOptionKeyPressed: Bool = false,
+	prepareStorage: ((AppPaths) -> Void)? = nil,
+	preparePreferences: ((LauncherPreferencesStore) -> Void)? = nil
 ) -> LauncherViewModel {
 	let root = URL(filePath: NSTemporaryDirectory())
 		.appending(
@@ -48,6 +50,7 @@ func makeModel(
 	preferences.set(false, for: LauncherPreferencesStore.Key.automaticGameUpdates)
 	preferences.set(false, for: LauncherPreferencesStore.Key.automaticLauncherUpdates)
 	preferences.set(false, for: LauncherPreferencesStore.Key.announcementsEnabled)
+	preparePreferences?(preferences)
 	let resolvedArtworkCache =
 		artworkCache
 		?? ArtworkCache(session: testArtworkSession(), directory: paths.artworkCache)
@@ -59,7 +62,8 @@ func makeModel(
 		preferences: preferences,
 		checkIntelTranslation: checkIntelTranslation,
 		installRosettaSystemSoftware: installRosettaSystemSoftware,
-		arguments: arguments
+		arguments: arguments,
+		isOptionKeyPressed: isOptionKeyPressed
 	)
 }
 

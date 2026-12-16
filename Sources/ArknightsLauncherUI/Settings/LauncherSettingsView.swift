@@ -55,6 +55,8 @@ struct LauncherSettingsView: View {
 					switch selectedSection {
 					case .arknights(let section):
 						arknightsPage(section)
+					case .shell(.general):
+						GeneralSettingsPage(settings: dependencies.settings)
 					case .shell(.appearance):
 						AppearanceSettingsPage(
 							settings: dependencies.settings,
