@@ -50,6 +50,7 @@ extension InstallerFixture {
 		body: Data,
 		source: String = "payload",
 		relativePath: String = "bin/game.dat",
+		chunkSize: Int? = 32 * 1_024,
 		protocolClass: URLProtocol.Type? = nil
 	) throws -> InstallerFixture {
 		let temporary = try TemporaryDirectory("InstallerFixture")
@@ -73,7 +74,7 @@ extension InstallerFixture {
 			manifest: GameManifest(source: source, file: [item]),
 			cdn: CDNConfiguration(primaryCdn: baseURL, backUpCdn: baseURL)
 		)
-		let route = StubURLProtocol.Route(chunkSize: 32 * 1_024)
+		let route = StubURLProtocol.Route(chunkSize: chunkSize)
 		let sessionConfiguration = URLSessionConfiguration.ephemeral
 		if let protocolClass {
 			sessionConfiguration.protocolClasses = [protocolClass]

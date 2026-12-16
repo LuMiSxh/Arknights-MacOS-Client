@@ -96,7 +96,9 @@ struct GameInstallerStreamingTests {
 	@Test
 	func installerStopsWritingWhenAResponseExceedsTheManifestSize() async throws {
 		let body = Data("game".utf8)
-		let fixture = try InstallerFixture.make(body: body)
+		// Send the oversized payload as one chunk: CFNetwork may or may not coalesce multiple
+		// synchronous `didLoad` calls before the delegate runs, which would make `actual` vary.
+		let fixture = try InstallerFixture.make(body: body, chunkSize: nil)
 		defer { fixture.remove() }
 		fixture.route.handler = { request in
 			(

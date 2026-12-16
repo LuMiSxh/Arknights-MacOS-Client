@@ -101,7 +101,7 @@ struct AppDelegateQuitTests {
 
 	@Test
 	func lastWindowCloseStaysAliveWhileGameIsActiveAndReopenRevealsLauncher() {
-		_ = NSApplication.shared
+		let app = NSApplication.shared
 		let suite = "AppDelegateQuitTests.\(UUID().uuidString)"
 		let defaults = UserDefaults(suiteName: suite)!
 		defer { defaults.removePersistentDomain(forName: suite) }
@@ -129,12 +129,12 @@ struct AppDelegateQuitTests {
 		var opened = 0
 		model.windowController.registerWindowActions(open: { opened += 1 }, close: {})
 
-		#expect(!delegate.applicationShouldTerminateAfterLastWindowClosed(NSApp))
+		#expect(!delegate.applicationShouldTerminateAfterLastWindowClosed(app))
 
-		_ = delegate.applicationShouldHandleReopen(NSApp, hasVisibleWindows: false)
+		_ = delegate.applicationShouldHandleReopen(app, hasVisibleWindows: false)
 		#expect(opened == 1)
 		#expect(!model.windowController.isHeadless)
-		#expect(delegate.applicationShouldTerminateAfterLastWindowClosed(NSApp))
+		#expect(delegate.applicationShouldTerminateAfterLastWindowClosed(app))
 	}
 }
 
