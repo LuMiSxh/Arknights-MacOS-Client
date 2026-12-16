@@ -3,7 +3,8 @@
 
 """Sample CPU, GPU, and memory use of a running game for a fair comparison."""
 
-import argparse
+from __future__ import annotations
+
 import csv
 import json
 import re
@@ -14,15 +15,32 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, NotRequired, TypedDict, cast
+from typing import Annotated, Any, Literal
 
+import typer
 from lib.common import BUILD_DIR, ScriptError, run_main
-from lib.console import info, success, warning
+from lib.console import (
+    info,
+    make_app,
+    make_table,
+    section,
+    stderr,
+    stdout,
+    success,
+    warning,
+)
+from rich.progress import (
+    BarColumn,
+    Progress,
+    SpinnerColumn,
+    TextColumn,
+    TimeElapsedColumn,
+)
 
 DEFAULT_OUTPUT_ROOT = BUILD_DIR / "benchmarks"
 DEFAULT_INTERVAL_SECONDS = 1.0
 CASE_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
-TARGET_PATTERNS = {
+TARGET_PATTERNS: dict[str, tuple[str, ...]] = {
     # Wine reports Windows paths as the process name, so the .exe patterns match a suffix.
     "arknights-client": (
         r"^Arknights$",
@@ -73,82 +91,6 @@ CSV_FIELDS = (
     "cpu_speed_limit",
     "power_source",
 )
-
-
-class Sample(TypedDict):
-    """One recorded sample; a metric the run could not read stays `None`."""
-
-    timestamp: str | None
-    elapsed_seconds: float | None
-    cpu_percent: float | None
-    system_cpu_percent: float | None
-    background_cpu_percent: float | None
-    background_process_count: int | None
-    resident_mib: float | None
-    process_count: int | None
-    gpu_device_percent: float | None
-    gpu_renderer_percent: float | None
-    gpu_tiler_percent: float | None
-    free_mib: float | None
-    wired_mib: float | None
-    compressed_mib: float | None
-    cpu_speed_limit: float | None
-    power_source: str | None
-
-
-class MetricSummary(TypedDict):
-    count: int
-    mean: float
-    median: float
-    p95: float
-    min: float
-    max: float
-    stdev: float
-
-
-class Summary(TypedDict):
-    sampleCount: int
-    metrics: dict[str, MetricSummary]
-    durationSeconds: NotRequired[float]
-
-
-class MachineInformation(TypedDict):
-    model: str
-    chip: str
-    logicalCores: int
-    memoryBytes: int
-    macOSVersion: str
-    macOSBuild: str
-
-
-class DisplayInformation(TypedDict, total=False):
-    pixels: str
-    points: str
-    refreshHz: float | None
-
-
-class WindowBounds(TypedDict):
-    x: int
-    y: int
-    width: int
-    height: int
-
-
-class WindowInformation(WindowBounds):
-    process: str
-
-
-class ChartRun(TypedDict):
-    """One run in the website chart dataset."""
-
-    label: str
-    target: str
-    case: str
-    note: str
-    machine: dict[str, Any]
-    summary: Summary
-    samples: list[Sample]
-    slot: NotRequired[int]
 
 
 class BenchmarkError(ScriptError):
@@ -212,14 +154,13 @@ def select_processes(
     children: dict[int, list[int]] = {}
     for row in rows:
         children.setdefault(row.parent_pid, []).append(row.pid)
-    roots = {
+    stack = [
         row.pid
         for row in rows
         if any(pattern.search(Path(row.command).name) for pattern in compiled)
-    }
+    ]
     selected: list[ProcessRow] = []
     seen: set[int] = set()
-    stack = list(roots)
     while stack:
         pid = stack.pop()
         if pid in seen or pid not in by_pid:
@@ -231,14 +172,16 @@ def select_processes(
 
 
 def parse_gpu_utilization(text: str) -> dict[str, int]:
-    values: dict[str, int] = {}
-    for name, key in GPU_KEYS.items():
-        matches = [
-            int(value) for value in re.findall(rf'"{re.escape(key)}"\s*=\s*(\d+)', text)
-        ]
-        if matches:
-            values[name] = max(matches)
-    return values
+    return {
+        name: max(matches)
+        for name, key in GPU_KEYS.items()
+        if (
+            matches := [
+                int(value)
+                for value in re.findall(rf'"{re.escape(key)}"\s*=\s*(\d+)', text)
+            ]
+        )
+    }
 
 
 def parse_vm_stat(text: str) -> dict[str, float]:
@@ -251,12 +194,11 @@ def parse_vm_stat(text: str) -> dict[str, float]:
         "wired_mib": "Pages wired down",
         "compressed_mib": "Pages occupied by compressor",
     }
-    values: dict[str, float] = {}
-    for name, key in keys.items():
-        match = re.search(rf"^{re.escape(key)}:\s+(\d+)\.", text, re.MULTILINE)
-        if match is not None:
-            values[name] = int(match.group(1)) * page_size / 1_048_576
-    return values
+    return {
+        name: int(match.group(1)) * page_size / 1_048_576
+        for name, key in keys.items()
+        if (match := re.search(rf"^{re.escape(key)}:\s+(\d+)\.", text, re.MULTILINE))
+    }
 
 
 def parse_cpu_speed_limit(text: str) -> int | None:
@@ -269,27 +211,22 @@ def parse_power_source(text: str) -> str | None:
     return match.group(1) if match is not None else None
 
 
-def percentile(values: Sequence[float], fraction: float) -> float:
-    if len(values) < 2:
-        return values[0]
-    return statistics.quantiles(values, n=100, method="inclusive")[int(fraction) - 1]
-
-
-def summarize(samples: Sequence[Sample]) -> Summary:
-    metrics: dict[str, MetricSummary] = {}
+def summarize(samples: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    metrics: dict[str, dict[str, Any]] = {}
     for metric in METRIC_LABELS:
-        values = [
-            float(sample[metric])
-            for sample in samples
-            if sample.get(metric) is not None
-        ]
+        values = [float(s[metric]) for s in samples if s.get(metric) is not None]
         if not values:
             continue
+        p95 = (
+            values[0]
+            if len(values) < 2
+            else statistics.quantiles(values, n=100, method="inclusive")[94]
+        )
         metrics[metric] = {
             "count": len(values),
             "mean": statistics.fmean(values),
             "median": statistics.median(values),
-            "p95": percentile(values, 95),
+            "p95": p95,
             "min": min(values),
             "max": max(values),
             "stdev": statistics.stdev(values) if len(values) > 1 else 0.0,
@@ -314,7 +251,7 @@ def _try_run(command: Sequence[str]) -> str:
     return _run(command, required=False)
 
 
-def machine_information(run: Callable[[Sequence[str]], str]) -> MachineInformation:
+def machine_information(run: Callable[[Sequence[str]], str]) -> dict[str, Any]:
     return {
         "model": run(["sysctl", "-n", "hw.model"]).strip(),
         "chip": run(["sysctl", "-n", "machdep.cpu.brand_string"]).strip(),
@@ -325,72 +262,56 @@ def machine_information(run: Callable[[Sequence[str]], str]) -> MachineInformati
     }
 
 
-def parse_display_information(text: str) -> DisplayInformation:
+def parse_display_information(text: str) -> dict[str, Any]:
     try:
         value: Any = json.loads(text)
     except json.JSONDecodeError:
         return {}
     if not isinstance(value, dict):
         return {}
-    displays = value.get("SPDisplaysDataType")
-    if not isinstance(displays, list):
-        return {}
-    for gpu in displays:
+    for gpu in value.get("SPDisplaysDataType") or ():
         if not isinstance(gpu, dict):
             continue
-        for display in gpu.get("spdisplays_ndrvs", []):
-            if not isinstance(display, dict):
-                continue
-            if display.get("spdisplays_main") != "spdisplays_yes":
-                continue
-            resolution = str(display.get("_spdisplays_resolution", ""))
-            match = re.search(r"@\s*([\d.]+)Hz", resolution)
-            return {
-                "pixels": display.get("_spdisplays_pixels", ""),
-                "points": resolution.split("@")[0].strip(),
-                "refreshHz": float(match.group(1)) if match else None,
-            }
+        for display in gpu.get("spdisplays_ndrvs") or ():
+            if (
+                isinstance(display, dict)
+                and display.get("spdisplays_main") == "spdisplays_yes"
+            ):
+                resolution = str(display.get("_spdisplays_resolution", ""))
+                match = re.search(r"@\s*([\d.]+)Hz", resolution)
+                return {
+                    "pixels": display.get("_spdisplays_pixels", ""),
+                    "points": resolution.split("@")[0].strip(),
+                    "refreshHz": float(match.group(1)) if match else None,
+                }
     return {}
-
-
-def parse_window_bounds(text: str) -> WindowBounds | None:
-    parts = [part.strip() for part in text.strip().split(",")]
-    if len(parts) != 4:
-        return None
-    try:
-        x, y, width, height = (int(part) for part in parts)
-    except ValueError:
-        return None
-    return {"x": x, "y": y, "width": width, "height": height}
-
-
-def foreground_app(run: Callable[[Sequence[str]], str]) -> str | None:
-    output = run(
-        [
-            "osascript",
-            "-e",
-            'tell application "System Events" to get name of first application process whose frontmost is true',
-        ]
-    )
-    return output.strip() or None
 
 
 def window_information(
     run: Callable[[Sequence[str]], str], selected: Sequence[ProcessRow]
-) -> WindowInformation | None:
+) -> dict[str, Any] | None:
     for row in selected:
-        name = Path(row.command).name.replace('"', '\\"')
-        bounds = parse_window_bounds(
-            run(
-                [
-                    "osascript",
-                    "-e",
-                    f'tell application "System Events" to get {{position, size}} of window 1 of process "{name}"',
-                ]
-            )
+        name = Path(row.command).name
+        raw = run(
+            [
+                "osascript",
+                "-e",
+                f'tell application "System Events" to get {{position, size}} of window 1 of process "{name.replace(chr(34), chr(92) + chr(34))}"',
+            ]
         )
-        if bounds:
-            return {"process": Path(row.command).name, **bounds}
+        parts = [part.strip() for part in raw.strip().split(",")]
+        if len(parts) == 4:
+            try:
+                x, y, width, height = (int(part) for part in parts)
+            except ValueError:
+                continue
+            return {
+                "process": name,
+                "x": x,
+                "y": y,
+                "width": width,
+                "height": height,
+            }
     return None
 
 
@@ -464,8 +385,7 @@ def sample(
     case = case_name(case)
     if seconds <= 0 or interval <= 0:
         raise BenchmarkError("seconds and interval must be greater than zero")
-    if not patterns:
-        patterns = TARGET_PATTERNS.get(target, ())
+    patterns = patterns or TARGET_PATTERNS.get(target, ())
     if not patterns:
         raise BenchmarkError(f"target {target!r} has no process patterns; pass --match")
     sample_count = max(1, round(seconds / interval))
@@ -480,105 +400,111 @@ def sample(
             "no matching process is running; start the game before you sample"
         )
     info(
-        f"Sampling {len(selected)} process(es) for {seconds:g} s "
-        f"at {interval:g} s intervals"
+        f"Sampling {len(selected)} process(es) for {seconds:g} s at {interval:g} s intervals"
     )
+    frontmost_cmd = [
+        "osascript",
+        "-e",
+        'tell application "System Events" to get name of first application process whose frontmost is true',
+    ]
     previous_all = {row.pid: row.cpu_seconds for row in initial_rows}
     display = parse_display_information(
         optional_run(["system_profiler", "SPDisplaysDataType", "-json"])
     )
-    foreground_start = foreground_app(optional_run)
+    foreground_start = optional_run(frontmost_cmd).strip() or None
     window = window_information(optional_run, selected)
-    background_cpu_totals: dict[int, float] = {}
-    background_rss_totals: dict[int, float] = {}
-    background_names: dict[int, str] = {}
+    bg_cpu: dict[int, float] = {}
+    bg_rss: dict[int, float] = {}
+    bg_names: dict[int, str] = {}
     previous_time = start
-    samples: list[Sample] = []
+    samples: list[dict[str, Any]] = []
     warned_empty = False
-    for _ in range(sample_count):
-        wait(interval)
-        now = clock()
-        rows = parse_process_table(run(["ps", "-axo", "pid=,ppid=,rss=,time=,comm="]))
-        selected = select_processes(rows, patterns)
-        if not selected and not warned_empty:
-            warning("No matching process is running; the run may be invalid")
-            warned_empty = True
-        by_pid = {row.pid: row for row in rows}
-        current_all = {row.pid: row.cpu_seconds for row in rows}
-        selected_pids = {row.pid for row in selected}
-        deltas = {
-            pid: max(0.0, current_all[pid] - previous_all[pid])
-            for pid in current_all.keys() & previous_all.keys()
-        }
-        system_cpu_seconds = sum(deltas.values())
-        selected_cpu_seconds = sum(
-            delta for pid, delta in deltas.items() if pid in selected_pids
-        )
-        background_cpu_seconds = max(0.0, system_cpu_seconds - selected_cpu_seconds)
-        for pid, delta in deltas.items():
-            if pid in selected_pids:
-                continue
-            background_cpu_totals[pid] = background_cpu_totals.get(pid, 0.0) + delta
-            row = by_pid[pid]
-            background_rss_totals[pid] = (
-                background_rss_totals.get(pid, 0.0) + row.resident_kib
+
+    with Progress(
+        SpinnerColumn(style="accent"),
+        TextColumn("[bold]{task.description}"),
+        BarColumn(complete_style="accent", finished_style="ok"),
+        TextColumn("{task.completed}/{task.total}"),
+        TimeElapsedColumn(),
+        console=stderr,
+        transient=True,
+    ) as progress:
+        task_id = progress.add_task(f"Sampling {case}", total=sample_count)
+        for _ in range(sample_count):
+            wait(interval)
+            now = clock()
+            rows = parse_process_table(
+                run(["ps", "-axo", "pid=,ppid=,rss=,time=,comm="])
             )
-            background_names[pid] = Path(row.command).name
-        elapsed = now - previous_time
-        gpu = parse_gpu_utilization(
-            optional_run(["ioreg", "-r", "-d", "1", "-c", "IOAccelerator", "-w", "0"])
-        )
-        memory = parse_vm_stat(optional_run(["vm_stat"]))
-        samples.append(
-            {
-                "timestamp": _utc_timestamp(datetime.now(UTC)),
-                "elapsed_seconds": now - start,
-                "cpu_percent": (
-                    selected_cpu_seconds / elapsed * 100 if elapsed > 0 else None
-                ),
-                "system_cpu_percent": (
-                    system_cpu_seconds / elapsed * 100 if elapsed > 0 else None
-                ),
-                "background_cpu_percent": (
-                    background_cpu_seconds / elapsed * 100 if elapsed > 0 else None
-                ),
-                "background_process_count": len(current_all) - len(selected),
-                "resident_mib": sum(row.resident_kib for row in selected) / 1024,
-                "process_count": len(selected),
-                "gpu_device_percent": gpu.get("device"),
-                "gpu_renderer_percent": gpu.get("renderer"),
-                "gpu_tiler_percent": gpu.get("tiler"),
-                "free_mib": memory.get("free_mib"),
-                "wired_mib": memory.get("wired_mib"),
-                "compressed_mib": memory.get("compressed_mib"),
-                "cpu_speed_limit": parse_cpu_speed_limit(
-                    optional_run(["pmset", "-g", "therm"])
-                ),
-                "power_source": parse_power_source(
-                    optional_run(["pmset", "-g", "batt"])
-                ),
+            selected = select_processes(rows, patterns)
+            if not selected and not warned_empty:
+                warning("No matching process is running; the run may be invalid")
+                warned_empty = True
+            by_pid = {row.pid: row for row in rows}
+            current_all = {row.pid: row.cpu_seconds for row in rows}
+            selected_pids = {row.pid for row in selected}
+            deltas = {
+                pid: max(0.0, current_all[pid] - previous_all[pid])
+                for pid in current_all.keys() & previous_all.keys()
             }
-        )
-        previous_all = current_all
-        previous_time = now
+            system_cpu = sum(deltas.values())
+            selected_cpu = sum(d for pid, d in deltas.items() if pid in selected_pids)
+            for pid, delta in deltas.items():
+                if pid not in selected_pids:
+                    bg_cpu[pid] = bg_cpu.get(pid, 0.0) + delta
+                    bg_rss[pid] = bg_rss.get(pid, 0.0) + by_pid[pid].resident_kib
+                    bg_names[pid] = Path(by_pid[pid].command).name
+            elapsed = now - previous_time
+            gpu = parse_gpu_utilization(
+                optional_run(
+                    ["ioreg", "-r", "-d", "1", "-c", "IOAccelerator", "-w", "0"]
+                )
+            )
+            memory = parse_vm_stat(optional_run(["vm_stat"]))
+            samples.append(
+                {
+                    "timestamp": _utc_timestamp(datetime.now(UTC)),
+                    "elapsed_seconds": now - start,
+                    "cpu_percent": selected_cpu / elapsed * 100
+                    if elapsed > 0
+                    else None,
+                    "system_cpu_percent": system_cpu / elapsed * 100
+                    if elapsed > 0
+                    else None,
+                    "background_cpu_percent": max(0.0, system_cpu - selected_cpu)
+                    / elapsed
+                    * 100
+                    if elapsed > 0
+                    else None,
+                    "background_process_count": len(current_all) - len(selected),
+                    "resident_mib": sum(row.resident_kib for row in selected) / 1024,
+                    "process_count": len(selected),
+                    "gpu_device_percent": gpu.get("device"),
+                    "gpu_renderer_percent": gpu.get("renderer"),
+                    "gpu_tiler_percent": gpu.get("tiler"),
+                    "free_mib": memory.get("free_mib"),
+                    "wired_mib": memory.get("wired_mib"),
+                    "compressed_mib": memory.get("compressed_mib"),
+                    "cpu_speed_limit": parse_cpu_speed_limit(
+                        optional_run(["pmset", "-g", "therm"])
+                    ),
+                    "power_source": parse_power_source(
+                        optional_run(["pmset", "-g", "batt"])
+                    ),
+                }
+            )
+            previous_all = current_all
+            previous_time = now
+            progress.advance(task_id)
+
     ended_at = datetime.now(UTC)
-    foreground_end = foreground_app(optional_run)
-    background_top = _background_top(
-        background_cpu_totals,
-        background_rss_totals,
-        background_names,
-        previous_time - start,
-        len(samples),
-    )
     run_directory = _run_directory(output_root, case, started_at)
     with (run_directory / "samples.csv").open(
         "w", encoding="utf-8", newline=""
     ) as file:
         writer = csv.DictWriter(file, fieldnames=CSV_FIELDS)
         writer.writeheader()
-        writer.writerows(
-            {field: sample.get(field) for field in CSV_FIELDS} for sample in samples
-        )
+        writer.writerows({f: s.get(f) for f in CSV_FIELDS} for s in samples)
     summary = summarize(samples)
     summary["durationSeconds"] = previous_time - start
     (run_directory / "summary.json").write_text(
@@ -598,8 +524,10 @@ def sample(
         "display": display,
         "window": window,
         "foregroundAtStart": foreground_start,
-        "foregroundAtEnd": foreground_end,
-        "backgroundTop": background_top,
+        "foregroundAtEnd": optional_run(frontmost_cmd).strip() or None,
+        "backgroundTop": _background_top(
+            bg_cpu, bg_rss, bg_names, previous_time - start, len(samples)
+        ),
         "samples": "samples.csv",
         "summary": "summary.json",
     }
@@ -620,10 +548,10 @@ def _load_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def _read_samples(path: Path) -> list[Sample]:
+def _read_samples(path: Path) -> list[dict[str, Any]]:
     try:
         with path.open(encoding="utf-8", newline="") as file:
-            rows: list[Sample] = []
+            rows: list[dict[str, Any]] = []
             for row in csv.DictReader(file):
                 parsed: dict[str, Any] = {}
                 for field in CSV_FIELDS:
@@ -636,13 +564,15 @@ def _read_samples(path: Path) -> list[Sample]:
                         parsed[field] = int(value)
                     else:
                         parsed[field] = float(value)
-                rows.append(cast("Sample", parsed))
+                rows.append(parsed)
             return rows
     except (OSError, ValueError) as error:
         raise BenchmarkError(f"cannot read {path}: {error}") from error
 
 
-def _downsample(samples: Sequence[Sample], maximum: int) -> list[Sample]:
+def _downsample(
+    samples: Sequence[dict[str, Any]], maximum: int
+) -> list[dict[str, Any]]:
     if maximum <= 0:
         raise BenchmarkError("max-samples must be greater than zero")
     if len(samples) <= maximum:
@@ -654,49 +584,20 @@ def _downsample(samples: Sequence[Sample], maximum: int) -> list[Sample]:
     return selected
 
 
-def _read_run(
-    path: Path, label: str, maximum_samples: int, slot: int | None = None
-) -> ChartRun:
-    manifest = _load_json(path / "manifest.json")
-    run: ChartRun = {
-        "label": label
-        or {
-            "arknights-client": "Arknights Client",
-            "playcover": "PlayCover",
-        }.get(manifest.get("target"), manifest.get("case", "Run")),
-        "target": manifest.get("target", ""),
-        "case": manifest.get("case", ""),
-        "note": manifest.get("note", ""),
-        "machine": manifest.get("machine", {}),
-        "summary": _load_json(path / "summary.json"),
-        "samples": _downsample(_read_samples(path / "samples.csv"), maximum_samples),
-    }
-    if slot is not None:
-        run["slot"] = slot
-    return run
-
-
-def _read_slots(slots: Sequence[int] | None, count: int) -> list[int | None]:
-    """Return one palette slot per run. A run without a slot falls back to its position."""
-    if not slots:
+def _read_slots(value: str, count: int) -> list[int | None]:
+    if not value.strip():
         return [None] * count
+    try:
+        slots = [int(part) for part in value.split(",")]
+    except ValueError as error:
+        raise ScriptError(
+            f"--slots must be comma-separated integers: {value}"
+        ) from error
     if len(slots) != count:
         raise ScriptError(f"expected {count} color slots, got {len(slots)}")
     if len(set(slots)) != len(slots) or any(slot < 0 for slot in slots):
         raise ScriptError("color slots must be non-negative and unique")
     return list(slots)
-
-
-def _parse_slots(value: str) -> list[int] | None:
-    """Parse the `--slots` argument. An empty value keeps the positional fallback."""
-    if not value.strip():
-        return None
-    try:
-        return [int(part) for part in value.split(",")]
-    except ValueError as error:
-        raise ScriptError(
-            f"--slots must be comma-separated integers: {value}"
-        ) from error
 
 
 def export(
@@ -709,7 +610,7 @@ def export(
     candidate_label: str = "",
     extra: Path | None = None,
     extra_label: str = "",
-    slots: Sequence[int] | None = None,
+    slots: str = "",
     maximum_samples: int = 600,
 ) -> Path:
     requested: list[tuple[Path, str]] = [
@@ -718,12 +619,27 @@ def export(
     ]
     if extra is not None:
         requested.append((extra, extra_label))
-    runs = [
-        _read_run(path, label, maximum_samples, slot)
-        for (path, label), slot in zip(
-            requested, _read_slots(slots, len(requested)), strict=True
-        )
-    ]
+    default_labels = {"arknights-client": "Arknights Client", "playcover": "PlayCover"}
+    runs: list[dict[str, Any]] = []
+    for (path, label), slot in zip(
+        requested, _read_slots(slots, len(requested)), strict=True
+    ):
+        manifest = _load_json(path / "manifest.json")
+        run_data: dict[str, Any] = {
+            "label": label
+            or default_labels.get(manifest.get("target"), manifest.get("case", "Run")),
+            "target": manifest.get("target", ""),
+            "case": manifest.get("case", ""),
+            "note": manifest.get("note", ""),
+            "machine": manifest.get("machine", {}),
+            "summary": _load_json(path / "summary.json"),
+            "samples": _downsample(
+                _read_samples(path / "samples.csv"), maximum_samples
+            ),
+        }
+        if slot is not None:
+            run_data["slot"] = slot
+        runs.append(run_data)
     dataset = {
         "schemaVersion": 1,
         "title": title or "Arknights Client vs PlayCover",
@@ -739,15 +655,19 @@ def export(
     return output
 
 
-def compare(baseline: Path, candidate: Path) -> str:
+def compare_rows(
+    baseline: Path, candidate: Path
+) -> list[tuple[str, float, float, float, str]]:
     def load(path: Path) -> dict[str, Any]:
         return _load_json(path / "summary.json" if path.is_dir() else path)
 
     def mean(metrics: dict[str, Any], name: str) -> float | None:
         value = metrics.get(name)
-        if isinstance(value, dict) and isinstance(value.get("mean"), (int, float)):
-            return float(value["mean"])
-        return None
+        return (
+            float(value["mean"])
+            if isinstance(value, dict) and isinstance(value.get("mean"), (int, float))
+            else None
+        )
 
     baseline_metrics = load(baseline).get("metrics")
     candidate_metrics = load(candidate).get("metrics")
@@ -755,10 +675,7 @@ def compare(baseline: Path, candidate: Path) -> str:
         candidate_metrics, dict
     ):
         raise BenchmarkError("a summary file has no metrics object")
-    lines = [
-        "| Metric | Baseline | Candidate | Delta |",
-        "| --- | ---: | ---: | ---: |",
-    ]
+    rows: list[tuple[str, float, float, float, str]] = []
     for metric, label in METRIC_LABELS.items():
         left = mean(baseline_metrics, metric)
         right = mean(candidate_metrics, metric)
@@ -766,77 +683,113 @@ def compare(baseline: Path, candidate: Path) -> str:
             continue
         delta = right - left
         percent = f"{delta / left * 100:+.1f}%" if left else "n/a"
-        lines.append(
-            f"| {label} | {left:.2f} | {right:.2f} | {delta:+.2f} ({percent}) |"
-        )
-    return "\n".join(lines)
+        rows.append((label, left, right, delta, percent))
+    return rows
 
 
-def main(arguments: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    commands = parser.add_subparsers(dest="command", required=True)
-    sample_parser = commands.add_parser("sample", help="record one run")
-    sample_parser.add_argument("case")
-    sample_parser.add_argument("--seconds", type=float, required=True)
-    sample_parser.add_argument(
-        "--interval", type=float, default=DEFAULT_INTERVAL_SECONDS
-    )
-    sample_parser.add_argument(
-        "--target", choices=sorted(TARGET_PATTERNS), default="arknights-client"
-    )
-    sample_parser.add_argument("--match", action="append", default=[], metavar="REGEX")
-    sample_parser.add_argument("--note", default="")
-    sample_parser.add_argument("--output-root", type=Path, default=DEFAULT_OUTPUT_ROOT)
-    compare_parser = commands.add_parser("compare", help="compare two runs")
-    compare_parser.add_argument("baseline", type=Path)
-    compare_parser.add_argument("candidate", type=Path)
-    export_parser = commands.add_parser("export", help="write a website chart dataset")
-    export_parser.add_argument("baseline", type=Path)
-    export_parser.add_argument("candidate", type=Path)
-    export_parser.add_argument("--output", type=Path, required=True)
-    export_parser.add_argument("--title", default="")
-    export_parser.add_argument("--baseline-label", default="")
-    export_parser.add_argument("--candidate-label", default="")
-    export_parser.add_argument("--extra", type=Path, default=None)
-    export_parser.add_argument("--extra-label", default="")
-    export_parser.add_argument(
-        "--slots",
-        default="",
-        help="comma-separated palette slots, one per run in argument order",
-    )
-    export_parser.add_argument("--max-samples", type=int, default=600)
-    parsed = parser.parse_args(arguments)
-    if parsed.command == "sample":
-        print(
-            sample(
-                parsed.case,
-                seconds=parsed.seconds,
-                interval=parsed.interval,
-                target=parsed.target,
-                patterns=parsed.match,
-                note=parsed.note,
-                output_root=parsed.output_root,
-            )
+app = make_app(__doc__, no_args_is_help=True)
+
+
+@app.command("sample")
+def cmd_sample(
+    case: Annotated[str, typer.Argument(help="Short case identifier.")],
+    seconds: Annotated[float, typer.Option("--seconds", help="Sampling duration.")],
+    interval: Annotated[
+        float, typer.Option("--interval", help="Seconds between samples.")
+    ] = DEFAULT_INTERVAL_SECONDS,
+    target: Annotated[
+        Literal["arknights-client", "playcover"],
+        typer.Option("--target", help="Process preset."),
+    ] = "arknights-client",
+    match: Annotated[
+        list[str] | None,
+        typer.Option("--match", metavar="REGEX", help="Custom process name regex."),
+    ] = None,
+    note: Annotated[str, typer.Option("--note")] = "",
+    output_root: Annotated[Path, typer.Option("--output-root")] = DEFAULT_OUTPUT_ROOT,
+) -> None:
+    """Record one benchmark run."""
+    print(
+        sample(
+            case,
+            seconds=seconds,
+            interval=interval,
+            target=target,
+            patterns=match or (),
+            note=note,
+            output_root=output_root,
         )
-    elif parsed.command == "export":
-        print(
-            export(
-                parsed.baseline,
-                parsed.candidate,
-                output=parsed.output,
-                title=parsed.title,
-                baseline_label=parsed.baseline_label,
-                candidate_label=parsed.candidate_label,
-                extra=parsed.extra,
-                extra_label=parsed.extra_label,
-                slots=_parse_slots(parsed.slots),
-                maximum_samples=parsed.max_samples,
-            )
+    )
+
+
+@app.command("compare")
+def cmd_compare(
+    baseline: Annotated[Path, typer.Argument()],
+    candidate: Annotated[Path, typer.Argument()],
+    markdown: Annotated[
+        bool, typer.Option("--markdown", help="Emit a Markdown table instead of Rich.")
+    ] = False,
+) -> None:
+    """Compare two benchmark runs."""
+    rows = compare_rows(baseline, candidate)
+    if markdown:
+        lines = [
+            "| Metric | Baseline | Candidate | Delta |",
+            "| --- | ---: | ---: | ---: |",
+            *(
+                f"| {label} | {left:.2f} | {right:.2f} | {delta:+.2f} ({pct}) |"
+                for label, left, right, delta, pct in rows
+            ),
+        ]
+        print("\n".join(lines))
+        return
+    table = make_table(
+        ("Metric", "left"),
+        ("Baseline", "right"),
+        ("Candidate", "right"),
+        ("Delta", "right"),
+    )
+    for label, left, right, delta, pct in rows:
+        table.add_row(label, f"{left:.2f}", f"{right:.2f}", f"{delta:+.2f} ({pct})")
+    stdout.print(section(f"Benchmark comparison ({baseline.name} vs {candidate.name})"))
+    stdout.print(table)
+
+
+@app.command("export")
+def cmd_export(
+    baseline: Annotated[Path, typer.Argument()],
+    candidate: Annotated[Path, typer.Argument()],
+    output: Annotated[Path, typer.Option("--output")],
+    title: Annotated[str, typer.Option("--title")] = "",
+    baseline_label: Annotated[str, typer.Option("--baseline-label")] = "",
+    candidate_label: Annotated[str, typer.Option("--candidate-label")] = "",
+    extra: Annotated[Path | None, typer.Option("--extra")] = None,
+    extra_label: Annotated[str, typer.Option("--extra-label")] = "",
+    slots: Annotated[
+        str,
+        typer.Option(
+            "--slots",
+            help="Comma-separated palette slots, one per run in argument order.",
+        ),
+    ] = "",
+    max_samples: Annotated[int, typer.Option("--max-samples")] = 600,
+) -> None:
+    """Write a website chart dataset."""
+    print(
+        export(
+            baseline,
+            candidate,
+            output=output,
+            title=title,
+            baseline_label=baseline_label,
+            candidate_label=candidate_label,
+            extra=extra,
+            extra_label=extra_label,
+            slots=slots,
+            maximum_samples=max_samples,
         )
-    else:
-        print(compare(parsed.baseline, parsed.candidate))
-    return 0
+    )
 
 
 if __name__ == "__main__":
-    run_main(main)
+    run_main(app)

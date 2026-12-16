@@ -2,7 +2,7 @@
 
 from types import SimpleNamespace
 
-from lib import swift_build
+import swift_build
 from lib.project_config import load_project_configuration
 
 

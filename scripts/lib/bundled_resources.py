@@ -17,8 +17,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, cast
 
+from licenses import BUNDLE_NOTICES_NAME
+
 from lib.common import copy_file, fail, remove_path
-from lib.licenses import BUNDLE_NOTICES_NAME
 from lib.project_config import (
     ASSET_CATALOG,
     RUNTIME_CONFIG,

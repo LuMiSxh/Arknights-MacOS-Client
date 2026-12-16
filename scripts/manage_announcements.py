@@ -3,21 +3,16 @@
 
 """Prepare the repository-hosted launcher announcement feed."""
 
-import argparse
 import json
 import re
 from datetime import datetime
 from pathlib import Path
+from typing import Annotated
 from urllib.parse import urlparse
 
-from lib.common import (
-    PROJECT_DIR,
-    VERSION_PATTERN,
-    fail,
-    require_file,
-    run_main,
-)
-from lib.console import success
+import typer
+from lib.common import PROJECT_DIR, VERSION_PATTERN, fail, require_file, run_main
+from lib.console import make_app, success
 
 FEED_PATH = PROJECT_DIR / "announcements.json"
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}$")
@@ -39,12 +34,11 @@ def load_feed() -> dict[str, object]:
 
 def write_feed(feed: dict[str, object]) -> None:
     FEED_PATH.write_text(
-        json.dumps(feed, ensure_ascii=False, indent="\t") + "\n",
-        encoding="utf-8",
+        json.dumps(feed, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8"
     )
 
 
-def validate_url(value: str) -> str | None:
+def _validate_url(value: str) -> str | None:
     if not value:
         return None
     parsed = urlparse(value)
@@ -53,7 +47,7 @@ def validate_url(value: str) -> str | None:
     return value
 
 
-def validate_version(value: str, *, flag: str) -> str | None:
+def _validate_version(value: str, *, flag: str) -> str | None:
     if not value:
         return None
     if not VERSION_PATTERN.fullmatch(value):
@@ -61,7 +55,7 @@ def validate_version(value: str, *, flag: str) -> str | None:
     return value
 
 
-def validate_timestamp(value: str, *, flag: str) -> tuple[str, datetime] | None:
+def _validate_timestamp(value: str, *, flag: str) -> tuple[str, datetime] | None:
     if not value:
         return None
     if not value.endswith("Z"):
@@ -73,39 +67,53 @@ def validate_timestamp(value: str, *, flag: str) -> tuple[str, datetime] | None:
     return value, parsed
 
 
-def set_announcement(arguments: argparse.Namespace) -> None:
-    if not ID_PATTERN.fullmatch(arguments.id):
+app = make_app(__doc__, no_args_is_help=True)
+
+
+@app.command("set")
+def cmd_set(
+    announcement_id: Annotated[str, typer.Argument(metavar="ID")],
+    title: Annotated[str, typer.Argument()],
+    body_file: Annotated[Path, typer.Argument()],
+    action_title: Annotated[str, typer.Option("--action-title")] = "",
+    action_url: Annotated[str, typer.Option("--action-url")] = "",
+    min_version: Annotated[str, typer.Option("--min-version")] = "",
+    max_version: Annotated[str, typer.Option("--max-version")] = "",
+    starts_at: Annotated[str, typer.Option("--starts-at")] = "",
+    ends_at: Annotated[str, typer.Option("--ends-at")] = "",
+) -> None:
+    """Add or replace an announcement."""
+    if not ID_PATTERN.fullmatch(announcement_id):
         fail(
             "announcement id must use lowercase letters, numbers, dots, dashes, or underscores"
         )
-    if not arguments.title.strip() or len(arguments.title) > 120:
+    if not title.strip() or len(title) > 120:
         fail("announcement title must contain 1 to 120 characters")
-    body_path = require_file(Path(arguments.body_file).expanduser())
-    body = body_path.read_text(encoding="utf-8").strip()
+    body = require_file(body_file.expanduser()).read_text(encoding="utf-8").strip()
     if not body or len(body) > 4_000:
         fail("announcement Markdown must contain 1 to 4000 characters")
-    action_url = validate_url(arguments.action_url)
-    action_title = arguments.action_title.strip() or None
-    if bool(action_title) != bool(action_url):
+    resolved_url = _validate_url(action_url)
+    resolved_title = action_title.strip() or None
+    if bool(resolved_title) != bool(resolved_url):
         fail("action title and action URL must either both be set or both be empty")
-    minimum_version = validate_version(arguments.min_version, flag="--min-version")
-    maximum_version = validate_version(arguments.max_version, flag="--max-version")
-    starts_at = validate_timestamp(arguments.starts_at, flag="--starts-at")
-    ends_at = validate_timestamp(arguments.ends_at, flag="--ends-at")
-    if starts_at and ends_at and starts_at[1] >= ends_at[1]:
+    minimum_version = _validate_version(min_version, flag="--min-version")
+    maximum_version = _validate_version(max_version, flag="--max-version")
+    start = _validate_timestamp(starts_at, flag="--starts-at")
+    end = _validate_timestamp(ends_at, flag="--ends-at")
+    if start and end and start[1] >= end[1]:
         fail("--starts-at must be earlier than --ends-at")
 
     announcement = {
-        "id": arguments.id,
+        "id": announcement_id,
         "enabled": True,
-        "title": arguments.title.strip(),
+        "title": title.strip(),
         "body": body,
-        "actionTitle": action_title,
-        "actionURL": action_url,
+        "actionTitle": resolved_title,
+        "actionURL": resolved_url,
         "minimumVersion": minimum_version,
         "maximumVersion": maximum_version,
-        "startsAt": starts_at[0] if starts_at else None,
-        "endsAt": ends_at[0] if ends_at else None,
+        "startsAt": start[0] if start else None,
+        "endsAt": end[0] if end else None,
     }
     feed = load_feed()
     items = feed["announcements"]
@@ -113,53 +121,36 @@ def set_announcement(arguments: argparse.Namespace) -> None:
     items[:] = [
         item
         for item in items
-        if not isinstance(item, dict) or item.get("id") != arguments.id
+        if not isinstance(item, dict) or item.get("id") != announcement_id
     ]
     items.insert(0, announcement)
     write_feed(feed)
     success(
-        f"Prepared announcement {arguments.id}; commit announcements.json to main to publish it"
+        f"Prepared announcement {announcement_id}; commit announcements.json to main to publish it"
     )
 
 
-def remove_announcement(arguments: argparse.Namespace) -> None:
+@app.command("remove")
+def cmd_remove(
+    announcement_id: Annotated[str, typer.Argument(metavar="ID")],
+) -> None:
+    """Remove an announcement by id."""
     feed = load_feed()
     items = feed["announcements"]
     assert isinstance(items, list)
     remaining = [
         item
         for item in items
-        if not isinstance(item, dict) or item.get("id") != arguments.id
+        if not isinstance(item, dict) or item.get("id") != announcement_id
     ]
     if len(remaining) == len(items):
-        fail(f"announcement not found: {arguments.id}")
+        fail(f"announcement not found: {announcement_id}")
     feed["announcements"] = remaining
     write_feed(feed)
     success(
-        f"Removed announcement {arguments.id}; commit announcements.json to main to withdraw it"
+        f"Removed announcement {announcement_id}; commit announcements.json to main to withdraw it"
     )
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    subparsers = parser.add_subparsers(dest="command", required=True)
-    set_parser = subparsers.add_parser("set", help="add or replace an announcement")
-    set_parser.add_argument("id")
-    set_parser.add_argument("title")
-    set_parser.add_argument("body_file")
-    set_parser.add_argument("--action-title", default="")
-    set_parser.add_argument("--action-url", default="")
-    set_parser.add_argument("--min-version", default="")
-    set_parser.add_argument("--max-version", default="")
-    set_parser.add_argument("--starts-at", default="")
-    set_parser.add_argument("--ends-at", default="")
-    set_parser.set_defaults(function=set_announcement)
-    remove_parser = subparsers.add_parser("remove", help="remove an announcement")
-    remove_parser.add_argument("id")
-    remove_parser.set_defaults(function=remove_announcement)
-    arguments = parser.parse_args()
-    arguments.function(arguments)
-
-
 if __name__ == "__main__":
-    run_main(main)
+    run_main(app)

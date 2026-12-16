@@ -5,7 +5,6 @@
 import re
 import shutil
 import subprocess
-import sys
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import NoReturn, TypeGuard
@@ -84,9 +83,11 @@ def run(
     except subprocess.CalledProcessError as process_error:
         if capture:
             if process_error.stdout:
-                print(process_error.stdout.rstrip())
+                for line in process_error.stdout.rstrip().splitlines():
+                    child_output(line)
             if process_error.stderr:
-                print(process_error.stderr.rstrip(), file=sys.stderr)
+                for line in process_error.stderr.rstrip().splitlines():
+                    child_output(line)
         fail(f"command failed ({process_error.returncode}): {' '.join(arguments)}")
 
 

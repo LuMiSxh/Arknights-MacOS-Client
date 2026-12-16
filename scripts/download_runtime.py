@@ -3,22 +3,21 @@
 
 """Download and prepare the runtime pinned for one architecture."""
 
-import argparse
+from __future__ import annotations
+
 import hashlib
-import subprocess
-import sys
 import tempfile
 from pathlib import Path
+from typing import TYPE_CHECKING, Annotated
 
-from lib.common import (
-    BUILD_DIR,
-    PROJECT_DIR,
-    fail,
-    remove_path,
-    run_main,
-)
-from lib.console import info, success, warning
+import typer
+from lib.common import BUILD_DIR, PROJECT_DIR, fail, remove_path, run_main
+
+if TYPE_CHECKING:
+    import httpx
+from lib.console import info, make_app, make_download_progress, success, warning
 from lib.extract_runtime import extract
+from lib.http import HttpError, download_file
 from lib.project_config import RUNTIME_CONFIG, load_project_configuration
 from runtime_config import (
     MAXIMUM_RUNTIME_ARCHIVE_BYTES,
@@ -44,8 +43,10 @@ def download(
     expected_sha256: str,
     user_agent: str,
     expected_size: int | None = None,
+    *,
+    transport: httpx.BaseTransport | None = None,
 ) -> None:
-    """Fetch `url` with a resumable curl transfer, verify it, and rename it into place."""
+    """Fetch `url` with a resumable HTTPS transfer, verify it, and rename it into place."""
     if (
         output.is_file()
         and sha256(output) == expected_sha256
@@ -55,47 +56,38 @@ def download(
         return
 
     partial = output.with_suffix(output.suffix + ".part")
-    command = [
-        "curl",
-        "--fail",
-        "--location",
-        "--proto",
-        "=https",
-        "--proto-redir",
-        "=https",
-        "--max-filesize",
-        str(MAXIMUM_RUNTIME_ARCHIVE_BYTES),
-        "--user-agent",
-        user_agent,
-        "--continue-at",
-        "-",
-        "--output",
-        str(partial),
-        *(["--progress-bar"] if sys.stderr.isatty() else ["--silent", "--show-error"]),
-        url,
-    ]
     info("Downloading the pinned runtime")
-    try:
-        result = subprocess.run(command, check=False)
-    except OSError as error:
-        fail(f"unable to run curl: {error}")
-    if result.returncode != 0:
-        # Keep the .part file so the next run resumes it.
-        fail(f"unable to download the runtime: curl exited with {result.returncode}")
+    with make_download_progress() as progress:
+        task_id = progress.add_task("Runtime archive", total=expected_size)
 
-    actual_size = partial.stat().st_size
-    if actual_size > MAXIMUM_RUNTIME_ARCHIVE_BYTES:
-        partial.unlink()
-        fail("runtime archive exceeds the download size limit")
+        def on_progress(written: int, total: int | None) -> None:
+            progress.update(task_id, completed=written, total=total or expected_size)
+
+        try:
+            actual_size = download_file(
+                url,
+                partial,
+                user_agent=user_agent,
+                max_bytes=MAXIMUM_RUNTIME_ARCHIVE_BYTES,
+                on_progress=on_progress,
+                transport=transport,
+            )
+        except HttpError as error:
+            if "exceeds" in str(error):
+                partial.unlink(missing_ok=True)
+                fail("runtime archive exceeds the download size limit")
+            # Keep the .part file so the next run resumes it.
+            fail(f"unable to download the runtime: {error}")
+
     if expected_size is not None and actual_size != expected_size:
-        partial.unlink()
+        partial.unlink(missing_ok=True)
         fail(
             "downloaded runtime failed size verification "
             f"(expected {expected_size} bytes, got {actual_size})"
         )
     actual_sha256 = sha256(partial)
     if actual_sha256 != expected_sha256:
-        partial.unlink()
+        partial.unlink(missing_ok=True)
         fail(
             "downloaded runtime failed SHA-256 verification "
             f"(expected {expected_sha256}, got {actual_sha256})"
@@ -110,6 +102,8 @@ def prepare_runtime(
     layout: RuntimeLayout,
     architecture: str,
     user_agent: str,
+    *,
+    transport: httpx.BaseTransport | None = None,
 ) -> Path:
     destination = BUILD_DIR / f"runtime-{architecture}"
     revision_file = destination / PREPARED_REVISION_FILE
@@ -124,7 +118,7 @@ def prepare_runtime(
     cache_dir = BUILD_DIR / "runtime-downloads"
     cache_dir.mkdir(parents=True, exist_ok=True)
     archive = cache_dir / f"{checksum}.tar.xz"
-    download(url, archive, checksum, user_agent, size_bytes)
+    download(url, archive, checksum, user_agent, size_bytes, transport=transport)
 
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(
@@ -147,19 +141,22 @@ def prepare_runtime(
     return destination
 
 
-def main() -> None:
+app = make_app(__doc__)
+
+
+@app.command()
+def main(
+    architecture: Annotated[
+        str,
+        typer.Option(
+            "--architecture",
+            help=f"Runtime lane to download ({', '.join(RUNTIME_ARCHITECTURES)}).",
+        ),
+    ],
+) -> None:
     project_configuration = load_project_configuration()
     config = load_runtime_config(PROJECT_DIR / RUNTIME_CONFIG)
-
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--architecture",
-        required=True,
-        choices=tuple(RUNTIME_ARCHITECTURES),
-        help="runtime lane to download",
-    )
-    arguments = parser.parse_args()
-    lane = config.lane(arguments.architecture)
+    lane = config.lane(architecture)
     if not lane.runtime.is_available:
         fail(f"the {lane.name} runtime has no published pin yet")
     print(
@@ -175,4 +172,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    run_main(main)
+    run_main(app)

@@ -6,59 +6,138 @@ import json
 import os
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Annotated, Any, Literal
 
 from lib.common import BUILD_DIR, PROJECT_DIR, fail, is_safe_relative_path
 from lib.console import warning
 from lib.project_config import RUNTIME_CONFIG
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 SCHEMA_VERSION = 4
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
-# A release version without a prerelease suffix; deltas start only from these.
 RELEASE_VERSION_PATTERN = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 COMMIT_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 MINIMUM_MACOS_PATTERN = re.compile(r"^[0-9]+\.[0-9]+(?:\.[0-9]+)?$")
-# Release architectures and the Wine module directory each one uses.
 RUNTIME_ARCHITECTURES = {"x86": "x86_64", "arm": "aarch64"}
 MAXIMUM_RUNTIME_ARCHIVE_BYTES = 600 * 1_024 * 1_024
 PREPARED_REVISION_FILE = ".arknights-runtime-archive-sha256"
 
-
-@dataclass(frozen=True, slots=True)
-class RuntimeSymlink:
-    path: PurePosixPath
-    target: PurePosixPath
+_STRICT = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
 
 
-@dataclass(frozen=True, slots=True)
-class DXMTLayout:
-    payload_directory: PurePosixPath
+def _safe_component(value: str) -> str:
+    if not value or PurePosixPath(value).name != value or value in (".", ".."):
+        raise ValueError(f"must be a single safe path component: {value!r}")
+    return value
+
+
+def _safe_relative(value: Any) -> PurePosixPath:
+    if isinstance(value, PurePosixPath):
+        text = value.as_posix()
+    elif isinstance(value, str):
+        text = value
+    else:
+        raise TypeError("path must be a string")
+    if not is_safe_relative_path(text):
+        raise ValueError(f"path must be safe and relative: {value!r}")
+    return PurePosixPath(text)
+
+
+SafeRelativePath = Annotated[PurePosixPath, BeforeValidator(_safe_relative)]
+
+
+def _unique_paths(values: Any) -> tuple[PurePosixPath, ...]:
+    if not isinstance(values, (list, tuple)) or not all(
+        isinstance(v, (str, PurePosixPath)) for v in values
+    ):
+        raise TypeError("must be a string array")
+    paths = tuple(_safe_relative(v) for v in values)
+    if not paths or len(paths) != len(set(paths)):
+        raise ValueError("must be a non-empty array without duplicates")
+    return paths
+
+
+class RuntimeSymlink(BaseModel):
+    model_config = _STRICT
+    path: SafeRelativePath
+    target: SafeRelativePath
+
+    @field_validator("target")
+    @classmethod
+    def _validate_target(cls, value: PurePosixPath) -> PurePosixPath:
+        if len(value.parts) != 1:
+            raise ValueError("launcher target must be relative to its directory")
+        return value
+
+
+class DXMTLayout(BaseModel):
+    model_config = _STRICT
+    payload_directory: SafeRelativePath = Field(alias="payloadDirectory")
     destinations: tuple[tuple[str, str], ...]
     libraries: tuple[str, ...]
 
+    @field_validator("destinations", mode="before")
+    @classmethod
+    def _validate_destinations(cls, value: Any) -> tuple[tuple[str, str], ...]:
+        if isinstance(value, dict):
+            items = list(value.items())
+        elif isinstance(value, (list, tuple)):
+            items = list(value)
+        else:
+            raise TypeError("destinations must be an object")
+        if not items:
+            raise ValueError("destinations must be non-empty")
+        pairs: list[tuple[str, str]] = []
+        for entry in items:
+            if not isinstance(entry, tuple) or len(entry) != 2:
+                raise TypeError("DXMT destinations must be (arch, dir) pairs")
+            arch, win_dir = entry
+            if not isinstance(arch, str) or not isinstance(win_dir, str):
+                raise TypeError("DXMT destinations must map strings to strings")
+            pairs.append((_safe_component(arch), _safe_component(win_dir)))
+        return tuple(pairs)
 
-@dataclass(frozen=True, slots=True)
-class RuntimeFeatures:
-    hardware_cursor: bool
-    metal_fx_spatial_upscaling: bool
-    native_fullscreen_space: bool
+    @field_validator("libraries", mode="before")
+    @classmethod
+    def _validate_libraries(cls, value: Any) -> tuple[str, ...]:
+        if (
+            not isinstance(value, (list, tuple))
+            or not value
+            or not all(isinstance(v, str) for v in value)
+        ):
+            raise ValueError("libraries must be a non-empty string array")
+        if len(value) != len(set(value)):
+            raise ValueError("libraries contains duplicates")
+        return tuple(_safe_component(v) for v in value)
 
-    def mapping(self) -> dict[str, bool]:
-        return {
-            "hardwareCursor": self.hardware_cursor,
-            "metalFXSpatialUpscaling": self.metal_fx_spatial_upscaling,
-            "nativeFullscreenSpace": self.native_fullscreen_space,
-        }
+
+class RuntimeFeatures(BaseModel):
+    model_config = _STRICT
+    hardware_cursor: StrictBool = Field(alias="hardwareCursor")
+    metal_fx_spatial_upscaling: StrictBool = Field(alias="metalFXSpatialUpscaling")
+    native_fullscreen_space: StrictBool = Field(alias="nativeFullscreenSpace")
 
 
-@dataclass(frozen=True, slots=True)
-class RuntimeLayout:
+class RuntimeLayout(BaseModel):
+    model_config = _STRICT
     features: RuntimeFeatures
-    executables: tuple[PurePosixPath, ...]
-    required_files: tuple[PurePosixPath, ...]
-    mac_driver: PurePosixPath
+    executables: Annotated[tuple[PurePosixPath, ...], BeforeValidator(_unique_paths)]
+    required_files: Annotated[
+        tuple[PurePosixPath, ...], BeforeValidator(_unique_paths)
+    ] = Field(alias="requiredFiles")
+    mac_driver: SafeRelativePath = Field(alias="macDriver")
     launcher: RuntimeSymlink
     dxmt: DXMTLayout
 
@@ -76,52 +155,156 @@ class RuntimeLayout:
         return (*self.executables, *self.required_regular_files)
 
 
-@dataclass(frozen=True, slots=True)
-class RuntimeDelta:
-    """An archive that updates the release `from_version` to the pinned runtime."""
+class RuntimeDelta(BaseModel):
+    model_config = _STRICT
+    from_version: StrictStr = Field(alias="from")
+    url: StrictStr
+    sha256: StrictStr
+    size_bytes: StrictInt = Field(
+        alias="sizeBytes", gt=0, le=MAXIMUM_RUNTIME_ARCHIVE_BYTES
+    )
 
-    from_version: str
-    url: str
-    sha256: str
-    size_bytes: int
+    @field_validator("from_version")
+    @classmethod
+    def _validate_from_version(cls, value: str) -> str:
+        if not RELEASE_VERSION_PATTERN.fullmatch(value):
+            raise ValueError("delta must start from a release version")
+        return value
+
+    @field_validator("url")
+    @classmethod
+    def _validate_url(cls, value: str) -> str:
+        if not value.startswith("https://"):
+            raise ValueError("URL must use HTTPS")
+        return value
+
+    @field_validator("sha256")
+    @classmethod
+    def _validate_sha256(cls, value: str) -> str:
+        if not SHA256_PATTERN.fullmatch(value):
+            raise ValueError("checksum must be lowercase SHA-256")
+        return value
 
 
-@dataclass(frozen=True, slots=True)
-class PinnedRuntime:
-    """One runtime archive pinned for one lane.
-
-    A lane that the release task has not published yet has an empty URL, an empty
-    checksum, and a zero size. The launcher hides that lane until a client release
-    pins it. `deltas` lists the updates from older releases, newest source first.
-    """
-
-    name: str
-    version: str
-    url: str
-    sha256: str
-    size_bytes: int
+class PinnedRuntime(BaseModel):
+    model_config = _STRICT
+    name: Annotated[StrictStr, Field(min_length=1)]
+    version: Annotated[StrictStr, Field(min_length=1)]
+    url: StrictStr
+    sha256: StrictStr
+    size_bytes: StrictInt = Field(
+        alias="sizeBytes", ge=0, le=MAXIMUM_RUNTIME_ARCHIVE_BYTES
+    )
     deltas: tuple[RuntimeDelta, ...]
+
+    @field_validator("version")
+    @classmethod
+    def _validate_version(cls, value: str) -> str:
+        return _safe_component(value)
+
+    @model_validator(mode="after")
+    def _validate_pin_completeness(self) -> PinnedRuntime:
+        if self.url and not self.url.startswith("https://"):
+            raise ValueError("URL must use HTTPS")
+        if self.sha256 and not SHA256_PATTERN.fullmatch(self.sha256):
+            raise ValueError("checksum must be lowercase SHA-256")
+        if (self.url or self.sha256 or self.size_bytes) and not (
+            self.url and self.sha256 and self.size_bytes > 0
+        ):
+            raise ValueError("runtime pin must be complete or empty")
+        return self
 
     @property
     def is_available(self) -> bool:
         return bool(self.url) and bool(self.sha256) and self.size_bytes > 0
 
 
-@dataclass(frozen=True, slots=True)
-class RuntimeLaneConfiguration:
+class _LaneDocument(BaseModel):
+    model_config = _STRICT
+    minimum_macos: StrictStr = Field(alias="minimumMacOS")
+    prefix_revision: StrictInt = Field(alias="prefixRevision", ge=1)
+    runtime: PinnedRuntime
+    layout: RuntimeLayout = Field(alias="interface")
+    components: dict[StrictStr, StrictStr] = Field(default_factory=dict)
+    provenance: dict[StrictStr, Any] = Field(default_factory=dict)
+
+    @field_validator("minimum_macos")
+    @classmethod
+    def _validate_macos(cls, value: str) -> str:
+        if not MINIMUM_MACOS_PATTERN.fullmatch(value):
+            raise ValueError("minimumMacOS must be a version")
+        return value
+
+    @model_validator(mode="after")
+    def _validate_provenance(self) -> _LaneDocument:
+        if not self.components and not self.provenance:
+            return self
+        if self.components and not self.provenance:
+            raise ValueError("provenance is required when components are present")
+        if any(not k or not v for k, v in self.components.items()):
+            raise ValueError("component names and versions must be non-empty strings")
+        source_names = {
+            k.removesuffix("Repository")
+            for k in self.provenance
+            if k.endswith("Repository")
+        }
+        commit_names = {
+            k.removesuffix("Commit") for k in self.provenance if k.endswith("Commit")
+        }
+        if source_names != commit_names:
+            raise ValueError("provenance repository and commit entries must be paired")
+        missing = {"build", *self.components} - source_names
+        if missing:
+            raise ValueError(
+                f"provenance is missing component sources: {', '.join(sorted(missing))}"
+            )
+        for name in source_names:
+            repo = self.provenance[f"{name}Repository"]
+            commit = self.provenance[f"{name}Commit"]
+            if not isinstance(repo, str) or not repo.startswith("https://"):
+                raise ValueError(f"provenance repository must use HTTPS: {name}")
+            if not isinstance(commit, str) or not COMMIT_PATTERN.fullmatch(commit):
+                raise ValueError(
+                    f"provenance commit must be a lowercase Git commit: {name}"
+                )
+        return self
+
+
+_FORBIDDEN_ROOT_KEYS = ("armInterface", "runtime", "buildRecipe", "interface")
+
+
+class _RuntimeManifestDocument(BaseModel):
+    model_config = ConfigDict(extra="allow", frozen=True, populate_by_name=True)
+    schema_version: Literal[4] = Field(alias="schemaVersion")
+    architecture: Literal["x86", "arm"]
+    lanes: dict[Literal["x86", "arm"], _LaneDocument]
+
+    @model_validator(mode="after")
+    def _validate_selected_lane(self) -> _RuntimeManifestDocument:
+        extras = self.model_extra or {}
+        if any(key in extras for key in _FORBIDDEN_ROOT_KEYS):
+            raise ValueError("keep the runtime contract in lanes")
+        if not self.lanes:
+            raise ValueError("lanes must be a non-empty object")
+        if self.architecture not in self.lanes:
+            raise ValueError(f"architecture names a missing lane: {self.architecture}")
+        return self
+
+
+class RuntimeLaneConfiguration(BaseModel):
     """The pinned runtime, interface, and provenance of one architecture."""
 
+    model_config = ConfigDict(frozen=True)
     name: str
     minimum_macos: str
-    prefix_revision: int
     runtime: PinnedRuntime
     layout: RuntimeLayout
     components: Mapping[str, str]
     provenance: Mapping[str, Any]
 
 
-@dataclass(frozen=True, slots=True)
-class RuntimeConfiguration:
+class RuntimeConfiguration(BaseModel):
+    model_config = ConfigDict(frozen=True)
     raw: dict[str, Any]
     lanes: Mapping[str, RuntimeLaneConfiguration]
     architecture: str
@@ -140,8 +323,11 @@ class RuntimeConfiguration:
 
     @property
     def selected(self) -> RuntimeLaneConfiguration:
-        """Return the lane that the bridge fallback names."""
         return self.lane(self.architecture)
+
+
+def _contained_file(root: Path, path: Path) -> bool:
+    return path.is_file() and path.resolve(strict=True).is_relative_to(root)
 
 
 def runtime_is_valid(directory: Path, layout: RuntimeLayout) -> bool:
@@ -193,10 +379,6 @@ def prepared_runtime(root: Path, architecture: str | None = None) -> Path | None
     return None
 
 
-def _contained_file(root: Path, path: Path) -> bool:
-    return path.is_file() and path.resolve(strict=True).is_relative_to(root)
-
-
 def read_config(config: Path) -> dict[str, Any]:
     try:
         value: Any = json.loads(config.read_text(encoding="utf-8"))
@@ -207,292 +389,21 @@ def read_config(config: Path) -> dict[str, Any]:
     return value
 
 
-def nested_value(config: dict[str, Any], key: str) -> Any:
-    value: Any = config
-    for component in key.split("."):
-        if not isinstance(value, dict) or component not in value:
-            fail(f"runtime configuration has no value for {key}")
-        value = value[component]
-    return value
-
-
-def _optional_mapping(config: dict[str, Any], key: str) -> dict[str, Any]:
-    value: Any = config
-    for component in key.split("."):
-        if not isinstance(value, dict) or component not in value:
-            return {}
-        value = value[component]
-    if value is None:
-        return {}
-    if not isinstance(value, dict):
-        fail(f"runtime configuration value must be an object: {key}")
-    return value
-
-
-def _mapping(config: dict[str, Any], key: str) -> dict[str, Any]:
-    value = nested_value(config, key)
-    if not isinstance(value, dict) or not value:
-        fail(f"runtime configuration value must be a non-empty object: {key}")
-    return value
-
-
-def _string(config: dict[str, Any], key: str, *, allow_empty: bool = False) -> str:
-    value = nested_value(config, key)
-    if not isinstance(value, str) or (not allow_empty and not value):
-        fail(f"runtime configuration value must be a non-empty string: {key}")
-    return value
-
-
-def _integer(config: dict[str, Any], key: str, minimum: int) -> int:
-    value = nested_value(config, key)
-    if not isinstance(value, int) or isinstance(value, bool) or value < minimum:
-        fail(
-            f"runtime configuration value must be an integer of at least "
-            f"{minimum}: {key}"
-        )
-    return value
-
-
-def _relative_path(config: dict[str, Any], key: str) -> PurePosixPath:
-    return _safe_list_path(_string(config, key), key)
-
-
-def _features(config: dict[str, Any], key: str) -> RuntimeFeatures:
-    value = nested_value(config, key)
-    names = ("hardwareCursor", "metalFXSpatialUpscaling", "nativeFullscreenSpace")
-    if not isinstance(value, dict) or set(value) != set(names):
-        fail(
-            f"runtime configuration features must name the three known features: {key}"
-        )
-    for name in names:
-        if not isinstance(value[name], bool):
-            fail(f"runtime configuration feature must be a boolean: {key}.{name}")
-    return RuntimeFeatures(
-        hardware_cursor=value["hardwareCursor"],
-        metal_fx_spatial_upscaling=value["metalFXSpatialUpscaling"],
-        native_fullscreen_space=value["nativeFullscreenSpace"],
-    )
-
-
-def _string_list(config: dict[str, Any], key: str) -> tuple[str, ...]:
-    value = nested_value(config, key)
-    if (
-        not isinstance(value, list)
-        or not value
-        or not all(isinstance(item, str) and item for item in value)
-    ):
-        fail(f"runtime configuration value must be a non-empty string array: {key}")
-    if len(value) != len(set(value)):
-        fail(f"runtime configuration array contains duplicates: {key}")
-    return tuple(value)
-
-
-def _read_pin(config: dict[str, Any], key: str) -> PinnedRuntime:
-    name = _string(config, f"{key}.name")
-    version = _string(config, f"{key}.version")
-    url = _string(config, f"{key}.url", allow_empty=True)
-    checksum = _string(config, f"{key}.sha256", allow_empty=True)
-    size_bytes = _integer(config, f"{key}.sizeBytes", 0)
-    if not _safe_component(version):
-        fail(f"runtime configuration version must be a path component: {key}.version")
-    if url and not url.startswith("https://"):
-        fail(f"runtime configuration URL must use HTTPS: {key}.url")
-    if checksum and not SHA256_PATTERN.fullmatch(checksum):
-        fail(f"runtime configuration checksum must be lowercase SHA-256: {key}.sha256")
-    if size_bytes > MAXIMUM_RUNTIME_ARCHIVE_BYTES:
-        fail(f"runtime configuration archive is larger than the download limit: {key}")
-    if (url or checksum or size_bytes) and not (url and checksum and size_bytes > 0):
-        fail(f"runtime configuration pin must be complete or empty: {key}")
-    deltas = tuple(
-        _read_delta(entry, f"{key}.deltas[{index}]")
-        for index, entry in enumerate(_list(config, f"{key}.deltas"))
-    )
-    return PinnedRuntime(
-        name=name,
-        version=version,
-        url=url,
-        sha256=checksum,
-        size_bytes=size_bytes,
-        deltas=deltas,
-    )
-
-
-def _list(config: dict[str, Any], key: str) -> list[Any]:
-    value = nested_value(config, key)
-    if not isinstance(value, list):
-        fail(f"runtime configuration value must be an array: {key}")
-    return value
-
-
-def _read_delta(entry: object, key: str) -> RuntimeDelta:
-    if not isinstance(entry, dict) or set(entry) != {
-        "from",
-        "url",
-        "sha256",
-        "sizeBytes",
-    }:
-        fail(
-            f"runtime configuration delta must name from, url, sha256, sizeBytes: {key}"
-        )
-    from_version = entry["from"]
-    url = entry["url"]
-    checksum = entry["sha256"]
-    size_bytes = entry["sizeBytes"]
-    if not isinstance(from_version, str) or not RELEASE_VERSION_PATTERN.fullmatch(
-        from_version
-    ):
-        fail(f"runtime configuration delta must start from a release: {key}")
-    if not isinstance(url, str) or not url.startswith("https://"):
-        fail(f"runtime configuration URL must use HTTPS: {key}")
-    if not isinstance(checksum, str) or not SHA256_PATTERN.fullmatch(checksum):
-        fail(f"runtime configuration checksum must be lowercase SHA-256: {key}")
-    if (
-        not isinstance(size_bytes, int)
-        or isinstance(size_bytes, bool)
-        or not 0 < size_bytes <= MAXIMUM_RUNTIME_ARCHIVE_BYTES
-    ):
-        fail(f"runtime configuration delta size is outside the download limit: {key}")
-    return RuntimeDelta(
-        from_version=from_version,
-        url=url,
-        sha256=checksum,
-        size_bytes=size_bytes,
-    )
-
-
-def _validate_components(
-    config: dict[str, Any], prefix: str
-) -> tuple[dict[str, str], dict[str, Any]]:
-    components = _optional_mapping(config, f"{prefix}.components")
-    provenance = _optional_mapping(config, f"{prefix}.provenance")
-    if not components and not provenance:
-        return {}, {}
-    if components and not provenance:
-        fail(f"runtime configuration provenance is required: {prefix}.provenance")
-    if not all(isinstance(name, str) and name for name in components):
-        fail("runtime component names must be non-empty strings")
-    for name, version in components.items():
-        if not isinstance(version, str) or not version:
-            fail(f"runtime component version must be a non-empty string: {name}")
-    source_names = {
-        key.removesuffix("Repository")
-        for key in provenance
-        if isinstance(key, str) and key.endswith("Repository")
-    }
-    commit_names = {
-        key.removesuffix("Commit")
-        for key in provenance
-        if isinstance(key, str) and key.endswith("Commit")
-    }
-    if source_names != commit_names:
-        fail("runtime provenance repository and commit entries must be paired")
-    required_sources = {"build", *components}
-    if not required_sources <= source_names:
-        missing = ", ".join(sorted(required_sources - source_names))
-        fail(f"runtime provenance is missing component sources: {missing}")
-    for name in source_names:
-        repository = provenance[f"{name}Repository"]
-        commit = provenance[f"{name}Commit"]
-        if not isinstance(repository, str) or not repository.startswith("https://"):
-            fail(f"runtime provenance repository must use HTTPS: {name}")
-        if not isinstance(commit, str) or not COMMIT_PATTERN.fullmatch(commit):
-            fail(f"runtime provenance commit must be a lowercase Git commit: {name}")
-    return dict(components), dict(provenance)
-
-
-def _read_layout(config: dict[str, Any], prefix: str = "interface") -> RuntimeLayout:
-    executables = tuple(
-        _safe_list_path(value, f"{prefix}.executables")
-        for value in _string_list(config, f"{prefix}.executables")
-    )
-    required_files = tuple(
-        _safe_list_path(value, f"{prefix}.requiredFiles")
-        for value in _string_list(config, f"{prefix}.requiredFiles")
-    )
-    destination_values = _mapping(config, f"{prefix}.dxmt.destinations")
-    destinations: list[tuple[str, str]] = []
-    for architecture, windows_directory in destination_values.items():
-        if not _safe_component(architecture) or not _safe_component(windows_directory):
-            fail("runtime DXMT destinations must use safe path components")
-        destinations.append((architecture, windows_directory))
-    libraries = _string_list(config, f"{prefix}.dxmt.libraries")
-    if not all(_safe_component(library) for library in libraries):
-        fail("runtime DXMT libraries must use file names without path separators")
-    launcher_target = _relative_path(config, f"{prefix}.launcher.target")
-    if len(launcher_target.parts) != 1:
-        fail("runtime launcher target must be relative to its containing directory")
-    return RuntimeLayout(
-        features=_features(config, f"{prefix}.features"),
-        executables=executables,
-        required_files=required_files,
-        mac_driver=_relative_path(config, f"{prefix}.macDriver"),
-        launcher=RuntimeSymlink(
-            path=_relative_path(config, f"{prefix}.launcher.path"),
-            target=launcher_target,
-        ),
-        dxmt=DXMTLayout(
-            payload_directory=_relative_path(config, f"{prefix}.dxmt.payloadDirectory"),
-            destinations=tuple(destinations),
-            libraries=libraries,
-        ),
-    )
-
-
-def _safe_component(value: object) -> bool:
-    return (
-        isinstance(value, str)
-        and bool(value)
-        and PurePosixPath(value).name == value
-        and value not in (".", "..")
-    )
-
-
-def _safe_list_path(value: str, key: str) -> PurePosixPath:
-    if not is_safe_relative_path(value):
-        fail(f"runtime configuration path must be safe and relative: {key}")
-    return PurePosixPath(value)
-
-
-def _read_lane(config: dict[str, Any], name: str) -> RuntimeLaneConfiguration:
-    prefix = f"lanes.{name}"
-    minimum_macos = _string(config, f"{prefix}.minimumMacOS")
-    if MINIMUM_MACOS_PATTERN.fullmatch(minimum_macos) is None:
-        fail(f"runtime configuration minimumMacOS must be a version: {prefix}")
-    components, provenance = _validate_components(config, prefix)
-    return RuntimeLaneConfiguration(
-        name=name,
-        minimum_macos=minimum_macos,
-        prefix_revision=_integer(config, f"{prefix}.prefixRevision", 1),
-        runtime=_read_pin(config, f"{prefix}.runtime"),
-        layout=_read_layout(config, f"{prefix}.interface"),
-        components=components,
-        provenance=provenance,
-    )
-
-
 def load_runtime_config(config_path: Path) -> RuntimeConfiguration:
-    config = read_config(config_path)
-    schema_version = nested_value(config, "schemaVersion")
-    if schema_version != SCHEMA_VERSION:
-        fail(f"runtime configuration schemaVersion must be {SCHEMA_VERSION}")
-    architecture = _string(config, "architecture")
-    if architecture not in RUNTIME_ARCHITECTURES:
-        fail("runtime configuration architecture must be x86 or arm")
-    lane_values = _mapping(config, "lanes")
-    unknown = sorted(set(lane_values) - set(RUNTIME_ARCHITECTURES))
-    if unknown:
-        fail(f"runtime configuration has unknown lanes: {', '.join(unknown)}")
-    for forbidden in ("armInterface", "runtime", "buildRecipe", "interface"):
-        if forbidden in config:
-            fail(
-                "runtime configuration must keep the runtime contract in lanes: "
-                f"remove {forbidden}"
-            )
+    raw = read_config(config_path)
+    try:
+        doc = _RuntimeManifestDocument.model_validate(raw)
+    except ValidationError as error:
+        fail(f"invalid runtime configuration ({config_path.name}): {error}")
     lanes = {
-        name: _read_lane(config, name)
-        for name in RUNTIME_ARCHITECTURES
-        if name in lane_values
+        name: RuntimeLaneConfiguration(
+            name=name,
+            minimum_macos=lane.minimum_macos,
+            runtime=lane.runtime,
+            layout=lane.layout,
+            components=lane.components,
+            provenance=lane.provenance,
+        )
+        for name, lane in doc.lanes.items()
     }
-    if architecture not in lanes:
-        fail(f"runtime configuration architecture names a missing lane: {architecture}")
-    return RuntimeConfiguration(raw=config, lanes=lanes, architecture=architecture)
+    return RuntimeConfiguration(raw=raw, lanes=lanes, architecture=doc.architecture)

@@ -80,7 +80,7 @@ cd web
 BASE_PATH=/Arknights-MacOS-Client pnpm build
 ```
 
-`just check web` runs the content tests, Svelte and type checks, and Prettier; `just format web` accepts formatting. The build fails unless frontmatter, routes, links, heading anchors, canonical and social URLs, accessibility metadata, and base-path URLs are valid. For a UI or Mermaid change, also check light, dark, desktop, and mobile pages with `just dev web`.
+`just check web` runs the content tests, Svelte and type checks, and Prettier; `just format web` accepts formatting. The build fails unless frontmatter, routes, links, heading anchors, canonical and social URLs, accessibility metadata, and base-path URLs are valid. For a UI or Mermaid change, also check light, dark, desktop, and mobile pages with `just web`.
 
 `just ci` does not run these checks, and a documentation-only edit does not trigger Pages. Run **Actions → Publish website → Run workflow** from `main`, or let the release workflow call it. Other branches fail before deployment.
 

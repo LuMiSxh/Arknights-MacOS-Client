@@ -64,14 +64,3 @@ def test_derives_paths_from_manifest_and_plist(tmp_path: Path) -> None:
     assert configuration.copied_resource_source_paths == (
         configuration.resource_target_directory / "Resources/Icon.png",
     )
-
-
-def target(
-    name: str, kind: str, resources: list[dict[str, object]]
-) -> dict[str, object]:
-    return {
-        "name": name,
-        "type": kind,
-        "path": f"Sources/{name}",
-        "resources": resources,
-    }

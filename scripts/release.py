@@ -3,15 +3,16 @@
 
 """Print or validate the release notes of one version in CHANGELOG.md."""
 
-import argparse
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Annotated, Literal
 
+import typer
+from appcast import CANARY_CHANNEL, SPARKLE_VERSION_TAG
 from lib.common import PROJECT_DIR, VERSION_PATTERN, fail, run_main
-from lib.console import success
+from lib.console import make_app, success
 from lib.project_config import load_project_configuration
-from lib.sparkle_appcast import CANARY_CHANNEL
 
 STABLE_CHANNEL = "stable"
 RELEASE_CANDIDATE_SUFFIX = re.compile(r"-rc\.[1-9][0-9]*$")
@@ -45,10 +46,7 @@ def validate_release(
     marketing_version: str,
     channel: str = STABLE_CHANNEL,
 ) -> str:
-    """Validate the requested version and return its release notes.
-
-    Only the canary channel accepts `X.Y.Z-rc.N`; notes and the app version use `X.Y.Z`.
-    """
+    """Validate the requested version and return its release notes."""
     base = base_version(version) if channel == CANARY_CHANNEL else version
     if not VERSION_PATTERN.fullmatch(base):
         fail("version must use X.Y.Z with numeric components (X.Y.Z-rc.N for canary)")
@@ -59,9 +57,6 @@ def validate_release(
             f"is {marketing_version!r}, expected {base!r}"
         )
     return release_notes
-
-
-SPARKLE_VERSION_TAG = "{http://www.andymatuschak.org/xml-namespaces/sparkle}version"
 
 
 def latest_published_build(appcast_text: str) -> int:
@@ -84,57 +79,46 @@ def latest_published_build(appcast_text: str) -> int:
 def bundle_version(
     run_number: int, appcast_text: str | None, minimum_build: int = 0
 ) -> int:
-    """Return the CFBundleVersion that Sparkle orders updates by.
-
-    The CI run number restarts when the workflow is renamed or recreated, so the
-    result must stay above every build already published. Without a previous
-    appcast (the first release), the run number is used. A yanked release no
-    longer appears in the latest appcast, so `minimum_build` lifts the result
-    above builds that users may still have installed.
-    """
+    """Return the CFBundleVersion that Sparkle orders updates by."""
     published = 0 if appcast_text is None else latest_published_build(appcast_text) + 1
     return max(published, run_number, minimum_build)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    commands = parser.add_subparsers(dest="command", required=True)
-    notes_parser = commands.add_parser("notes", help="print the release notes")
-    notes_parser.add_argument("version")
-    validate_parser = commands.add_parser("validate", help="check release metadata")
-    validate_parser.add_argument("version")
-    validate_parser.add_argument(
-        "--channel", choices=(STABLE_CHANNEL, CANARY_CHANNEL), default=STABLE_CHANNEL
-    )
-    bundle_parser = commands.add_parser(
-        "bundle-version", help="print the next CFBundleVersion"
-    )
-    bundle_parser.add_argument("run_number", type=int)
-    bundle_parser.add_argument("--previous-appcast", type=Path)
-    bundle_parser.add_argument("--minimum-build", type=int, default=0)
-    arguments = parser.parse_args()
-    if arguments.command == "bundle-version":
-        appcast_text = (
-            arguments.previous_appcast.read_text(encoding="utf-8")
-            if arguments.previous_appcast
-            else None
-        )
-        print(
-            bundle_version(arguments.run_number, appcast_text, arguments.minimum_build)
-        )
-        return
-    changelog = PROJECT_DIR / "CHANGELOG.md"
-    if arguments.command == "notes":
-        print(
-            extract(
-                changelog.read_text(encoding="utf-8"), base_version(arguments.version)
-            )
-        )
-        return
+app = make_app(__doc__, no_args_is_help=True)
+
+
+@app.command("notes")
+def cmd_notes(version: Annotated[str, typer.Argument()]) -> None:
+    """Print the release notes for a version."""
+    changelog = (PROJECT_DIR / "CHANGELOG.md").read_text(encoding="utf-8")
+    print(extract(changelog, base_version(version)))
+
+
+@app.command("validate")
+def cmd_validate(
+    version: Annotated[str, typer.Argument()],
+    channel: Annotated[
+        Literal["stable", "canary"], typer.Option("--channel")
+    ] = STABLE_CHANNEL,
+) -> None:
+    """Check release metadata against CHANGELOG.md and Info.plist."""
     marketing_version = load_project_configuration().product.marketing_version
-    validate_release(arguments.version, changelog, marketing_version, arguments.channel)
-    success(f"Release metadata matches {arguments.version}")
+    validate_release(version, PROJECT_DIR / "CHANGELOG.md", marketing_version, channel)
+    success(f"Release metadata matches {version}")
+
+
+@app.command("bundle-version")
+def cmd_bundle_version(
+    run_number: Annotated[int, typer.Argument()],
+    previous_appcast: Annotated[Path | None, typer.Option("--previous-appcast")] = None,
+    minimum_build: Annotated[int, typer.Option("--minimum-build")] = 0,
+) -> None:
+    """Print the next CFBundleVersion."""
+    appcast_text = (
+        previous_appcast.read_text(encoding="utf-8") if previous_appcast else None
+    )
+    print(bundle_version(run_number, appcast_text, minimum_build))
 
 
 if __name__ == "__main__":
-    run_main(main)
+    run_main(app)

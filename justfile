@@ -13,27 +13,19 @@ default:
 
 # Run the focused isolated debug simulator for safe launcher UI states.
 [group('Development')]
-preview:
+[positional-arguments]
+preview *args:
     #!/usr/bin/env bash
     set -euo pipefail
     {{ uv }} scripts/swift_build.py --configuration debug
     binary_dir="$({{ uv }} scripts/swift_build.py --configuration debug --show-bin-path)"
     {{ uv }} scripts/stage_preview.py "$binary_dir"
-    "$binary_dir/$({{ uv }} scripts/project_config.py executable-name)" --developer-preview
+    "$binary_dir/$({{ uv }} scripts/project_config.py executable-name)" --developer-preview "$@"
 
-# Start the website or build the local app bundle or dmg; add run to open app artifacts (default: app).
+# Start the local documentation website.
 [group('Development')]
-dev target='app' run='':
-    #!/usr/bin/env bash
-    set -euo pipefail
-    case {{ quote(target) }} in
-        web) cd web && exec pnpm dev ;;
-        app) name="$({{ uv }} scripts/project_config.py app-bundle-name)" ;;
-        dmg) name="$({{ uv }} scripts/project_config.py dmg-name)" ;;
-        *) echo "unknown target: "{{ quote(target) }}"; use app, dmg, or web" >&2; exit 2 ;;
-    esac
-    {{ just }} {{ quote(target) }}
-    if [[ {{ quote(run) }} == "run" ]]; then open "dist/$name"; fi
+web:
+    cd web && exec pnpm dev
 
 # Check core sources (default: all) or one of swift, scripts, shim, web.
 [group('Checks')]
@@ -86,6 +78,12 @@ format target='all':
         "format_$name"
     done
     echo "format complete ($target)"
+
+# Format, then check core sources (default: all) or one of swift, scripts, shim, web.
+[group('Checks')]
+fix target='all':
+    {{ just }} format {{ quote(target) }}
+    {{ just }} check {{ quote(target) }}
 
 # Regenerate the files built from scripts/config/support-codes.json and the license inventory.
 [group('Checks')]
@@ -186,15 +184,27 @@ runtime action='download' *arguments:
         *) echo "unknown action: $action; use download, update, or check" >&2; exit 2 ;;
     esac
 
-# Build the application bundle.
+# Build the application bundle; pass `run` first to open it after building.
 [group('Packaging')]
-app:
-    {{ uv_packaging }} scripts/build_app.py
+[positional-arguments]
+app *arguments:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    open_after=false
+    if [[ ${1:-} == "run" ]]; then open_after=true; shift; fi
+    {{ uv_packaging }} scripts/build_app.py "$@"
+    if $open_after; then open "dist/$({{ uv }} scripts/project_config.py app-bundle-name)"; fi
 
-# Build the distributable disk image that contains only the application bundle.
+# Build the distributable disk image; pass `run` first to open it after building.
 [group('Packaging')]
+[positional-arguments]
 dmg *arguments:
-    {{ uv_packaging }} scripts/build_dmg.py {{ arguments }}
+    #!/usr/bin/env bash
+    set -euo pipefail
+    open_after=false
+    if [[ ${1:-} == "run" ]]; then open_after=true; shift; fi
+    {{ uv_packaging }} scripts/build_dmg.py "$@"
+    if $open_after; then open "dist/$({{ uv }} scripts/project_config.py dmg-name)"; fi
 
 # Regenerate the application icon assets; fails rather than shipping fallback assets.
 [group('Packaging')]

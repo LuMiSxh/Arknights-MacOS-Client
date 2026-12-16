@@ -1,14 +1,8 @@
 #!/usr/bin/env -S uv run --locked --no-dev
 # SPDX-License-Identifier: MPL-2.0
 
-"""Check the Sparkle signing key against the app and verify the signed release files.
+"""Check the Sparkle signing key against the app and verify the signed release files."""
 
-The private key must derive the `SUPublicEDKey` that ships in the app. Sparkle's
-own `sign_update --verify` then checks the feed, plus the archive and every delta of
-the new build's item. Older items were verified when they were published.
-"""
-
-import argparse
 import base64
 import binascii
 import hmac
@@ -17,13 +11,15 @@ import plistlib
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Annotated
 from urllib.parse import unquote, urlparse
 
-from lib import sparkle_appcast
+import appcast as sparkle_appcast
+import typer
+from appcast import verify
 from lib.common import fail, run_main
-from lib.console import success
+from lib.console import make_app, success
 from lib.project_config import MINIMUM_MIGRATABLE_BUILD
-from lib.sparkle_appcast import verify
 
 KEY_BYTES = 32
 PKCS8_ED25519_PREFIX = bytes.fromhex("302e020100300506032b657004220420")
@@ -110,42 +106,37 @@ def verify_release(
         verify(sign_update, private_key, path, signature)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plist", type=Path, required=True)
-    parser.add_argument("--sign-update", type=Path, help="Sparkle sign_update path")
-    parser.add_argument("--appcast", type=Path)
-    parser.add_argument("--update-file", type=Path)
-    parser.add_argument("--delta-directory", type=Path)
-    parser.add_argument("--build", type=int, help="CFBundleVersion of the new release")
-    arguments = parser.parse_args()
+app = make_app(__doc__)
+
+
+@app.command()
+def main(
+    plist: Annotated[Path, typer.Option("--plist")],
+    sign_update: Annotated[
+        Path | None, typer.Option("--sign-update", help="Sparkle sign_update path.")
+    ] = None,
+    appcast: Annotated[Path | None, typer.Option("--appcast")] = None,
+    update_file: Annotated[Path | None, typer.Option("--update-file")] = None,
+    delta_directory: Annotated[Path | None, typer.Option("--delta-directory")] = None,
+    build: Annotated[
+        int | None, typer.Option("--build", help="CFBundleVersion of the new release.")
+    ] = None,
+) -> None:
     private_key = os.environ.get("SPARKLE_ED25519_PRIVATE_KEY", "")
     if not private_key:
         fail("SPARKLE_ED25519_PRIVATE_KEY is required")
-    validate_keys(public_key_from_plist(arguments.plist), private_key)
-    if arguments.appcast:
-        if not (
-            arguments.sign_update
-            and arguments.update_file
-            and arguments.delta_directory
-            and arguments.build is not None
-        ):
+    validate_keys(public_key_from_plist(plist), private_key)
+    if appcast:
+        if not (sign_update and update_file and delta_directory and build is not None):
             fail(
                 "--appcast needs --sign-update, --update-file, --delta-directory, and --build"
             )
-        sparkle_appcast.validate_appcast_gate(
-            arguments.appcast, arguments.build, MINIMUM_MIGRATABLE_BUILD
-        )
+        sparkle_appcast.validate_appcast_gate(appcast, build, MINIMUM_MIGRATABLE_BUILD)
         verify_release(
-            arguments.sign_update,
-            private_key,
-            arguments.appcast,
-            arguments.update_file,
-            arguments.delta_directory,
-            arguments.build,
+            sign_update, private_key, appcast, update_file, delta_directory, build
         )
     success("Sparkle signing key and release signatures validated")
 
 
 if __name__ == "__main__":
-    run_main(main)
+    run_main(app)

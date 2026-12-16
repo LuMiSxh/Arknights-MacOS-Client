@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: MPL-2.0
 
 import json
-from dataclasses import replace
 from pathlib import Path
 
+import licenses
 import pytest
 from conftest import runtime_manifest
-from lib import licenses
 from lib.common import PROJECT_DIR, ScriptError
 from lib.project_config import (
     RUNTIME_CONFIG,
@@ -42,7 +41,7 @@ def route_configuration(
     monkeypatch.setattr(
         licenses,
         "load_project_configuration",
-        lambda root: replace(base_configuration, project_directory=root),
+        lambda root: base_configuration.model_copy(update={"project_directory": root}),
     )
 
 
