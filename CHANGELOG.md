@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- New **Settings → General** page with **After launching** (**Keep open**, **Hide**, **Hide and quit**) and **Skip launcher on startup**.
+- New **Settings → General** page with **After launching** (**Keep open**, **Hide**, **Hide and quit**) and **Skip launcher on startup**. **Launcher music** (from **Settings → Integration**) and **Setup assistant** (from **Settings → Help → Troubleshooting**) also moved here.
 - When the launcher hides after starting the game, closes while the game runs, or starts with **Skip launcher on startup**, it moves its controls (**Open Launcher**, **Settings…**, **Take Screenshot**, **Stop Game**, **Report a Problem…**, and **Quit Arknights Client**) to a macOS menu bar icon and hides its Dock icon so only Arknights appears in the Dock.
 - Holding **Option** while opening Arknights Client bypasses **Skip launcher on startup**; re-opening the app while headless brings the launcher window back. Updates, unseen announcements, setup, and launch failures open the launcher automatically.
 

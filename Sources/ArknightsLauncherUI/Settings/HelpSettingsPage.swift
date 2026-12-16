@@ -13,7 +13,6 @@ struct HelpSettingsPage: View {
 	let openProblemReport: () -> Void
 	let game: (any ActiveGameContext)?
 	let lifecycle: LauncherLifecycleStore
-	let restartOnboarding: () -> Void
 	@State private var confirmation: InstallationConfirmation?
 
 	var body: some View {
@@ -104,18 +103,6 @@ struct HelpSettingsPage: View {
 				if let reason = lifecycle.activity.lockReason {
 					SettingsFootnote(reason)
 				}
-				SettingsActionRow(
-					title: "Setup assistant",
-					detail: "Go through the first-run questions again."
-				) {
-					CapsuleActionButton(
-						title: "Run Setup Again…", systemImage: "wand.and.stars",
-						tone: .neutral, presentation: .compact,
-						action: restartOnboarding
-					)
-					.disabled(lifecycle.activity.isGameActive)
-				}
-				SettingsHairline()
 				SettingsActionRow(
 					title: "Debug logging",
 					detail:

@@ -148,7 +148,7 @@ package struct OnboardingView: View {
 							}
 						} message: {
 							Text(
-								"Setup picks your server, installs the game, and sets basic preferences. You can run it again from Settings → Help → Troubleshooting."
+								"Setup picks your server, installs the game, and sets basic preferences. You can run it again from Settings → General."
 							)
 						}
 					}

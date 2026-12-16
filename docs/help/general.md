@@ -33,7 +33,7 @@ To open the launcher at any time on startup, hold **Option** while opening Arkni
 
 ## Menu bar controls
 
-While the launcher window is hidden or starting without a window, a game controller icon appears in the macOS menu bar. Click it to see the game status or choose:
+While the launcher window is hidden or starting without a window, the Arknights Client icon appears in the macOS menu bar. Click it to see the game status or choose:
 
 - **Open Launcher** to show the launcher window again.
 - **Settings…** to open launcher settings.
@@ -42,3 +42,7 @@ While the launcher window is hidden or starting without a window, a game control
 - **Report a Problem…** or **Quit Arknights Client**.
 
 If your menu bar hides the icon behind a notch, open Arknights Client again from Spotlight, Finder, or Applications to bring the launcher window back.
+
+## Music and setup
+
+Manage **Launcher music** (YouTube playlist URL, volume, and **Now playing** controls) under **Settings → General → Music**. To go through first-run setup again, choose **Run Setup Again…** under **Settings → General → Setup**.

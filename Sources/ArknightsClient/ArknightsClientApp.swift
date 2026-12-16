@@ -495,8 +495,6 @@ struct ArknightsClientApp: App {
 			}
 		}
 		MenuBarExtra(
-			"Arknights Client",
-			systemImage: "gamecontroller.fill",
 			isInserted: Binding(
 				get: { model.windowController.showsMenuBarItem },
 				set: { _ in }
@@ -528,6 +526,9 @@ struct ArknightsClientApp: App {
 			Button("Quit Arknights Client") {
 				appDelegate.requestQuitFromApplication()
 			}
+		} label: {
+			Image(nsImage: Self.menuBarIcon(from: model.launcherIconManager.currentIcon))
+				.accessibilityLabel("Arknights Client")
 		}
 		.onChange(of: model.windowController.presentationRevision, initial: true) { _, _ in
 			registerWindowActions()
@@ -537,5 +538,30 @@ struct ArknightsClientApp: App {
 		}
 		.defaultLaunchBehavior(.suppressed)
 		.restorationBehavior(.disabled)
+	}
+
+	private static func menuBarIcon(from source: NSImage) -> NSImage {
+		// Trim most of the macOS app icon's transparent squircle margin so the visible squircle
+		// fills a crisp 20 pt menu bar icon without clipping its rounded edge.
+		let size = NSSize(width: 20, height: 20)
+		let paddingRatio =
+			(AppConstants.Icon.canvasDimension - AppConstants.Icon.squircleDimension)
+			/ (2 * AppConstants.Icon.canvasDimension) * 0.9
+		let sourceRect = NSRect(origin: .zero, size: source.size).insetBy(
+			dx: source.size.width * paddingRatio,
+			dy: source.size.height * paddingRatio
+		)
+		let image = NSImage(size: size, flipped: false) { rect in
+			NSGraphicsContext.current?.imageInterpolation = .high
+			source.draw(
+				in: rect,
+				from: sourceRect,
+				operation: .copy,
+				fraction: 1
+			)
+			return true
+		}
+		image.isTemplate = false
+		return image
 	}
 }

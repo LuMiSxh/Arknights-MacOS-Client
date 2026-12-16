@@ -56,7 +56,11 @@ struct LauncherSettingsView: View {
 					case .arknights(let section):
 						arknightsPage(section)
 					case .shell(.general):
-						GeneralSettingsPage(settings: dependencies.settings)
+						GeneralSettingsPage(
+							settings: dependencies.settings,
+							lifecycle: dependencies.lifecycle,
+							restartOnboarding: restartOnboarding
+						)
 					case .shell(.appearance):
 						AppearanceSettingsPage(
 							settings: dependencies.settings,
@@ -100,8 +104,7 @@ struct LauncherSettingsView: View {
 							maintenance: dependencies.actions,
 							openProblemReport: openProblemReport,
 							game: dependencies.game,
-							lifecycle: dependencies.lifecycle,
-							restartOnboarding: restartOnboarding
+							lifecycle: dependencies.lifecycle
 						)
 					case .shell(.about):
 						AboutSettingsPage(
