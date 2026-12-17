@@ -63,6 +63,10 @@ extension InstallationController {
 			.serviceError
 		case is GameCompatibilityError, is GameShimRollbackError:
 			.compatibilitySetupFailed
+		case _ where StorageFailure.classify(error) == .outOfSpace:
+			.insufficientDiskSpace
+		case _ where StorageFailure.classify(error) == .readOnlyOrDenied:
+			.localFileFailed
 		case is CocoaError, is POSIXError:
 			.localFileFailed
 		default:

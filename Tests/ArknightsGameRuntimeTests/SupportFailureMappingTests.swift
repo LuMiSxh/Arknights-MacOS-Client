@@ -35,7 +35,7 @@ struct SupportFailureMappingTests {
 		#expect(GameSessionController.supportCode(for: compatibility) == .compatibilitySetupFailed)
 		#expect(
 			GameSessionController.supportCode(for: CocoaError(.fileWriteNoPermission))
-				== .runtimeSetupFailed)
+				== .localFileFailed)
 		#expect(
 			GameSessionController.supportCode(
 				for: WineRuntimeDiscoveryError.missingRuntime(

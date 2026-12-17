@@ -63,6 +63,14 @@ private let supportCodeStabilityCases: [(any LauncherDiagnosticError & Sendable,
 		InstallerError.insufficientDiskSpace(required: 2_000_000_000, available: 1_000_000),
 		.insufficientDiskSpace
 	),
+	(
+		RuntimeSelectionError.installFailure(
+			RuntimeInstallError.insufficientDiskSpace(
+				required: 2_000_000_000, available: 1_000_000),
+			lane: .arm
+		),
+		.insufficientDiskSpace
+	),
 	(GameRuntimeError.wineRuntimeMissing, .bundledRuntimeDamaged),
 	(GameRuntimeError.rosettaMissing, .rosettaMissing),
 	(GameRuntimeError.rosettaDisabledByGameTestMode, .intelTranslationBlocked),
@@ -85,6 +93,15 @@ private let supportCodeStabilityCases: [(any LauncherDiagnosticError & Sendable,
 	(DiagnosticsError(detail: "ditto exited with status 1"), .localFileFailed),
 ]
 
+// Plain file-system errors reach the controllers without a launcher wrapper, so they are pinned
+// per controller. The runtime controller is checked alone because installation resolves first.
+private let storageErrorStabilityCases: [(any Error, SupportCode)] = [
+	(POSIXError(.ENOSPC), .insufficientDiskSpace),
+	(CocoaError(.fileWriteOutOfSpace), .insufficientDiskSpace),
+	(POSIXError(.EROFS), .localFileFailed),
+	(CocoaError(.fileWriteNoPermission), .localFileFailed),
+]
+
 @MainActor
 struct SupportCodeStabilityTests {
 	@Test(arguments: supportCodeStabilityCases)
@@ -93,6 +110,16 @@ struct SupportCodeStabilityTests {
 		_ code: SupportCode?
 	) {
 		#expect(resolvedSupportCode(for: error) == code)
+	}
+
+	@Test(arguments: storageErrorStabilityCases)
+	func installationStorageCodeIsPinned(_ error: any Error, _ code: SupportCode) {
+		#expect(InstallationController.supportCode(for: error) == code)
+	}
+
+	@Test(arguments: storageErrorStabilityCases)
+	func runtimeStorageCodeIsPinned(_ error: any Error, _ code: SupportCode) {
+		#expect(GameSessionController.supportCode(for: error) == code)
 	}
 
 	/// Installation and runtime may both handle one case, and they must agree on its code.

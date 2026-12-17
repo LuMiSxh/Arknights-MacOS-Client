@@ -17,7 +17,7 @@ Possible causes:
 
 - An app has the affected files open.
 - Your account has no permission for the folder.
-- The volume is read-only or full.
+- The volume is read-only.
 
 ## What you can do
 

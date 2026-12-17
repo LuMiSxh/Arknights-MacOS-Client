@@ -3,8 +3,8 @@
 import Darwin
 import Foundation
 
-// Points the prefix's `G:` drive at the active region's game directory and isolates
-// Wine's shell folders, so this Windows environment never touches the user's real files.
+// Points the prefix's drives at the launcher-owned folders and isolates Wine's shell folders, so
+// this Windows environment never touches the user's real files.
 struct WinePrefixConfigurator {
 	// Wine defaults these to symlinks into the real macOS home folder. Replacing them with
 	// plain empty directories keeps the game and its Windows apps from ever seeing (or
@@ -17,41 +17,17 @@ struct WinePrefixConfigurator {
 		prefixDirectory: URL,
 		gameDirectory: URL,
 		logsDirectory: URL,
+		runtimeRoot: URL,
 		fileManager: FileManager = .default,
 		userName: String = NSUserName()
 	) throws {
-		let dosDevices = prefixDirectory.appending(path: "dosdevices", directoryHint: .isDirectory)
-		try fileManager.createDirectory(at: logsDirectory, withIntermediateDirectories: true)
-		for device in try fileManager.contentsOfDirectory(
-			at: dosDevices, includingPropertiesForKeys: nil
-		) {
-			let name = device.lastPathComponent.lowercased()
-			guard name != "c:" else { continue }
-			if name == "g:",
-				try symbolicLink(at: device, pointsTo: gameDirectory, fileManager: fileManager)
-			{
-				continue
-			}
-			if name == "l:",
-				try symbolicLink(at: device, pointsTo: logsDirectory, fileManager: fileManager)
-			{
-				continue
-			}
-			try fileManager.removeItem(at: device)
-		}
-
-		let gameDrive = dosDevices.appending(path: "g:")
-		if try !symbolicLink(at: gameDrive, pointsTo: gameDirectory, fileManager: fileManager) {
-			try removeItemIfPresent(at: gameDrive, fileManager: fileManager)
-			try fileManager.createSymbolicLink(at: gameDrive, withDestinationURL: gameDirectory)
-		}
-
-		let logDrive = dosDevices.appending(path: "l:")
-		if try !symbolicLink(at: logDrive, pointsTo: logsDirectory, fileManager: fileManager) {
-			try removeItemIfPresent(at: logDrive, fileManager: fileManager)
-			try fileManager.createSymbolicLink(at: logDrive, withDestinationURL: logsDirectory)
-		}
-
+		try linkDrives(
+			prefixDirectory: prefixDirectory,
+			gameDirectory: gameDirectory,
+			logsDirectory: logsDirectory,
+			runtimeRoot: runtimeRoot,
+			fileManager: fileManager
+		)
 		let usersDirectory = prefixDirectory.appending(
 			path: "drive_c/users",
 			directoryHint: .isDirectory
@@ -78,6 +54,57 @@ struct WinePrefixConfigurator {
 				if !fileManager.fileExists(atPath: folder.path) {
 					try fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
 				}
+			}
+		}
+	}
+
+	/// Leaves `C:` and the launcher drives, and removes every other drive Wine created.
+	///
+	/// Wine hands a path outside every drive to Windows code as `\??\unix\…`, and Windows path
+	/// rules strip a trailing dot from each folder name, so a home folder such as `/Users/name.`
+	/// breaks its own library and profile paths. `R:` (runtime) and `P:` (prefix) give those paths
+	/// a drive, so Wine never builds a `\??\unix` path through the user's folders. Run it before
+	/// the first `wineboot`, which already needs them.
+	func linkDrives(
+		prefixDirectory: URL,
+		gameDirectory: URL,
+		logsDirectory: URL,
+		runtimeRoot: URL,
+		fileManager: FileManager = .default
+	) throws {
+		let dosDevices = prefixDirectory.appending(path: "dosdevices", directoryHint: .isDirectory)
+		let driveC = prefixDirectory.appending(path: "drive_c", directoryHint: .isDirectory)
+		try fileManager.createDirectory(at: dosDevices, withIntermediateDirectories: true)
+		try fileManager.createDirectory(at: driveC, withIntermediateDirectories: true)
+		try fileManager.createDirectory(at: logsDirectory, withIntermediateDirectories: true)
+		let drives = [
+			"g:": gameDirectory, "l:": logsDirectory, "r:": runtimeRoot, "p:": prefixDirectory,
+		]
+		var hasDriveC = false
+		for device in try fileManager.contentsOfDirectory(
+			at: dosDevices, includingPropertiesForKeys: nil
+		) {
+			let name = device.lastPathComponent.lowercased()
+			if name == "c:" {
+				hasDriveC = true
+				continue
+			}
+			if let destination = drives[name],
+				try symbolicLink(at: device, pointsTo: destination, fileManager: fileManager)
+			{
+				continue
+			}
+			try fileManager.removeItem(at: device)
+		}
+		if !hasDriveC {
+			try fileManager.createSymbolicLink(
+				atPath: dosDevices.appending(path: "c:").path, withDestinationPath: "../drive_c")
+		}
+		for (name, destination) in drives {
+			let drive = dosDevices.appending(path: name)
+			if try !symbolicLink(at: drive, pointsTo: destination, fileManager: fileManager) {
+				try removeItemIfPresent(at: drive, fileManager: fileManager)
+				try fileManager.createSymbolicLink(at: drive, withDestinationURL: destination)
 			}
 		}
 	}
