@@ -32,6 +32,7 @@ The launcher fetches [`announcements.json`](../../../announcements.json) from `m
 - An entry counts as seen when the user dismisses it. A text change does not show it again, so use a new `id` for a follow-up.
 - Run `just announcement set ID "Title" body.md` to insert an entry at the top, and `just announcement remove ID` to hide one. `scripts/manage_announcements.py --help` lists the other flags.
 - To preview, run `just preview`, open **Settings**, choose **Developer**, and set **Announcement popup**. It shows one fixed sample, not your Markdown.
+- The action link is an `https` URL or an in-app link. An in-app link closes the popup and opens a place in the launcher. Use `arknights-client://settings/<page>`, or `arknights-client://settings` for the default page. The page is one of `game`, `installation`, `runtime`, `storage`, `playtime`, `general`, `appearance`, `integration`, `updates`, `help`, or `about`. An unknown page hides the entry. The system does not route this scheme to the launcher.
 - Review the file, run `just check`, and commit it to `main`. GitHub can briefly cache the response.
 - `manage_announcements.py` enforces the field rules, and `LauncherAnnouncement` repeats the safety checks before display. A failed fetch logs and never blocks installation or launch.
 

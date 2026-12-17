@@ -1,29 +1,17 @@
 {
-	"schemaVersion": 1,
-	"announcements": [
-		{
-			"id": "survey-results-2026-11",
-			"enabled": false,
-			"title": "Thank you for the survey",
-			"body": "Thank you to everyone who answered the survey.\n\nThe post covers:\n\n- What you told me about your Mac, your problems, and your wishes\n- What changes in version 1.0.0, such as the resizable game window and the battery saver\n- The new ARM64 runtime by riverfog7, which used about 43% less CPU in my tests\n- Where I need help: guides, translations, and testing\n\nVersion 1.0.0 is not out yet.",
-			"actionTitle": "Read the post",
-			"actionURL": "https://lumisxh.github.io/Arknights-MacOS-Client/blog/survey-results/",
-			"minimumVersion": null,
-			"maximumVersion": null,
-			"startsAt": null,
-			"endsAt": "2026-12-12T00:00:00Z"
-		},
-		{
-			"id": "survey-2026-10",
-			"enabled": false,
-			"title": "Help shape the future of Arknights Client",
-			"body": "I want to know how Arknights Client works on your Mac. Your answers help me shape the future development of the app.\n\nThe survey asks about:\n\n- Your Mac, display setup, and macOS version\n- Performance and problems\n- Updates and features you want\n\nThe survey is anonymous and takes about 4 minutes. It does not ask for your name or email address. The launcher sends no data to the survey.\n\nPlease answer only once. This message appears only once.",
-			"actionTitle": "Open survey",
-			"actionURL": "https://tally.so/r/Vpp1rM",
-			"minimumVersion": "0.6.0",
-			"maximumVersion": null,
-			"startsAt": null,
-			"endsAt": "2026-11-10T15:20:00Z"
-		}
-	]
+  "schemaVersion": 1,
+  "announcements": [
+    {
+      "id": "whats-new-1.0.8",
+      "enabled": true,
+      "title": "New in 1.0.8",
+      "body": "Version 1.0.8 adds two options in **Settings → General**:\n\n- **After launching**: choose **Hide** to move the launcher to the menu bar while you play. Choose **Hide and quit** to also quit when the game closes.\n- **Skip launcher on startup**: start the last server directly when you open the app. Hold Option while opening the app to show the launcher.\n\nNothing changes until you choose an option.",
+      "actionTitle": "Open General Settings",
+      "actionURL": "arknights-client://settings/general",
+      "minimumVersion": "1.0.8",
+      "maximumVersion": null,
+      "startsAt": null,
+      "endsAt": "2027-01-31T00:00:00Z"
+    }
+  ]
 }

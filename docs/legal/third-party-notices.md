@@ -36,8 +36,8 @@ The client pins one runtime archive per architecture. The launcher downloads the
 
 | Runtime | Release | Archive SHA-256 | Archive size |
 | --- | --- | --- | --- |
-| x86 | [v1.0.7](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.7) | `42304ef60594d0d004fbda446c5439b9a6d8e91d9b35765671f3ea2c308afef2` | 58096132 bytes |
-| arm | [v1.0.7](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.7) | `584e775fdd172ebf897922d67b767227ef20f151a5351b8aaf9e342a348b9971` | 123351372 bytes |
+| x86 | [v1.0.8](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.8) | `da05dc765976ac7cdd793c736a7e106a48cc12258bb0d2908d50bb6d5ef2712c` | 58149888 bytes |
+| arm | [v1.0.8](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.0.8) | `adb7b34cb1422c90c380f1108ea954ecfdb61bbbbd199015a3022afff9ff5eb3` | 123399264 bytes |
 <!-- runtime:end build -->
 
 > [!IMPORTANT]

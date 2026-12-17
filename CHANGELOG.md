@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-17
+
 ### Added
 
 - **Settings → General** adds options to hide the launcher while playing (and optionally quit when the game closes) or skip the launcher on startup to launch the last server directly.
@@ -19,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Moved launcher music (from **Settings → Integration**) and the setup assistant (from **Settings → Help**) into **Settings → General**.
+- Updated the runtime to 1.0.8. The ARM64 runtime uses a newer Wine 11.22 build whose emulator includes the memory fix from 1.0.7 directly. The x86_64 runtime only changes its version number.
 - Simplified first-run onboarding from seven steps to three: Server, Install, and Preferences. The update check now runs in the background on Server and stops only when an update is required, downloads start on Install, and Preferences covers display mode, artwork, launcher music, and after-launch behavior while advanced options stay in Settings.
 
 ### Fixed
@@ -144,7 +147,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A failed **Uninstall Game…** restores the game's compatibility files, so the game still starts.
 - **Locate Existing Installation…** refuses your home folder, the launcher's data folder, and another server's game folder.
 
-## [1.0.0] - 2026-11-19
+## [1.0.0] - 2026-11-19 (Yanked)
 
 > [!IMPORTANT]
 > Huge thanks to @riverfog7 for providing this client with an [ARM runtime](https://github.com/riverfog7/wine-build-new)!
@@ -621,7 +624,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Native Liquid Glass interface with official branding, notices, custom artwork, and settings.
 - Reproducible local packaging and manually triggered GitHub draft releases.
 
-[unreleased]: https://github.com/LuMiSxh/Arknights-MacOS-Client/compare/v1.0.7...HEAD
+[unreleased]: https://github.com/LuMiSxh/Arknights-MacOS-Client/compare/v1.0.8...HEAD
+[1.0.8]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.8
 [1.0.7]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.7
 [1.0.6]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.6
 [1.0.5]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.5
