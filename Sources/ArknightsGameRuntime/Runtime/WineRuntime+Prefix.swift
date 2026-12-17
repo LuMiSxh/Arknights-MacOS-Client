@@ -197,6 +197,15 @@ extension WineRuntime {
 		spawnGate: WineProcessSpawnGate? = nil
 	) async throws {
 		let fileManager = FileManager.default
+		let runtimeRoot = executableURL.deletingLastPathComponent().deletingLastPathComponent()
+		let configurator = WinePrefixConfigurator()
+		try configurator.linkDrives(
+			prefixDirectory: prefixDirectory,
+			gameDirectory: gameDirectory,
+			logsDirectory: logsDirectory,
+			runtimeRoot: runtimeRoot,
+			fileManager: fileManager
+		)
 		let store = RuntimeMigrationStore(fileManager: fileManager)
 		let migrationContext = try migrationPlanContext(prefixDirectory: prefixDirectory)
 		let persistedState = migrationContext.persistedState
@@ -282,10 +291,12 @@ extension WineRuntime {
 			log?.info(.prefix, "migration-completed", ["steps": plan.pending.count])
 		}
 		try store.removeLegacyMarkers(from: prefixDirectory)
-		try WinePrefixConfigurator().configure(
+		try configurator.configure(
 			prefixDirectory: prefixDirectory,
 			gameDirectory: gameDirectory,
-			logsDirectory: logsDirectory
+			logsDirectory: logsDirectory,
+			runtimeRoot: runtimeRoot,
+			fileManager: fileManager
 		)
 	}
 

@@ -25,6 +25,7 @@ func winePrefixUsesOnlyIsolatedFoldersAndGameDrive() throws {
 	)
 	let hostDocuments = root.appending(path: "Host Documents", directoryHint: .isDirectory)
 	let gameDirectory = root.appending(path: "Game", directoryHint: .isDirectory)
+	let runtimeRoot = root.appending(path: "Runtime", directoryHint: .isDirectory)
 	try fileManager.createDirectory(at: dosDevices, withIntermediateDirectories: true)
 	try fileManager.createDirectory(at: userDirectory, withIntermediateDirectories: true)
 	try fileManager.createDirectory(
@@ -59,6 +60,7 @@ func winePrefixUsesOnlyIsolatedFoldersAndGameDrive() throws {
 		prefixDirectory: prefix,
 		gameDirectory: gameDirectory,
 		logsDirectory: root.appending(path: "Logs", directoryHint: .isDirectory),
+		runtimeRoot: runtimeRoot,
 		userName: "tester"
 	)
 	let gameDrive = dosDevices.appending(path: "g:")
@@ -70,6 +72,7 @@ func winePrefixUsesOnlyIsolatedFoldersAndGameDrive() throws {
 		prefixDirectory: prefix,
 		gameDirectory: gameDirectory,
 		logsDirectory: root.appending(path: "Logs", directoryHint: .isDirectory),
+		runtimeRoot: runtimeRoot,
 		userName: "tester"
 	)
 	let preservedFileNumber =
@@ -86,6 +89,17 @@ func winePrefixUsesOnlyIsolatedFoldersAndGameDrive() throws {
 		try fileManager.destinationOfSymbolicLink(
 			atPath: dosDevices.appending(path: "g:").path
 		) == gameDirectory.path
+	)
+	// R: and P: keep Wine's own paths off the host path, whose folder names Windows rules may alter.
+	#expect(
+		try fileManager.destinationOfSymbolicLink(
+			atPath: dosDevices.appending(path: "r:").path
+		) == runtimeRoot.path
+	)
+	#expect(
+		try fileManager.destinationOfSymbolicLink(
+			atPath: dosDevices.appending(path: "p:").path
+		) == prefix.path
 	)
 	for profileDirectory in [userDirectory, crossoverUserDirectory] {
 		for folderName in ["Desktop", "Documents", "Downloads", "Music", "Pictures", "Videos"] {

@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - With **Dynamic Theme** on, the Dock and Finder no longer show the old app icon after the launcher quits. The launcher now replaces the saved icon once after each update.
+- A full disk during runtime download, game environment setup, or game install now shows **IN-DSK** instead of **RT-SET** or **FS-WRT**, and a read-only or permission-denied volume shows **FS-WRT**.
+- The game now starts when a folder name in the launcher data path ends with a dot, for example a home folder such as `/Users/name.`. Before, runtime setup failed with **RT-SET**.
 
 ## [1.0.7] - 2026-12-15
 

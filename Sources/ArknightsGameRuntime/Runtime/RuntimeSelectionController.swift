@@ -34,6 +34,7 @@ package enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 	case configurationUnavailable(String)
 	case verificationFailed(RuntimeLane)
 	case installFailed(RuntimeLane, String)
+	case insufficientDiskSpace(RuntimeLane, String)
 	case removeFailed(RuntimeLane, String)
 
 	package var errorDescription: String? {
@@ -50,6 +51,8 @@ package enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 			"The downloaded runtime did not pass verification. Download it again."
 		case .installFailed:
 			"The runtime could not be installed. Check your connection and free disk space, then try again."
+		case .insufficientDiskSpace:
+			"The runtime needs more free disk space. Free up space, then try again."
 		case .removeFailed:
 			"The runtime could not be removed. Close apps that use its files, then try again."
 		}
@@ -69,6 +72,8 @@ package enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 			"Runtime lane \(lane.rawValue) failed verification."
 		case .installFailed(let lane, let detail):
 			"Runtime lane \(lane.rawValue) install failed: \(detail)"
+		case .insufficientDiskSpace(let lane, let detail):
+			"Runtime lane \(lane.rawValue) install needs more disk space: \(detail)"
 		case .removeFailed(let lane, let detail):
 			"Runtime lane \(lane.rawValue) removal failed: \(detail)"
 		}
@@ -86,6 +91,8 @@ package enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 			.runtimeVerificationFailed
 		case .installFailed:
 			.runtimeSetupFailed
+		case .insufficientDiskSpace:
+			.insufficientDiskSpace
 		case .removeFailed:
 			.localFileFailed
 		}
@@ -94,7 +101,7 @@ package enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 	/// Whether downloading the same lane again can fix the failure.
 	package var allowsRetry: Bool {
 		switch self {
-		case .installFailed, .verificationFailed:
+		case .installFailed, .insufficientDiskSpace, .verificationFailed:
 			true
 		case .busy, .laneNotAvailable, .unavailablePin, .configurationUnavailable,
 			.removeFailed:
@@ -111,6 +118,8 @@ package enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 				return .unavailablePin(lane)
 			case .laneNotAllowed:
 				return .laneNotAvailable(lane)
+			case .insufficientDiskSpace:
+				return .insufficientDiskSpace(lane, launcherDiagnosticDescription(for: error))
 			default:
 				return .installFailed(lane, launcherDiagnosticDescription(for: error))
 			}

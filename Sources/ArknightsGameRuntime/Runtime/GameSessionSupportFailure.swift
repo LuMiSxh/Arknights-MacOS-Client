@@ -97,6 +97,10 @@ extension GameSessionController {
 			.gameFilesMissing
 		case InstallerError.cannotCreateFile:
 			.installFolderUnusable
+		case _ where StorageFailure.classify(error) == .outOfSpace:
+			.insufficientDiskSpace
+		case _ where StorageFailure.classify(error) == .readOnlyOrDenied:
+			.localFileFailed
 		case is BoundedFileReadError, is CocoaError, is POSIXError:
 			.runtimeSetupFailed
 		default:
