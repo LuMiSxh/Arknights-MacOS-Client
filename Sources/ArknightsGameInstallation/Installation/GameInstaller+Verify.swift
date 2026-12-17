@@ -22,10 +22,10 @@ extension GameInstaller {
 		do {
 			return try await withInstallLease(at: installDirectory) { lease in
 				leaseAcquired = true
-				let manifest = try await Self.fetchRemoteResources {
+				let rawManifest = try await Self.fetchRemoteResources {
 					try await api.manifest(for: configuration, region: region)
 				}
-				try validateManifestPaths(manifest)
+				let manifest = try validateManifestPaths(rawManifest)
 				let verification = try await pendingDownloads(
 					in: manifest,
 					installDirectory: lease.directory,

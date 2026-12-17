@@ -6,33 +6,54 @@ import Darwin
 import Foundation
 
 extension GameInstaller {
+	@discardableResult
 	func validateManifest(
 		_ manifest: GameManifest, in installDirectory: InstallerDirectory
 	)
-		throws
+		throws -> GameManifest
 	{
-		try validateManifestPaths(manifest)
-		for item in manifest.file {
+		let validated = try validateManifestPaths(manifest)
+		for item in validated.file {
 			let path = try Self.safeRelativePath(item.path)
 			let destination = try installDirectory.file(at: path, createParents: true)
 			try assertRegularDestinationIfPresent(destination)
 			let partial = destination.sibling(named: destination.name + ".part")
 			try assertSafeExistingPartialFile(at: partial)
 		}
+		return validated
 	}
 
-	func validateManifestPaths(_ manifest: GameManifest) throws {
+	@discardableResult
+	func validateManifestPaths(_ manifest: GameManifest) throws -> GameManifest {
 		_ = try Self.safeRelativePath(manifest.source)
 		_ = try Self.totalByteCount(of: manifest.file)
-		let paths = try manifest.file.map { try Self.safeRelativePath($0.path) }
-		var originalPathByKey: [String: String] = [:]
+		var uniqueFiles: [ManifestFile] = []
+		uniqueFiles.reserveCapacity(manifest.file.count)
+		var uniquePaths: [String] = []
+		uniquePaths.reserveCapacity(manifest.file.count)
+		var entryByKey: [String: (relativePath: String, item: ManifestFile)] = [:]
 
-		for (index, path) in paths.enumerated() {
+		for item in manifest.file {
+			let path = try Self.safeRelativePath(item.path)
+			let canonicalPath = item.path.hasPrefix("/") ? "/" + path : path
+			let normalized =
+				canonicalPath == item.path
+				? item
+				: ManifestFile(path: canonicalPath, hash: item.hash, size: item.size)
 			let key = Self.manifestPathKey(path)
-			guard originalPathByKey[key] == nil else {
-				throw InstallerError.duplicateManifestPath(manifest.file[index].path)
+			if let existing = entryByKey[key] {
+				// Publisher manifests can repeat identical entries under repeated leading slashes.
+				guard existing.relativePath == path,
+					existing.item.hash == normalized.hash,
+					existing.item.byteCount == normalized.byteCount
+				else {
+					throw InstallerError.duplicateManifestPath(item.path)
+				}
+				continue
 			}
-			originalPathByKey[key] = manifest.file[index].path
+			entryByKey[key] = (relativePath: path, item: normalized)
+			uniqueFiles.append(normalized)
+			uniquePaths.append(path)
 		}
 
 		var ownerByInstallerPathKey = [
@@ -41,8 +62,8 @@ extension GameInstaller {
 			Self.manifestPathKey(AppConstants.Game.installerStagingDirectoryName):
 				AppConstants.Game.installerStagingDirectoryName,
 		]
-		for (index, path) in paths.enumerated() {
-			let originalPath = manifest.file[index].path
+		for (index, path) in uniquePaths.enumerated() {
+			let originalPath = uniqueFiles[index].path
 			if path.split(separator: "/").contains(where: {
 				Self.manifestPathKey(String($0))
 					== Self.manifestPathKey(AppConstants.Game.installerStagingDirectoryName)
@@ -73,6 +94,7 @@ extension GameInstaller {
 				}
 			}
 		}
+		return GameManifest(source: manifest.source, file: uniqueFiles)
 	}
 
 	static func totalByteCount(of files: [ManifestFile]) throws -> Int64 {
@@ -92,7 +114,8 @@ extension GameInstaller {
 	}
 
 	static func safeRelativePath(_ input: String) throws -> String {
-		let relativeInput = input.hasPrefix("/") ? input.dropFirst() : input[...]
+		// Publisher manifests normally prefix paths with one slash, and occasionally repeat it.
+		let relativeInput = input.drop(while: { $0 == "/" })
 		let components = relativeInput.split(separator: "/", omittingEmptySubsequences: false)
 		guard !components.isEmpty,
 			components.allSatisfy({ component in
