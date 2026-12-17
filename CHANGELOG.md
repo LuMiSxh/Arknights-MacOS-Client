@@ -11,6 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.9] - 2026-12-17
+
+### Fixed
+
+- Installing, updating, or repairing the game no longer fails with **IN-MAN** when a publisher file list repeats leading slashes or identical entries. The installer still rejects conflicting duplicates and unsafe paths.
+
 ## [1.0.8] - 2026-12-17
 
 ### Added
@@ -624,7 +630,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Native Liquid Glass interface with official branding, notices, custom artwork, and settings.
 - Reproducible local packaging and manually triggered GitHub draft releases.
 
-[unreleased]: https://github.com/LuMiSxh/Arknights-MacOS-Client/compare/v1.0.8...HEAD
+[unreleased]: https://github.com/LuMiSxh/Arknights-MacOS-Client/compare/v1.0.9...HEAD
+[1.0.9]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.9
 [1.0.8]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.8
 [1.0.7]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.7
 [1.0.6]: https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/tag/v1.0.6

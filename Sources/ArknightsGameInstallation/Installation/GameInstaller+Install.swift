@@ -37,14 +37,15 @@ extension GameInstaller {
 		verifyAllExistingFiles: Bool,
 		progress: @escaping ProgressHandler
 	) async throws -> InstallResult {
-		let (manifest, cdn) = try await Self.fetchRemoteResources {
+		let (rawManifest, cdn) = try await Self.fetchRemoteResources {
 			try await (
 				api.manifest(for: configuration, region: region),
 				api.cdnConfiguration(region: region)
 			)
 		}
+		let manifest: GameManifest
 		do {
-			try validateManifest(manifest, in: installationRoot)
+			manifest = try validateManifest(rawManifest, in: installationRoot)
 		} catch {
 			throw mapInstallerFileSystemError(error)
 		}

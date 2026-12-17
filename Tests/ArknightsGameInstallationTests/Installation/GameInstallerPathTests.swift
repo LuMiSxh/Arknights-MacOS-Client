@@ -15,17 +15,19 @@ struct GameInstallerPathTests {
 	@Test
 	func manifestRejectsUnsafePathComponents() throws {
 		for path in [
-			"", "/", "//bin/game.dat", "bin//game.dat", "bin/game.dat/", ".",
-			"../game.dat", "bin/../game.dat", "bin\\game.dat", "bin/game\n.dat",
+			"", "/", "//", "//../game.dat", "//bin//game.dat", "bin//game.dat",
+			"bin/game.dat/", ".", "../game.dat", "bin/../game.dat",
+			"bin\\game.dat", "bin/game\n.dat",
 		] {
 			#expect(throws: InstallerError.self) {
 				_ = try GameInstaller.safeRelativePath(path)
 			}
 		}
 
-		// The official manifest prefixes paths with a single slash.
+		// Official manifests prefix paths with one slash, and occasionally repeat it.
 		#expect(try GameInstaller.safeRelativePath("/bin/game.dat") == "bin/game.dat")
-		try validateManifest(
+		#expect(try GameInstaller.safeRelativePath("//bin/game.dat") == "bin/game.dat")
+		_ = try validateManifest(
 			GameManifest(
 				source: "/Arknights_JP-36.7.23-game",
 				file: [ManifestFile(path: "/Arknights.exe", hash: "0", size: "0")]
@@ -43,7 +45,50 @@ struct GameInstallerPathTests {
 		]
 		for paths in invalidFileSets {
 			#expect(throws: InstallerError.self) {
-				try validateManifest(makeManifest(paths: paths))
+				_ = try validateManifest(makeManifest(paths: paths))
+			}
+		}
+	}
+
+	@Test
+	func manifestDeduplicatesIdenticalEntriesAndRejectsConflictingDuplicates() throws {
+		let validated = try validateManifest(
+			GameManifest(
+				source: "/Arknights_EN-043.0.0-game",
+				file: [
+					ManifestFile(path: "//Arknights.exe", hash: "123", size: "675304"),
+					ManifestFile(path: "//Data/app.bin", hash: "456", size: "128"),
+					ManifestFile(path: "/Arknights.exe", hash: "123", size: "675304"),
+					ManifestFile(path: "/Data/extra.bin", hash: "789", size: "64"),
+				]
+			)
+		)
+		#expect(
+			validated.file == [
+				ManifestFile(path: "/Arknights.exe", hash: "123", size: "675304"),
+				ManifestFile(path: "/Data/app.bin", hash: "456", size: "128"),
+				ManifestFile(path: "/Data/extra.bin", hash: "789", size: "64"),
+			]
+		)
+
+		let conflictingSets: [[ManifestFile]] = [
+			[
+				ManifestFile(path: "//Arknights.exe", hash: "123", size: "675304"),
+				ManifestFile(path: "/Arknights.exe", hash: "999", size: "675304"),
+			],
+			[
+				ManifestFile(path: "//Arknights.exe", hash: "123", size: "675304"),
+				ManifestFile(path: "/Arknights.exe", hash: "123", size: "675305"),
+			],
+			[
+				ManifestFile(path: "//Arknights.exe", hash: "123", size: "675304"),
+				ManifestFile(path: "/arknights.exe", hash: "123", size: "675304"),
+			],
+		]
+		for files in conflictingSets {
+			#expect(throws: InstallerError.self) {
+				_ = try validateManifest(
+					GameManifest(source: "/Arknights_EN-043.0.0-game", file: files))
 			}
 		}
 	}
@@ -151,10 +196,10 @@ struct GameInstallerPathTests {
 		}
 	}
 
-	private func validateManifest(_ manifest: GameManifest) throws {
+	private func validateManifest(_ manifest: GameManifest) throws -> GameManifest {
 		let temporary = try TemporaryDirectory("GameInstallerPathTests")
 		defer { temporary.remove() }
-		try withInstallLease(at: temporary.url) { lease in
+		return try withInstallLease(at: temporary.url) { lease in
 			try installer.validateManifest(manifest, in: lease.directory)
 		}
 	}
