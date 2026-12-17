@@ -2,6 +2,7 @@
 
 import AppKit
 import ArknightsCore
+import ArknightsGameRuntime
 import Foundation
 
 /// Owns targeted cache cleanup and the Finder reveal actions for the app and logs.

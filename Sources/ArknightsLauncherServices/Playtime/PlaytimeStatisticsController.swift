@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsGameRuntime
 import Foundation
 import Observation
 
 @MainActor
 @Observable
-package final class PlaytimeStatisticsController {
+package final class PlaytimeStatisticsController: PlaytimeRecording {
 	package private(set) var statistics: PlaytimeStatistics
 
 	@ObservationIgnored private let log: LauncherLog
@@ -72,7 +73,7 @@ package final class PlaytimeStatisticsController {
 
 	/// Writes the final state before the process exits, which cannot wait for the asynchronous
 	/// consumer. Loads first if the initial load is unfinished. Later asynchronous saves are dropped.
-	func persistForTermination() {
+	package func persistForTermination() {
 		if !isLoaded { applyLoaded(store.loadSynchronously()) }
 		store.saveSynchronously(statistics)
 	}
@@ -87,7 +88,7 @@ package final class PlaytimeStatisticsController {
 		statistics.duration(inLast: dayCount, now: now(), calendar: calendar)
 	}
 
-	func start(sessionID: UUID, region: GameRegion) {
+	package func start(sessionID: UUID, region: GameRegion) {
 		guard statistics.activeSession == nil else { return }
 		let startedAt = now()
 		statistics.activeSession = .init(id: sessionID, region: region, startedAt: startedAt)
@@ -96,7 +97,7 @@ package final class PlaytimeStatisticsController {
 	}
 
 	@discardableResult
-	func finish(sessionID: UUID) -> TimeInterval? {
+	package func finish(sessionID: UUID) -> TimeInterval? {
 		guard
 			let active = statistics.activeSession,
 			active.id == sessionID,

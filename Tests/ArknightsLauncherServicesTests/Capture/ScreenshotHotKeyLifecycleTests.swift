@@ -8,8 +8,8 @@ import Foundation
 import Synchronization
 import Testing
 
-@testable import ArknightsGameRuntime
 @testable import ArknightsInfrastructure
+@testable import ArknightsLauncherServices
 
 /// The shortcut the controller tests record: the F13 key on its own.
 private let f13Shortcut = ScreenshotShortcut.custom(

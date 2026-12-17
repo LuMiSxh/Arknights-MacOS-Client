@@ -2,7 +2,7 @@
 
 import ArknightsCore
 import ArknightsDesignSystem
-import ArknightsGameRuntime
+import ArknightsLauncherServices
 import SwiftUI
 
 private let timingOptions: [(value: ResetReminderTiming, title: String)] = [

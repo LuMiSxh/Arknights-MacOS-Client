@@ -6,6 +6,7 @@ import ArknightsDesignSystem
 import ArknightsGameInstallation
 import ArknightsGameRuntime
 import ArknightsInfrastructure
+import ArknightsLauncherServices
 import ArknightsOnboarding
 import ArknightsPresence
 import Foundation

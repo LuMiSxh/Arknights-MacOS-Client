@@ -5,7 +5,7 @@ import ArknightsTestSupport
 import Foundation
 import Testing
 
-@testable import ArknightsGameRuntime
+@testable import ArknightsLauncherServices
 
 @MainActor
 struct PlaytimeStatisticsPersistenceTests {

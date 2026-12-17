@@ -22,6 +22,7 @@ TRY_LINT_SOURCE_ROOTS = (
     Path("Sources/ArknightsGameInstallation"),
     Path("Sources/ArknightsGameRuntime"),
     Path("Sources/ArknightsInfrastructure"),
+    Path("Sources/ArknightsLauncherServices"),
     Path("Sources/ArknightsPresence"),
 )
 TRY_LINT_ALLOWLIST = Path("scripts/config/try-lint-allowlist.txt")

@@ -3,7 +3,7 @@
 import AppKit
 import ArknightsCore
 import ArknightsDesignSystem
-import ArknightsGameRuntime
+import ArknightsLauncherServices
 import SwiftUI
 
 struct ScreenshotsSettingsPanel: View {

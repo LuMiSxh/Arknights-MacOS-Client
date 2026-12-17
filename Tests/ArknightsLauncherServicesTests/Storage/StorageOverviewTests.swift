@@ -6,7 +6,7 @@ import Foundation
 import Testing
 
 @testable import ArknightsCore
-@testable import ArknightsGameRuntime
+@testable import ArknightsLauncherServices
 
 @Test
 @MainActor

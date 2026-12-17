@@ -6,7 +6,7 @@ import Foundation
 // Login and agreement errors of the China and Taiwan clients appear only in the publisher SDK
 // logs, which live inside the Wine prefix. Copying them next to the launcher logs puts them
 // into "Reveal logs" and bug reports. HGDownloadLog.log and HGEventLog.log are left out on purpose.
-enum SDKLogCollector {
+package enum SDKLogCollector {
 	static let fileNames = [
 		"u8sdk_pc.log",
 		"u8core_ui_pc.log",
@@ -16,7 +16,7 @@ enum SDKLogCollector {
 	]
 
 	@concurrent
-	static func collect(
+	package static func collect(
 		publisher: GamePublisher,
 		paths: AppPaths,
 		lane: RuntimeLane,

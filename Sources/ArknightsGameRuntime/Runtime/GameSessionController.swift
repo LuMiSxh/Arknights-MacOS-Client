@@ -68,7 +68,7 @@ package final class GameSessionController {
 	package let paths: AppPaths
 	let log: LauncherLog
 	let gameCompatibilityManager: GameCompatibilityManager
-	let playtimeStatistics: PlaytimeStatisticsController
+	let playtimeStatistics: any PlaytimeRecording
 	let graphicsDiagnosticsEnabled: Bool
 	@ObservationIgnored package var customGameIconURL: () -> URL? = { nil }
 	/// Sets the Finder icon of the loader bundle. AppKit work stays in the composition root.
@@ -98,7 +98,7 @@ package final class GameSessionController {
 		paths: AppPaths,
 		log: LauncherLog,
 		gameCompatibilityManager: GameCompatibilityManager,
-		playtimeStatistics: PlaytimeStatisticsController,
+		playtimeStatistics: any PlaytimeRecording,
 		graphicsDiagnosticsEnabled: Bool,
 		runtimeLane: (@MainActor () -> RuntimeLane)? = nil
 	) {

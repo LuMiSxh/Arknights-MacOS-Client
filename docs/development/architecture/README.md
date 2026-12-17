@@ -35,6 +35,7 @@ flowchart BT
 	ArknightsCustomizationUI --> ArknightsDesignSystem
 	ArknightsGameInstallation --> ArknightsCore
 	ArknightsGameRuntime --> ArknightsGameInstallation
+	ArknightsLauncherServices --> ArknightsGameRuntime
 	ArknightsPresence --> ArknightsCore
 	ArknightsAudio --> ArknightsCustomization
 	ArknightsAudio --> ArknightsDesignSystem
@@ -43,6 +44,7 @@ flowchart BT
 	ArknightsOnboarding --> ArknightsGameRuntime
 	ArknightsLauncherUI --> ArknightsOnboarding
 	ArknightsLauncherUI --> ArknightsAudio
+	ArknightsLauncherUI --> ArknightsLauncherServices
 	ArknightsLauncherUI --> ArknightsPresence
 	ArknightsClient --> ArknightsLauncherUI
 ```
@@ -57,12 +59,13 @@ flowchart BT
 | 4 | `ArknightsCustomization` | Artwork, icons, preset catalog, and customization state, with no SwiftUI |
 | 5 | `ArknightsCustomizationUI` | Preset gallery, operator icon preview, and the accent and tone mapping to SwiftUI colors |
 | 6 | `ArknightsGameInstallation` | Installation, manifests, game-file compatibility components |
-| 7 | `ArknightsGameRuntime` | Wine runtime, Intel translation, playtime, screenshots, storage |
-| 8 | `ArknightsPresence` | Rich Presence state and transport |
-| 9 | `ArknightsAudio` | Background playback and HUD controls |
-| 10 | `ArknightsOnboarding` | Resumable setup flow |
-| 11 | `ArknightsLauncherUI` | Composition, home, Settings, popups, reminders, launcher updates |
-| 12 | `ArknightsClient` | App entry point, AppDelegate, menus, scenes |
+| 7 | `ArknightsGameRuntime` | Wine runtime, Intel translation, game session lifecycle |
+| 8 | `ArknightsLauncherServices` | Screenshots, playtime statistics, storage measurement and maintenance (nonisolated) |
+| 9 | `ArknightsPresence` | Rich Presence state and transport |
+| 10 | `ArknightsAudio` | Background playback and HUD controls |
+| 11 | `ArknightsOnboarding` | Resumable setup flow |
+| 12 | `ArknightsLauncherUI` | Composition, home, Settings, popups, reminders, launcher updates |
+| 13 | `ArknightsClient` | App entry point, AppDelegate, menus, scenes |
 
 `ArknightsTestSupport` and `ArknightsRuntimeTestSupport` hold shared test helpers. See [Testing](../testing.md).
 
@@ -71,6 +74,7 @@ Direction rules:
 - `ArknightsInfrastructure` imports no other target. It takes limits and policy as init arguments and decides neither manifest validity nor error presentation.
 - `ArknightsCore` names no feature type.
 - Only the main-actor targets (`ArknightsDesignSystem`, `ArknightsCustomizationUI`, `ArknightsAudio`, `ArknightsOnboarding`, `ArknightsLauncherUI`, `ArknightsClient`) import SwiftUI. The nonisolated targets stay free of it.
+- `ArknightsGameRuntime` never imports `ArknightsLauncherServices`. It defines narrow protocols such as `PlaytimeRecording`, and `LauncherViewModel` injects the service.
 - A feature target never imports `ArknightsLauncherUI`. Composition passes values and closures down.
 - Map transport and storage errors at the feature boundary that owns them.
 

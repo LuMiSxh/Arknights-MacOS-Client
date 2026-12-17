@@ -69,6 +69,15 @@ let package = Package(
 			path: "Sources/ArknightsGameRuntime"
 		),
 		.target(
+			name: "ArknightsLauncherServices",
+			dependencies: [
+				"ArknightsInfrastructure",
+				"ArknightsCore",
+				"ArknightsGameRuntime",
+			],
+			path: "Sources/ArknightsLauncherServices"
+		),
+		.target(
 			name: "ArknightsPresence",
 			dependencies: ["ArknightsInfrastructure", "ArknightsCore"],
 			path: "Sources/ArknightsPresence"
@@ -107,6 +116,7 @@ let package = Package(
 				"ArknightsCustomizationUI",
 				"ArknightsGameInstallation",
 				"ArknightsGameRuntime",
+				"ArknightsLauncherServices",
 				"ArknightsPresence",
 				"ArknightsAudio",
 				"ArknightsOnboarding",
@@ -160,6 +170,18 @@ let package = Package(
 				.product(name: "Sparkle", package: "Sparkle"),
 			],
 			path: "Tests/ArknightsLauncherUITests"
+		),
+		.testTarget(
+			name: "ArknightsLauncherServicesTests",
+			dependencies: [
+				"ArknightsLauncherServices",
+				"ArknightsGameRuntime",
+				"ArknightsCustomization",
+				"ArknightsCore",
+				"ArknightsInfrastructure",
+				"ArknightsTestSupport",
+			],
+			path: "Tests/ArknightsLauncherServicesTests"
 		),
 		.testTarget(
 			name: "ArknightsPresenceTests",

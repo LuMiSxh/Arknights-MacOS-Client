@@ -27,7 +27,7 @@
 - Log through the structured `LauncherLog` API; follow `docs/development/logging.md`.
 - Keep production Swift under 800 lines and tests under 450. Split a type by responsibility (`Type+Download.swift`), never by line count. C/Objective-C shims and scripts are exempt.
 - Do not use `try?` for filesystem, process, or network work. Use `log.attempt(.category, "event") { try … }` for best-effort work.
-- Use `try?` only to remove an app-owned temporary file, with `// best effort:` on that line or the line above. `scripts/lib/try_lint.py` enforces this in Core, Customization, Infrastructure, Installation, Presence, and Runtime.
+- Use `try?` only to remove an app-owned temporary file, with `// best effort:` on that line or the line above. `scripts/lib/try_lint.py` enforces this in Core, Customization, Infrastructure, Installation, LauncherServices, Presence, and Runtime.
 - Preserve MPL-2.0 SPDX headers in handwritten Swift, C, and Python.
 - Comment only non-obvious WHYs, workarounds, and security/concurrency invariants. Add DocC only to `package` APIs whose behavior the name does not state.
 - Keep developer simulation in `SimulatedLauncherActions` (`#if DEBUG`), driven by `CaseIterable` state and generic pickers. Production action bodies never branch on developer mode.

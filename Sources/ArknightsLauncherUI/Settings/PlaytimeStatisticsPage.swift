@@ -3,7 +3,7 @@
 import ArknightsCore
 import ArknightsDesignSystem
 import ArknightsGameInstallation
-import ArknightsGameRuntime
+import ArknightsLauncherServices
 import SwiftUI
 
 package struct PlaytimeStatisticsPage: View {

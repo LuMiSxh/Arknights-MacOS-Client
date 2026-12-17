@@ -5,14 +5,14 @@ import CoreGraphics
 import Foundation
 
 /// A window as seen by either the window list (readiness) or ScreenCaptureKit (capture).
-struct GameWindowCandidate: Equatable, Sendable {
-	var windowID: CGWindowID
-	var ownerProcessIdentifier: Int32
-	var layer: Int
-	var isOnScreen: Bool
-	var alpha: Double
-	var width: Double
-	var height: Double
+package struct GameWindowCandidate: Equatable, Sendable {
+	package var windowID: CGWindowID
+	package var ownerProcessIdentifier: Int32
+	package var layer: Int
+	package var isOnScreen: Bool
+	package var alpha: Double
+	package var width: Double
+	package var height: Double
 
 	var area: Double { width * height }
 
@@ -31,7 +31,7 @@ struct GameWindowCandidate: Equatable, Sendable {
 		height = (bounds["Height"] as? NSNumber)?.doubleValue ?? 0
 	}
 
-	init(
+	package init(
 		windowID: CGWindowID, ownerProcessIdentifier: Int32, layer: Int = 0,
 		isOnScreen: Bool = true,
 		alpha: Double = 1, width: Double, height: Double
@@ -47,10 +47,10 @@ struct GameWindowCandidate: Equatable, Sendable {
 }
 
 /// Decides which window is the game window. Never looks at titles.
-enum GameWindowLocator {
+package enum GameWindowLocator {
 	/// The largest window of `processIdentifier` that is a normal, visible, game-sized window.
 	/// Smaller windows are helpers such as the sign-in or Notices pane.
-	static func select(
+	package static func select(
 		_ candidates: [GameWindowCandidate], pid processIdentifier: Int32
 	)
 		-> GameWindowCandidate?
@@ -60,7 +60,7 @@ enum GameWindowLocator {
 
 	/// The largest normal window of the process, whatever its size. Used when no window passes
 	/// `select`, because the launch process does not always own a game-sized window.
-	static func selectFallback(
+	package static func selectFallback(
 		_ candidates: [GameWindowCandidate], pid processIdentifier: Int32
 	)
 		-> GameWindowCandidate?
