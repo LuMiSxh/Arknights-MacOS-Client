@@ -18,7 +18,7 @@ enum SettingsGroup: CaseIterable {
 }
 
 /// Pages that belong to the launcher shell, whichever game is active.
-enum ShellSettingsSection {
+nonisolated enum ShellSettingsSection {
 	case runtime
 	case general
 	case appearance
@@ -73,7 +73,7 @@ enum ShellSettingsSection {
 }
 
 /// Pages that only exist while Arknights is the active game.
-enum ArknightsSettingsSection {
+nonisolated enum ArknightsSettingsSection {
 	case game
 	case servers
 	case storage
@@ -100,7 +100,7 @@ enum ArknightsSettingsSection {
 
 /// A page in the settings rail. A game section carries its game's type, so it cannot appear for
 /// another game. Selection is view state only and is never persisted.
-enum SettingsSection: Hashable, Identifiable {
+nonisolated enum SettingsSection: Hashable, Identifiable {
 	case shell(ShellSettingsSection)
 	case arknights(ArknightsSettingsSection)
 

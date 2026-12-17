@@ -12,6 +12,8 @@ package final class LauncherCommunicationController {
 	var launcherUpdateStatus: String?
 	var isCheckingLauncherUpdates = false
 	var popup: LauncherPopup?
+	/// Set by a popup action that opens a place in the launcher; the window consumes it.
+	var requestedLink: LauncherLink?
 	var canOpenLauncherUpdate: Bool { launcherUpdater.canOpenUpdate }
 	var shouldShowLauncherUpdateButton: Bool {
 		launcherUpdateVersion != nil || launcherUpdater.hasActiveUpdate
@@ -179,7 +181,12 @@ package final class LauncherCommunicationController {
 	func openPopupAction() {
 		let url = popup?.actionURL
 		dismissPopup()
-		if let url { NSWorkspace.shared.open(url) }
+		guard let url else { return }
+		if let link = LauncherLink(url: url) {
+			requestedLink = link
+		} else {
+			NSWorkspace.shared.open(url)
+		}
 	}
 
 	#if DEBUG

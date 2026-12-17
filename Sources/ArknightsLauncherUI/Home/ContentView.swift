@@ -217,6 +217,7 @@ package struct ContentView: View {
 				_, isActive in
 				gameActivityDidChange(isActive)
 			}
+			.onChange(of: model.communication.requestedLink) { _, link in openLink(link) }
 			.onChange(of: onboarding.isPresented) { _, isPresented in
 				onboardingPresentationDidChange(isPresented)
 			}
@@ -377,11 +378,28 @@ package struct ContentView: View {
 		presentation.dismissCurrent()
 	}
 
+	private var canPresentSettings: Bool {
+		!onboarding.isPresented && !model.communication.launcherUpdateUserDriver.isPresented
+			&& model.communication.popup == nil && presentation.current == nil
+	}
+
 	private func requestSettings() {
-		guard !onboarding.isPresented, !model.communication.launcherUpdateUserDriver.isPresented,
-			model.communication.popup == nil, presentation.current == nil
-		else { return }
+		guard canPresentSettings else { return }
 		presentation.request(.settings)
+	}
+
+	// The popup sheet is still dismissing when the link arrives, so open after this run loop turn.
+	private func openLink(_ link: LauncherLink?) {
+		guard let link else { return }
+		model.communication.requestedLink = nil
+		scheduleSheetPromotion {
+			switch link {
+			case .settings(let section):
+				guard canPresentSettings else { return }
+				settingsSection = section
+				presentation.request(.settings)
+			}
+		}
 	}
 	func requestLauncherUpdateCheck() {
 		let hadCurrentPresentation = presentation.current != nil

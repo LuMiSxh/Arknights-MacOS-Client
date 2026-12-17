@@ -23,3 +23,28 @@ def test_rejects_starts_at_after_ends_at(
             starts_at="2026-08-20T08:00:00Z",
             ends_at="2026-08-18T00:00:00Z",
         )
+
+
+@pytest.mark.parametrize(
+    ("url", "accepted"),
+    [
+        ("https://example.com/post", True),
+        ("arknights-client://settings/general", True),
+        ("arknights-client://settings", False),
+        ("arknights-client://settings/general/", False),
+        ("arknights-client://settings:80/general", False),
+        ("arknights-client://settings/general?", False),
+        ("arknights-client://settings/nowhere", False),
+        ("arknights-client://settings/general/extra", False),
+        ("http://example.com", False),
+        ("file:///etc/passwd", False),
+    ],
+)
+def test_action_url_accepts_https_and_known_in_app_links(
+    url: str, accepted: bool
+) -> None:
+    if accepted:
+        assert manage_announcements._validate_url(url) == url
+    else:
+        with pytest.raises(RuntimeError):
+            manage_announcements._validate_url(url)

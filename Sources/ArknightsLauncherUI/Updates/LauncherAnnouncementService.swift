@@ -42,7 +42,11 @@ nonisolated struct LauncherAnnouncement: Decodable, Sendable, Equatable, Identif
 			else { return false }
 		}
 		guard Self.normalized(currentVersion) != nil else { return false }
-		if let actionURL, actionURL.scheme?.lowercased() != "https" { return false }
+		if let actionURL, actionURL.scheme?.lowercased() != "https",
+			LauncherLink(url: actionURL) == nil
+		{
+			return false
+		}
 		return true
 	}
 

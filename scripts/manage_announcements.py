@@ -15,6 +15,23 @@ from lib.common import PROJECT_DIR, VERSION_PATTERN, fail, require_file, run_mai
 from lib.console import make_app, success
 
 FEED_PATH = PROJECT_DIR / "announcements.json"
+# Mirrors `LauncherLink.settingsPages` in the launcher; change both together.
+SETTINGS_PAGES = frozenset(
+    {
+        "game",
+        "installation",
+        "storage",
+        "playtime",
+        "runtime",
+        "general",
+        "appearance",
+        "integration",
+        "updates",
+        "help",
+        "about",
+    }
+)
+IN_APP_SCHEME = "arknights-client"
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}$")
 
 
@@ -42,8 +59,18 @@ def _validate_url(value: str) -> str | None:
     if not value:
         return None
     parsed = urlparse(value)
+    if parsed.scheme == IN_APP_SCHEME:
+        prefix = f"{IN_APP_SCHEME}://settings/"
+        if not (
+            value.startswith(prefix) and value.removeprefix(prefix) in SETTINGS_PAGES
+        ):
+            fail(
+                f"in-app links must be exactly {prefix}<page> with a page from: "
+                + ", ".join(sorted(SETTINGS_PAGES))
+            )
+        return value
     if parsed.scheme != "https" or not parsed.netloc:
-        fail("announcement action URL must use HTTPS")
+        fail("announcement action URL must use HTTPS or an in-app link")
     return value
 
 
