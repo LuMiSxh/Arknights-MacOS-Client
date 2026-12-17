@@ -19,21 +19,19 @@ Classify every persisted item. The class sets its owner and removal behavior.
 
 Document each location in [Storage](../../help/storage.md) in the same change as `AppPaths`.
 
-## Application Support layout migration
+## Application Support layout marker
 
-`layout.json` records the layout `schemaVersion`. When it is missing, [`LayoutMigrator`](../../../Sources/ArknightsCore/Shared/Persistence/LayoutMigrator.swift) runs once before readiness and blocks installation, maintenance, and launch. Invariants:
+`layout.json` records the layout `schemaVersion`. [`LayoutMarker`](../../../Sources/ArknightsCore/Shared/Persistence/LayoutMarker.swift) runs once before readiness. It creates `Artwork/` and stamps a missing marker. The launcher does not migrate layouts older than 1.0. Invariants:
 
-- It rewrites a persisted install path only when it exactly equals an old default path. Custom paths stay untouched.
-- It merges nothing and overwrites nothing. A collision or symbolic link is a blocking error. Each move is a same-volume rename.
-- It is idempotent: it skips completed entries, resumes partial progress, and writes `layout.json` last. A failed step does not undo earlier moves.
-- The pre-0.6 layout is not migrated. Startup shows a blocking notice, and **Delete Data Folder** lets `LegacyDataEraser` clear the roots without following symlinks.
-- A failure shows an `FS-MIG` failure, and **Retry** runs the migration again for the current failure ID only.
+- A schema version other than `AppConstants.Storage.layoutSchemaVersion` blocks startup and never rewrites the file.
+- A symbolic link or non-file node at `layout.json` or `Artwork/` is a blocking error.
+- A failure shows an `FS-MIG` failure, and **Retry** runs the check again for the current failure ID only.
 
 ## Preferences
 
 `LauncherPreferencesStore` owns every `UserDefaults` read and write, and only it knows key names and defaults. A server switch moves no files. Never use a preference as a file marker or as filesystem migration state.
 
-[`PreferencesMigrator`](../../../Sources/ArknightsCore/Shared/Persistence/PreferencesMigrator.swift) runs once at launch, before any preference is read, for cache wipes, key renames, and key removals. Filesystem moves stay in `LayoutMigrator`, and prefix changes stay in `RuntimeMigration`. Append a step, never edit a released one, and keep it idempotent, because a fresh install runs every step. Name a retired key as a literal in its step.
+[`PreferencesMigrator`](../../../Sources/ArknightsCore/Shared/Persistence/PreferencesMigrator.swift) runs once at launch, before any preference is read, for cache wipes, key renames, and key removals. Prefix changes stay in `RuntimeMigration`. Append a step, never edit a released one, and keep it idempotent, because a fresh install runs every step. Name a retired key as a literal in its step.
 
 ## Atomicity and installed state
 

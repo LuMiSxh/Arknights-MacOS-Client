@@ -42,7 +42,7 @@ extension LauncherViewModel {
 			}
 		#endif
 		let paths = AppPaths()
-		PreferencesMigrator().migrate(.standard, themeCacheURL: paths.themeCache)
+		PreferencesMigrator().migrate(.standard)
 		return LauncherViewModel(
 			paths: paths,
 			preferences: LauncherPreferencesStore(themeCacheURL: paths.themeCache),

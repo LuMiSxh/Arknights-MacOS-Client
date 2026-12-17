@@ -54,9 +54,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		self.model = model
 		launcherUpdater = model.communication.launcherUpdater
 		stopGame = { model.actions.stopGameForApplicationTermination() }
-		model.requestApplicationQuit = { [weak self] in
-			self?.requestQuitFromApplication()
-		}
 		model.windowController.requestApplicationQuit = { [weak self] in
 			self?.requestQuitFromApplication()
 		}

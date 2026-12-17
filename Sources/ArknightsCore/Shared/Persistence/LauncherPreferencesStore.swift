@@ -264,22 +264,6 @@ package struct LauncherPreferencesStore {
 			})
 	}
 
-	package func updateInstallDirectories(
-		_ updates: [GameRegion: URL],
-		replacing expected: [GameRegion: URL]
-	) {
-		let current = persistedInstallDirectories()
-		for (region, directory) in updates {
-			guard
-				let expectedDirectory = expected[region],
-				let currentDirectory = current[region],
-				currentDirectory.standardizedFileURL.path
-					== expectedDirectory.standardizedFileURL.path
-			else { continue }
-			setInstallDirectory(directory, for: region)
-		}
-	}
-
 	package func setInstallDirectory(_ url: URL, for region: GameRegion) {
 		defaults.set(url.path, forKey: Key.installPath(for: region))
 	}

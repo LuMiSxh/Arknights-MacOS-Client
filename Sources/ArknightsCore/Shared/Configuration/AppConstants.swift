@@ -82,9 +82,6 @@ package enum AppConstants {
 			majorVersion: 26, minorVersion: 5, patchVersion: 0)
 		/// The last macOS major version with general Rosetta 2 support, so the x86_64 lane can run.
 		package static let x86LaneLastSupportedMacOSMajorVersion = 27
-		/// Runtime location bundled by releases 0.6 and 0.7; used only to detect their running
-		/// Wine during layout migration. Remove in 1.1 with the 0.6/0.7 migration.
-		package static let legacyBundledRuntimeRelativePath = "Contents/Resources/Runtime"
 	}
 
 	package enum Icon {
@@ -201,7 +198,7 @@ package enum AppConstants {
 		package static let overviewCacheFormatVersion = 1
 
 		package static let overviewCacheMaximumBytes = 64 * 1_024
-		/// Records the Application Support layout; a missing file means the 0.6/0.7 layout.
+		/// Records the Application Support layout; startup stamps a missing file.
 		package static let layoutFilename = "layout.json"
 		package static let layoutSchemaVersion = 1
 		package static let overviewCacheEntryLimit = 8

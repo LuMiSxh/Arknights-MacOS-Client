@@ -47,7 +47,7 @@ private let migrationPlanCases:
 			),
 			true,
 			[],
-			[.installDXMT, .configureRegistry, .shareRuntimeLibraries, .removeLegacy32BitLibraries]
+			[.installDXMT, .configureRegistry, .shareRuntimeLibraries]
 		),
 		(
 			"prefix migrated before library sharing existed replays only that step",
@@ -57,19 +57,7 @@ private let migrationPlanCases:
 			),
 			true,
 			[],
-			[.shareRuntimeLibraries, .removeLegacy32BitLibraries]
-		),
-		(
-			"prefix migrated before legacy cleanup existed replays only the cleanup",
-			RuntimeMigrationState(
-				runtimeRevision: "runtime-prefix-2",
-				completed: [
-					.initializeWinePrefix, .installDXMT, .configureRegistry, .shareRuntimeLibraries,
-				]
-			),
-			true,
-			[],
-			[.removeLegacy32BitLibraries]
+			[.shareRuntimeLibraries]
 		),
 		(
 			"invalidated migration replays itself and following steps",
@@ -79,7 +67,7 @@ private let migrationPlanCases:
 			),
 			true,
 			[.installDXMT],
-			[.installDXMT, .configureRegistry, .shareRuntimeLibraries, .removeLegacy32BitLibraries]
+			[.installDXMT, .configureRegistry, .shareRuntimeLibraries]
 		),
 	]
 
@@ -105,15 +93,16 @@ func migrationPlanSelectsThePendingSteps(
 	arguments: [
 		(
 			#"{"schemaVersion":1,"runtimeRevision":"runtime-prefix-2","completed":["initialize-wine-prefix","install-dxmt","configure-registry"]}"#,
-			[RuntimeMigration.shareRuntimeLibraries, .removeLegacy32BitLibraries]
+			[RuntimeMigration.shareRuntimeLibraries]
 		),
+		// 1.0.x also recorded the since-retired `remove-legacy-32-bit-libraries` step.
 		(
-			#"{"schemaVersion":1,"runtimeRevision":"runtime-prefix-2","completed":["initialize-wine-prefix","install-dxmt","configure-registry","share-runtime-libraries"]}"#,
-			[.removeLegacy32BitLibraries]
+			#"{"schemaVersion":1,"runtimeRevision":"runtime-prefix-2","completed":["initialize-wine-prefix","install-dxmt","configure-registry","share-runtime-libraries","remove-legacy-32-bit-libraries"]}"#,
+			[]
 		),
 	]
 )
-func migrationStateWrittenBeforeLibrarySharingDecodesAndRunsOnlyThatStep(
+func migrationStateWrittenByEarlierBuildsDecodesAndRunsOnlyTheMissingSteps(
 	json: String,
 	expectedPending: [RuntimeMigration]
 ) throws {
@@ -128,7 +117,7 @@ func migrationStateWrittenBeforeLibrarySharingDecodesAndRunsOnlyThatStep(
 }
 
 @Test
-func migrationStoreRoundTripsImportsLegacyMarkersAndSurfacesCorruptPersistedState() throws {
+func migrationStoreRoundTripsAndSurfacesCorruptPersistedState() throws {
 	let fileManager = FileManager.default
 	let temporary = try TemporaryDirectory("RuntimeMigrationTests")
 	defer { temporary.remove() }
@@ -143,18 +132,6 @@ func migrationStoreRoundTripsImportsLegacyMarkersAndSurfacesCorruptPersistedStat
 	#expect(try store.load(from: prefix) == state)
 	try store.reset(prefixDirectory: prefix)
 	#expect(try store.load(from: prefix) == nil)
-
-	let revision = "runtime-prefix-1"
-	let markers = [
-		RuntimeMigrationStore.legacyRevisionFileName,
-		RuntimeMigrationStore.legacyConfigurationFileName,
-	].map { prefix.appending(path: $0) }
-	for marker in markers { try revision.write(to: marker, atomically: true, encoding: .utf8) }
-	let imported = try store.loadLegacy(
-		from: prefix, expectedRevision: revision, hasSystemRegistry: true)
-	try store.removeLegacyMarkers(from: prefix)
-	#expect(imported?.completed == [.initializeWinePrefix, .installDXMT, .configureRegistry])
-	#expect(markers.allSatisfy { !fileManager.fileExists(atPath: $0.path) })
 
 	try Data("not-json".utf8).write(to: prefix.appending(path: RuntimeMigrationStore.stateFileName))
 	#expect(throws: Error.self) { _ = try store.load(from: prefix) }

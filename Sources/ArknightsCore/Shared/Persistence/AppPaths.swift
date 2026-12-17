@@ -43,7 +43,7 @@ package struct AppPaths: Sendable {
 	package let runtimeStagingRoot: URL
 	/// The persisted runtime document: the selected lane and installed versions, written atomically.
 	package let runtimeSelectionFile: URL
-	/// Records the Application Support layout version. A missing file means the 0.6/0.7 layout.
+	/// Records the Application Support layout version; startup stamps a missing file.
 	package let layoutFile: URL
 
 	package init(
@@ -461,21 +461,6 @@ package struct AppPaths: Sendable {
 
 	package var operatorPresetAvatar: URL {
 		artworkDirectory.appending(path: "operator-avatar-source")
-	}
-
-	/// The pre-0.8 custom artwork folder, flat in the new layout.
-	var legacyCustomArtworkDirectory: URL {
-		artworkDirectory.appending(path: "Custom", directoryHint: .isDirectory)
-	}
-
-	/// A cache folder that pre-0.8 builds wrote; the migration deletes it.
-	var legacyArtworkDownloadCache: URL {
-		cacheRoot.appending(path: "Artwork/Downloaded", directoryHint: .isDirectory)
-	}
-
-	/// A cache folder that pre-0.8 builds wrote; the migration deletes it.
-	var legacyPresetGalleryCache: URL {
-		cacheRoot.appending(path: "PresetGallery", directoryHint: .isDirectory)
 	}
 
 	package var storageOverviewCache: URL {

@@ -102,8 +102,6 @@ struct WineRuntime: Sendable {
 		"mshtml": "",
 	]
 	static let inheritedEnvironmentKeys = ["LANG", "LC_ALL", "LC_CTYPE", "__CF_USER_TEXT_ENCODING"]
-	// Earlier builds shipped 32-bit DXMT files. `removeLegacy32BitLibraries` cleans them up
-	// once the runtime stops shipping `i386-windows`.
 	static let dxmtDestinations = [
 		DXMTDestination(architecture: "x64", windowsDirectory: "system32")
 	]

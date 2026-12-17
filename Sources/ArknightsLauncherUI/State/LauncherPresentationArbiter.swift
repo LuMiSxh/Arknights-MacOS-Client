@@ -32,13 +32,11 @@ package enum LauncherPresentationDestination: Equatable, Identifiable {
 enum LauncherConfirmation: Equatable, Identifiable {
 	case rosetta
 	case repair(UUID)
-	case deleteLegacyData(UUID)
 
 	var id: String {
 		switch self {
 		case .rosetta: "rosetta"
 		case .repair(let id): "repair-\(id.uuidString)"
-		case .deleteLegacyData(let id): "delete-legacy-data-\(id.uuidString)"
 		}
 	}
 }

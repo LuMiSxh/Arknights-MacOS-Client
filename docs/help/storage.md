@@ -81,10 +81,8 @@ Removing only the app keeps game files, game environments, caches, and logs.
 
 ## After a launcher update
 
-The first start moves data from launcher versions 0.6 and 0.7 to the current folder layout. Nothing downloads again. Custom locations are never touched.
+The launcher keeps your data in place across updates. Nothing downloads again, and custom locations are never touched.
 
-If the launcher shows **Quit the game first**, quit the game and choose **Try Again**.
+The launcher no longer moves data from versions 0.7 and older. To keep that data, update to version 1.0.9 first, and open it once. Then update to the current version. Otherwise, the launcher starts a fresh setup.
 
-If the launcher reports a conflict, do not delete or merge either folder. [Report the problem](README.md#report-a-problem) with the launcher message.
-
-If the data folder comes from a launcher older than 0.6, the launcher shows **Data from an old launcher version**. Choose **Delete Data Folder**, then confirm **Delete**. The launcher starts a fresh setup. Games in a custom folder stay.
+If the launcher reports a data folder error, quit apps that use the folder. Then choose **Retry**. If the error stays, [report the problem](README.md#report-a-problem) with the launcher message.

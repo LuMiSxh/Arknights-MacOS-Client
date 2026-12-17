@@ -38,79 +38,31 @@ extension LauncherViewModel {
 		}
 	}
 
-	// Moving app folders is disk work, so it runs on the concurrent executor.
-	@concurrent
-	private static func migrateStorage(
-		paths: AppPaths,
-		selectionStore: RuntimeSelectionStore,
-		persistedInstallDirectories: [GameRegion: URL],
-		log: LauncherLog
-	) async -> LayoutMigrationResult {
-		let detector = RunningWineDetector(paths: paths)
-		return await LayoutMigrator.migrate(
-			paths: paths,
-			selectionStore: selectionStore,
-			persistedInstallDirectories: persistedInstallDirectories,
-			isWineRunning: { await detector.isRunning() },
-			log: log
-		)
-	}
-
-	// Only a storage failure stops the sequence; other startup work runs after migration.
+	// Only a storage failure stops the sequence; other startup work runs after the layout check.
 	func beginStartup() {
-		let persistedInstallDirectories = preferences.persistedInstallDirectories()
 		storageMigrationFailureID = nil
-		// Startup runs from idle. Without a lease the migration still runs.
+		// Startup runs from idle. Without a lease the check still runs.
 		let activityLease = lifecycle.begin(.maintaining(.migratingStorage))
 		lifecycle.setStatus(.migratingStorage)
-		// A current layout costs one marker read and a short cleanup, so it runs before the first
-		// task turn: the main actor is busy composing the window until then.
+		// The check costs one marker read, so it runs before the first task turn: the main actor
+		// is busy composing the window until then.
 		StartupTimeline.shared.beginStep("storage check")
-		let currentLayout = LayoutMigrator.migrateCurrentLayout(paths: paths)
+		let layoutFailure: (any Error)?
+		do {
+			try LayoutMarker.ensure(paths: paths)
+			layoutFailure = nil
+		} catch {
+			layoutFailure = error
+		}
 		StartupTimeline.shared.endStep("storage check")
-		// The migration leaves the artwork cache alone once the layout is current, so the hero and
-		// theme restore overlaps the window composition instead of waiting behind the migration.
+		// The hero and theme restore overlaps the window composition instead of waiting behind
+		// the rest of startup.
 		var initialArtwork: Task<Void, Never>?
-		if let currentLayout, currentLayout.failure == nil {
+		if layoutFailure == nil {
 			initialArtwork = startInitialArtworkRestore()
 		}
-		startupTask = Task { [paths, selectionStore, log] in
-			let migration: LayoutMigrationResult
-			if let currentLayout {
-				migration = currentLayout
-			} else {
-				StartupTimeline.shared.beginStep("storage migration")
-				migration = await Self.migrateStorage(
-					paths: paths,
-					selectionStore: selectionStore,
-					persistedInstallDirectories: persistedInstallDirectories,
-					log: log
-				)
-				StartupTimeline.shared.endStep("storage migration")
-			}
-			// Moves that succeeded stay moved, so their preferences must follow even on failure.
-			StartupTimeline.shared.beginStep("preferences")
-			preferences.updateInstallDirectories(
-				migration.installDirectoriesToUpdate,
-				replacing: persistedInstallDirectories
-			)
-			arknights.installation.reloadInstallDirectory()
-			StartupTimeline.shared.endStep("preferences")
-			if migration.requiresLegacyDataNotice {
-				if let activityLease { lifecycle.end(activityLease) }
-				presentLegacyDataNotice()
-				windowController.completeHeadlessStartup(launched: false)
-				customization.markInitialArtworkLoadComplete()
-				return false
-			}
-			if migration.wineIsRunning {
-				if let activityLease { lifecycle.end(activityLease) }
-				presentStorageInUseFailure()
-				windowController.completeHeadlessStartup(launched: false)
-				customization.markInitialArtworkLoadComplete()
-				return false
-			}
-			if let failure = migration.failure {
+		startupTask = Task {
+			if let failure = layoutFailure {
 				if let activityLease { lifecycle.end(activityLease) }
 				presentStorageMigrationFailure(failure)
 				windowController.completeHeadlessStartup(launched: false)
@@ -118,7 +70,7 @@ extension LauncherViewModel {
 				return false
 			}
 			// Installs written before the cleanup existed remove their stale bundles once here,
-			// under the storage migration activity, so a game update is not required first.
+			// under the storage-migration activity, so a game update is not required first.
 			StartupTimeline.shared.beginStep("game file cleanup")
 			await arknights.installation.migrateObsoleteGameFiles()
 			StartupTimeline.shared.endStep("game file cleanup")
@@ -151,53 +103,6 @@ extension LauncherViewModel {
 			["action": "retry", "operation": "storage-migration"])
 		beginStartup()
 		return true
-	}
-
-	/// The pre-0.6 layout cannot be moved without losing data, so startup stops here.
-	private func presentLegacyDataNotice() {
-		let failure = LauncherFailurePresentation(
-			id: UUID(),
-			title: "Data from an old launcher version",
-			message:
-				"This version can't update data from launcher versions older than 0.6. "
-				+ "Delete the old data to set up the launcher again.",
-			code: nil,
-			context: SupportContext(operation: .launcher, region: nil),
-			actions: [.deleteDataFolder, .quit],
-			blocksGameLaunch: true,
-			showsDismissAction: false
-		)
-		lifecycle.setStatus(.ready, clearsFailure: false)
-		lifecycle.presentFailure(
-			failure, diagnostic: "Application storage migration: pre-0.6 data layout")
-	}
-
-	/// Runs the normal startup sequence after the old data is gone, as on a fresh install.
-	func completeStartupAfterLegacyDataDeletion() async -> Bool {
-		// The view awaits this task before starting setup; the notice ended the first one.
-		startupTask = Task { true }
-		arknights.gameSession.refreshRuntime()
-		let result = await runStartupWork()
-		legacyDataDeletionCompleted = true
-		return result
-	}
-
-	private func presentStorageInUseFailure() {
-		let failure = LauncherFailurePresentation(
-			id: UUID(),
-			title: "Quit the game first",
-			message: "The launcher needs to move game data, but a game is still running. "
-				+ "Quit the game, then try again.",
-			code: nil,
-			context: SupportContext(operation: .launcher, region: nil),
-			actions: [.tryAgain, .quit],
-			blocksGameLaunch: true,
-			showsDismissAction: false
-		)
-		lifecycle.setStatus(.ready, clearsFailure: false)
-		storageMigrationFailureID = failure.id
-		lifecycle.presentFailure(
-			failure, diagnostic: "Application storage migration: a Wine process is still running")
 	}
 
 	private func presentStorageMigrationFailure(_ error: any Error) {

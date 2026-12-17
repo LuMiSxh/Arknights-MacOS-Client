@@ -25,7 +25,7 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 - Every disabled control shows its reason in the same panel, phrased as something the user can do ("Quit the game to change these settings."). One activity-to-reason mapping supplies the text.
 - A saved choice that became unavailable stays selectable as `<Name> (unavailable)`.
 - Show a failure inline under the step or row that failed. It states what happened, what to do, and the **Support code**. A blocking failure also shows **Needs attention** and **Show Details** in the control bar, without repeating the error text.
-- When saved data cannot be migrated, show a blocking startup notice with only the actions that resolve it. No ordinary dismissal.
+- When the saved data layout cannot be read, show a blocking startup failure with **Retry** and the help actions.
 
 ## Controls
 

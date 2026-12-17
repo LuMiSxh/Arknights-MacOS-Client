@@ -210,7 +210,7 @@ import ArknightsCore
 				return model.performRecoveryAction(action, failureID: failureID)
 			}
 			guard let failure = model.lifecycle.state.presentation.failure, failure.id == failureID,
-				!failure.isBusy, failure.actions.contains(action)
+				failure.actions.contains(action)
 			else { return .ignored }
 			if failure.context.operation == .intelTranslationPreflight,
 				model.lifecycle.activity != .idle

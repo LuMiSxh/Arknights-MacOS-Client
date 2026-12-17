@@ -114,13 +114,6 @@ package final class InstallationController {
 		return true
 	}
 
-	package func reloadInstallDirectory() {
-		installDirectory = preferences.installDirectory(
-			for: region,
-			default: paths.gameInstall(for: region)
-		)
-	}
-
 	package func updateGameAvailability() {
 		guard isInstalled, let latest = configuration?.gameLatestVersion else {
 			isGameUpdateAvailable = false

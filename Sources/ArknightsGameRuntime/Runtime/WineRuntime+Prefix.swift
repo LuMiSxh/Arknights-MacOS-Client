@@ -143,16 +143,6 @@ extension WineRuntime {
 		let hasSystemRegistry = fileManager.fileExists(atPath: systemRegistry.path)
 		let store = RuntimeMigrationStore(fileManager: fileManager)
 		let persistedState = try store.load(from: prefixDirectory)
-		let installedState: RuntimeMigrationState?
-		if let persistedState {
-			installedState = persistedState
-		} else {
-			installedState = try store.loadLegacy(
-				from: prefixDirectory,
-				expectedRevision: revision,
-				hasSystemRegistry: hasSystemRegistry
-			)
-		}
 		let runtimeRoot = executableURL.deletingLastPathComponent().deletingLastPathComponent()
 		let dxmtPayload = runtimeRoot.appending(
 			path: dxmtPayloadDirectory, directoryHint: .isDirectory)
@@ -174,7 +164,7 @@ extension WineRuntime {
 		}
 		let plan = RuntimeMigrationPlan(
 			expectedRevision: revision,
-			installedState: installedState,
+			installedState: persistedState,
 			hasSystemRegistry: hasSystemRegistry,
 			invalidatedMigrations: invalidatedMigrations
 		)
@@ -269,8 +259,6 @@ extension WineRuntime {
 				}
 			case .shareRuntimeLibraries:
 				try await shareRuntimeLibraries(prefixDirectory: prefixDirectory, log: log)
-			case .removeLegacy32BitLibraries:
-				try await removeLegacy32BitLibraries(prefixDirectory: prefixDirectory, log: log)
 			}
 			plan.complete(migration)
 			try store.save(plan.state, to: prefixDirectory)
@@ -290,7 +278,6 @@ extension WineRuntime {
 		} else {
 			log?.info(.prefix, "migration-completed", ["steps": plan.pending.count])
 		}
-		try store.removeLegacyMarkers(from: prefixDirectory)
 		try configurator.configure(
 			prefixDirectory: prefixDirectory,
 			gameDirectory: gameDirectory,
@@ -309,17 +296,6 @@ extension WineRuntime {
 	) async -> WinePrefixLibraryDeduplicator.Report {
 		WinePrefixLibraryDeduplicator(excludingNames: Set(libraries))
 			.deduplicate(prefixDirectory: prefixDirectory, runtimeRoot: runtimeRoot, lane: lane)
-	}
-
-	@concurrent
-	private static func cleanLegacyLibraries(
-		prefixDirectory: URL,
-		runtimeRoot: URL,
-		libraries: [String],
-		lane: RuntimeLane
-	) async -> WinePrefixLegacyLibraryCleaner.Report {
-		WinePrefixLegacyLibraryCleaner(launcherInstalledNames: Set(libraries))
-			.clean(prefixDirectory: prefixDirectory, runtimeRoot: runtimeRoot, lane: lane)
 	}
 
 	// Clones are APFS-only and best effort: any failure keeps Wine's copies and never blocks launch.
@@ -343,30 +319,6 @@ extension WineRuntime {
 		log?.info(
 			.prefix, "library-share",
 			["cloned": report.clonedCount, "bytes": report.clonedBytes])
-	}
-
-	// Best effort: failures are logged and never block launch, but cancellation leaves the step pending.
-	private func removeLegacy32BitLibraries(prefixDirectory: URL, log: LauncherLog?) async throws {
-		let runtimeRoot = executableURL.deletingLastPathComponent().deletingLastPathComponent()
-		let report = await Self.cleanLegacyLibraries(
-			prefixDirectory: prefixDirectory,
-			runtimeRoot: runtimeRoot,
-			libraries: dxmtPayloadLibraries,
-			lane: lane ?? .x86
-		)
-		try Task.checkCancellation()
-		if report.skipped {
-			log?.info(
-				.prefix, "legacy-library-cleanup-skipped",
-				["reason": "i386-windows-present"])
-			return
-		}
-		for failure in report.failures {
-			log?.warning(.prefix, "legacy-library-cleanup-failed", ["path": failure])
-		}
-		log?.info(
-			.prefix, "legacy-library-cleanup",
-			["removed": report.removedCount, "bytes": report.removedBytes])
 	}
 
 	private func initializePrefix(

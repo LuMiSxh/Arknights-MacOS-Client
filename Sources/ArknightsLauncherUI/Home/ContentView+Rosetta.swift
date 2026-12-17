@@ -23,9 +23,6 @@ extension ContentView {
 		case .repairConfirmationRequired:
 			presentation.dismissCurrent()
 			confirmation = .repair(failure.id)
-		case .deleteDataFolderConfirmationRequired:
-			presentation.dismissCurrent()
-			confirmation = .deleteLegacyData(failure.id)
 		case .rosettaConfirmationRequired:
 			presentation.dismissCurrent()
 			confirmation = .rosetta

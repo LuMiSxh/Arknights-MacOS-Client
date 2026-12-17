@@ -113,8 +113,7 @@ func legacyLaunchOptionsDecodeWithStableDefaultsAndIgnoreRetiredFields() throws 
 		)
 		stored.fullscreenResolution = .native
 		let data = try JSONEncoder().encode(stored)
-		let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-		#expect(object["usesHighResolutionMode"] as? Bool == (renderingMode == .retina))
+		#expect(try JSONDecoder().decode(GameLaunchOptions.self, from: data) == stored)
 	}
 }
 

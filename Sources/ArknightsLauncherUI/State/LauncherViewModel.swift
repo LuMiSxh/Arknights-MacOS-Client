@@ -41,8 +41,6 @@ package final class LauncherViewModel {
 		var developerSimulation: DeveloperSimulationState?
 	#endif
 	package internal(set) var isSavingDiagnostics = false
-	/// True after the pre-0.6 data deletion finishes, so the view can start setup.
-	package internal(set) var legacyDataDeletionCompleted = false
 	let paths: AppPaths
 	/// The single owner of `runtime-selection.json`; every writer shares it.
 	let selectionStore: RuntimeSelectionStore
@@ -50,9 +48,6 @@ package final class LauncherViewModel {
 	@ObservationIgnored var startupOptions = StartupOptions()
 	@ObservationIgnored var hasPendingExternalLaunch = false
 	@ObservationIgnored var storageMigrationFailureID: UUID?
-	/// Set by the app composition to the sheet-aware quit path.
-	@ObservationIgnored package var requestApplicationQuit: @MainActor () -> Void = {}
-	@ObservationIgnored var legacyDataDeletionTask: Task<Void, Never>?
 
 	@ObservationIgnored let runtimeInstallSlot = TaskSlot()
 
