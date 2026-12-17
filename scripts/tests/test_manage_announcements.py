@@ -30,7 +30,10 @@ def test_rejects_starts_at_after_ends_at(
     [
         ("https://example.com/post", True),
         ("arknights-client://settings/general", True),
-        ("arknights-client://settings", True),
+        ("arknights-client://settings", False),
+        ("arknights-client://settings/general/", False),
+        ("arknights-client://settings:80/general", False),
+        ("arknights-client://settings/general?", False),
         ("arknights-client://settings/nowhere", False),
         ("arknights-client://settings/general/extra", False),
         ("http://example.com", False),

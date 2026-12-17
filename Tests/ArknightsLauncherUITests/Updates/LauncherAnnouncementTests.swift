@@ -9,7 +9,10 @@ import Testing
 	arguments: [
 		("https://example.com/post", true),
 		("arknights-client://settings/general", true),
-		("arknights-client://settings", true),
+		("arknights-client://settings", false),
+		("arknights-client://settings/general/", false),
+		("arknights-client://settings:80/general", false),
+		("arknights-client://settings/general?", false),
 		("arknights-client://settings/nowhere", false),
 		("arknights-client://settings/developer", false),
 		("arknights-client://home", false),

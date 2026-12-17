@@ -60,17 +60,12 @@ def _validate_url(value: str) -> str | None:
         return None
     parsed = urlparse(value)
     if parsed.scheme == IN_APP_SCHEME:
-        page = parsed.path.strip("/")
-        in_app = (
-            parsed.netloc == "settings"
-            and not (parsed.query or parsed.fragment)
-            and parsed.path.count("/") <= 1
-            and (not page or page in SETTINGS_PAGES)
-        )
-        if not in_app:
+        prefix = f"{IN_APP_SCHEME}://settings/"
+        if not (
+            value.startswith(prefix) and value.removeprefix(prefix) in SETTINGS_PAGES
+        ):
             fail(
-                f"in-app links must be {IN_APP_SCHEME}://settings or "
-                f"{IN_APP_SCHEME}://settings/<page> with a page from: "
+                f"in-app links must be exactly {prefix}<page> with a page from: "
                 + ", ".join(sorted(SETTINGS_PAGES))
             )
         return value

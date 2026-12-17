@@ -5,7 +5,7 @@ import Foundation
 /// A place inside the launcher that an announcement button can open. The popup handles these
 /// links in-process; the app does not register the scheme with the system.
 ///
-/// Format: `arknights-client://settings` or `arknights-client://settings/<page>`.
+/// Format: exactly `arknights-client://settings/<page>`, with no other URL parts.
 /// The page ids are stable and independent of display titles. `scripts/manage_announcements.py`
 /// repeats this list (`SETTINGS_PAGES`); change both together.
 nonisolated enum LauncherLink: Equatable {
@@ -28,16 +28,11 @@ nonisolated enum LauncherLink: Equatable {
 	]
 
 	init?(url: URL) {
-		guard url.scheme?.lowercased() == Self.scheme, url.host() == "settings",
-			url.query() == nil, url.fragment() == nil
+		let prefix = "\(Self.scheme)://settings/"
+		let text = url.absoluteString
+		guard text.hasPrefix(prefix),
+			let section = Self.settingsPages[String(text.dropFirst(prefix.count))]
 		else { return nil }
-		let pages = url.pathComponents.filter { $0 != "/" }
-		switch pages.count {
-		case 0: self = .settings(.initial)
-		case 1:
-			guard let section = Self.settingsPages[pages[0]] else { return nil }
-			self = .settings(section)
-		default: return nil
-		}
+		self = .settings(section)
 	}
 }

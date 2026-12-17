@@ -1,17 +1,17 @@
 {
-  "schemaVersion": 1,
-  "announcements": [
-    {
-      "id": "whats-new-1.0.8",
-      "enabled": true,
-      "title": "New in 1.0.8",
-      "body": "Version 1.0.8 adds two options in **Settings → General**:\n\n- **After launching**: choose **Hide** to move the launcher to the menu bar while you play. Choose **Hide and quit** to also quit when the game closes.\n- **Skip launcher on startup**: start the last server directly when you open the app. Hold Option while opening the app to show the launcher.\n\nNothing changes until you choose an option.",
-      "actionTitle": "Open General Settings",
-      "actionURL": "arknights-client://settings/general",
-      "minimumVersion": "1.0.8",
-      "maximumVersion": null,
-      "startsAt": null,
-      "endsAt": "2027-01-31T00:00:00Z"
-    }
-  ]
+	"schemaVersion": 1,
+	"announcements": [
+		{
+			"id": "whats-new-1.0.8",
+			"enabled": true,
+			"title": "New in 1.0.8",
+			"body": "Version 1.0.8 adds two options in **Settings → General**:\n\n- **After launching**: choose **Hide** to move the launcher to the menu bar while you play. Choose **Hide and quit** to also quit when the game closes.\n- **Skip launcher on startup**: start the last server directly when you open the app. Hold Option while opening the app to show the launcher.\n\nNothing changes until you choose an option.",
+			"actionTitle": "Open General Settings",
+			"actionURL": "arknights-client://settings/general",
+			"minimumVersion": "1.0.8",
+			"maximumVersion": null,
+			"startsAt": null,
+			"endsAt": "2027-01-31T00:00:00Z"
+		}
+	]
 }
