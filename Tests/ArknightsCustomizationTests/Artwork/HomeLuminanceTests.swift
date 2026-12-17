@@ -2,7 +2,6 @@
 
 import ArknightsCore
 import Foundation
-import SwiftUI
 import Testing
 
 @testable import ArknightsCustomization
@@ -17,36 +16,36 @@ struct HomeLuminanceTests {
 	@Test(
 		arguments: [
 			// A small bright block does not flip a dark frame: the median stays dark.
-			(composition: Composition.darkFrameWithHighlight, expected: ColorScheme.dark),
+			(composition: Composition.darkFrameWithHighlight, expected: HomeTone.dark),
 			// The frame is bright, but the control regions are dark and weigh heavily.
 			(composition: .brightFrameWithDarkControls, expected: .dark),
 			(composition: .brightFrame, expected: .light),
 			(composition: .darkFrame, expected: .dark),
-		] as [(composition: Composition, expected: ColorScheme)])
+		] as [(composition: Composition, expected: HomeTone)])
 	func compositionDecidesScheme(
-		_ testCase: (composition: Composition, expected: ColorScheme)
+		_ testCase: (composition: Composition, expected: HomeTone)
 	) throws {
 		let score = try #require(
 			HomeLuminance.score(pixels: makePixels(testCase.composition), side: side))
 		// The previous scheme is light, so a dark result must come from the score itself.
-		#expect(HomeLuminance.colorScheme(for: score, previous: .light) == testCase.expected)
+		#expect(HomeLuminance.tone(for: score, previous: .light) == testCase.expected)
 	}
 
 	@Test(
 		arguments: [
-			(score: 0.58, previous: ColorScheme.dark, expected: ColorScheme.light),
+			(score: 0.58, previous: HomeTone.dark, expected: HomeTone.light),
 			(score: 0.58, previous: .light, expected: .light),
 			// Inside the band the previous decision holds in both directions.
 			(score: 0.48, previous: .light, expected: .light),
 			(score: 0.48, previous: .dark, expected: .dark),
 			(score: 0.40, previous: .light, expected: .dark),
 			(score: 0.40, previous: .dark, expected: .dark),
-		] as [(score: Double, previous: ColorScheme, expected: ColorScheme)])
+		] as [(score: Double, previous: HomeTone, expected: HomeTone)])
 	func bandKeepsThePreviousSchemeAndThresholdsDecideOutside(
-		_ testCase: (score: Double, previous: ColorScheme, expected: ColorScheme)
+		_ testCase: (score: Double, previous: HomeTone, expected: HomeTone)
 	) {
 		#expect(
-			HomeLuminance.colorScheme(for: testCase.score, previous: testCase.previous)
+			HomeLuminance.tone(for: testCase.score, previous: testCase.previous)
 				== testCase.expected)
 	}
 

@@ -2,6 +2,8 @@
 
 import ArknightsCore
 import ArknightsCustomization
+import ArknightsCustomizationUI
+import ArknightsDesignSystem
 import ArknightsGameInstallation
 import ArknightsGameRuntime
 import SwiftUI

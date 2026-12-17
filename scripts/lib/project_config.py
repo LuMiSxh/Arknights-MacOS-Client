@@ -48,10 +48,10 @@ ISSUE_REPORT_TEMPLATE = Path(".github/ISSUE_TEMPLATE/problem-report.yml")
 # enforces, and its allowlist.
 DESIGN_LINT_SOURCE_ROOT = Path("Sources")
 DESIGN_LINT_EXEMPT_FILES = (
-    Path("Sources/ArknightsCore/Shared/UI/LauncherTheme.swift"),
-    Path("Sources/ArknightsCore/Shared/UI/LauncherVisuals.swift"),
-    Path("Sources/ArknightsCore/Shared/UI/LauncherTokens.swift"),
-    Path("Sources/ArknightsCore/Shared/UI/AdaptiveGlass.swift"),
+    Path("Sources/ArknightsDesignSystem/LauncherTheme.swift"),
+    Path("Sources/ArknightsDesignSystem/LauncherVisuals.swift"),
+    Path("Sources/ArknightsDesignSystem/LauncherTokens.swift"),
+    Path("Sources/ArknightsDesignSystem/AdaptiveGlass.swift"),
 )
 DESIGN_LINT_ALLOWLIST = Path("scripts/config/design-lint-allowlist.txt")
 

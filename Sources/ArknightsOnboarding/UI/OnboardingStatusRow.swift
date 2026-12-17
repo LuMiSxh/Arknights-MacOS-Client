@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsDesignSystem
 import SwiftUI
 
 // One check or summary line inside a setup panel. The panel supplies the row padding and dividers.

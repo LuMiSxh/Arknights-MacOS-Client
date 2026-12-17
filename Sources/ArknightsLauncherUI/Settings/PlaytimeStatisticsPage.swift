@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsDesignSystem
 import ArknightsGameInstallation
+import ArknightsGameRuntime
 import SwiftUI
 
 package struct PlaytimeStatisticsPage: View {

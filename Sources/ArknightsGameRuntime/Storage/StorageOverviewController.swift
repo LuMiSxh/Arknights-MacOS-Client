@@ -9,13 +9,13 @@ import Observation
 @MainActor
 @Observable
 package final class StorageOverviewController {
-	private(set) var usages: [StorageUsage]
-	private(set) var isMeasuring = false
+	package private(set) var usages: [StorageUsage]
+	package private(set) var isMeasuring = false
 	/// Categories with a result from the cache or a finished measurement. A missing size for one
 	/// of these rows means "None", not a measurement that has not returned yet.
 	private(set) var measuredCategoryIDs: Set<String> = []
 
-	let lifecycle: LauncherLifecycleStore
+	package let lifecycle: LauncherLifecycleStore
 	private let paths: AppPaths
 	private let preferences: LauncherPreferencesStore
 	private let log: LauncherLog
@@ -61,11 +61,11 @@ package final class StorageOverviewController {
 		displayedContext = context
 	}
 
-	var canModifyStorage: Bool {
+	package var canModifyStorage: Bool {
 		lifecycle.activity == .idle
 	}
 
-	func refresh() {
+	package func refresh() {
 		startMeasurement(force: false)
 	}
 
@@ -182,12 +182,12 @@ package final class StorageOverviewController {
 			< AppConstants.Storage.overviewCacheLifetime
 	}
 
-	func usage(for category: StorageCategory) -> StorageUsage? {
+	package func usage(for category: StorageCategory) -> StorageUsage? {
 		usages.first { $0.location.category == category }
 	}
 
 	/// Whether `category` has a result yet. Rows without one show the calculating placeholder.
-	func hasMeasuredValue(for category: StorageCategory) -> Bool {
+	package func hasMeasuredValue(for category: StorageCategory) -> Bool {
 		measuredCategoryIDs.contains(category.id)
 	}
 }

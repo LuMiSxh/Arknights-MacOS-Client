@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-import AppKit
+import CoreGraphics
 
 package enum GameRenderingMode: String, CaseIterable, Codable, Sendable {
 	/// Wine RetinaMode: the game renders every backing-store pixel.

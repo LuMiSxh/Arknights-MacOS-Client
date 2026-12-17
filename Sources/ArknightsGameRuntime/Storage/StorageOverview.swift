@@ -4,7 +4,7 @@ import ArknightsCore
 import Foundation
 
 /// A user-visible storage bucket. The runtime is global; prefix storage is shared by publisher family.
-enum StorageCategory: Hashable, Identifiable, Sendable {
+package enum StorageCategory: Hashable, Identifiable, Sendable {
 	case game(GameRegion)
 	case winePrefix
 	case compatibilityRuntime
@@ -13,7 +13,7 @@ enum StorageCategory: Hashable, Identifiable, Sendable {
 	case galleryCache
 	case logs
 
-	var id: String {
+	package var id: String {
 		switch self {
 		case .game(let region): "game." + region.rawValue
 		case .winePrefix: "wine-prefix"
@@ -27,17 +27,17 @@ enum StorageCategory: Hashable, Identifiable, Sendable {
 }
 
 /// One or more paths owned by a storage bucket. Browser caches have one directory per Wine user.
-struct StorageLocation: Equatable, Sendable {
-	let category: StorageCategory
-	let urls: [URL]
+package struct StorageLocation: Equatable, Sendable {
+	package let category: StorageCategory
+	package let urls: [URL]
 }
 
-struct StorageUsage: Equatable, Identifiable, Sendable {
-	let location: StorageLocation
-	let byteCount: Int64?
-	let exists: Bool
+package struct StorageUsage: Equatable, Identifiable, Sendable {
+	package let location: StorageLocation
+	package let byteCount: Int64?
+	package let exists: Bool
 
-	var id: String { location.category.id }
+	package var id: String { location.category.id }
 }
 
 struct StorageOverviewContext: Equatable, Sendable {

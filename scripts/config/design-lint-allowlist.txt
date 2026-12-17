@@ -7,17 +7,17 @@
 # raw-glass, system-font, font-weight, detached-task, off-grid-spacing.
 
 # Shared controls: HUD shadow and bottom fade over artwork; no theme role matches the alpha.
-Sources/ArknightsCore/Shared/UI/Components/ExpandableHUDPill.swift:raw-color:1
+Sources/ArknightsDesignSystem/Components/ExpandableHUDPill.swift:raw-color:1
 # Preset gallery applying state: white text on a fixed dark scrim in both appearances.
-Sources/ArknightsCustomization/Presets/UI/PresetGalleryGrids.swift:raw-white-foreground:1
+Sources/ArknightsCustomizationUI/Presets/PresetGalleryGrids.swift:raw-white-foreground:1
 # LauncherMotion defines the curves, so its spring and ease literals are the motion source.
-Sources/ArknightsCore/Shared/UI/LauncherMotion.swift:raw-animation:9
+Sources/ArknightsDesignSystem/LauncherMotion.swift:raw-animation:9
 # Artwork accent: an HSB color computed from wallpaper pixels, not a design literal.
-Sources/ArknightsCustomization/Artwork/WallpaperColorExtractor.swift:raw-hue:1
+Sources/ArknightsCustomizationUI/CustomizationController+Theme.swift:raw-hue:1
 
 # Off-grid spacing: each value stays on purpose. Each reason says why the value is not on the 4 pt grid.
 # Segment label: a 6 pt icon gap in a small segmented control, which may use the 2 pt step.
-Sources/ArknightsCore/Shared/UI/Components/AdaptiveSegmentedControl.swift:off-grid-spacing:1
+Sources/ArknightsDesignSystem/Components/AdaptiveSegmentedControl.swift:off-grid-spacing:1
 
 # Playtime metrics: a 10 pt vertical inset on each metric; not in the audit's fix list, so it waits for a design review.
-Sources/ArknightsGameRuntime/Playtime/PlaytimeStatisticsPage.swift:off-grid-spacing:1
+Sources/ArknightsLauncherUI/Settings/PlaytimeStatisticsPage.swift:off-grid-spacing:1

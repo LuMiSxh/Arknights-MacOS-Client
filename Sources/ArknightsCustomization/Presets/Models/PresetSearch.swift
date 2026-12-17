@@ -3,7 +3,7 @@
 import ArknightsCore
 import Foundation
 
-enum PresetSearch {
+package enum PresetSearch {
 	// `query` is treated as one or more space-separated terms that must ALL be found
 	// somewhere in the title or tags — so "twitter angelina" finds wallpapers that mention
 	// both, rather than requiring that exact combined phrase to appear as one substring
@@ -136,7 +136,7 @@ enum PresetSearch {
 	// earlier already-typed terms — so picking a suggestion for "ang" while the box reads
 	// "twitter ang" produces "twitter angelina ", not just "angelina". A trailing space is
 	// always appended so the next term can be typed immediately, without an extra keystroke.
-	static func applyingSuggestion(_ suggestion: String, to query: String) -> String {
+	package static func applyingSuggestion(_ suggestion: String, to query: String) -> String {
 		var terms = query.split(whereSeparator: \.isWhitespace).map(String.init)
 		guard !terms.isEmpty else { return suggestion + " " }
 		terms[terms.count - 1] = suggestion
@@ -144,7 +144,7 @@ enum PresetSearch {
 	}
 
 	// Prefers the longest match so multi-word tags become one filter.
-	static func trailingKnownTag(
+	package static func trailingKnownTag(
 		in query: String, canonicalTagsByNormalizedForm: [String: String]
 	) -> (tag: String, remainingQuery: String)? {
 		let terms = query.split(whereSeparator: \.isWhitespace).map(String.init)
@@ -173,7 +173,7 @@ enum PresetSearch {
 	// notably Polish "ł" and the ligature "æ" aren't decomposable combining-mark sequences, so
 	// they pass through unchanged (verified directly; see the operator tags "młynar", "væla",
 	// and "ægir"). Those are folded explicitly before handing off to Foundation for the rest.
-	static func normalized(_ value: String) -> String {
+	package static func normalized(_ value: String) -> String {
 		value
 			.replacingOccurrences(of: "ł", with: "l")
 			.replacingOccurrences(of: "Ł", with: "L")
@@ -323,7 +323,7 @@ enum PresetSearch {
 		return distance <= limit ? distance : nil
 	}
 
-	static func shouldPublishResults(
+	package static func shouldPublishResults(
 		request: PresetGallerySearchQuery,
 		currentQuery: PresetGallerySearchQuery,
 		isCancelled: Bool
@@ -331,7 +331,7 @@ enum PresetSearch {
 		!isCancelled && request.catalogReady && request == currentQuery
 	}
 
-	static func results(
+	package static func results(
 		for destination: PresetGalleryDestination,
 		searchText: String,
 		committedTags: [String],

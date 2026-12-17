@@ -2,6 +2,7 @@
 
 import AppKit
 import ArknightsCore
+import ArknightsDesignSystem
 import SwiftUI
 
 struct LauncherFailureDetailView: View {

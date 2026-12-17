@@ -215,7 +215,7 @@ extension CustomizationController {
 		let id = beginIconOperation()
 		loadAndApplyCustomIcon(from: url, operationID: id, isAppIcon: false)
 	}
-	func applyPresetAvatar(data: Data) async {
+	package func applyPresetAvatar(data: Data) async {
 		let id = beginIconOperation()
 		let generation = iconMutationGeneration
 		defer { finishIconMutation(id) }

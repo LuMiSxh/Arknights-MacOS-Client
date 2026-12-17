@@ -2,8 +2,8 @@
 
 /// Bounds concurrent remote image downloads so a request's timeout clock starts when its
 /// transfer starts, not while it waits for a free connection behind a full gallery grid.
-actor PresetImageFetchLimiter {
-	enum Priority {
+package actor PresetImageFetchLimiter {
+	package enum Priority {
 		case background
 		/// A user action, such as applying a preset. It jumps ahead of queued background work.
 		case interactive

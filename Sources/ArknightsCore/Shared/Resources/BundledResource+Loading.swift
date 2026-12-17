@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-import AppKit
+import Foundation
 
 /// The reason a bundled resource could not be loaded. Callers map it at their feature boundary.
 package enum BundledResourceError: Error, Equatable, LocalizedError, Sendable {
@@ -83,13 +83,6 @@ extension BundledResource {
 				throw BundledResourceError.corrupt(path: path, reason: error.localizedDescription)
 			}
 		}
-	}
-
-	package func image(in bundle: Bundle? = nil) throws -> NSImage {
-		guard let image = NSImage(data: try data(in: bundle)) else {
-			throw BundledResourceError.corrupt(path: path, reason: "The content is not an image.")
-		}
-		return image
 	}
 
 	/// The file content as strict UTF-8 text.

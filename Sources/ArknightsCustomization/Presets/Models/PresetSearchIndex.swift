@@ -8,7 +8,7 @@ import Synchronization
 // Gallery searches run on every keystroke. Building this index once avoids re-joining prose,
 // re-reading tags, and re-deriving the known tag set for each wallpaper.
 struct PresetSearchIndex: Sendable {
-	struct Entry: Sendable {
+	package struct Entry: Sendable {
 		let wallpaper: PresetWallpaper
 		let title: String
 		let prose: String
@@ -16,7 +16,7 @@ struct PresetSearchIndex: Sendable {
 		let tags: [String]
 	}
 
-	let entries: [Entry]
+	package let entries: [Entry]
 	let knownTags: Set<String>
 
 	private struct Memo: Sendable {
@@ -28,7 +28,7 @@ struct PresetSearchIndex: Sendable {
 	private static let memo = Mutex<Memo?>(nil)
 
 	// Returns the cached index while both the tag catalog and `wallpapers` are unchanged.
-	static func current(for wallpapers: [PresetWallpaper]) -> PresetSearchIndex {
+	package static func current(for wallpapers: [PresetWallpaper]) -> PresetSearchIndex {
 		let catalog = WallpaperTagCatalog.shared
 		if let cached = memo.withLock({ $0 }),
 			cached.catalog == catalog, cached.wallpapers == wallpapers

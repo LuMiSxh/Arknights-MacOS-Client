@@ -3,7 +3,6 @@
 import AppKit
 import ArknightsCore
 import CoreImage
-import SwiftUI
 
 enum AppIconRenderer {
 	// The transparent margin matches the 80.5% Apple icon grid used by macOS system apps
@@ -54,7 +53,11 @@ enum AppIconRenderer {
 	// The 1024-pixel render produced by `just icon`; the compiled ICNS tops out at 256 pixels.
 	static func bundledImage(_ resource: BundledResource) -> NSImage? {
 		do {
-			return try resource.image()
+			guard let image = NSImage(data: try resource.data()) else {
+				throw BundledResourceError.corrupt(
+					path: resource.path, reason: "The content is not an image.")
+			}
+			return image
 		} catch {
 			NSLog("ArknightsClient could not load \(resource.path): \(error)")
 			return nil

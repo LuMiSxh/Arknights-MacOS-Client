@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsDesignSystem
 import SwiftUI
 
 // Only the x86_64 runtime needs Rosetta 2, so the Install step shows this panel for that runtime.

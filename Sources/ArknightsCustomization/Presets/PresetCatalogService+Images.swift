@@ -19,7 +19,7 @@ extension PresetCatalogService {
 	}
 
 	/// `priority` is `.interactive` only for downloads a user action waits on.
-	func imageData(
+	package func imageData(
 		for url: URL,
 		cacheKey: String,
 		priority: PresetImageFetchLimiter.Priority = .background

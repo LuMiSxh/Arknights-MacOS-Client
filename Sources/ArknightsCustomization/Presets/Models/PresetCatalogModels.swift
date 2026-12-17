@@ -2,9 +2,9 @@
 
 import Foundation
 
-struct PresetAvatar: Identifiable, Codable, Sendable, Hashable {
-	let id: String
-	let name: String
+package struct PresetAvatar: Identifiable, Codable, Sendable, Hashable {
+	package let id: String
+	package let name: String
 	let filename: String
 	let rarity: String?
 	let appellation: String?
@@ -15,7 +15,7 @@ struct PresetAvatar: Identifiable, Codable, Sendable, Hashable {
 	let teamID: String?
 	let tagList: [String]
 
-	init(
+	package init(
 		id: String,
 		name: String,
 		filename: String,
@@ -49,21 +49,21 @@ struct PresetAvatar: Identifiable, Codable, Sendable, Hashable {
 		.compactMap { $0 } + tagList
 	}
 
-	var url: URL {
+	package var url: URL {
 		PresetRemoteSources.primaryAvatarDirectory.appending(path: "\(id).png")
 	}
 }
 
-struct PresetWallpaper: Identifiable, Codable, Sendable, Hashable {
-	let id: String
-	let title: String
+package struct PresetWallpaper: Identifiable, Codable, Sendable, Hashable {
+	package let id: String
+	package let title: String
 	let fallbackOrdinal: Int?
-	let url: URL
-	let thumbnailURL: URL?
-	let author: String?
-	let description: String?
+	package let url: URL
+	package let thumbnailURL: URL?
+	package let author: String?
+	package let description: String?
 
-	init(
+	package init(
 		id: String,
 		title: String,
 		fallbackOrdinal: Int?,
@@ -81,23 +81,23 @@ struct PresetWallpaper: Identifiable, Codable, Sendable, Hashable {
 		self.description = description
 	}
 
-	var displayTitle: String {
+	package var displayTitle: String {
 		fallbackOrdinal.map { "Wallpaper \($0)" }
 			?? title
 	}
 
-	var category: WallpaperCategory { WallpaperCategory(title: title) }
+	package var category: WallpaperCategory { WallpaperCategory(title: title) }
 }
 
-enum WallpaperCategory: String, CaseIterable, Identifiable, Sendable {
+package enum WallpaperCategory: String, CaseIterable, Identifiable, Sendable {
 	case story
 	case commemorative
 	case celebration
 	case holiday
 
-	var id: Self { self }
+	package var id: Self { self }
 
-	init(title: String) {
+	package init(title: String) {
 		if Self.holidayKeywords.contains(where: title.localizedStandardContains) {
 			self = .holiday
 		} else if Self.celebrationKeywords.contains(where: title.localizedStandardContains) {
@@ -116,11 +116,11 @@ enum WallpaperCategory: String, CaseIterable, Identifiable, Sendable {
 	]
 }
 
-struct OperatorArtCount: Identifiable, Hashable, Sendable {
-	var id: String { tag }
-	let tag: String
-	let displayName: String
-	let count: Int
+package struct OperatorArtCount: Identifiable, Hashable, Sendable {
+	package var id: String { tag }
+	package let tag: String
+	package let displayName: String
+	package let count: Int
 }
 
 struct RawCharacterEntry: Decodable {

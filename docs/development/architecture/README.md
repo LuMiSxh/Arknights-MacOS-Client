@@ -29,12 +29,16 @@ Each folder under `Sources` is one SwiftPM target. `Package.swift` is the source
 ```mermaid
 flowchart BT
 	ArknightsCore --> ArknightsInfrastructure
+	ArknightsDesignSystem --> ArknightsCore
 	ArknightsCustomization --> ArknightsCore
+	ArknightsCustomizationUI --> ArknightsCustomization
+	ArknightsCustomizationUI --> ArknightsDesignSystem
 	ArknightsGameInstallation --> ArknightsCore
 	ArknightsGameRuntime --> ArknightsGameInstallation
 	ArknightsPresence --> ArknightsCore
 	ArknightsAudio --> ArknightsCustomization
-	ArknightsOnboarding --> ArknightsCustomization
+	ArknightsAudio --> ArknightsDesignSystem
+	ArknightsOnboarding --> ArknightsCustomizationUI
 	ArknightsOnboarding --> ArknightsGameInstallation
 	ArknightsOnboarding --> ArknightsGameRuntime
 	ArknightsLauncherUI --> ArknightsOnboarding
@@ -48,15 +52,17 @@ flowchart BT
 | No. | Target | Owns |
 | --- | ------ | ---- |
 | 1 | `ArknightsInfrastructure` | Feature-independent I/O: filesystem, network, process, hotkeys, notifications, Discord IPC |
-| 2 | `ArknightsCore` | Cross-feature lifecycle state, shared domain, configuration, persistence, UI contracts |
-| 3 | `ArknightsCustomization` | Artwork, icons, preset gallery |
-| 4 | `ArknightsGameInstallation` | Installation, manifests, game-file compatibility components |
-| 5 | `ArknightsGameRuntime` | Wine runtime, Intel translation, playtime, screenshots, storage |
-| 6 | `ArknightsPresence` | Rich Presence state and transport |
-| 7 | `ArknightsAudio` | Background playback and HUD controls |
-| 8 | `ArknightsOnboarding` | Resumable setup flow |
-| 9 | `ArknightsLauncherUI` | Composition, home, Settings, popups, reminders, launcher updates |
-| 10 | `ArknightsClient` | App entry point, AppDelegate, menus, scenes |
+| 2 | `ArknightsCore` | Cross-feature lifecycle state, shared domain, configuration, persistence |
+| 3 | `ArknightsDesignSystem` | Theme, tokens, motion, and shared SwiftUI controls (main-actor default isolation) |
+| 4 | `ArknightsCustomization` | Artwork, icons, preset catalog, and customization state, with no SwiftUI |
+| 5 | `ArknightsCustomizationUI` | Preset gallery, operator icon preview, and the accent and tone mapping to SwiftUI colors |
+| 6 | `ArknightsGameInstallation` | Installation, manifests, game-file compatibility components |
+| 7 | `ArknightsGameRuntime` | Wine runtime, Intel translation, playtime, screenshots, storage |
+| 8 | `ArknightsPresence` | Rich Presence state and transport |
+| 9 | `ArknightsAudio` | Background playback and HUD controls |
+| 10 | `ArknightsOnboarding` | Resumable setup flow |
+| 11 | `ArknightsLauncherUI` | Composition, home, Settings, popups, reminders, launcher updates |
+| 12 | `ArknightsClient` | App entry point, AppDelegate, menus, scenes |
 
 `ArknightsTestSupport` and `ArknightsRuntimeTestSupport` hold shared test helpers. See [Testing](../testing.md).
 
@@ -64,6 +70,7 @@ Direction rules:
 
 - `ArknightsInfrastructure` imports no other target. It takes limits and policy as init arguments and decides neither manifest validity nor error presentation.
 - `ArknightsCore` names no feature type.
+- Only the main-actor targets (`ArknightsDesignSystem`, `ArknightsCustomizationUI`, `ArknightsAudio`, `ArknightsOnboarding`, `ArknightsLauncherUI`, `ArknightsClient`) import SwiftUI. The nonisolated targets stay free of it.
 - A feature target never imports `ArknightsLauncherUI`. Composition passes values and closures down.
 - Map transport and storage errors at the feature boundary that owns them.
 

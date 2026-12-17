@@ -56,7 +56,7 @@ package actor PresetCatalogService {
 
 	var fetcher: CheckedHTTPFetcher { CheckedHTTPFetcher(loader: loader) }
 
-	func fetchAvatars() async -> [PresetAvatar] {
+	package func fetchAvatars() async -> [PresetAvatar] {
 		await enforceImageCacheLimitIfNeeded()
 		let epoch = cacheEpoch
 		if let memoryCachedAvatars, !memoryCachedAvatars.isEmpty {
@@ -83,7 +83,7 @@ package actor PresetCatalogService {
 
 	// Waits for the refresh `fetchAvatars` started from the disk cache and returns its catalog
 	// only when it differs from the one already shown, such as a renamed or newly added operator.
-	func refreshedAvatars(replacing current: [PresetAvatar]) async -> [PresetAvatar]? {
+	package func refreshedAvatars(replacing current: [PresetAvatar]) async -> [PresetAvatar]? {
 		guard let avatarRefresh else { return nil }
 		let epoch = cacheEpoch
 		let refreshed = await avatarRefresh.value
@@ -91,7 +91,7 @@ package actor PresetCatalogService {
 		return refreshed
 	}
 
-	func fetchWallpapers() async -> [PresetWallpaper] {
+	package func fetchWallpapers() async -> [PresetWallpaper] {
 		await enforceImageCacheLimitIfNeeded()
 		await prepareWallpaperTags()
 		let epoch = cacheEpoch

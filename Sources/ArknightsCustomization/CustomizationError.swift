@@ -3,7 +3,7 @@
 import ArknightsCore
 import Foundation
 
-enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendable {
+package enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendable {
 	case invalidRemoteAsset(URL)
 	case invalidPresetImage(URL)
 	case invalidCustomImage(URL)
@@ -13,7 +13,7 @@ enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendable {
 	case presetServiceFailed(status: Int)
 	case presetNetworkFailed(detail: String)
 
-	var errorDescription: String? {
+	package var errorDescription: String? {
 		switch self {
 		case .invalidRemoteAsset:
 			"The requested content uses an unsupported download address. Check for a launcher update and try again."
@@ -34,7 +34,7 @@ enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendable {
 		}
 	}
 
-	var diagnosticDescription: String {
+	package var diagnosticDescription: String {
 		switch self {
 		case .invalidRemoteAsset(let url):
 			"Refused an unsupported remote asset URL: \(url.absoluteString)"
@@ -69,7 +69,7 @@ enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendable {
 }
 
 extension CustomizationError: SupportCodeProviding {
-	var supportCode: SupportCode? {
+	package var supportCode: SupportCode? {
 		switch self {
 		case .cannotEncodeAppIcon, .cannotSetAppIcon:
 			.appIconFailed

@@ -2,6 +2,7 @@
 
 import ArknightsCore
 import ArknightsCustomization
+import ArknightsDesignSystem
 import ArknightsGameInstallation
 import ArknightsGameRuntime
 import ArknightsInfrastructure

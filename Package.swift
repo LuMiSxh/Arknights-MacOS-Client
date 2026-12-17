@@ -35,9 +35,21 @@ let package = Package(
 			resources: appResources
 		),
 		.target(
+			name: "ArknightsDesignSystem",
+			dependencies: ["ArknightsCore"],
+			path: "Sources/ArknightsDesignSystem",
+			swiftSettings: [.defaultIsolation(MainActor.self)]
+		),
+		.target(
 			name: "ArknightsCustomization",
 			dependencies: ["ArknightsInfrastructure", "ArknightsCore"],
 			path: "Sources/ArknightsCustomization"
+		),
+		.target(
+			name: "ArknightsCustomizationUI",
+			dependencies: ["ArknightsCore", "ArknightsDesignSystem", "ArknightsCustomization"],
+			path: "Sources/ArknightsCustomizationUI",
+			swiftSettings: [.defaultIsolation(MainActor.self)]
 		),
 		.target(
 			name: "ArknightsGameInstallation",
@@ -65,6 +77,7 @@ let package = Package(
 			name: "ArknightsAudio",
 			dependencies: [
 				"ArknightsCore",
+				"ArknightsDesignSystem",
 				"ArknightsCustomization",
 				.product(name: "YouTubePlayerKit", package: "YouTubePlayerKit"),
 			],
@@ -75,7 +88,9 @@ let package = Package(
 			name: "ArknightsOnboarding",
 			dependencies: [
 				"ArknightsCore",
+				"ArknightsDesignSystem",
 				"ArknightsCustomization",
+				"ArknightsCustomizationUI",
 				"ArknightsGameInstallation",
 				"ArknightsGameRuntime",
 			],
@@ -87,7 +102,9 @@ let package = Package(
 			dependencies: [
 				"ArknightsInfrastructure",
 				"ArknightsCore",
+				"ArknightsDesignSystem",
 				"ArknightsCustomization",
+				"ArknightsCustomizationUI",
 				"ArknightsGameInstallation",
 				"ArknightsGameRuntime",
 				"ArknightsPresence",

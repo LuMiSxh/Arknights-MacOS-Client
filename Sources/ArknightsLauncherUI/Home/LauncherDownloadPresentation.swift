@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsDesignSystem
 import ArknightsGameInstallation
 
 /// Single source for download status copy and state, shared by the HUD, the Settings

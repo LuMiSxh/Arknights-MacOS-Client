@@ -23,7 +23,7 @@ package final class WallpaperTagStore: Sendable {
 		storage = Mutex(bundled)
 	}
 
-	var tags: [String: [String]] { storage.withLock { $0 } }
+	package var tags: [String: [String]] { storage.withLock { $0 } }
 
 	// Adds a downloaded manifest's tags; its entries replace bundled entries with the same ID.
 	func apply(_ downloaded: [String: [String]]) {
@@ -37,12 +37,12 @@ package final class WallpaperTagStore: Sendable {
 	}
 }
 
-enum WallpaperTagCatalog {
+package enum WallpaperTagCatalog {
 	static let supportedSchemaVersion = 1
 
-	static var shared: [String: [String]] { WallpaperTagStore.shared.tags }
+	package static var shared: [String: [String]] { WallpaperTagStore.shared.tags }
 
-	static func tags(for wallpaperID: String) -> [String] {
+	package static func tags(for wallpaperID: String) -> [String] {
 		let tags = shared
 		if let match = tags[wallpaperID] { return match }
 		guard wallpaperID.hasPrefix("wp_") else { return [] }

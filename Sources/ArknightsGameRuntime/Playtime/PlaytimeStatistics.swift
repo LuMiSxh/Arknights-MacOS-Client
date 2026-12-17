@@ -3,14 +3,14 @@
 import ArknightsCore
 import Foundation
 
-struct PlaytimeStatistics: Codable, Equatable, Sendable {
-	struct Session: Codable, Equatable, Sendable {
-		let region: GameRegion
-		let startedAt: Date
-		let duration: TimeInterval
+package struct PlaytimeStatistics: Codable, Equatable, Sendable {
+	package struct Session: Codable, Equatable, Sendable {
+		package let region: GameRegion
+		package let startedAt: Date
+		package let duration: TimeInterval
 	}
 
-	struct ActiveSession: Codable, Equatable, Sendable {
+	package struct ActiveSession: Codable, Equatable, Sendable {
 		let id: UUID
 		let region: GameRegion
 		let startedAt: Date
@@ -24,16 +24,16 @@ struct PlaytimeStatistics: Codable, Equatable, Sendable {
 	var version = AppConstants.Playtime.schemaVersion
 	var totals: [GameRegion: TimeInterval] = [:]
 	var days: [Day] = []
-	var latestSession: Session?
-	var activeSession: ActiveSession?
+	package var latestSession: Session?
+	package var activeSession: ActiveSession?
 
 	static let empty = PlaytimeStatistics()
 
-	var totalDuration: TimeInterval {
+	package var totalDuration: TimeInterval {
 		totals.values.reduce(0, +)
 	}
 
-	func duration(for region: GameRegion) -> TimeInterval {
+	package func duration(for region: GameRegion) -> TimeInterval {
 		totals[region, default: 0]
 	}
 

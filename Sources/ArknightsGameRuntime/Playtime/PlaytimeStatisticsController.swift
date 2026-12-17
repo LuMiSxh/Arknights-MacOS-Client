@@ -7,7 +7,7 @@ import Observation
 @MainActor
 @Observable
 package final class PlaytimeStatisticsController {
-	private(set) var statistics: PlaytimeStatistics
+	package private(set) var statistics: PlaytimeStatistics
 
 	@ObservationIgnored private let log: LauncherLog
 	@ObservationIgnored private let now: () -> Date
@@ -77,13 +77,13 @@ package final class PlaytimeStatisticsController {
 		store.saveSynchronously(statistics)
 	}
 
-	var totalDuration: TimeInterval { statistics.totalDuration }
+	package var totalDuration: TimeInterval { statistics.totalDuration }
 
-	func duration(for region: GameRegion) -> TimeInterval {
+	package func duration(for region: GameRegion) -> TimeInterval {
 		statistics.duration(for: region)
 	}
 
-	func duration(inLast dayCount: Int) -> TimeInterval {
+	package func duration(inLast dayCount: Int) -> TimeInterval {
 		statistics.duration(inLast: dayCount, now: now(), calendar: calendar)
 	}
 
@@ -116,7 +116,7 @@ package final class PlaytimeStatisticsController {
 		return duration
 	}
 
-	func reset() {
+	package func reset() {
 		let active = statistics.activeSession
 		statistics = .empty
 		if !isLoaded {

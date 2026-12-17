@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsDesignSystem
 import SwiftUI
 
 /// One switch per runtime patch. Turning a patch off asks first, because it can break the game.

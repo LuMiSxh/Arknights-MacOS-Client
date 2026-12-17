@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsCustomization
+import ArknightsDesignSystem
 import SwiftUI
 
 // Explains the two generated treatments without adding a second interaction to the gallery.

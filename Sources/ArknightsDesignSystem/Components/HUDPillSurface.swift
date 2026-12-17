@@ -50,7 +50,7 @@ struct HUDPillSurface<Content: View>: View {
 
 }
 
-private struct HUDPillShape: Shape {
+private nonisolated struct HUDPillShape: Shape {
 	var expansion: CGFloat
 	let expandedCornerRadius: CGFloat
 

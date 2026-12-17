@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import ArknightsCore
 import SwiftUI
 
 /// A failure shown under the step or row that failed: what happened, what to do, and the support code.

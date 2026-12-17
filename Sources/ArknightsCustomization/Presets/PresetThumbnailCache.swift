@@ -1,32 +1,32 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import Foundation
 import ImageIO
-import SwiftUI
 
 // In-memory gallery cache so a cell that scrolls back into view skips the on-disk catalog
 // round trip, the thumbnail decode, and the icon render. `NSCache` is thread-safe and evicts
 // under memory pressure.
 // `@unchecked`: the only state is two `NSCache`s, which are documented thread-safe.
-final class PresetThumbnailCache: @unchecked Sendable {
-	static let shared = PresetThumbnailCache()
+package final class PresetThumbnailCache: @unchecked Sendable {
+	package static let shared = PresetThumbnailCache()
 
 	private let thumbnails = NSCache<NSString, CGImage>()
 	private let iconPairs = NSCache<NSString, RenderedIconPair>()
 
-	init() {
+	package init() {
 		thumbnails.totalCostLimit = AppConstants.Presets.thumbnailCacheMaximumBytes
 		iconPairs.totalCostLimit = AppConstants.Presets.iconPairCacheMaximumBytes
 	}
 
-	func thumbnail(cacheKey: String, maxPixelSize: CGFloat) -> CGImage? {
+	package func thumbnail(cacheKey: String, maxPixelSize: CGFloat) -> CGImage? {
 		thumbnails.object(forKey: Self.thumbnailKey(cacheKey, maxPixelSize))
 	}
 
 	// Decodes straight to a bounded-size bitmap via ImageIO's thumbnail generator instead of
 	// `NSImage(data:)`, which would decode the source at its full native resolution first.
 	@concurrent
-	func decodeThumbnail(
+	package func decodeThumbnail(
 		from data: Data,
 		cacheKey: String,
 		maxPixelSize: CGFloat
@@ -50,12 +50,12 @@ final class PresetThumbnailCache: @unchecked Sendable {
 		return thumbnail
 	}
 
-	func iconPair(cacheKey: String, accentHue: Double?) -> RenderedIconPair? {
+	package func iconPair(cacheKey: String, accentHue: Double?) -> RenderedIconPair? {
 		iconPairs.object(forKey: Self.iconPairKey(cacheKey, accentHue))
 	}
 
 	@concurrent
-	func renderIconPair(
+	package func renderIconPair(
 		from data: Data,
 		cacheKey: String,
 		accentHue: Double?

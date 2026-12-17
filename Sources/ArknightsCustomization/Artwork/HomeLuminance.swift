@@ -2,7 +2,12 @@
 
 import ArknightsCore
 import Foundation
-import SwiftUI
+
+// The tone Home controls take against the artwork behind them.
+package enum HomeTone: Sendable {
+	case light
+	case dark
+}
 
 // Pure math behind the Home controls' tone. It has no AppKit dependency, so the scan can run
 // off the main actor.
@@ -42,7 +47,7 @@ nonisolated enum HomeLuminance {
 
 	// Above the light threshold the scheme is light, below the dark threshold it is dark, and in
 	// between it keeps `previous`.
-	static func colorScheme(for score: Double, previous: ColorScheme) -> ColorScheme {
+	static func tone(for score: Double, previous: HomeTone) -> HomeTone {
 		if score > AppConstants.Theme.lightHomeLuminanceThreshold { return .light }
 		if score < AppConstants.Theme.darkHomeLuminanceThreshold { return .dark }
 		return previous
