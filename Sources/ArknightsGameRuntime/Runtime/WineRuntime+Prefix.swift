@@ -4,7 +4,8 @@ import ArknightsCore
 import Foundation
 
 extension WineRuntime {
-	func applyBilibiliFontConfiguration(
+	func applyRegistryStep(
+		_ step: PublisherRuntimeProfile.RegistryStep,
 		prefixDirectory: URL,
 		environment: [String: String],
 		logHandle: FileHandle,
@@ -12,37 +13,15 @@ extension WineRuntime {
 		log: LauncherLog? = nil
 	) async throws {
 		try await applyRegistryEntries(
-			Self.bilibiliFontRegistryEntries(),
-			description: "Chinese font fallbacks",
+			step.entries,
+			description: step.description,
 			prefixDirectory: prefixDirectory,
 			environment: environment,
 			logHandle: logHandle,
 			spawnGate: spawnGate,
 			log: log
 		)
-		try logHandle.write(
-			contentsOf: Data(
-				"Arknights Client: configured Bilibili Chinese font fallbacks.\n".utf8
-			)
-		)
-	}
-
-	static func bilibiliFontRegistryEntries() -> [WineRegistryEntry] {
-		let gdiKey = "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\FontSubstitutes"
-		let directWriteKey = "HKCU\\Software\\Wine\\Fonts\\Replacements"
-		let gdiSubstitutions = ["Microsoft YaHei", "Microsoft YaHei UI", "SimSun"].map {
-			WineRegistryEntry(key: gdiKey, name: $0, kind: .string("Hiragino Sans GB W3"))
-		}
-		let directWriteReplacements = [
-			("Microsoft YaHei", "Hiragino Sans GB W3"),
-			("MicrosoftYaHei-Bold", "Hiragino Sans GB W6"),
-			("PingFangSC-Regular", "Hiragino Sans GB W3"),
-			("Noto Sans CJK SC", "Hiragino Sans GB W3"),
-			("Noto Sans CJK JP", "Hiragino Sans GB W3"),
-		].map { name, replacement in
-			WineRegistryEntry(key: directWriteKey, name: name, kind: .string(replacement))
-		}
-		return gdiSubstitutions + directWriteReplacements
+		try logHandle.write(contentsOf: Data("Arknights Client: \(step.completionNote)\n".utf8))
 	}
 
 	func applyDisplayConfiguration(

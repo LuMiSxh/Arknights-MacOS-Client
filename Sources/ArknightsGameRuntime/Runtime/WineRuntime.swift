@@ -248,7 +248,7 @@ struct WineRuntime: Sendable {
 		synchronizationMode: WineSynchronizationMode = .msync,
 		frameRateLimit: GameFrameRateLimit?,
 		runtimeEnvironmentOverrides: [String: String] = [:],
-		clientVariant: GameClientVariant = .standard,
+		profile: PublisherRuntimeProfile = .standard,
 		sessionID: UUID? = nil,
 		server: GameRegion? = nil,
 		gameIconURL: URL? = nil,
@@ -315,10 +315,7 @@ struct WineRuntime: Sendable {
 			environment["MVK_CONFIG_LOG_LEVEL"] = "1"
 		}
 		environment.merge(runtimeEnvironmentOverrides) { _, value in value }
-		if clientVariant == .bilibili {
-			environment["LANG"] = "zh_CN.UTF-8"
-			environment["LC_ALL"] = "zh_CN.UTF-8"
-		}
+		environment.merge(profile.launchEnvironment) { _, value in value }
 		environment["WINEDLLOVERRIDES"] = Self.dllOverrides
 		try await preparePrefixIfNeeded(
 			at: prefixDirectory,
@@ -332,10 +329,11 @@ struct WineRuntime: Sendable {
 		)
 		RuntimePerformanceLog.write(
 			stage: "prefix", since: launchStarted, to: logHandle, log: log)
-		if clientVariant == .bilibili {
-			let fontStepOffset = Self.runtimeLogOffset(logURL, log: log)
+		if let registryStep = profile.registryStep {
+			let stepOffset = Self.runtimeLogOffset(logURL, log: log)
 			do {
-				try await applyBilibiliFontConfiguration(
+				try await applyRegistryStep(
+					registryStep,
 					prefixDirectory: prefixDirectory,
 					environment: environment,
 					logHandle: logHandle,
@@ -346,9 +344,9 @@ struct WineRuntime: Sendable {
 				throw CancellationError()
 			} catch {
 				Self.logWineStepFailure(
-					step: "bilibili-fonts",
+					step: registryStep.name,
 					status: nil,
-					errors: Self.wineErrorsSince(fontStepOffset, in: logURL, log: log),
+					errors: Self.wineErrorsSince(stepOffset, in: logURL, log: log),
 					log: log
 				)
 				throw error
@@ -424,14 +422,12 @@ struct WineRuntime: Sendable {
 			terminationContinuation.finish()
 		}
 		try spawnGate.runIfAllowed(process: process) { try process.run() }
-		if clientVariant == .bilibili {
+		if let helperProcess = profile.helperProcess {
 			let controller = Process()
 			controller.executableURL = executableURL
-			controller.arguments = [
-				"G:\\BLPlatform64\\\(BilibiliPlatformCompatibility.controllerName)"
-			]
+			controller.arguments = helperProcess.arguments
 			controller.currentDirectoryURL = gameExecutable.deletingLastPathComponent()
-			controller.environment = Self.bilibiliControllerEnvironment(from: environment)
+			controller.environment = helperProcess.environment(from: environment)
 			controller.standardOutput = logHandle
 			controller.standardError = logHandle
 			do {
@@ -442,8 +438,8 @@ struct WineRuntime: Sendable {
 			} catch {
 				process.terminate()
 				logHandle.appendLaunchLogLine(
-					"Arknights Client: Bilibili window controller failed: \(error)\n", log: log)
-				throw GameRuntimeError.bilibiliControllerFailed(String(describing: error))
+					"Arknights Client: helper process failed: \(error)\n", log: log)
+				throw GameRuntimeError.launchHelperFailed(String(describing: error))
 			}
 		}
 		RuntimePerformanceLog.write(
@@ -462,19 +458,6 @@ struct WineRuntime: Sendable {
 
 	static func windowsGamePath(for executable: URL) -> String {
 		"G:\\" + executable.lastPathComponent
-	}
-
-	static func bilibiliControllerEnvironment(
-		from environment: [String: String]
-	) -> [String: String] {
-		var controllerEnvironment = environment
-		controllerEnvironment.removeValue(forKey: "DYLD_INSERT_LIBRARIES")
-		controllerEnvironment.removeValue(forKey: "ARKNIGHTS_CLIENT_GAME_ICON_PATH")
-		controllerEnvironment.removeValue(forKey: "ARKNIGHTS_CLIENT_LAUNCHER_PID")
-		// The controller is a helper window, so it never uses the game's cursor or MetalFX path.
-		controllerEnvironment[AppConstants.Runtime.hardwareCursorEnvironmentKey] = "0"
-		controllerEnvironment[AppConstants.Runtime.metalFXSpatialUpscalingEnvironmentKey] = "0"
-		return controllerEnvironment
 	}
 
 	/// The first line of each launch's runtime log, matching the launcher log's session ID.

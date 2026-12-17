@@ -6,6 +6,12 @@ import ArknightsInfrastructure
 import Foundation
 
 extension LauncherViewModel {
+	/// The lane's installed `RUNTIME.json`, or nil when no runtime is installed or the document is unreadable.
+	private func installedRuntimeConfigurationURL(for lane: RuntimeLane) -> URL? {
+		guard let version = selectionStore.installedVersion(for: lane) else { return nil }
+		return paths.runtimeConfigurationURL(for: lane, version: version)
+	}
+
 	/// Writes the logs and the current settings to a zip and shows it in Finder.
 	///
 	/// Nothing is uploaded. The user reviews the archive and decides whether to attach it.
@@ -41,7 +47,7 @@ extension LauncherViewModel {
 					homeDirectory: NSHomeDirectory(), userName: NSUserName()),
 				log: log,
 				applicationSupportRoot: paths.applicationSupportRoot,
-				runtimeConfigurationURL: paths.installedRuntimeConfigurationURL(
+				runtimeConfigurationURL: installedRuntimeConfigurationURL(
 					for: runtimeSelection.selectedLane)
 			).write()
 			log.info(.diagnostics, "archive-written", ["file": archive.lastPathComponent])

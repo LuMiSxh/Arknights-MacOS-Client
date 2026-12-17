@@ -32,16 +32,14 @@ struct RuntimePatchEnvironment {
 		disabledPatches: Set<RuntimePatch> = [],
 		features: RuntimeFeatures = .conservative
 	) -> [String: String] {
-		let chinaCompatibility = region.usesEmbeddedLoginWindow ? "1" : "0"
 		let hardwareCursor = features.hardwareCursor && usesHardwareCursor ? "1" : "0"
 		let nativeFullscreen =
 			features.usesNativeFullscreenSpace(for: displayMode) ? "1" : "0"
-		var environment = [
-			AppConstants.Runtime.cefCompatEnvironmentKey: chinaCompatibility,
-			AppConstants.Runtime.cnCompatEnvironmentKey: chinaCompatibility,
+		var environment = PublisherRuntimeProfile.profile(for: region).patchEnvironment
+		environment.merge([
 			AppConstants.Runtime.fullscreenEnvironmentKey: nativeFullscreen,
 			AppConstants.Runtime.hardwareCursorEnvironmentKey: hardwareCursor,
-		]
+		]) { _, value in value }
 		for patch in RuntimePatch.allCases where patch.lanes.contains(lane) {
 			environment[key(for: patch)] = disabledPatches.contains(patch) ? "0" : "1"
 		}

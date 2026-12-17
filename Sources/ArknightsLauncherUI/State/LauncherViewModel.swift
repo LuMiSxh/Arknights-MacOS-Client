@@ -76,7 +76,7 @@ package final class LauncherViewModel {
 	init(
 		api: any LauncherAPIProviding = LauncherAPI(),
 		installer: (any GameInstalling)? = nil,
-		paths: AppPaths = AppPaths(),
+		paths: AppPaths = .load(),
 		artworkCache: ArtworkCache? = nil,
 		preferences: LauncherPreferencesStore,
 		announcementService: LauncherAnnouncementService = LauncherAnnouncementService(),

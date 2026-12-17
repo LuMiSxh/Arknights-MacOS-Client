@@ -41,7 +41,7 @@ extension LauncherViewModel {
 				)
 			}
 		#endif
-		let paths = AppPaths()
+		let paths = AppPaths.load()
 		PreferencesMigrator().migrate(.standard)
 		return LauncherViewModel(
 			paths: paths,

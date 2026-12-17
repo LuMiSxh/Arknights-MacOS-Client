@@ -27,7 +27,8 @@ struct RuntimeStoreTests {
 
 		try store.select(override: .x86, access: access)
 
-		let reloaded = AppPaths(applicationSupportDirectory: temporary.url, runtimeAccess: access)
+		let reloaded = AppPaths.load(
+			applicationSupportDirectory: temporary.url, runtimeAccess: access)
 		#expect(reloaded.runtimeLane == .x86)
 	}
 

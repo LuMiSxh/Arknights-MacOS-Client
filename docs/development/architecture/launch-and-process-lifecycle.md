@@ -19,7 +19,7 @@ order: 30
 Sign-in stays inside the official client, and no path inspects credentials or bypasses provider challenges:
 
 - Global, Japan, Korea, and China use the Chromium-based Vuplex helper. `VuplexCompatibility` installs a wrapper beside it that keeps the game's arguments and adds compatibility flags (`RuntimeSupport/Vuplex/VuplexShim.c`).
-- China (Bilibili) uses Bilibili's own CEF windows (`BLPlatform64/PCGamePlatform.exe`). `BilibiliPlatformCompatibility` adds a window controller beside the helper and never replaces it.
+- China (Bilibili) uses Bilibili's own CEF windows (`BLPlatform64/PCGamePlatform.exe`). `BilibiliPlatformCompatibility` adds a window controller beside the helper and never replaces it. `PublisherRuntimeProfile.profile(for:)` is the one place that maps a server to its extra registry entries, environment, helper process, and compatibility gates; `WineRuntime` runs those steps generically.
 - Taiwan uses the macOS default browser.
 
 Notices use a separate Qt WebEngine helper, `PlatformProcess.exe`, as a top-level companion process, and the game process stays unmodified. `PlatformProcessWindowBridge.m` makes its panel non-activating and removes its Dock presence. Neither component reads page data.

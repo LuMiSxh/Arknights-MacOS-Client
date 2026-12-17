@@ -50,12 +50,13 @@ func runtimeEnvironmentIsConfinedToThePrefixAndDropsUnrelatedHostValues() {
 	#expect(esync["WINEMSYNC"] == nil)
 	#expect(esync["WINEESYNC"] == "1")
 
-	let controller = WineRuntime.bilibiliControllerEnvironment(from: [
-		"LMISXH_AKMOCL_CURSOR": "1",
-		"LMISXH_AKMOCL_CEF": "1",
-		"DXMT_METALFX_SPATIAL_SWAPCHAIN": "1",
-		"DYLD_INSERT_LIBRARIES": "/runtime/bridge.dylib",
-	])
+	let controller = PublisherRuntimeProfile.profile(for: .chinaBilibili).helperProcess!
+		.environment(from: [
+			"LMISXH_AKMOCL_CURSOR": "1",
+			"LMISXH_AKMOCL_CEF": "1",
+			"DXMT_METALFX_SPATIAL_SWAPCHAIN": "1",
+			"DYLD_INSERT_LIBRARIES": "/runtime/bridge.dylib",
+		])
 	#expect(controller["LMISXH_AKMOCL_CURSOR"] == "0")
 	#expect(controller["DXMT_METALFX_SPATIAL_SWAPCHAIN"] == "0")
 	#expect(controller["DYLD_INSERT_LIBRARIES"] == nil)

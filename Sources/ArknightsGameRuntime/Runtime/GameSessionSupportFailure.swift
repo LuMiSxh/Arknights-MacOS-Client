@@ -91,7 +91,7 @@ extension GameSessionController {
 			.gameWindowTimeout
 		case GameRuntimeError.runtimeExited:
 			.gameClosedUnexpectedly
-		case GameRuntimeError.bilibiliControllerFailed:
+		case GameRuntimeError.launchHelperFailed:
 			.bilibiliLoginUnavailable
 		case GameRuntimeError.gameNotInstalled:
 			.gameFilesMissing

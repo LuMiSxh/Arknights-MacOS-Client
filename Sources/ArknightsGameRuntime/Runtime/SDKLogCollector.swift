@@ -7,13 +7,7 @@ import Foundation
 // logs, which live inside the Wine prefix. Copying them next to the launcher logs puts them
 // into "Reveal logs" and bug reports. HGDownloadLog.log and HGEventLog.log are left out on purpose.
 package enum SDKLogCollector {
-	static let fileNames = [
-		"u8sdk_pc.log",
-		"u8core_ui_pc.log",
-		"u8sdk_bilibili_pc.log",
-		"platfrom_process.log",  // The publisher's spelling.
-		"HGWebview.log",
-	]
+	static let fileNames = PublisherRuntimeProfile.sdkLogFileNames
 
 	@concurrent
 	package static func collect(

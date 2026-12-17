@@ -6,7 +6,7 @@ order: 50
 
 # Data and persistence
 
-`AppPaths` is the single resolver for locations the launcher writes. Controllers receive an `AppPaths` value and never build paths from the working directory. Tests and the isolated preview inject temporary roots through the same initializer. Settings can override only the selected server's game directory.
+`AppPaths` is the single resolver for locations the launcher writes. Controllers receive an `AppPaths` value and never build paths from the working directory. `AppPaths.init` does no disk I/O. The composition root calls `AppPaths.load()` once to read `runtime-selection.json`. An unreadable file falls back to the default lane and sets `runtimeLaneDiagnostic`. Tests and the isolated preview inject temporary roots and a `RuntimeSelection` through the initializer. Settings can override only the selected server's game directory.
 
 ## Location contract
 

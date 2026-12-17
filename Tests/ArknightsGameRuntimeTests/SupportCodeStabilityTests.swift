@@ -81,7 +81,7 @@ private let supportCodeStabilityCases: [(any LauncherDiagnosticError & Sendable,
 		.gameClosedUnexpectedly
 	),
 	(
-		GameRuntimeError.bilibiliControllerFailed("spawn denied"),
+		GameRuntimeError.launchHelperFailed("spawn denied"),
 		.bilibiliLoginUnavailable
 	),
 	(CustomizationError.presetServiceFailed(status: 503), .serviceError),

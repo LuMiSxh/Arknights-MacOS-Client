@@ -4,8 +4,8 @@ import ArknightsCore
 import Foundation
 
 /// One `HKEY\Path` → `name` = `value` assignment destined for the prefix registry.
-struct WineRegistryEntry {
-	enum Kind {
+struct WineRegistryEntry: Equatable {
+	enum Kind: Equatable {
 		case string(String)
 		// Written as `dword:`-prefixed hex, the only numeric form `.reg` files accept.
 		case dword(UInt32)
