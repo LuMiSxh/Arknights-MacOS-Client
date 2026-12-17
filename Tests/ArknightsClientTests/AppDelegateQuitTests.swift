@@ -14,7 +14,7 @@ struct AppDelegateQuitTests {
 	func installingUpdateTerminationUsesTheQuitHandler(scenario: QuitScenario) {
 		let fixture = QuitFixture()
 		var dismissed = false
-		fixture.delegate.dismissPresentationForQuit = { dismissed = true }
+		fixture.termination.dismissPresentationForQuit = { dismissed = true }
 		switch scenario {
 		case .quitEvent:
 			fixture.prepareUpdateInstallation()
@@ -44,11 +44,11 @@ struct AppDelegateQuitTests {
 			fixture.updater.updater(
 				fixture.sparkle, didAbortWithError: NSError(domain: "Test", code: 1))
 		case .ordinaryQuitWithOpenSettings:
-			fixture.delegate.blockingPresentationForQuit = { .settings }
+			fixture.termination.blockingPresentationForQuit = { .settings }
 		case .ordinaryQuitWithoutPrompt:
-			fixture.delegate.blockingPresentationForQuit = { nil }
+			fixture.termination.blockingPresentationForQuit = { nil }
 		case .ordinaryQuitDuringSparklePrompt:
-			fixture.delegate.blockingPresentationForQuit = { .update }
+			fixture.termination.blockingPresentationForQuit = { .update }
 		}
 
 		if scenario != .manualRetry { fixture.sendQuitEvent() }
@@ -73,7 +73,7 @@ struct AppDelegateQuitTests {
 		fixture.prepareUpdateInstallation()
 		fixture.lifecycle.simulateActivity(activity)
 		// The lifecycle gate must also hold when the update presentation is hidden.
-		fixture.delegate.blockingPresentationForQuit = { nil }
+		fixture.termination.blockingPresentationForQuit = { nil }
 		fixture.updater.userDriver.showInstallingUpdate(withApplicationTerminated: false) {
 			[weak fixture] in
 			fixture?.sendQuitEvent()
@@ -92,7 +92,7 @@ struct AppDelegateQuitTests {
 		let fixture = QuitFixture()
 		fixture.lifecycle.beginLauncherUpdate()
 		fixture.updater.userDriver.showDownloadInitiated(cancellation: {})
-		fixture.delegate.blockingPresentationForQuit = { .update }
+		fixture.termination.blockingPresentationForQuit = { .update }
 
 		fixture.sendQuitEvent(reason: AEKeyword(kAELogOut))
 
@@ -165,7 +165,7 @@ private final class QuitFixture {
 	let lifecycle: LauncherLifecycleStore
 	let updater: LauncherUpdaterController
 	let sparkle: SPUUpdater
-	let delegate = AppDelegate()
+	let termination = ApplicationTerminationCoordinator()
 	var terminationCount = 0
 
 	init() {
@@ -179,9 +179,9 @@ private final class QuitFixture {
 		sparkle = SPUUpdater(
 			hostBundle: .main, applicationBundle: .main,
 			userDriver: updater.userDriver, delegate: updater)
-		delegate.launcherUpdater = updater
-		delegate.blockingPresentationForQuit = { .update }
-		delegate.terminateApplication = { [weak self] in self?.terminationCount += 1 }
+		termination.launcherUpdater = updater
+		termination.blockingPresentationForQuit = { .update }
+		termination.terminateApplication = { [weak self] in self?.terminationCount += 1 }
 	}
 
 	func prepareUpdateInstallation() {
@@ -199,7 +199,7 @@ private final class QuitFixture {
 				NSAppleEventDescriptor(enumCode: OSType(reason)),
 				forKeyword: AEKeyword(kAEQuitReason))
 		}
-		delegate.perform(
+		termination.perform(
 			NSSelectorFromString("handleQuitEvent:withReplyEvent:"),
 			with: event, with: NSAppleEventDescriptor())
 	}
