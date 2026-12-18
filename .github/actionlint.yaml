@@ -1,4 +1,5 @@
-# GitHub's Xcode 27 arm64 image is newer than actionlint's built-in hosted labels.
+# GitHub's Xcode 27 arm64 and Ubuntu 26.04 images are newer than actionlint's built-in hosted labels.
 self-hosted-runner:
   labels:
+    - ubuntu-26.04
     - xcode-27
