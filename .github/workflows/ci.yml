@@ -15,13 +15,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scripts:
+    name: Scripts and workflows
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          prune-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Set up just
+        uses: extractions/setup-just@v4.0.0
+
+      - name: Check scripts and workflows
+        run: just check scripts
+
   test:
+    # Required check name for main branch protection.
     name: Source and integration tests
     runs-on: xcode-27
     timeout-minutes: 20
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
@@ -34,16 +58,16 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Restore the SwiftPM build directory
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache@v6.1.0
         with:
           path: ${{ github.workspace }}/.build
-          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.resolved') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.swift', 'Package.resolved', 'Sources/**', 'Tests/**') }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-
             ${{ runner.os }}-${{ runner.arch }}-swiftpm-
 
       - name: Restore the SwiftPM cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache@v6.1.0
         with:
           path: ~/Library/Caches/org.swift.swiftpm
           key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-cache-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.resolved') }}
@@ -52,14 +76,18 @@ jobs:
             ${{ runner.os }}-${{ runner.arch }}-swiftpm-cache-
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           prune-cache: true
           cache-dependency-glob: uv.lock
 
       - name: Set up just
-        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        uses: extractions/setup-just@v4.0.0
 
-      - name: Check source
-        run: just ci
+      - name: Check shims, Swift tests, and release build
+        run: |
+          just check shim
+          just check swift
+          just integration
+          just build

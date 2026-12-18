@@ -15,8 +15,8 @@ concurrency:
 
 jobs:
   scan:
-    name: File untagged wallpapers
-    runs-on: xcode-27
+    name: Scan untagged wallpapers
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       actions: write
@@ -27,13 +27,13 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           # The scan pushes a tagging branch, so the checkout keeps its token.
           persist-credentials: true
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           prune-cache: true

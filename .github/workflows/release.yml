@@ -43,71 +43,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The draft never touches the live feed. Publishing the draft runs publish-appcast.yml.
-  package:
-    name: Build and draft release
-    runs-on: xcode-27
-    timeout-minutes: 90
-    environment: release
+  validate:
+    name: Validate release
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
     permissions:
-      contents: write
-      attestations: write
-      id-token: write
+      contents: read
     env:
       RELEASE_VERSION: ${{ inputs.version }}
       RELEASE_CHANNEL: ${{ inputs.channel }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
-      - name: Resolve the Swift toolchain version
-        id: swift
-        run: |
-          set -euo pipefail
-          version="$(xcrun swift --version | sed -nE 's/.*Swift version ([0-9.]+).*/\1/p' | head -n 1)"
-          test -n "$version"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the SwiftPM build directory
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ github.workspace }}/.build
-          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.resolved') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-
-            ${{ runner.os }}-${{ runner.arch }}-swiftpm-
-
-      - name: Restore the SwiftPM cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/Library/Caches/org.swift.swiftpm
-          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-cache-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.resolved') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-swiftpm-cache-${{ steps.swift.outputs.version }}-
-            ${{ runner.os }}-${{ runner.arch }}-swiftpm-cache-
-
       - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           prune-cache: true
           cache-dependency-glob: uv.lock
 
       - name: Set up just
-        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        uses: extractions/setup-just@v4.0.0
 
-      - name: Set up OpenSSL 3 for Sparkle Ed25519 verification
-        run: |
-          brew install openssl@3
-          echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
-          "$(brew --prefix openssl@3)/bin/openssl" version
-
-      - name: Validate release inputs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DRY_RUN: ${{ inputs.dry_run }}
+      - name: Validate release inputs and scripts
         run: |
           if [[ "$DRY_RUN" != "true" && "$GITHUB_REF" != "refs/heads/main" ]]; then
             echo "Releases must be triggered from main after the release branch is merged." >&2
@@ -133,12 +96,82 @@ jobs:
             echo "Unable to check release $release_tag: $release_output" >&2
             exit 1
           fi
+          just check scripts
+
+  # The draft never touches the live feed. Publishing the draft runs publish-appcast.yml.
+  package:
+    name: Build and draft release
+    needs: validate
+    runs-on: xcode-27
+    timeout-minutes: 90
+    environment: release
+    permissions:
+      contents: write
+      attestations: write
+      id-token: write
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+      RELEASE_CHANNEL: ${{ inputs.channel }}
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve the Swift toolchain version
+        id: swift
+        run: |
+          set -euo pipefail
+          version="$(xcrun swift --version | sed -nE 's/.*Swift version ([0-9.]+).*/\1/p' | head -n 1)"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the SwiftPM build directory
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ github.workspace }}/.build
+          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.swift', 'Package.resolved', 'Sources/**', 'Tests/**') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-
+            ${{ runner.os }}-${{ runner.arch }}-swiftpm-
+
+      - name: Restore the SwiftPM cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-cache-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-swiftpm-cache-${{ steps.swift.outputs.version }}-
+            ${{ runner.os }}-${{ runner.arch }}-swiftpm-cache-
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          prune-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Set up just
+        uses: extractions/setup-just@v4.0.0
+
+      - name: Set up OpenSSL 3 for Sparkle Ed25519 verification
+        run: |
+          if ! brew list --versions openssl@3 >/dev/null 2>&1; then
+            brew install openssl@3
+          fi
+          echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+          "$(brew --prefix openssl@3)/bin/openssl" version
 
       - name: Resolve project names
         run: uv run --locked --no-dev scripts/project_config.py github-env >> "$GITHUB_ENV"
 
-      - name: Test source
-        run: just ci
+      - name: Test shims and Swift sources
+        run: |
+          just check shim
+          just check swift
+          just integration
 
       - name: Prepare release notes
         run: uv run --locked --no-dev scripts/release.py notes "$RELEASE_VERSION" > "$RUNNER_TEMP/release-notes.md"
@@ -223,7 +256,11 @@ jobs:
           update_directory="$RUNNER_TEMP/sparkle-updates"
           mkdir -p "$update_directory"
           # Sparkle extracts .tar.xz with /usr/bin/tar, which preserves symlinks, modes, and signatures.
-          tar -C dist -cJf "$update_directory/$UPDATE_NAME" "$APP_NAME"
+          if command -v xz >/dev/null 2>&1; then
+            tar -C dist -cf - "$APP_NAME" | xz -T0 -c > "$update_directory/$UPDATE_NAME"
+          else
+            tar -C dist -cJf "$update_directory/$UPDATE_NAME" "$APP_NAME"
+          fi
           cp "$RUNNER_TEMP/release-notes.md" \
             "$update_directory/${UPDATE_NAME%.tar.xz}.md"
           # Deltas are an optimization: a failure here only logs a warning and ships the full archive.
@@ -304,7 +341,7 @@ jobs:
 
       - name: Attest release provenance
         if: ${{ !inputs.dry_run }}
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        uses: actions/attest-build-provenance@v4.2.2
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -317,7 +354,7 @@ jobs:
 
       - name: Upload dry-run files for inspection
         if: ${{ inputs.dry_run }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: dry-run-v${{ inputs.version }}
           path: |

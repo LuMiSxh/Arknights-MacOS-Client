@@ -73,7 +73,7 @@
 
 ## CI and Workflows
 
-- Pin actions by SHA. Give each job only the permissions it needs. Never put `${{ }}` event data inside `run:`; pass it through `env:`.
+- Pin actions to explicit version tags. Give each job only the permissions it needs. Never put `${{ }}` event data inside `run:`; pass it through `env:`.
 - Release secrets live only in the `release` environment, limited to `main`, `release/*`, and `version-*`.
 - `main` requires the "Source and integration tests" check.
 - Pull requests opened by automation dispatch CI themselves (`gh workflow run ci.yml --ref`).
