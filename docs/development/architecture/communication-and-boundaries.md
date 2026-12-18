@@ -45,12 +45,7 @@ The popup uses the launcher's native Markdown parser, not the website renderer, 
 
 The Artwork gallery searches official titles and the curated tags in [`WallpaperTags.json`](../../../Sources/ArknightsCore/Resources/WallpaperTags.json). Released launchers fetch this file from `main` at this path, so keep it there. Changing its shape needs a schema-version bump and a matching decoder change.
 
-The **Scan for untagged wallpapers** workflow (`wallpaper-tag-scan.yml`) runs monthly. It compares the Global Fankit gallery with the manifest, asks Gemini for tags with Google Search grounding, and opens one issue and one pull request on a `chore/wallpaper-tags-*` branch.
-
-- Review the pull request before you merge. **New tags (verify)** do not match a known name, so check each one. A wallpaper under **Needs manual tags** stays out of the manifest, and the next run lists it again. To change a tag, edit its `global-<id>` entry on the branch.
-- After the merge, launchers download the manifest when the gallery next opens, so no launcher release is needed. The bundled copy is the offline fallback.
-- `uv run --locked scripts/scan_untagged_wallpapers.py --dry-run` writes nothing to GitHub, git, or the manifest. `--evaluate N` with `GEMINI_API_KEY` scores suggestions against the N newest tagged wallpapers.
-- Setup: an administrator adds the `GEMINI_API_KEY` secret and allows Actions to create pull requests. A pull request from the default `GITHUB_TOKEN` starts no workflows, so the scan dispatches CI on the branch itself.
+Edit tags in a pull request against `main`. After the merge, launchers download the manifest when the gallery next opens, so no launcher release is needed. The bundled copy is the offline fallback.
 
 ## Refresh concurrency
 
