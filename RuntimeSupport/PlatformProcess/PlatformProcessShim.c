@@ -27,6 +27,9 @@ static const volatile char launcher_marker[] = "Arknights Client PlatformProcess
 static const wchar_t original_name[] = L"PlatformProcess.original.helper.exe";
 static const wchar_t bridge_name[] = L"PlatformProcessWindowBridge.dylib";
 static const wchar_t metalfx_environment_name[] = L"DXMT_METALFX_SPATIAL_SWAPCHAIN";
+static const wchar_t qtwebengine_flags_environment_name[] = L"QTWEBENGINE_CHROMIUM_FLAGS";
+static const wchar_t arm_qtwebengine_flags[] = L"--no-sandbox --ignore-gpu-blocklist";
+static const wchar_t x86_qtwebengine_flags[] = L"--ignore-gpu-blocklist";
 
 enum {
 	NOTICE_DISCOVERY_INTERVAL_MS = 50,
@@ -340,6 +343,16 @@ static void restore_game_window(HWND game, BOOL was_enabled, DWORD process_id, D
 	EnableWindow(game, TRUE);
 }
 
+/* The client sets this only when it launches the native ARM64 runtime. Keep the key in sync
+ * with AppConstants.Runtime.runtimeLaneEnvironmentKey. */
+static BOOL uses_native_arm_runtime(void) {
+	wchar_t value[8];
+	DWORD length =
+	    GetEnvironmentVariableW(L"ARKNIGHTS_CLIENT_RUNTIME_LANE", value, ARRAYSIZE(value));
+
+	return length == 3 && value[0] == L'a' && value[1] == L'r' && value[2] == L'm';
+}
+
 /* Resolves the bridge dylib's Wine path to its real Unix path via
  * wine_get_unix_file_name, then arranges for it to be DYLD-injected into the child Unix
  * process this shim is about to spawn. */
@@ -416,6 +429,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, wchar_t *command_lin
 	 * transparent backdrop black. The notice gains nothing from upscaling, so its child
 	 * process presents through the plain swapchain. */
 	SetEnvironmentVariableW(metalfx_environment_name, NULL);
+	/* Keep Notices on Chromium's GPU compositor instead of inheriting --disable-gpu from
+	 * the ARM lane's login-view workaround, and bypass Chromium 87's GPU blocklist for DXMT. */
+	SetEnvironmentVariableW(
+	    qtwebengine_flags_environment_name,
+	    uses_native_arm_runtime() ? arm_qtwebengine_flags : x86_qtwebengine_flags);
 
 	arguments = CommandLineToArgvW(GetCommandLineW(), &argument_count);
 	if (arguments == NULL)

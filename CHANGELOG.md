@@ -15,6 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The launcher no longer moves data from launcher versions 0.6 and 0.7, and no longer shows **Data from an old launcher version** with **Delete Data Folder** for data from versions older than 0.6. To keep data from those versions, open version 1.0.9 once before you update. Otherwise, the launcher starts a fresh setup.
 
+### Fixed
+
+- In-game notices now use GPU compositing on both ARM64 and x86_64 runtimes instead of falling back to slow software rendering during fades and scrolling.
+
 ## [1.0.9] - 2026-12-17
 
 ### Fixed
