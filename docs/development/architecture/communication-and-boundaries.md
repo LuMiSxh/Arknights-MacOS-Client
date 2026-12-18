@@ -45,7 +45,12 @@ The popup uses the launcher's native Markdown parser, not the website renderer, 
 
 The Artwork gallery searches official titles and the curated tags in [`WallpaperTags.json`](../../../Sources/ArknightsCore/Resources/WallpaperTags.json). Released launchers fetch this file from `main` at this path, so keep it there. Changing its shape needs a schema-version bump and a matching decoder change.
 
-Edit tags in a pull request against `main`. After the merge, launchers download the manifest when the gallery next opens, so no launcher release is needed. The bundled copy is the offline fallback.
+The **Scan for untagged wallpapers** workflow (`wallpaper-tag-scan.yml`) runs monthly. It compares the Global Fankit gallery with the manifest. For new wallpapers, it opens one issue and one pull request on a `chore/wallpaper-tags-*` branch. The pull request adds an empty `global-<id>` entry for each one.
+
+- Fill in each entry on the branch from the preview in the pull request, then merge. A merged entry counts as tagged, so later scans skip it, even when its list is empty.
+- After the merge, launchers download the manifest when the gallery next opens, so no launcher release is needed. The bundled copy is the offline fallback.
+- `uv run --locked scripts/scan_untagged_wallpapers.py` lists untagged wallpapers and writes nothing. `--publish` files the issue and pull request.
+- Setup: an administrator allows Actions to create pull requests. A pull request from the default `GITHUB_TOKEN` starts no workflows, so the scan dispatches CI on the branch itself.
 
 ## Refresh concurrency
 

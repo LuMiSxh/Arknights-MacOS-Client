@@ -1,0 +1,48 @@
+name: Scan for untagged wallpapers
+
+on:
+  schedule:
+    - cron: '0 6 1 * *'
+      timezone: Etc/UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wallpaper-tag-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    name: File untagged wallpapers
+    runs-on: xcode-27
+    timeout-minutes: 15
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The scan pushes a tagging branch, so the checkout keeps its token.
+          persist-credentials: true
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          prune-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+
+      - name: File issue and pull request
+        run: uv run --locked --no-dev scripts/scan_untagged_wallpapers.py --publish

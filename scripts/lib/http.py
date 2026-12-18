@@ -72,6 +72,7 @@ def fetch(
     user_agent: str,
     timeout: float,
     max_bytes: int,
+    headers: Mapping[str, str] | None = None,
     transport: httpx.BaseTransport | None = None,
 ) -> Response:
     """Return the body of an HTTPS GET, following redirects only to HTTPS URLs."""
@@ -79,6 +80,7 @@ def fetch(
         url,
         user_agent=user_agent,
         timeout=timeout,
+        headers=headers,
         transport=transport,
     ) as response:
         content_type = response.headers.get("Content-Type", "").split(";")[0].strip()
