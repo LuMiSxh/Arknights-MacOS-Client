@@ -6,7 +6,7 @@ order: 30
 
 # Arknights
 
-Help for the Arknights game. Launcher and runtime help is in the [Help index](../README.md).
+Find help for the Arknights game and its servers. Launcher and runtime help is in the [Help index](../README.md).
 
 - Install the game or set up a server → [Install and set up Arknights](installation.md)
 - Sign-in, Notices, or server problems → [Arknights troubleshooting](troubleshooting.md)

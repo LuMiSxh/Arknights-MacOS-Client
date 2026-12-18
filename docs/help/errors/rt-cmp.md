@@ -22,7 +22,7 @@ Possible causes:
 ## What you can do
 
 1. Quit Arknights and any official updater.
-2. Do not delete or rename these items: the .original.helper backups, the .arknights-client-bilibili folder, the bridge files, and the launcher's temporary files.
+2. Do not delete or rename the files the launcher added to the game folder.
 3. If the code returns after Repair, restart the Mac. Then choose **Repair** in **Settings → Installation** again.
 
 Select **Retry** after you finish these steps. Retry repeats the failed operation. It keeps valid downloads and game files.

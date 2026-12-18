@@ -6,7 +6,7 @@ order: 50
 
 # AI assistance
 
-This project uses AI coding assistants. They help with source code, tests, scripts, and documentation. The repository contains instructions for these assistants in [`AGENTS.md`](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/AGENTS.md).
+This project uses AI coding assistants for source code, tests, scripts, and documentation. Their instructions are in [`AGENTS.md`](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/AGENTS.md).
 
 ## Responsibility
 

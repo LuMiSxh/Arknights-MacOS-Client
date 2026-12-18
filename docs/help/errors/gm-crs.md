@@ -22,7 +22,7 @@ Possible causes:
 ## What you can do
 
 1. Close overlays and tools that change game processes.
-2. If the code returns, see [The game will not start](../troubleshooting.md#the-game-will-not-start).
+2. If the code returns, see [The game does not start](../troubleshooting.md#the-game-does-not-start).
 
 Select **Retry** after you finish these steps. Retry repeats the failed operation. It keeps valid downloads and game files.
 

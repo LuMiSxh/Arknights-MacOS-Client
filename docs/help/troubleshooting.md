@@ -6,60 +6,67 @@ order: 20
 
 # Troubleshooting
 
-> [!IMPORTANT]
+Find your problem below. For a code such as `IN-DLD`, see [Error codes](errors/README.md).
+
+> [!WARNING]
 > Do not delete the game environment (Wine prefix) or the game folder first. Deleting the game environment signs you out. Deleting the game folder forces a new download.
 
-## The launcher shows an error code
+## The game does not start
 
-See [Error codes](errors/README.md) for codes such as `IN-DLD`.
+- **Play is disabled:** Finish the download or pending update.
+- **No game window appears:** Quit any leftover Arknights process and start the game again.
+- **The game closes right away:** After an update, start the game once more. If it keeps closing, try another installed server, then [report the problem](README.md#report-a-problem).
 
-## The launcher will not open
-
-- **Cannot verify the developer, or cannot check for malicious software:** Confirm you downloaded the app from [the official GitHub release](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/latest). Then follow [Apple’s Open Anyway steps](https://support.apple.com/en-au/102445): in **System Settings → Privacy & Security**, choose **Open Anyway**, then **Open**.
-- **App is damaged:** Download a fresh DMG from the official release. If the warning stays, report it.
-- **App will damage your computer:** Do not open or override it. Report the warning and the download source.
-
-## Setup says Rosetta is missing or unavailable
-
-Follow [Rosetta 2](runtime.md#rosetta-2). On a macOS 27 beta, also turn off [Legacy Game Test Mode](runtime.md#legacy-game-test-mode-on-macos-27-beta). On macOS 28 or later, set [Runtime choice](runtime.md#override-the-runtime-in-settings) to **Automatic**.
+For sign-in, Notices, or server problems, see [Arknights troubleshooting](ak/troubleshooting.md).
 
 ## The download is stuck or fails
 
 1. Wait while the launcher shows **Preparing download** or **Waiting for network…**.
 2. Check your connection and the free space on the destination drive.
 3. Reopen the launcher and choose **Resume**.
-4. If one file keeps failing, try later.
-
-Do not move or rename partly downloaded files during a download.
+4. If one file keeps failing, try again later.
 
 ## An update or repair does not finish
 
 When no other download runs, choose **Settings → Installation → Verify Files**. If it reports damaged or missing files, choose **Repair**.
 
-## The game will not start
+## The game is slow or looks wrong
 
-- **Play is disabled:** Finish the download or pending update.
-- **No game window appears:** Quit any leftover Arknights process and try again.
-- **The game closes right away:** After an update, start it once more. If it keeps closing, try another installed server. Then [report the problem](README.md#report-a-problem).
-
-For sign-in, Notices, or server problems, see [Arknights troubleshooting](ak/troubleshooting.md).
-
-## Graphics, window, or performance problems
-
-1. If **Override in-game display settings** (**Settings → Game → Display**) is off, turn it on. You can also change the display settings in the game.
-2. Set **Rendering** to **MetalFX** in **Settings → Game → Display**. See [Display](ak/display.md#display).
-3. Pick **Compact**, a smaller **Window size**, a lower fullscreen **Resolution**, or **Fullscreen**. Fullscreen can improve performance.
-4. If fullscreen looks grainy, set **Resolution** to **Native**.
+1. Open **Settings → Game → Display**.
+2. Turn on **Override in-game display settings**.
+3. Set **Rendering** to **MetalFX**. See [Display and performance](ak/display.md#display).
+4. Set **Window size** to **Compact** or a smaller size, or set **Display mode** to **Fullscreen**. Fullscreen can improve performance.
+5. If fullscreen looks grainy, set **Resolution** to **Native**.
 
 If the cursor lags, turn off VSync in the game. Tearing can occur.
 
+## The launcher will not open
+
+- **Cannot verify the developer, or cannot check for malicious software:** Confirm that you downloaded the app from [the official GitHub release](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/latest). Then follow [Apple's Open Anyway steps](https://support.apple.com/en-au/102445). In **System Settings → Privacy & Security**, choose **Open Anyway**, then **Open**.
+- **App is damaged:** Download a fresh DMG from the official release. If the warning stays, report it.
+- **App will damage your computer:** Do not open or override it. Report the warning and where you downloaded the app.
+
+## Setup says Rosetta is missing or unavailable
+
+Follow [Rosetta 2](runtime.md#rosetta-2). On a macOS 27 beta, also turn off [Legacy Game Test Mode](runtime.md#legacy-game-test-mode-on-macos-27-beta). On macOS 28 or later, set **Runtime choice** to **Automatic**. See [Override the runtime in Settings](runtime.md#override-the-runtime-in-settings).
+
 ## A launcher update is waiting
 
-Launcher updates wait until the game, a download, or a repair finishes. A critical update has no **Later** button. Install it when the window appears. If the first start after an update reports a folder conflict, see [Storage](storage.md#after-a-launcher-update).
+Launcher updates wait until the game, a download, or a repair finishes. A critical update has no **Later** button, so install it when the window appears. If the first start after an update reports a folder error, see [Storage](storage.md#after-a-launcher-update).
 
-## Advanced diagnostics
+## Collect more detail for a report
 
-Use these only when a maintainer asks. Each applies to one start.
+Use these options only when a maintainer asks.
+
+### Debug logging
+
+1. Turn on **Debug logging** in **Settings → Help → Troubleshooting**.
+2. Start the game. The launcher writes detailed runtime and graphics logs.
+3. Turn **Debug logging** off when you finish. The logs grow quickly.
+
+### Graphics diagnostics
+
+Each command applies to one start. Run it in Terminal.
 
 ```sh
 open "/Applications/Arknights Client.app" --args --graphics-diagnostics
@@ -69,19 +76,15 @@ open "/Applications/Arknights Client.app" --args --no-retina
 - `--graphics-diagnostics` writes detailed graphics logs.
 - `--no-retina` starts the game at 1× scaling. It fixes a wrong window size on a Retina display.
 
-To keep 1× scaling, choose **Standard** under **Rendering**. Log files are in [Storage](storage.md#logs).
+To keep 1× scaling, set **Rendering** to **Standard**. Log files are in [Storage](storage.md#logs).
 
-## Runtime patches
+### Runtime patches
 
-Use **Runtime patches** only when a maintainer asks, or when a problem started after a runtime update. Each switch turns off one fix that the runtime includes. The game may break with a patch off.
+Use **Runtime patches** only when a maintainer asks or when a problem started after a runtime update. Each switch turns off one fix that the runtime includes. The game can break with a patch off.
 
 1. Quit the game. The switches stay locked while the game runs.
 2. Open **Settings → Runtime → Runtime patches**.
 3. Turn off one switch and confirm the warning.
 4. Start the game and check whether the problem is gone.
 
-To undo a change, turn the switch back on. **Restore Defaults** turns every patch back on. The list shows only the patches that your runtime contains.
-
-## Debug logging
-
-Use **Debug logging** when a maintainer asks for detailed logs. Turn it on in **Settings → Help → Troubleshooting**. The next game start writes detailed runtime and graphics logs. Logs grow quickly, so turn it off when you are done.
+To undo a change, turn the switch on again. **Restore Defaults** turns every patch on. The list shows only the patches your runtime contains.
