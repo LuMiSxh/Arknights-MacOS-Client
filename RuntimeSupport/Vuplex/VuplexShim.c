@@ -154,6 +154,32 @@ static wchar_t *append_quoted(wchar_t *destination, const wchar_t *argument) {
 	return destination;
 }
 
+static SIZE_T missing_arguments_length(
+    int argc, wchar_t **argv, const wchar_t *const *extras, SIZE_T extra_count) {
+	SIZE_T total = 0;
+	SIZE_T index;
+
+	for (index = 0; index < extra_count; index++) {
+		if (!has_argument(argc, argv, extras[index])) {
+			total += 2 * wcslen(extras[index]) + 3;
+		}
+	}
+	return total;
+}
+
+static wchar_t *append_missing_arguments(
+    wchar_t *cursor, int argc, wchar_t **argv, const wchar_t *const *extras, SIZE_T extra_count) {
+	SIZE_T index;
+
+	for (index = 0; index < extra_count; index++) {
+		if (!has_argument(argc, argv, extras[index])) {
+			*cursor++ = L' ';
+			cursor = append_quoted(cursor, extras[index]);
+		}
+	}
+	return cursor;
+}
+
 /* Locates the original helper beside this shim, preserves every argument the game supplied,
  * appends only the compatibility (and, if enabled, high-resolution) flags that aren't
  * already present, and launches the real helper hidden and detached. Blocks until it exits
@@ -169,8 +195,6 @@ WinMain(HINSTANCE instance, HINSTANCE previous_instance, LPSTR command_line, int
 	wchar_t *separator;
 	int argument_count;
 	int index;
-	int compatibility_index;
-	int high_resolution_index;
 	BOOL use_high_resolution;
 	BOOL use_arm_compatibility;
 	SIZE_T command_length = 1;
@@ -226,31 +250,21 @@ WinMain(HINSTANCE instance, HINSTANCE previous_instance, LPSTR command_line, int
 	command_length += 2 * wcslen(original_path) + 3;
 	for (index = 1; index < argument_count; index++)
 		command_length += 2 * wcslen(arguments[index]) + 3;
-	for (compatibility_index = 0; compatibility_index < ARRAYSIZE(compatibility_arguments);
-	     compatibility_index++) {
-		if (!has_argument(
-		        argument_count, arguments, compatibility_arguments[compatibility_index])) {
-			command_length += 2 * wcslen(compatibility_arguments[compatibility_index]) + 3;
-		}
-	}
+	command_length += missing_arguments_length(
+	    argument_count, arguments, compatibility_arguments, ARRAYSIZE(compatibility_arguments));
 	if (use_arm_compatibility) {
-		for (compatibility_index = 0; compatibility_index < ARRAYSIZE(arm_compatibility_arguments);
-		     compatibility_index++) {
-			if (!has_argument(
-			        argument_count, arguments, arm_compatibility_arguments[compatibility_index])) {
-				command_length += 2 * wcslen(arm_compatibility_arguments[compatibility_index]) + 3;
-			}
-		}
+		command_length += missing_arguments_length(
+		    argument_count,
+		    arguments,
+		    arm_compatibility_arguments,
+		    ARRAYSIZE(arm_compatibility_arguments));
 	}
 	if (use_high_resolution) {
-		for (high_resolution_index = 0;
-		     high_resolution_index < ARRAYSIZE(high_resolution_arguments);
-		     high_resolution_index++) {
-			if (!has_argument(
-			        argument_count, arguments, high_resolution_arguments[high_resolution_index])) {
-				command_length += 2 * wcslen(high_resolution_arguments[high_resolution_index]) + 3;
-			}
-		}
+		command_length += missing_arguments_length(
+		    argument_count,
+		    arguments,
+		    high_resolution_arguments,
+		    ARRAYSIZE(high_resolution_arguments));
 	}
 	child_command_line = GlobalAlloc(GMEM_FIXED, command_length * sizeof(*child_command_line));
 	if (child_command_line == NULL) {
@@ -263,34 +277,27 @@ WinMain(HINSTANCE instance, HINSTANCE previous_instance, LPSTR command_line, int
 		*cursor++ = L' ';
 		cursor = append_quoted(cursor, arguments[index]);
 	}
-	for (compatibility_index = 0; compatibility_index < ARRAYSIZE(compatibility_arguments);
-	     compatibility_index++) {
-		if (!has_argument(
-		        argument_count, arguments, compatibility_arguments[compatibility_index])) {
-			*cursor++ = L' ';
-			cursor = append_quoted(cursor, compatibility_arguments[compatibility_index]);
-		}
-	}
+	cursor = append_missing_arguments(
+	    cursor,
+	    argument_count,
+	    arguments,
+	    compatibility_arguments,
+	    ARRAYSIZE(compatibility_arguments));
 	if (use_arm_compatibility) {
-		for (compatibility_index = 0; compatibility_index < ARRAYSIZE(arm_compatibility_arguments);
-		     compatibility_index++) {
-			if (!has_argument(
-			        argument_count, arguments, arm_compatibility_arguments[compatibility_index])) {
-				*cursor++ = L' ';
-				cursor = append_quoted(cursor, arm_compatibility_arguments[compatibility_index]);
-			}
-		}
+		cursor = append_missing_arguments(
+		    cursor,
+		    argument_count,
+		    arguments,
+		    arm_compatibility_arguments,
+		    ARRAYSIZE(arm_compatibility_arguments));
 	}
 	if (use_high_resolution) {
-		for (high_resolution_index = 0;
-		     high_resolution_index < ARRAYSIZE(high_resolution_arguments);
-		     high_resolution_index++) {
-			if (!has_argument(
-			        argument_count, arguments, high_resolution_arguments[high_resolution_index])) {
-				*cursor++ = L' ';
-				cursor = append_quoted(cursor, high_resolution_arguments[high_resolution_index]);
-			}
-		}
+		cursor = append_missing_arguments(
+		    cursor,
+		    argument_count,
+		    arguments,
+		    high_resolution_arguments,
+		    ARRAYSIZE(high_resolution_arguments));
 	}
 	*cursor = L'\0';
 	LocalFree(arguments);

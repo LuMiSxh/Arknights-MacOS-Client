@@ -291,56 +291,70 @@ static BOOL center_notice_window(HWND notice, HWND game) {
 	    SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOZORDER);
 }
 
-/* Captures the game window identity before disabling it. A game window that was already
- * disabled remains untouched so cleanup can never enable it accidentally. */
-static BOOL disable_game_window(HWND game, BOOL *was_enabled, DWORD *process_id, DWORD *thread_id) {
-	DWORD observed_process_id = 0;
-	DWORD observed_thread_id;
-
-	if (game == NULL || was_enabled == NULL || process_id == NULL || thread_id == NULL ||
-	    !IsWindow(game))
-		return FALSE;
-	observed_thread_id = GetWindowThreadProcessId(game, &observed_process_id);
-	if (observed_thread_id == 0)
-		return FALSE;
-	*process_id = observed_process_id;
-	*thread_id = observed_thread_id;
-	*was_enabled = IsWindowEnabled(game);
-	if (!*was_enabled)
-		return TRUE;
-	EnableWindow(game, FALSE);
-	return !IsWindowEnabled(game);
-}
+struct game_lock {
+	HWND window;
+	DWORD process_id;
+	DWORD thread_id;
+	BOOL was_enabled;
+	BOOL active;
+};
 
 /* Revalidates a handle's owner before touching its enabled state, since Win32 may recycle
  * HWND values after a window is destroyed. */
-static BOOL game_identity_matches(HWND game, DWORD process_id, DWORD thread_id) {
+static BOOL game_identity_matches(const struct game_lock *lock) {
+	DWORD observed_process_id = 0;
+	DWORD observed_thread_id;
+
+	if (lock->window == NULL || !IsWindow(lock->window))
+		return FALSE;
+	observed_thread_id = GetWindowThreadProcessId(lock->window, &observed_process_id);
+	return observed_thread_id == lock->thread_id && observed_process_id == lock->process_id;
+}
+
+/* Captures the game window identity before disabling it. A game window that was already
+ * disabled remains untouched so cleanup can never enable it accidentally. */
+static BOOL acquire_game_lock(struct game_lock *lock, HWND game) {
 	DWORD observed_process_id = 0;
 	DWORD observed_thread_id;
 
 	if (game == NULL || !IsWindow(game))
 		return FALSE;
 	observed_thread_id = GetWindowThreadProcessId(game, &observed_process_id);
-	return observed_thread_id == thread_id && observed_process_id == process_id;
+	if (observed_thread_id == 0)
+		return FALSE;
+	lock->window = game;
+	lock->process_id = observed_process_id;
+	lock->thread_id = observed_thread_id;
+	lock->was_enabled = IsWindowEnabled(game);
+	if (lock->was_enabled) {
+		EnableWindow(game, FALSE);
+		if (IsWindowEnabled(game)) {
+			memset(lock, 0, sizeof(*lock));
+			return FALSE;
+		}
+	}
+	lock->active = TRUE;
+	return TRUE;
 }
 
 /* Reasserts the modal lock only for a game the wrapper originally disabled. The captured
  * enabled state is never overwritten by a transient external re-enable. */
-static BOOL reassert_game_window(HWND game, BOOL was_enabled, DWORD process_id, DWORD thread_id) {
-	if (!game_identity_matches(game, process_id, thread_id))
+static BOOL reassert_game_lock(const struct game_lock *lock) {
+	if (!lock->active || !game_identity_matches(lock))
 		return FALSE;
-	if (!was_enabled || !IsWindowEnabled(game))
+	if (!lock->was_enabled || !IsWindowEnabled(lock->window))
 		return TRUE;
-	EnableWindow(game, FALSE);
-	return game_identity_matches(game, process_id, thread_id) && !IsWindowEnabled(game);
+	EnableWindow(lock->window, FALSE);
+	return game_identity_matches(lock) && !IsWindowEnabled(lock->window);
 }
 
-/* Restores the state captured by disable_game_window after revalidating identity. Only a
+/* Restores the state captured by acquire_game_lock after revalidating identity. Only a
  * game that was enabled before the lock is ever enabled here. */
-static void restore_game_window(HWND game, BOOL was_enabled, DWORD process_id, DWORD thread_id) {
-	if (!was_enabled || !game_identity_matches(game, process_id, thread_id))
-		return;
-	EnableWindow(game, TRUE);
+static void release_game_lock(struct game_lock *lock) {
+	if (lock->active && lock->was_enabled && game_identity_matches(lock)) {
+		EnableWindow(lock->window, TRUE);
+	}
+	memset(lock, 0, sizeof(*lock));
 }
 
 /* The client sets this only when it launches the native ARM64 runtime. Keep the key in sync
@@ -400,10 +414,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, wchar_t *command_lin
 	DWORD wait_timeout = NOTICE_DISCOVERY_INTERVAL_MS;
 	HWND notice = NULL;
 	HWND game = NULL;
-	BOOL game_was_enabled = FALSE;
-	DWORD game_process_id = 0;
-	DWORD game_thread_id = 0;
-	BOOL has_locked_game = FALSE;
+	struct game_lock game_lock = {0};
 	BOOL has_centered_notice = FALSE;
 	BOOL reported_windows = FALSE;
 	BOOL saw_game = FALSE;
@@ -484,24 +495,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, wchar_t *command_lin
 			}
 			continue;
 		}
-		if (discovered_notice != notice) {
-			if (has_locked_game)
-				restore_game_window(game, game_was_enabled, game_process_id, game_thread_id);
-			has_locked_game = FALSE;
-			game_was_enabled = FALSE;
-			game_process_id = 0;
-			game_thread_id = 0;
+		if (discovered_notice != notice || discovered_game != game) {
+			release_game_lock(&game_lock);
 			notice = discovered_notice;
-			has_centered_notice = FALSE;
-		}
-		if (discovered_game != game) {
-			if (has_locked_game)
-				restore_game_window(game, game_was_enabled, game_process_id, game_thread_id);
-			has_locked_game = FALSE;
 			game = discovered_game;
-			game_was_enabled = FALSE;
-			game_process_id = 0;
-			game_thread_id = 0;
 			has_centered_notice = FALSE;
 		}
 		if (notice == NULL || game == NULL) {
@@ -509,17 +506,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, wchar_t *command_lin
 			                                        : NOTICE_DISCOVERY_INTERVAL_MS;
 			continue;
 		}
-		if (!has_locked_game) {
-			if (!disable_game_window(game, &game_was_enabled, &game_process_id, &game_thread_id)) {
+		if (!game_lock.active) {
+			if (!acquire_game_lock(&game_lock, game)) {
 				wait_timeout = NOTICE_DISCOVERY_INTERVAL_MS;
 				continue;
 			}
-			has_locked_game = TRUE;
-		} else if (!reassert_game_window(game, game_was_enabled, game_process_id, game_thread_id)) {
-			has_locked_game = FALSE;
-			game_was_enabled = FALSE;
-			game_process_id = 0;
-			game_thread_id = 0;
+		} else if (!reassert_game_lock(&game_lock)) {
+			release_game_lock(&game_lock);
 			game = NULL;
 			has_centered_notice = FALSE;
 			wait_timeout = NOTICE_DISCOVERY_INTERVAL_MS;
@@ -544,8 +537,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, wchar_t *command_lin
 		exit_code = GetLastError();
 
 cleanup:
-	if (has_locked_game)
-		restore_game_window(game, game_was_enabled, game_process_id, game_thread_id);
+	release_game_lock(&game_lock);
 	if (process.hThread != NULL)
 		CloseHandle(process.hThread);
 	if (process.hProcess != NULL)
