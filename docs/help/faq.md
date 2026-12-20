@@ -1,6 +1,6 @@
 ---
 title: Frequently asked questions
-description: Answers about the project, servers, updates, and privacy
+description: "Arknights Client FAQ for Mac: cost, CrossOver and Windows, PlayCover and emulator comparison, servers, updates, privacy, and game files."
 order: 10
 ---
 
@@ -17,6 +17,14 @@ No. The DMG contains only the launcher. After you choose a server, the launcher 
 ## Which servers can I play?
 
 Global, Japan, Korea, Taiwan, China, and China (Bilibili). Each server has its own files and versions. Servers install side by side.
+
+## Do I need CrossOver, Parallels, or Windows?
+
+No. The launcher downloads its own runtime and runs the official PC game on Apple silicon Macs. You need no CrossOver license, Parallels, virtual machine, or Windows installation. See [Installation](../installation.md) for requirements and [Game runtime](runtime.md) for the runtime your macOS version uses.
+
+## How does this compare with PlayCover or Android emulators?
+
+This launcher runs the official Arknights PC build through its own runtime, not the mobile build or an Android emulator. The PC build is 30 GB and has sharper assets, native mouse and keyboard input, custom window sizes, and MetalFX rendering. PlayCover runs the iOS build natively, so it measured lower CPU and GPU use; the PC build costs more CPU, GPU, memory, and disk. See [Performance](../performance.md) for the benchmarks.
 
 ## Do I need an internet connection?
 

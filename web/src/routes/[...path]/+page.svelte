@@ -4,6 +4,13 @@
 	import RedirectNotice from '$lib/components/RedirectNotice.svelte';
 
 	let { data }: PageProps = $props();
+	const publishedTime = $derived(
+		'content' in data &&
+			'date' in data.content &&
+			typeof data.content.date === 'string'
+			? data.content.date
+			: undefined
+	);
 </script>
 
 {#if 'redirect' in data}
@@ -13,5 +20,7 @@
 		content={data.content}
 		neighbors={data.neighbors}
 		breadcrumbs={data.breadcrumbs}
+		ogType={publishedTime ? 'article' : 'website'}
+		{publishedTime}
 	/>
 {/if}

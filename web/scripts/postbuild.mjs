@@ -206,10 +206,7 @@ function assertPages(pages, routes) {
 
 // prettier-ignore
 function writeDiscoveryFiles() {
-	const pages = publicPages().filter((path) => !isRedirectPage(path)), routes = new Set(pages.filter((path) => !path.endsWith('/404.html')).map(routeFor));
-	const locations = [...routes].sort().map((route) => `  <url><loc>${siteUrl}${route.slice(basePath.length)}</loc></url>`).join('\n');
 	writeFileSync(resolve(build, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`, 'utf8');
-	writeFileSync(resolve(build, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locations}\n</urlset>\n`, 'utf8');
 	const home = `${basePath}/`, canonical = `${siteUrl}/404.html`, description = 'The requested Arknights Client documentation page could not be found.', card = `${siteUrl}/share-card.jpg`, cardAlt = 'Arknights Client share image: commissioned artwork of Amiya and Perlica', favicon = `${basePath}/favicon.ico`;
 	const notFound = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>404 · Page not found · Arknights Client</title><meta name="description" content="${description}"><meta name="robots" content="noindex, max-image-preview:none"><link rel="icon" type="image/x-icon" sizes="any" href="${favicon}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:title" content="Page not found · Arknights Client"><meta property="og:description" content="${description}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${card}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${cardAlt}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Page not found · Arknights Client"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="${card}"><meta name="twitter:image:alt" content="${cardAlt}"><style>body{max-width:42rem;margin:10vh auto;padding:1.5rem;font:1rem/1.6 system-ui,sans-serif;color:#f2f3f5;background:#0c0c12}a{color:#7b8ada}</style></head><body><main><p>Error 404</p><h1>Page not found</h1><p>The page may have moved, or the link may be stale.</p><a href="${home}">Return home</a></main></body></html>\n`;
 	writeFileSync(resolve(build, '404.html'), notFound, 'utf8');
@@ -270,6 +267,15 @@ async function assertBuildOutput() {
 	assert.match(robots, new RegExp(`Sitemap: ${siteUrl}/sitemap\\.xml`));
 	assert.match(sitemap, new RegExp(`<loc>${siteUrl}/</loc>`));
 	assert.match(sitemap, new RegExp(`<loc>${siteUrl}/installation/</loc>`));
+	assert.match(sitemap, new RegExp(`<loc>${siteUrl}/blog/</loc>`));
+	assert.doesNotMatch(
+		sitemap,
+		new RegExp(`<loc>${siteUrl}/help/errors/virga/</loc>`)
+	);
+	assert.doesNotMatch(
+		sitemap,
+		new RegExp(`<loc>${siteUrl}/help/display/</loc>`)
+	);
 	assertSignalContrast();
 }
 

@@ -1,6 +1,6 @@
 ---
 title: Game runtime
-description: Supported macOS versions, how the launcher picks the x86_64 or ARM64 runtime, Rosetta 2, and recovery from a failed runtime
+description: "Arknights Client on Mac game runtime: supported macOS versions, how the launcher picks x86_64 or ARM64, Rosetta 2, and recovery from a failed runtime."
 order: 41
 ---
 

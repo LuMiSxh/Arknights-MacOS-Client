@@ -7,9 +7,18 @@
 		description: string;
 		path: string;
 		robots?: string;
+		ogType?: 'website' | 'article' | undefined;
+		publishedTime?: string | undefined;
 	}
 
-	let { title, description, path, robots }: Props = $props();
+	let {
+		title,
+		description,
+		path,
+		robots,
+		ogType = 'website',
+		publishedTime
+	}: Props = $props();
 	const configuredBasePath = resolveBasePath(base);
 
 	const canonicalUrl = $derived(absoluteSiteUrl(path, configuredBasePath));
@@ -29,7 +38,10 @@
 	<meta name="description" content={description} />
 	<meta name="robots" content={robotsContent} />
 	<link rel="canonical" href={canonicalUrl} />
-	<meta property="og:type" content="website" />
+	<meta property="og:type" content={ogType} />
+	{#if publishedTime}
+		<meta property="article:published_time" content={publishedTime} />
+	{/if}
 	<meta property="og:site_name" content="Arknights Client" />
 	<meta property="og:locale" content="en_US" />
 	<meta property="og:title" content={title} />

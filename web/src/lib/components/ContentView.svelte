@@ -15,9 +15,17 @@
 		content: ContentNode;
 		neighbors?: ContentNeighbors;
 		breadcrumbs?: Breadcrumb[];
+		ogType?: 'website' | 'article' | undefined;
+		publishedTime?: string | undefined;
 	}
 
-	let { content, neighbors = {}, breadcrumbs = [] }: Props = $props();
+	let {
+		content,
+		neighbors = {},
+		breadcrumbs = [],
+		ogType,
+		publishedTime
+	}: Props = $props();
 	let activeHeading = $state('');
 	let tocNavigation = $state<HTMLElement>();
 	let copyStatus = $state('');
@@ -134,6 +142,8 @@
 	title={`${content.title} · Arknights Client`}
 	description={content.description}
 	path={content.route}
+	{ogType}
+	{publishedTime}
 />
 
 <header class="content-header">

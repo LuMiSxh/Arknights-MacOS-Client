@@ -1,6 +1,6 @@
 ---
 title: Help
-description: Help for common problems
+description: "Arknights Client for Mac help: troubleshooting, error codes, storage, game runtime, macOS versions, settings, and answers to common problems."
 order: 20
 ---
 

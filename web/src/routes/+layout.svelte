@@ -122,6 +122,11 @@
 	<meta name="theme-color" content="#0b0c0e" />
 	<link rel="icon" href={faviconUrl} sizes="any" />
 	<link rel="apple-touch-icon" href={appIconUrl} />
+	<link
+		rel="sitemap"
+		type="application/xml"
+		href={`${configuredBasePath}/sitemap.xml`}
+	/>
 </svelte:head>
 
 <a class="skip-link" href="#main-content">Skip to content</a>

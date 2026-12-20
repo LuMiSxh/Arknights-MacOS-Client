@@ -4,16 +4,41 @@
 	import PublisherCards from '$lib/components/PublisherCards.svelte';
 
 	import { servers } from '$lib/servers.js';
-	import { absoluteSiteUrl, releaseUrl, resolveBasePath } from '$lib/site.js';
+	import {
+		absoluteSiteUrl,
+		releaseUrl,
+		repositoryUrl,
+		resolveBasePath
+	} from '$lib/site.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	const version = $derived(data.release?.version);
 	const description =
-		'Play Arknights PC on an Apple silicon Mac with this free, unofficial launcher. Supports macOS 15 or later.';
+		'Play the official Arknights PC build on an Apple silicon Mac with this free, open-source launcher. No CrossOver or Windows required.';
 	const basePath = resolveBasePath(base);
 	const homeUrl = absoluteSiteUrl('/', basePath);
+	const faqs = [
+		{
+			question: 'Does it cost anything or require CrossOver or Windows?',
+			answer: 'No. Arknights Client is free and open source under MPL-2.0. It downloads its own runtime and runs the official PC game on Apple silicon Macs without a CrossOver license, Parallels, a virtual machine, or Windows.'
+		},
+		{
+			question:
+				'How does it compare with PlayCover or Android emulators?',
+			answer: 'It runs the official PC build through its own runtime, not the mobile build or an Android emulator. The 30 GB PC build has sharper assets, native mouse and keyboard input, custom window sizes, and MetalFX. The trade-off is higher measured CPU, GPU, memory, and disk use than PlayCover, which runs the iOS build natively. See the performance page for the benchmarks.'
+		},
+		{
+			question:
+				'Why does macOS ask to click "Open Anyway" on first launch?',
+			answer: 'Releases are ad-hoc signed and not notarized, so macOS can block the first launch. Confirm the app came from the official GitHub release, then open System Settings → Privacy & Security and choose Open Anyway. Never override an alert that says the app is damaged or will damage your computer.'
+		},
+		{
+			question: 'Which Macs and macOS versions work?',
+			answer: 'An Apple silicon Mac: an M-series Mac or the MacBook Neo (A18 Pro). macOS 15 or later is required. The launcher picks x86_64 through Rosetta 2 on macOS 15 to 26.4 and ARM64 on macOS 26.5 or later; macOS 28 and later require ARM64.'
+		}
+	];
 	const structuredData = $derived(
 		JSON.stringify({
 			'@context': 'https://schema.org',
@@ -38,11 +63,32 @@
 					description,
 					url: homeUrl,
 					downloadUrl: releaseUrl,
+					license: 'https://www.mozilla.org/en-US/MPL/2.0/',
+					codeRepository: repositoryUrl,
+					processorRequirements: 'Apple silicon (M-series, A18 Pro)',
+					featureList: [
+						'Runs the official Arknights PC client on Apple silicon Macs',
+						'Supports Global, Japan, Korea, Taiwan, China, and China (Bilibili) servers',
+						'Custom window sizes, native mouse and keyboard input, and MetalFX rendering',
+						'Free and open source; no CrossOver or Windows required'
+					],
 					offers: {
 						'@type': 'Offer',
 						price: '0',
 						priceCurrency: 'USD'
 					}
+				},
+				{
+					'@type': 'FAQPage',
+					'@id': `${homeUrl}#faq`,
+					mainEntity: faqs.map((faq) => ({
+						'@type': 'Question',
+						name: faq.question,
+						acceptedAnswer: {
+							'@type': 'Answer',
+							text: faq.answer
+						}
+					}))
 				}
 			]
 		}).replace(/</g, '\\u003c')
@@ -108,7 +154,8 @@
 	<section class="home-section" aria-labelledby="servers-title">
 		<h2 id="servers-title">Servers</h2>
 		<p class="section-description">
-			Choose your server in the setup assistant.
+			Choose your server in the setup assistant. The launcher interface is
+			in English.
 		</p>
 		<PublisherCards {servers} />
 		<p class="section-note">
@@ -191,6 +238,65 @@
 			The launcher runs the official PC client through a Windows runtime.
 			See
 			<a href={resolve('/performance/')}>Performance</a>.
+		</p>
+	</section>
+
+	<section class="home-section" aria-labelledby="why-pc-title">
+		<h2 id="why-pc-title">Why the PC client on Mac</h2>
+		<div class="panel why-panel">
+			<div class="band">
+				<div>
+					<h3>Free and open source</h3>
+					<p class="panel-copy">
+						Arknights Client is free and open source under MPL-2.0.
+						It contains no game files and needs no CrossOver
+						license, Parallels, virtual machine, or Windows install.
+					</p>
+				</div>
+				<div>
+					<h3>Official PC build vs mobile</h3>
+					<p class="panel-copy">
+						The official PC build is 30 GB and adds sharper assets,
+						native mouse and keyboard input, custom window sizes,
+						and MetalFX. PlayCover runs the iOS build natively with
+						lower measured CPU and GPU use, but uses mobile assets
+						and emulated touch controls. Android emulators also run
+						mobile builds.
+					</p>
+				</div>
+			</div>
+			<p class="section-note why-note">
+				See the
+				<a class="text-link" href={resolve('/performance/')}
+					>PlayCover benchmarks</a
+				>
+				and the
+				<a class="text-link" href={resolve('/help/faq/')}>FAQ</a>
+				for the measurements and trade-offs.
+			</p>
+		</div>
+	</section>
+
+	<section class="home-section" aria-labelledby="faq-title">
+		<h2 id="faq-title">Quick FAQ</h2>
+		<p class="section-description">
+			Answers to common questions about the launcher and the game.
+		</p>
+		<div class="panel faq-panel">
+			{#each faqs as faq (faq.question)}
+				<div class="faq-item">
+					<h3>{faq.question}</h3>
+					<p>{faq.answer}</p>
+				</div>
+			{/each}
+		</div>
+		<p class="section-note">
+			More answers are in the
+			<a class="text-link" href={resolve('/help/faq/')}>FAQ</a>, and setup
+			steps are in the
+			<a class="text-link" href={resolve('/installation/')}
+				>installation guide</a
+			>.
 		</p>
 	</section>
 
@@ -505,6 +611,55 @@
 		color: var(--site-text-primary);
 		font-size: 1rem;
 		font-weight: 500;
+	}
+
+	.panel-copy {
+		margin: 0;
+		color: var(--site-text-secondary);
+		font-size: 0.9rem;
+	}
+
+	.why-note {
+		margin-top: var(--site-space-5);
+		border-top: 1px solid var(--site-hairline);
+		padding-top: var(--site-space-4);
+	}
+
+	.text-link {
+		color: var(--site-text-primary);
+		text-decoration: underline;
+		text-decoration-color: var(--site-text-tertiary);
+		text-underline-offset: 0.16em;
+	}
+
+	.text-link:hover,
+	.text-link:focus-visible {
+		text-decoration-color: currentColor;
+	}
+
+	.faq-panel {
+		padding-block: 0;
+	}
+
+	.faq-item {
+		padding: var(--site-space-4) 0;
+	}
+
+	.faq-item + .faq-item {
+		border-top: 1px solid var(--site-hairline);
+	}
+
+	.faq-item h3 {
+		margin: 0 0 var(--site-space-1);
+		font-size: 0.95rem;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
+	.faq-item p {
+		margin: 0;
+		color: var(--site-text-secondary);
+		font-size: 0.9rem;
 	}
 
 	.requirement-list,
