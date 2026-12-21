@@ -56,6 +56,8 @@ package final class InstallationController {
 	let log: LauncherLog
 	private let stateLoader: StateLoader
 	@ObservationIgnored package var onLaunchRequested: (() -> Void)?
+	/// Called with the server after an install, update, or repair that downloaded files finishes.
+	@ObservationIgnored package var onDownloadFinished: ((GameRegion) -> Void)?
 	@ObservationIgnored package var onMetadataRefreshCancellationRequested: (() -> Void)?
 	@ObservationIgnored var installationTask: Task<Void, Never>?
 	@ObservationIgnored var activityLease: ActivityLease?

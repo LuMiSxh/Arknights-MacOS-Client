@@ -124,12 +124,8 @@ enum LauncherDownloadProgressPresentation {
 		for progress: DownloadProgress?,
 		isPaused: Bool
 	) -> String? {
-		guard !isPaused, let progress else { return nil }
-		if let rate = progress.transferRateBytesPerSecond {
-			return DownloadProgressFormatting.byteRate(rate)
-		}
-		if progress.isTransferStalled { return "Waiting for network…" }
-		return nil
+		guard !isPaused else { return nil }
+		return progress?.transferStatus
 	}
 
 	static func accessibilityValue(

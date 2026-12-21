@@ -19,6 +19,7 @@ struct LauncherSettingsDependencies {
 	let intelTranslation: IntelTranslationController
 	let lifecycle: LauncherLifecycleStore
 	let reminders: ResetReminderController
+	let downloadNotifier: DownloadFinishedNotifier
 	let screenshots: GameScreenshotController
 	let storageOverview: StorageOverviewController
 	let presetCatalog: PresetCatalogService
@@ -40,6 +41,7 @@ extension LauncherViewModel {
 			intelTranslation: intelTranslation,
 			lifecycle: lifecycle,
 			reminders: reminders,
+			downloadNotifier: downloadNotifier,
 			screenshots: screenshots,
 			storageOverview: storageOverview,
 			presetCatalog: presetCatalog,

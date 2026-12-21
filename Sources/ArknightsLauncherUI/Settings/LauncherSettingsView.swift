@@ -76,6 +76,7 @@ struct LauncherSettingsView: View {
 						IntegrationSettingsPage(
 							settings: dependencies.settings,
 							reminders: dependencies.reminders,
+							downloadNotifier: dependencies.downloadNotifier,
 							screenshots: dependencies.screenshots
 						) {
 							reminderGameRows

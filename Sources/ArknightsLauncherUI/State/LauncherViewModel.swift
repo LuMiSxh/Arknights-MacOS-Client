@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import AppKit
 import ArknightsCore
 import ArknightsCustomization
 import ArknightsDesignSystem
@@ -27,6 +28,7 @@ package final class LauncherViewModel {
 	let storageOverview: StorageOverviewController
 	let discordPresence: DiscordPresenceController
 	let reminders: ResetReminderController
+	let downloadNotifier: DownloadFinishedNotifier
 	package let screenshots: GameScreenshotController
 	package let windowController: LauncherWindowController
 
@@ -262,6 +264,12 @@ package final class LauncherViewModel {
 			log: launcherLog
 		)
 		self.reminders = reminders
+		downloadNotifier = DownloadFinishedNotifier(
+			scheduler: notificationScheduler,
+			settings: settings,
+			isLauncherFrontmost: { NSApp.isActive && NSApp.keyWindow != nil },
+			log: launcherLog
+		)
 		screenshots = GameScreenshotController(
 			lifecycle: lifecycle,
 			settings: settings,

@@ -119,12 +119,7 @@ enum RuntimeInstallPresentation {
 	}
 
 	static func transferDetail(for progress: RuntimeInstallProgress?) -> String? {
-		guard let progress, progress.phase == .downloading else { return nil }
-		if let rate = progress.transferRateBytesPerSecond {
-			return DownloadProgressFormatting.byteRate(rate)
-		}
-		if progress.isTransferStalled { return "Waiting for network…" }
-		return nil
+		progress?.transferStatus
 	}
 
 	static func accessibilityValue(for progress: RuntimeInstallProgress?) -> String {
