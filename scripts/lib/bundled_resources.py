@@ -22,6 +22,7 @@ from licenses import BUNDLE_NOTICES_NAME
 from lib.common import copy_file, fail, remove_path
 from lib.project_config import (
     ASSET_CATALOG,
+    RESOURCES_DIRECTORY,
     RUNTIME_CONFIG,
     SUPPORT_CODE_ARTICLES,
     ProjectConfiguration,
@@ -97,7 +98,7 @@ def staged_resources(configuration: ProjectConfiguration) -> tuple[StagedResourc
             icon_filename,
             "file",
             ORIGIN_APP,
-            source=f"Resources/{icon_filename}",
+            source=(RESOURCES_DIRECTORY / icon_filename).as_posix(),
         ),
         StagedResource(
             ASSET_CATALOG.name,

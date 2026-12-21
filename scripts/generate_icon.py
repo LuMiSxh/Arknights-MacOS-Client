@@ -23,6 +23,7 @@ from lib.common import (
 from lib.console import info, make_app, success, warning
 from lib.project_config import (
     ASSET_CATALOG,
+    RESOURCES_DIRECTORY,
     ProjectConfiguration,
     load_project_configuration,
 )
@@ -101,11 +102,11 @@ def generate(
     require_command("sips")
     require_command("magick")
     composer = icon_composer()
-    source = require_directory(project / f"Resources/{icon_name}.icon")
+    source = require_directory(project / RESOURCES_DIRECTORY / f"{icon_name}.icon")
 
     build_directory = project / BUILD_DIR.relative_to(PROJECT_DIR)
     rendered = build_directory / f"{icon_name}.png"
-    preview = project / f"Resources/{icon_name}.png"
+    preview = project / RESOURCES_DIRECTORY / f"{icon_name}.png"
     tint_source = (
         configuration.resource_target_directory
         / RESOURCE_SUBDIRECTORY
@@ -173,7 +174,9 @@ def generate(
             "asset-catalog fallback."
         )
     warning("Native .icon compilation is unavailable; using the asset-catalog fallback")
-    contents = require_file(project / f"Resources/{icon_name}AssetContents.json")
+    contents = require_file(
+        project / RESOURCES_DIRECTORY / f"{icon_name}AssetContents.json"
+    )
     shutil.copyfile(contents, iconset / "Contents.json")
     for size in (16, 32, 128, 256, 512):
         for scale, pixels in ((1, size), (2, size * 2)):
