@@ -24,7 +24,7 @@ No. The launcher downloads its own runtime and runs the official PC game on Appl
 
 ## How does this compare with PlayCover or Android emulators?
 
-This launcher runs the official Arknights PC build through its own runtime, not the mobile build or an Android emulator. The PC build is 30 GB and has sharper assets, native mouse and keyboard input, custom window sizes, and MetalFX rendering. PlayCover runs the iOS build natively, so it measured lower CPU and GPU use; the PC build costs more CPU, GPU, memory, and disk. See [Performance](../performance.md) for the benchmarks.
+This launcher runs the official Arknights PC build through its own runtime, not the mobile build or an Android emulator. The PC build is 30 GB and has sharper assets, native mouse and keyboard input, custom window sizes, and MetalFX rendering. PlayCover runs the iOS build natively, so it measured lower CPU and GPU use; the PC build costs more CPU, GPU, memory, and disk. See [Play Arknights on Mac](ak/arknights-on-mac.md) and [Performance](../performance.md) for the benchmarks.
 
 ## Do I need an internet connection?
 
