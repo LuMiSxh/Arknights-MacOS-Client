@@ -83,6 +83,12 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 - Use the `.replace` symbol effect, never `.magic`. Determinate progress stays linear.
 - `ContinuousMotion` drives all continuous decorative motion. Add no other timer or animation loop. `DecorativeMotionVisibility` closes its gate when the app is inactive or hidden, the window is not visible, the game runs, or Low Power Mode is on. Reduce Motion also freezes the loops.
 
+## App shell
+
+- The **Game** menu holds **Play**, **Stop Game**, and **Take Screenshot**. Each item calls the action that the Home and Dock controls use, and it is disabled when the action does not apply.
+- A user-initiated quit while the game runs asks **Quit** or **Cancel** in an alert, because quitting stops the game. Logout, restart, shutdown, and Sparkle update quits never ask.
+- Game download progress appears as a whole-percent Dock badge and in the menu bar status line. The badge changes once per percent and clears when the download ends.
+
 ## Accessibility and input
 
 - Give every icon-only control an accessible label that matches its visible action.

@@ -91,6 +91,20 @@ struct ArknightsClientApp: App {
 		}
 		.commands {
 			CommandMenu("Game") {
+				Button("Play") {
+					model.actions.launch()
+					if model.isACEWarningPending {
+						appDelegate.showMainWindow()
+					}
+				}
+				.keyboardShortcut("r", modifiers: .command)
+				.disabled(!model.canLaunchGame)
+				Button("Stop Game") {
+					model.actions.stopGame()
+				}
+				.keyboardShortcut(".", modifiers: [.command, .shift])
+				.disabled(!model.canStopGame)
+				Divider()
 				Button("Take Screenshot") {
 					model.screenshots.takeScreenshot()
 				}

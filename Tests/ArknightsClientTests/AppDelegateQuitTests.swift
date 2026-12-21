@@ -87,6 +87,31 @@ struct AppDelegateQuitTests {
 
 		#expect(fixture.terminationCount == 1)
 	}
+	@Test(
+		arguments: [
+			(reason: nil, answer: true, asked: true, terminated: 1),
+			(reason: nil, answer: false, asked: true, terminated: 0),
+			(reason: AEKeyword(kAELogOut), answer: false, asked: false, terminated: 1),
+			(reason: AEKeyword(kAEShutDown), answer: false, asked: false, terminated: 1),
+		] as [(reason: AEKeyword?, answer: Bool, asked: Bool, terminated: Int)])
+	func runningGameAsksOnlyBeforeUserInitiatedQuit(
+		reason: AEKeyword?, answer: Bool, asked: Bool, terminated: Int
+	) {
+		let fixture = QuitFixture()
+		var prompts = 0
+		fixture.termination.blockingPresentationForQuit = { nil }
+		fixture.termination.isGameRunning = { true }
+		fixture.termination.confirmQuitWhileGameRuns = {
+			prompts += 1
+			return answer
+		}
+
+		fixture.sendQuitEvent(reason: reason)
+
+		#expect(prompts == (asked ? 1 : 0))
+		#expect(fixture.terminationCount == terminated)
+	}
+
 	@Test
 	func systemLogoutIsNeverVetoedByLauncherPrompts() {
 		let fixture = QuitFixture()

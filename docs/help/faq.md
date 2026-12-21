@@ -53,7 +53,7 @@ Yes. It adds compatibility files for the runtime. It restores the originals befo
 
 ## Can I quit the launcher while I play?
 
-No. Quitting the launcher quits the game. If you close the launcher window while you play, its controls move to the macOS menu bar. To hide the launcher automatically, see [Startup and window behavior](general.md).
+No. Quitting the launcher quits the game. While the game runs, the launcher asks you to confirm with **Quit** or **Cancel**. Logging out or shutting down the Mac never asks. If you close the launcher window while you play, its controls move to the macOS menu bar. To hide the launcher automatically, see [Startup and window behavior](general.md).
 
 ## Why do notices appear with announcements turned off?
 

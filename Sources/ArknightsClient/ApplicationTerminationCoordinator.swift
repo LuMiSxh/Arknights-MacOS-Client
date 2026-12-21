@@ -11,6 +11,10 @@ final class ApplicationTerminationCoordinator: NSObject {
 	weak var launcherUpdater: LauncherUpdaterController?
 	var terminateApplication: () -> Void = { NSApp?.terminate(nil) }
 	var stopGame: (() -> Void)?
+	var isGameRunning: () -> Bool = { false }
+	var confirmQuitWhileGameRuns: () -> Bool = {
+		ApplicationTerminationCoordinator.presentQuitConfirmation()
+	}
 	var blockingPresentationForQuit: (() -> LauncherPresentationDestination?)?
 	var dismissPresentationForQuit: (() -> Void)?
 	private var quitSheetObserver: Any?
@@ -82,16 +86,30 @@ final class ApplicationTerminationCoordinator: NSObject {
 			terminateOnceSheetDetaches(installationID: installationID)
 			return
 		}
-		switch blockingPresentationForQuit?() {
+		let presentation = blockingPresentationForQuit?()
+		if case .update = presentation, !isSystemInitiated {
+			// Sparkle owns this prompt and may send its own quit requests while it is visible.
+			return
+		}
+		// Quitting stops the game, so a user-initiated quit asks first.
+		if !isSystemInitiated, isGameRunning(), !confirmQuitWhileGameRuns() { return }
+		switch presentation {
 		case .none:
 			terminateApplication()
-		case .update where !isSystemInitiated:
-			// Sparkle owns this prompt and may send its own quit requests while it is visible.
-			break
 		case .settings, .failure, .popup, .update:
 			dismissPresentationForQuit?()
 			terminateOnceSheetDetaches()
 		}
+	}
+
+	private static func presentQuitConfirmation() -> Bool {
+		NSApp?.activate(ignoringOtherApps: true)
+		let alert = NSAlert()
+		alert.messageText = "Quit Arknights Client?"
+		alert.informativeText = "Quitting also stops the running game."
+		alert.addButton(withTitle: "Quit")
+		alert.addButton(withTitle: "Cancel")
+		return alert.runModal() == .alertFirstButtonReturn
 	}
 
 	private func terminateOnceSheetDetaches(installationID: UUID? = nil) {
