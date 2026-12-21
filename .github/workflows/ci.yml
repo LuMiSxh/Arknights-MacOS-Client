@@ -85,9 +85,57 @@ jobs:
       - name: Set up just
         uses: extractions/setup-just@v4.0.0
 
-      - name: Check shims, Swift tests, and release build
+      - name: Check shims, Swift tests, and integration tests
         run: |
           just check shim
           just check swift
           just integration
-          just build
+
+  build:
+    name: Build release binary
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve the Swift toolchain version
+        id: swift
+        run: |
+          set -euo pipefail
+          version="$(xcrun swift --version | sed -nE 's/.*Swift version ([0-9.]+).*/\1/p' | head -n 1)"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the SwiftPM build directory
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ github.workspace }}/.build
+          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.swift', 'Package.resolved', 'Sources/**', 'Tests/**') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-
+            ${{ runner.os }}-${{ runner.arch }}-swiftpm-
+
+      - name: Restore the SwiftPM cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-cache-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-swiftpm-cache-${{ steps.swift.outputs.version }}-
+            ${{ runner.os }}-${{ runner.arch }}-swiftpm-cache-
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          prune-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Set up just
+        uses: extractions/setup-just@v4.0.0
+
+      - name: Build release binary
+        run: just build
