@@ -18,20 +18,25 @@ final class DockProgressBadge {
 		self.setLabel = setLabel
 		observationTask = Task { [weak self] in
 			// Observation tracking fires once, so the loop re-arms it after every change.
+			// `self` stays weak across the await, so releasing the badge ends the loop via deinit.
 			while !Task.isCancelled {
-				guard let self else { return }
-				let (changes, continuation) = AsyncStream<Void>.makeStream(
-					bufferingPolicy: .bufferingNewest(1))
-				let percent = withObservationTracking {
-					self.model.downloadPercent
-				} onChange: {
-					continuation.yield(())
-				}
-				self.show(percent)
+				guard let changes = self?.showAndTrackNextChange() else { return }
 				var iterator = changes.makeAsyncIterator()
 				guard await iterator.next() != nil else { return }
 			}
 		}
+	}
+
+	private func showAndTrackNextChange() -> AsyncStream<Void> {
+		let (changes, continuation) = AsyncStream<Void>.makeStream(
+			bufferingPolicy: .bufferingNewest(1))
+		let percent = withObservationTracking {
+			model.downloadPercent
+		} onChange: {
+			continuation.yield(())
+		}
+		show(percent)
+		return changes
 	}
 
 	isolated deinit {
