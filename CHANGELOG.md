@@ -11,9 +11,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Game → Play** (⌘R) and **Game → Stop Game** (⇧⌘.) start and stop the game from the menu bar.
+- The Dock icon shows game download progress as a percent badge, and the menu bar menu shows **Downloading** with the percent.
+- The setup rail and Home show the download speed and the time left.
+- The **Install** step shows the space the game needs and the free space, with a warning when the drive is too small.
+- **Download finished** in **Settings → Integration** sends a notification when an install or update ends while the launcher is in the background. It is off by default.
+- A **Play Arknights on Mac** help page compares Arknights Client with PlayCover.
+
 ### Changed
 
-- Rebuilt the website on Astro. The new Servers page lists publishers, download sizes, publisher support, and error-code prefixes.
+- Rebuilt the website on Astro. The new Servers page lists publishers, download sizes, publisher support, and error-code prefixes. Each server has its own heading.
+- Quitting Arknights Client while the game runs now asks you to confirm with **Quit** or **Cancel**. Logging out, restarting, or shutting down the Mac never asks.
+- Messages for game service, gallery service, and damaged download failures now say what to check and when to try again.
+- Preset gallery service failures and app icon update failures now show a support code with **Open Troubleshooting**.
+- The support code **Copy** button now announces "Copied" to VoiceOver.
 
 ### Removed
 
