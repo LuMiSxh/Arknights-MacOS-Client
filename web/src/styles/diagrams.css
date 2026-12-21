@@ -1,0 +1,123 @@
+@layer components {
+	/* Mermaid and benchmark shells. The enhancer islands render inside. */
+	.content-copy .mermaid-shell {
+		overflow: auto;
+		border: 1px solid var(--color-stroke);
+		border-radius: var(--radius-control);
+		background: var(--color-group);
+		padding: 0.75rem;
+	}
+
+	.content-copy .mermaid-shell svg {
+		max-width: none;
+		height: auto;
+	}
+
+	/* A rendered diagram is one large button; opening it moves the SVG into
+	   the native dialog for a readable zoom. */
+	.content-copy .diagram-rendered {
+		position: relative;
+		display: block;
+		width: 100%;
+		border: 0;
+		background: transparent;
+		padding: 0;
+		color: inherit;
+		cursor: zoom-in;
+	}
+
+	.content-copy .diagram-rendered:focus-visible {
+		outline: 2px solid var(--color-accent-ink);
+		outline-offset: 0.25rem;
+	}
+
+	.content-copy .diagram-rendered svg {
+		display: block;
+		width: 100%;
+	}
+
+	.content-copy .diagram-hint {
+		position: absolute;
+		top: 0;
+		right: 0;
+		background: var(--color-group);
+		padding: 0.2rem 0.35rem;
+		color: var(--color-ink-2);
+		font-size: 0.55rem;
+	}
+
+	.content-copy .diagram-dialog {
+		position: fixed;
+		inset: 1rem;
+		width: auto;
+		max-width: none;
+		height: auto;
+		max-height: none;
+		margin: 0;
+		overflow: auto;
+		border: 1px solid var(--color-stroke);
+		border-radius: var(--radius-control);
+		background: var(--color-bg);
+		padding: 3.5rem 1rem 1rem;
+		color: var(--color-ink);
+		box-shadow: 0 28px 80px rgb(0 0 0 / 0.7);
+	}
+
+	.content-copy .diagram-dialog::backdrop {
+		background: rgb(0 0 0 / 0.78);
+	}
+
+	.content-copy .diagram-dialog-content {
+		min-width: max-content;
+	}
+
+	.content-copy .diagram-dialog-content svg {
+		display: block;
+		width: auto;
+		min-width: calc(100vw - 4rem);
+		max-width: none !important;
+	}
+
+	.content-copy .diagram-dialog-close {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		min-height: var(--spacing-touch);
+		border: 1px solid var(--color-hairline);
+		border-radius: 999px;
+		background: var(--color-control);
+		padding: 0 1rem;
+		color: var(--color-ink);
+		cursor: pointer;
+		font: inherit;
+		font-size: 0.85rem;
+	}
+
+	.content-copy .diagram-dialog-close:focus-visible {
+		outline: 2px solid var(--color-accent-ink);
+		outline-offset: 0.25rem;
+	}
+
+	body:has(.diagram-dialog[open]) {
+		overflow: hidden;
+	}
+
+	.content-copy .chart-shell {
+		margin: 1.5rem 0;
+		overflow: hidden;
+		border: 1px solid var(--color-stroke);
+		border-radius: var(--radius-control);
+		background: var(--color-group);
+		padding: 0.75rem;
+	}
+
+	.content-copy .chart-shell .chart-status {
+		margin: 0;
+		color: var(--color-ink-2);
+		font-size: 0.85rem;
+	}
+
+	.content-copy .chart-shell .chart-error {
+		color: var(--color-danger);
+	}
+}

@@ -1,0 +1,68 @@
+---
+import { withBase } from '$lib/urls.js';
+import { ChevronRight } from 'lucide-astro';
+
+interface Props {
+	/** A site route; the base path is added here. */
+	href: string;
+	title: string;
+	text: string;
+}
+
+const { href, title, text } = Astro.props;
+---
+
+<a class="help-tile" href={withBase(href)}>
+	<span>
+		<strong>{title}</strong>
+		<small>{text}</small>
+	</span>
+	<ChevronRight size={18} stroke-width={1.5} aria-hidden="true" />
+</a>
+
+<style>
+	.help-tile {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1rem;
+		border: 1px solid var(--color-hairline);
+		border-radius: var(--radius-panel);
+		background: var(--color-group);
+		padding: 1.1rem 1.4rem;
+		text-decoration: none;
+	}
+
+	.help-tile:hover {
+		border-color: color-mix(
+			in srgb,
+			var(--color-accent-ink) 45%,
+			transparent
+		);
+		background: var(--color-group-hover);
+	}
+
+	strong {
+		display: block;
+		font-weight: 500;
+	}
+
+	small {
+		color: var(--color-ink-3);
+		font-size: 0.82rem;
+	}
+
+	.help-tile :global(svg) {
+		flex: none;
+		margin-top: 0.125rem;
+		color: var(--color-ink-3);
+		transition:
+			color var(--motion-fast) var(--ease-state),
+			translate var(--motion-fast) var(--ease-state);
+	}
+
+	.help-tile:hover :global(svg) {
+		translate: 0.125rem 0;
+		color: var(--color-accent-ink);
+	}
+</style>

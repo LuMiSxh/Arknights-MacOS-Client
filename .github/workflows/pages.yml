@@ -61,6 +61,11 @@ jobs:
         working-directory: web
         run: pnpm run format:check
 
+      - name: Refresh game sizes
+        if: github.event_name != 'pull_request'
+        working-directory: web
+        run: pnpm run sizes
+
       - name: Build website
         working-directory: web
         env:
@@ -74,14 +79,14 @@ jobs:
         run: |
           set -euo pipefail
           gh release download "$APPCAST_TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern appcast.xml --output web/build/appcast.xml --clobber
-          test -s web/build/appcast.xml
+            --pattern appcast.xml --output web/dist/appcast.xml --clobber
+          test -s web/dist/appcast.xml
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5.0.1
         with:
-          path: web/build
+          path: web/dist
 
   deploy:
     name: Deploy website

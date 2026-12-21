@@ -6,8 +6,8 @@
 - Treat Yostar Global, Japan, and Korea PC, Gryphline Taiwan, and Hypergryph China and China (Bilibili) as stable.
 - Keep source, docs, tests, UI copy, and commits in English; the app ships English-only. Write docs in plain technical English: one idea per sentence, about 25 words or fewer, active voice, imperative steps, UI labels in **bold** exactly as shown, and glossary terms (`docs/development/README.md#terms`). `docs/help/**` and `docs/installation.md` are strict; architecture docs may use precise technical terms.
 - Use SwiftPM as the source of truth; do not add an Xcode project.
-- Keep the static SvelteKit site in `web/` (see `docs/development/README.md#documentation-website`); do not add Vitest.
-- Never commit game/runtime binaries, downloaded artwork, or `dist/`. Regenerate shipping icons only with `just icon`. The commissioned artwork is the only artwork exception: the website hero in `web/static/artwork/`, the launcher fallback `FallbackArtwork.jpg`, and the icon source in `Resources/AppIcon.icon`. Commit downscaled exports, never the originals.
+- Keep the static Astro site in `web/` (see `docs/development/README.md#documentation-website`); do not add Vitest.
+- Never commit game/runtime binaries, downloaded artwork, or `dist/`. Regenerate shipping icons only with `just icon`. The commissioned artwork is the only artwork exception: the website hero in `web/public/artwork/`, the launcher fallback `FallbackArtwork.jpg`, and the icon source in `Resources/AppIcon.icon`. Commit downscaled exports, never the originals.
 - Do not install, launch, download, uninstall, or alter the user's game/runtime unless explicitly requested. Run `just preview`, `just app run`, and Xcode/SwiftUI previews only with user approval.
 - `just test FILTER`: unit tests whose name matches FILTER (regex, case-sensitive).
 - `just check swift`, `just check scripts`, `just check web`: focused lint and tests for one area.
@@ -82,6 +82,6 @@
 
 - Run focused checks while iterating; run `just check web` and the production build for website changes, and `just ci` before handoff. Run Python through the root `pyproject.toml`/`uv.lock` with `uv run --locked`; reuse `scripts/lib` and test changed behavior.
 - Define each repository path once: in the module that owns it, or in `project_config` when two or more scripts or workflows share it. Derive product and package metadata only through `project_config`, and runtime layout through `scripts/config/runtime.json`. Scripts never hard-code source paths.
-- Same change: when a UI label, setting, menu item, or network host changes, update `docs/help`, `docs/development/design.md`, `web/src/routes/privacy/+page.svelte`, and `CHANGELOG.md` together. When a doc contradicts code, the code wins; fix the doc.
+- Same change: when a UI label, setting, menu item, or network host changes, update `docs/help`, `docs/development/design.md`, `web/src/pages/privacy.astro`, and `CHANGELOG.md` together. When a doc contradicts code, the code wins; fix the doc.
 - User help uses glossary terms (server, game environment). CHANGELOG entries use exact UI labels and describe the shipped change, not intermediate builds. Record user-visible changes in `CHANGELOG.md`; follow `docs/development/releases-and-updates.md` for releases.
 - Follow existing commit style. Never mention agent or model vendors. Push only with explicit consent.

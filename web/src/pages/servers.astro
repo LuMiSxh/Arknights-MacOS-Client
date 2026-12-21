@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HelpTile from '../components/HelpTile.astro';
+import LinkPills from '../components/LinkPills.astro';
+import PageHeading from '../components/PageHeading.astro';
+import Panel from '../components/Panel.astro';
+import Section from '../components/Section.astro';
+import Table from '../components/Table.astro';
+import { publisherSupport, servers, supportCodePrefixes } from '$lib/game.js';
+import { ArrowUpRight } from 'lucide-astro';
+
+const title = 'Servers and support · Arknights Client';
+const description =
+	'Which servers the launcher supports, who publishes each one, how large the downloads are, and where to get support.';
+---
+
+<BaseLayout title={title} description={description} path="/servers/">
+	<div class="px-gutter pt-14 pb-8">
+		<PageHeading
+			title="Servers and support"
+			lead="The launcher runs the official Arknights PC client. Each server has its own publisher, game files, and settings, and each server’s install is kept separate."
+		/>
+	</div>
+
+	<Section
+		title="Servers and publishers"
+		titleId="servers-title"
+		description="Choose your server in the setup assistant."
+	>
+		<Table caption="Servers and publishers">
+			<thead>
+				<tr>
+					<th scope="col">Server</th>
+					<th scope="col">Publisher</th>
+					<th scope="col">Reported size</th>
+				</tr>
+			</thead>
+			<tbody>
+				{servers.map((server) => (
+					<tr>
+						<td>{server.name}</td>
+						<td>{server.publisher}</td>
+						<td>{server.size}</td>
+					</tr>
+				))}
+			</tbody>
+		</Table>
+		<p class="mt-3 max-w-[70ch] text-[0.78rem] text-ink-3">
+			<span class="block">
+				Base game sizes reported by the publisher. Japan and Korea reuse
+				Global’s size.
+			</span>
+			<span class="block">
+				In-game additional resources add around 1–15 GB.
+			</span>
+		</p>
+		<LinkPills
+			class="mt-5"
+			links={[
+				{ label: 'Install and set up', href: '/help/ak/installation/' },
+				{ label: 'Display and performance', href: '/help/ak/display/' },
+				{
+					label: 'Daily reset reminder',
+					href: '/help/ak/daily-reset-reminder/'
+				},
+				{ label: 'Troubleshooting', href: '/help/ak/troubleshooting/' }
+			]}
+		/>
+	</Section>
+
+	<Section title="Publisher support" titleId="support-title" id="support">
+		<Panel>
+			<p class="m-0 mb-3 max-w-[60ch] text-[0.88rem] text-ink-2">
+				The publisher of your server handles accounts, payments, game
+				servers, and in-game data. For an unexpected charge, contact the
+				payment provider on the transaction first.
+			</p>
+			<Table>
+				<tbody>
+					{publisherSupport.map((entry) => (
+						<tr>
+							<td>{entry.servers}</td>
+							<td>
+								<a
+									class="inline-flex items-center gap-1 text-accent-ink no-underline hover:underline"
+									href={entry.url}
+								>
+									{entry.publisher} support
+									<ArrowUpRight
+										size={14}
+										stroke-width={1.5}
+										aria-hidden="true"
+									/>
+								</a>
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</Table>
+		</Panel>
+	</Section>
+
+	<Section title="Error codes" titleId="error-codes-title">
+		<Panel>
+			<p class="m-0 mb-4 max-w-[68ch] text-[0.9rem] text-ink-2">
+				When a step fails, the launcher shows a support code. Each code
+				has one help page with its causes and next steps. The prefix
+				names the area that failed.
+			</p>
+			<Table class="code-table">
+				<thead>
+					<tr>
+						<th scope="col">Prefix</th>
+						<th scope="col">Area</th>
+					</tr>
+				</thead>
+				<tbody>
+					{supportCodePrefixes.map((entry) => (
+						<tr>
+							<td>{entry.prefix}</td>
+							<td>{entry.area}</td>
+						</tr>
+					))}
+				</tbody>
+			</Table>
+		</Panel>
+
+		<div class="mt-6 grid grid-cols-[repeat(auto-fit,minmax(17rem,1fr))] gap-5">
+			<HelpTile
+				href="/help/errors/"
+				title="All error codes"
+				text="Every code with its causes and next steps"
+			/>
+			<HelpTile
+				href="/help/#report-a-problem"
+				title="Report a problem"
+				text="Prefilled GitHub issue from the launcher"
+			/>
+		</div>
+	</Section>
+</BaseLayout>
+
+<style>
+	:global(.code-table td) {
+		vertical-align: baseline;
+	}
+
+	:global(.code-table td:first-child) {
+		font-family: var(--font-mono);
+		font-size: 0.8rem;
+		color: var(--color-ink);
+		white-space: nowrap;
+	}
+</style>

@@ -173,6 +173,7 @@ export function validateLinks(
 			if (
 				target.route !== '/changelog/' &&
 				target.route !== '/privacy/' &&
+				target.route !== '/servers/' &&
 				target.route !== '/' &&
 				!knownRoutes.has(target.route)
 			) {

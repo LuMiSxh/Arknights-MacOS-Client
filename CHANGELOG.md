@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Rebuilt the website on Astro. The new Servers page lists publishers, download sizes, publisher support, and error-code prefixes.
+
 ### Removed
 
 - The launcher no longer moves data from launcher versions 0.6 and 0.7, and no longer shows **Data from an old launcher version** with **Delete Data Folder** for data from versions older than 0.6. To keep data from those versions, open version 1.0.9 once before you update. Otherwise, the launcher starts a fresh setup.
