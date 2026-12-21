@@ -1,6 +1,6 @@
 ---
 title: Install and set up Arknights
-description: Choose a server, install the game, and sign in for the first time
+description: "Set up Arknights on Mac: choose a server, install the official PC game, pick display preferences, and sign in for the first time."
 order: 5
 ---
 

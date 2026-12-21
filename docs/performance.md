@@ -1,6 +1,6 @@
 ---
 title: Performance
-description: What affects CPU, GPU, memory, and power, and how the client compares with PlayCover
+description: "Arknights Client on Mac performance: CPU, GPU, memory, power, MetalFX, Apple silicon requirements, and the benchmark comparison with PlayCover."
 order: 15
 ---
 

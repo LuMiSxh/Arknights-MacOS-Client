@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Requirements, installing the launcher, and allowing it in macOS
+description: "Install Arknights Client on Mac: requirements, allowing the launcher in macOS, and setting up the official Arknights PC client on Apple silicon."
 order: 10
 ---
 
@@ -47,3 +47,16 @@ When an update is available, the main window shows **Install Update**.
 To change automatic checks, turn **Launcher updates** on or off in **Settings → Updates → Automatic checks**.
 
 If the launcher needs a newer runtime, Home shows **Runtime update required**. Choose **Update Runtime**.
+
+<details>
+<summary>Servers and language</summary>
+
+The launcher interface is in English. It supports all six publisher servers: Global, Japan, Korea, Taiwan, China, and China (Bilibili).
+
+The game is also searched for by its local names:
+
+- アークナイツ Mac PC版
+- 明日方舟 Mac
+- 명일방주 Mac
+
+</details>
