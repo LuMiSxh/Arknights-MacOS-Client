@@ -20,7 +20,7 @@ preview *args:
     {{ uv }} scripts/swift_build.py --configuration debug
     binary_dir="$({{ uv }} scripts/swift_build.py --configuration debug --show-bin-path)"
     {{ uv }} scripts/stage_preview.py "$binary_dir"
-    "$binary_dir/$({{ uv }} scripts/project_config.py executable-name)" --developer-preview "$@"
+    "$binary_dir/$({{ uv }} scripts/project_cli.py executable-name)" --developer-preview "$@"
 
 # Start the local documentation website.
 [group('Development')]
@@ -126,7 +126,7 @@ swift-tests level filter='':
     gate=""
     case "$level" in
         unit)
-            targets="$({{ uv }} scripts/project_config.py test-targets | grep -E 'Tests$' | grep -vxE "$integration|$live" | paste -sd'|' -)"
+            targets="$({{ uv }} scripts/project_cli.py test-targets | grep -E 'Tests$' | grep -vxE "$integration|$live" | paste -sd'|' -)"
             ;;
         integration)
             targets="$integration"
@@ -141,7 +141,7 @@ swift-tests level filter='':
     [[ -n $targets ]] || { echo "no test targets declared for $level in Package.swift" >&2; exit 1; }
     expression="^($targets)\\."
     [[ -z $filter ]] || expression+=".*$filter"
-    read -ra architectures <<<"$({{ uv }} scripts/project_config.py swift-architecture-arguments)"
+    read -ra architectures <<<"$({{ uv }} scripts/project_cli.py swift-architecture-arguments)"
     swift build -q --build-tests "${architectures[@]}"
     listing="$(swift test list --skip-build --disable-sandbox --disable-automatic-resolution "${architectures[@]}")"
     count="$(grep -cE "$expression" <<<"$listing" || true)"
@@ -193,7 +193,7 @@ app *arguments:
     open_after=false
     if [[ ${1:-} == "run" ]]; then open_after=true; shift; fi
     {{ uv_packaging }} scripts/build_app.py "$@"
-    if $open_after; then open "dist/$({{ uv }} scripts/project_config.py app-bundle-name)"; fi
+    if $open_after; then open "dist/$({{ uv }} scripts/project_cli.py app-bundle-name)"; fi
 
 # Build the distributable disk image; pass `run` first to open it after building.
 [group('Packaging')]
@@ -204,7 +204,7 @@ dmg *arguments:
     open_after=false
     if [[ ${1:-} == "run" ]]; then open_after=true; shift; fi
     {{ uv_packaging }} scripts/build_dmg.py "$@"
-    if $open_after; then open "dist/$({{ uv }} scripts/project_config.py dmg-name)"; fi
+    if $open_after; then open "dist/$({{ uv }} scripts/project_cli.py dmg-name)"; fi
 
 # Regenerate the application icon assets; fails rather than shipping fallback assets.
 [group('Packaging')]

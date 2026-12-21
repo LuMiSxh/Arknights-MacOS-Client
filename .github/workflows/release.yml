@@ -165,7 +165,7 @@ jobs:
           "$(brew --prefix openssl@3)/bin/openssl" version
 
       - name: Resolve project names
-        run: uv run --locked --no-dev scripts/project_config.py github-env >> "$GITHUB_ENV"
+        run: uv run --locked --no-dev scripts/project_cli.py github-env >> "$GITHUB_ENV"
 
       - name: Test shims and Swift sources
         run: |
