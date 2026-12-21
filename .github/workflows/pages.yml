@@ -53,13 +53,11 @@ jobs:
         working-directory: web
         run: pnpm install --frozen-lockfile
 
-      - name: Validate website
-        working-directory: web
-        run: pnpm run check
+      - name: Set up just
+        uses: extractions/setup-just@v4.0.0
 
-      - name: Check website formatting
-        working-directory: web
-        run: pnpm run format:check
+      - name: Check website
+        run: just check web
 
       - name: Refresh game sizes
         if: github.event_name != 'pull_request'
