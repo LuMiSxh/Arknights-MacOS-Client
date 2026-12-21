@@ -25,7 +25,7 @@ package struct RuntimeSelectionFailure: Equatable, Sendable {
 }
 
 /// Failures while choosing, installing, or removing a runtime lane.
-package enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
+enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 	SupportCodeProviding, Equatable, Sendable
 {
 	case busy

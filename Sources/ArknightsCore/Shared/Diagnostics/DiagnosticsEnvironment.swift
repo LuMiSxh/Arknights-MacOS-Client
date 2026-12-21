@@ -51,7 +51,7 @@ package struct DiagnosticsEnvironment: Codable, Sendable, Equatable {
 		package var memoryGB: Int
 		/// The launcher's Intel translation check, such as `available` or `rosetta-missing`.
 		package var rosetta: String
-		package var lowPowerMode: Bool
+		var lowPowerMode: Bool
 		package var displays: [Display]
 		package var timeZone: String
 
@@ -132,8 +132,8 @@ package struct DiagnosticsEnvironment: Codable, Sendable, Equatable {
 	}
 
 	package struct Volume: Codable, Sendable, Equatable {
-		package var freeBytes: Int64?
-		package var fileSystem: String?
+		var freeBytes: Int64?
+		var fileSystem: String?
 
 		/// The free space and file system type of the volume that holds `url`, or its nearest existing parent.
 		package static func containing(_ url: URL, fileManager: FileManager = .default) -> Volume {

@@ -88,6 +88,7 @@ private let supportCodeStabilityCases: [(any LauncherDiagnosticError & Sendable,
 	(CustomizationError.presetNetworkFailed(detail: "offline"), .networkUnavailable),
 	(LauncherError.storageMigrationFailed("disk"), .dataMigrationFailed),
 	(DiagnosticsError(detail: "ditto exited with status 1"), .localFileFailed),
+	(IconPublicationSnapshotError(diagnosticDescription: "changed"), .appIconFailed),
 ]
 
 // Plain file-system errors reach the controllers without a launcher wrapper, so they are pinned
@@ -107,6 +108,16 @@ struct SupportCodeStabilityTests {
 		_ code: SupportCode?
 	) {
 		#expect(resolvedSupportCode(for: error) == code)
+	}
+
+	/// Gallery and storage failures reach the failure window through the lifecycle store alone.
+	@Test(arguments: supportCodeStabilityCases)
+	func lifecycleStoreResolvesFeatureCodes(
+		_ error: any LauncherDiagnosticError & Sendable,
+		_ code: SupportCode?
+	) throws {
+		guard error is LauncherError || error is IconPublicationSnapshotError else { return }
+		#expect(LauncherLifecycleStore.supportCode(for: error) == code)
 	}
 
 	@Test(arguments: storageErrorStabilityCases)

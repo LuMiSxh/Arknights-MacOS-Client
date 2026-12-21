@@ -81,7 +81,14 @@ package func launcherUserMessage(for error: any Error) -> String {
 
 extension LauncherError: SupportCodeProviding {
 	package var supportCode: SupportCode? {
-		if case .storageMigrationFailed = self { .dataMigrationFailed } else { nil }
+		switch self {
+		case .invalidResponse, .remoteContentTooLarge:
+			.remoteContentInvalid
+		case .server:
+			.serviceError
+		case .storageMigrationFailed:
+			.dataMigrationFailed
+		}
 	}
 }
 
@@ -112,9 +119,9 @@ package enum LauncherError: LocalizedError, LauncherDiagnosticError, Sendable {
 	package var errorDescription: String? {
 		switch self {
 		case .invalidResponse:
-			"The game service returned an unexpected response. Try again later."
+			"The game service returned an unexpected response. The service may be down or under maintenance. Check the official announcements and try again in a few minutes."
 		case .server:
-			"The game service reported an error. Try again later."
+			"The game service reported an error. The service may be down or under maintenance. Check the official announcements and try again in a few minutes."
 		case .remoteContentTooLarge:
 			"The requested content exceeds the launcher's size limit and cannot be used. Check for a launcher update and try again."
 		case .storageMigrationFailed:

@@ -4,7 +4,7 @@ import ArknightsCore
 import ArknightsInfrastructure
 import Foundation
 
-package enum RuntimeStoreError: Error, Equatable, Sendable {
+enum RuntimeStoreError: Error, Equatable, Sendable {
 	case cannotRemoveSelectedLane(RuntimeLane)
 	case laneNotAllowed(RuntimeLane)
 }

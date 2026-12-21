@@ -24,7 +24,7 @@ package enum InstallerError: LocalizedError, LauncherDiagnosticError, Sendable {
 	package var errorDescription: String? {
 		switch self {
 		case .invalidManifestPath, .duplicateManifestPath, .conflictingManifestPaths:
-			"The game's file list contains unsafe or conflicting paths. Installation was stopped. Try again later."
+			"The game's file list contains unsafe or conflicting paths. Installation was stopped. The publisher may be updating the game. Check the official announcements and try again in a few minutes."
 		case .symbolicLinkInInstallPath:
 			"The install folder contains a symbolic link. Choose a regular folder and try again."
 		case .invalidRemoteAsset:
@@ -32,7 +32,7 @@ package enum InstallerError: LocalizedError, LauncherDiagnosticError, Sendable {
 		case .invalidDownloadResponse:
 			"A game file could not be downloaded. Check your connection and try again."
 		case .downloadedSizeMismatch, .checksumMismatch:
-			"A downloaded file was damaged or incomplete. Try again to download the file again."
+			"A downloaded file was damaged or incomplete. Check your connection and try again. The launcher downloads the file again."
 		case .cannotCreateFile:
 			"The launcher could not create a file. Check folder permissions and free disk space, then try again."
 		case .unsafeInstallerTemporaryFile:

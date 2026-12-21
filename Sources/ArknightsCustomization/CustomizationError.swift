@@ -28,7 +28,7 @@ package enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendab
 		case .cannotSetAppIcon:
 			"macOS refused to update the app icon."
 		case .presetServiceFailed:
-			"The gallery service returned an error. Try again later."
+			"The gallery service returned an error. The service may be down. Try again in a few minutes."
 		case .presetNetworkFailed:
 			"The gallery could not be reached. Check your connection and try again."
 		}
