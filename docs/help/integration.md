@@ -46,6 +46,12 @@ macOS can ask you to confirm Screen Recording again from time to time.
 
 If a screenshot fails, see [GM-SCP](errors/gm-scp.md) and [GM-SCW](errors/gm-scw.md). Screenshots stay on your Mac.
 
+## Download finished notification
+
+Turn on **Download finished** in **Settings → Integration** to get a notification when an install or update ends. The notification appears only when the launcher is not the front window. It is off by default.
+
+Allow notifications when macOS asks. If macOS blocks them, **Settings → Integration** shows **Notifications are off for Arknights Client**, and **Download finished** turns off.
+
 ## Discord presence
 
 Turn on **Discord presence** in **Settings → Integration**. While the game runs, your Discord profile shows **Playing Arknights**, your server, and the session time. The card has a **Website** button.

@@ -46,7 +46,9 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 - Every choice applies at once, with the same actions as Settings.
 - **Back** never cancels work.
 - A rerun after a release explains why it is required, reuses current choices, and hides Skip Setup until the user finishes.
-- Ask macOS for notification permission only when the user picks a reminder.
+- Ask macOS for notification permission only when the user turns on a reminder or the **Download finished** notification.
+- The Install step shows the required size and the free space, and turns the line into a warning when the drive is too small.
+- Every download surface (Home, Settings, setup rail) words speed, remaining time, and stalls through `DownloadProgressFormatting`. The estimate hides while the rate is unknown or stalled.
 - Verify Intel execution in the Install step, and never present Legacy Game Test Mode as a stable-OS step.
 - Failures of setup-started work show inline while setup is visible. Home shows a pending failure when setup closes.
 - Route launcher, compatibility, and embedded-browser reports to the GitHub form, and account, payment, and game-service issues to the [publisher support routing table](../help/ak/README.md#publisher-support-routing).

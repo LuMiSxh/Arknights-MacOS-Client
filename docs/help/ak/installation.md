@@ -26,11 +26,12 @@ If a newer launcher is available, the assistant asks you to install it first.
 2. In the **Install** step, check the runtime, the game files location, and Rosetta 2.
    - The launcher picks the runtime from your macOS version. See [Game runtime](../runtime.md#macos-support).
    - To pick another location, choose **Change…** next to **Game files**.
+   - **Install** shows the space the game needs and the free space on the drive. A warning appears when the drive is too small. Free up space or choose a new location.
    - If the **x86_64** runtime needs Rosetta 2, choose **Install Rosetta 2…**, then **Check Again**.
 3. Choose **Download and Continue**. If everything is installed, choose **Continue**.
 4. In the **Preferences** step, choose the display mode, window size, artwork, launcher music, and what happens after launching.
 
-The download continues in the background while you finish setup. The setup rail shows the progress. Choose **Pause** to stop and **Resume** to continue. **Back** never stops a download.
+The download continues in the background while you finish setup. The setup rail shows the progress, the download speed, and the time left. Choose **Pause** to stop and **Resume** to continue. **Back** never stops a download.
 
 If a download fails, a support code appears with **Download failed**. Choose **Retry** or **Download and Continue**.
 
@@ -57,4 +58,8 @@ The first start is slower. The window can stay blank for up to 90 seconds.
 
 ## Update or repair the game
 
-To update the game, choose **Update** in the main window. If the game is damaged, choose **Settings → Installation → Repair**. For other failures, see [Troubleshooting](../troubleshooting.md).
+To update the game, choose **Update** in the main window. The main window shows the download speed and the time left. The time left appears only when the speed is steady.
+
+To get a notification when a download ends while the launcher is in the background, turn on **Download finished** in [Settings → Integration](../integration.md#download-finished-notification).
+
+If the game is damaged, choose **Settings → Installation → Repair**. For other failures, see [Troubleshooting](../troubleshooting.md).

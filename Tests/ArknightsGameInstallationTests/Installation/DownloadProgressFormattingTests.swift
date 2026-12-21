@@ -13,7 +13,7 @@ struct DownloadProgressFormattingTests {
 			(Int64(3_900_000_000), 1_000_000.0, "1 MB/s · 1 hr, 5 min left"),
 			(Int64(0), 1_000_000.0, "1 MB/s"),
 			// More than a week at this rate is too uncertain to show.
-			(Int64(700_000_000_000), 1_000.0, "1 KB/s"),
+			(Int64(700_000_000_000), 1_000.0, "1 kB/s"),
 		] as [(Int64, Double, String)]
 	)
 	func transferStatusShowsRateAndRoundedRemainingTime(
