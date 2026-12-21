@@ -10,11 +10,16 @@ import ArknightsLauncherUI
 @MainActor
 final class NotificationRouter: NSObject {
 	weak var model: LauncherViewModel? {
-		didSet { launchPendingRegion() }
+		didSet {
+			cancelPendingHeadlessAutoLaunch()
+			launchPendingRegion()
+		}
 	}
 	var showMainWindow: () -> Void = {}
 	/// A launch requested from a notification before the scene created the model (cold start).
 	private var pendingLaunchRegion: GameRegion?
+	/// A screenshot response that arrived before the scene created the model (cold start).
+	private var hasPendingHeadlessCancel = false
 
 	// `UNUserNotificationCenter.current()` traps outside an app bundle, as in `swift run`.
 	func installNotificationDelegate() {
@@ -34,6 +39,21 @@ final class NotificationRouter: NSObject {
 				showMainWindow()
 			}
 		}
+	}
+
+	/// Keeps a screenshot response that started the app from also starting the game.
+	private func cancelHeadlessAutoLaunch() {
+		guard let model else {
+			hasPendingHeadlessCancel = true
+			return
+		}
+		model.windowController.cancelHeadlessAutoLaunch()
+	}
+
+	private func cancelPendingHeadlessAutoLaunch() {
+		guard model != nil, hasPendingHeadlessCancel else { return }
+		hasPendingHeadlessCancel = false
+		cancelHeadlessAutoLaunch()
 	}
 
 	private func launchPendingRegion() {
@@ -59,9 +79,12 @@ extension NotificationRouter: UNUserNotificationCenterDelegate {
 	) async {
 		let content = response.notification.request.content
 		if content.categoryIdentifier == AppConstants.Screenshots.notificationCategory {
-			// A tap or the Show in Finder button both reveal the file. Neither needs the launcher.
-			if let path = content.userInfo[AppConstants.Screenshots.pathUserInfoKey] as? String {
-				await MainActor.run {
+			// A tap or the Show in Finder button both reveal the file. Neither opens the launcher
+			// window or starts the game.
+			let path = content.userInfo[AppConstants.Screenshots.pathUserInfoKey] as? String
+			await MainActor.run {
+				cancelHeadlessAutoLaunch()
+				if let path {
 					NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: path)])
 				}
 			}

@@ -185,6 +185,26 @@ struct LauncherWindowControllerTests {
 		#expect(!headlessFallbackModel.windowController.isHeadless)
 		#expect(!headlessFallbackModel.arknights.gameSession.isLaunchPendingOrActive)
 	}
+
+	@Test
+	func cancellingHeadlessAutoLaunchKeepsTheLauncherInTheMenuBar() async {
+		let model = makeModel(
+			api: ConfigurationRefreshAPI(outcomes: [.success]),
+			installer: ControllableInstaller(),
+			preparePreferences: { preferences in
+				preferences.set(true, for: LauncherPreferencesStore.Key.skipsLauncherOnStartup)
+				preferences.defaults.set(
+					AppConstants.Onboarding.schemaVersion,
+					forKey: LauncherPreferencesStore.Key.onboardingCompletedSchemaVersion)
+			})
+
+		model.windowController.cancelHeadlessAutoLaunch()
+		_ = await model.waitForStartup()
+
+		#expect(model.windowController.isHeadless)
+		#expect(model.windowController.keepsApplicationAliveWithoutWindows)
+		#expect(!model.arknights.gameSession.isLaunchPendingOrActive)
+	}
 }
 
 @MainActor

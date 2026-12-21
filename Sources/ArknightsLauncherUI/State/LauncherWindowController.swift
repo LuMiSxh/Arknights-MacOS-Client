@@ -28,8 +28,6 @@ package final class LauncherWindowController {
 	package private(set) var isMainWindowVisible: Bool
 	/// Increments whenever a programmatic window open or close is requested.
 	package private(set) var presentationRevision = 0
-	/// True when the user explicitly opened the launcher during headless startup.
-	package private(set) var userInterruptedHeadlessStartup = false
 	package private(set) var sessionClosePolicy: SessionClosePolicy = .keepOpen
 
 	/// True while the top menu bar item should be shown.
@@ -160,8 +158,9 @@ package final class LauncherWindowController {
 		}
 	}
 
-	/// Ends headless startup after the user explicitly opened the launcher before auto-launch ran.
-	package func clearHeadlessStartup() {
+	/// Ends headless startup without starting the game. The launcher window stays closed and the
+	/// launcher stays in the menu bar.
+	package func cancelHeadlessAutoLaunch() {
 		isHeadlessStartupInProgress = false
 	}
 
@@ -175,10 +174,7 @@ package final class LauncherWindowController {
 
 	/// Reveals the main launcher window, restores the regular Dock icon, and hides the menu bar.
 	package func revealLauncher(openSettings: Bool = false) {
-		if isHeadlessStartupInProgress {
-			userInterruptedHeadlessStartup = true
-			isHeadlessStartupInProgress = false
-		}
+		isHeadlessStartupInProgress = false
 		// Once the user opens the launcher window explicitly, never auto-quit when the game exits.
 		sessionClosePolicy = .keepOpen
 		isHeadless = false

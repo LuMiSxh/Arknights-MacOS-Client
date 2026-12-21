@@ -166,8 +166,10 @@ extension LauncherViewModel {
 			if let announcementTask {
 				await announcementTask.value
 			}
-			if windowController.userInterruptedHeadlessStartup {
-				windowController.clearHeadlessStartup()
+			// Opening the launcher or cancelling the auto-launch during the wait ends headless
+			// startup, and then nothing may start.
+			if !windowController.isHeadlessStartupInProgress {
+				StartupTimeline.shared.mark("headless auto-launch cancelled")
 			} else if hasPendingExternalLaunch || arknights.gameSession.isLaunchPendingOrActive {
 				windowController.markExternalHeadlessLaunchStarted()
 			} else if canSkipLauncherOnStartup() {
@@ -181,7 +183,7 @@ extension LauncherViewModel {
 			}
 		} else if startupOptions.launchOnStart {
 			StartupTimeline.shared.beginStep("launch request")
-			arknights.gameSession.launch()
+			launch()
 			StartupTimeline.shared.endStep("launch request")
 		} else if startupOptions.installOnLaunch, arknights.installation.canInstall {
 			StartupTimeline.shared.beginStep("installation request")

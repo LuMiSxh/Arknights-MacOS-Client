@@ -36,6 +36,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - In-game notices now use GPU compositing on both ARM64 and x86_64 runtimes instead of falling back to slow software rendering during fades and scrolling.
 - Clicking inside the in-game notices window for the first time no longer makes it blink behind the game, and its Metal surface stays transparent from the first frame.
+- Starting with `--launch` or `--install-and-launch` now shows the **ACE Anti-Cheat client** warning before the first start on a server that uses it.
+- With **Skip launcher on startup** on, clicking a **Screenshot saved** notification or its **Show in Finder** button after quitting no longer starts the game.
 
 ## [1.0.9] - 2026-12-17
 

@@ -36,6 +36,28 @@ struct GameLaunchOwnershipTests {
 		await api.resolveBranding()
 	}
 
+	enum AutomaticLaunchPath: CaseIterable {
+		case launchArgument
+		case afterInstallation
+	}
+
+	@Test(arguments: AutomaticLaunchPath.allCases)
+	func automaticLaunchWaitsForTheAntiCheatNotice(path: AutomaticLaunchPath) async {
+		let model = makeModel(
+			api: ConfigurationRefreshAPI(outcomes: [.success]),
+			installer: ControllableInstaller(),
+			arguments: path == .launchArgument ? ["--launch"] : [],
+			preparePreferences: { $0.setSelectedRegion(.taiwan) })
+		_ = await model.waitForStartup()
+
+		if path == .afterInstallation {
+			model.arknights.installation.onLaunchRequested?()
+		}
+
+		#expect(model.arknights.pendingACEWarningRegion == .taiwan)
+		#expect(!model.arknights.gameSession.isLaunchPendingOrActive)
+	}
+
 	@Test
 	func idleIsPublishedOnlyAfterWaitUntilStoppedReturns() async {
 		let api = BlockingBrandingAPI()

@@ -69,7 +69,7 @@ extension LauncherViewModel {
 			await self?.environmentRefresh.cancelAndWait()
 		}
 		arknights.installation.onLaunchRequested = { [weak self] in
-			self?.arknights.gameSession.launch()
+			self?.launch()
 		}
 		arknights.gameSession.customGameIconURL = { [weak self] in
 			guard let self else { return nil }
