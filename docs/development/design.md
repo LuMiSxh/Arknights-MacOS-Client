@@ -31,7 +31,7 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 
 - Danger (red) is only for actions that lose data or sign the user out. They use the danger tone, `role: .destructive`, an ellipsis, and a confirmation titled `<Verb> <object>?` with Cancel as the default.
 - A risky but reversible change uses the warning tone and a confirmation. A recoverable action, such as clearing a cache, stays neutral.
-- Every destructive action sits in its page's **Danger zone**, last on the page.
+- Every destructive action sits in its page's **Danger zone**, last on the page. So does every runtime-level override that can break launching, such as **Runtime choice**, although it destroys nothing.
 - A row has at most two buttons. Move further choices into a menu.
 - Switch for on or off, segmented control for up to three short options, menu for the rest.
 - Hide a dependent setting while its parent is off. Disable it with a reason when something outside it blocks it.
