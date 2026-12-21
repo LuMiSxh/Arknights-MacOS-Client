@@ -98,10 +98,17 @@ jobs:
           fi
           just check scripts
 
+  # The same gate as pull requests. Only `package` below holds release secrets.
+  ci:
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   # The draft never touches the live feed. Publishing the draft runs publish-appcast.yml.
   package:
     name: Build and draft release
-    needs: validate
+    needs: [validate, ci]
     runs-on: xcode-27
     timeout-minutes: 90
     environment: release
@@ -166,12 +173,6 @@ jobs:
 
       - name: Resolve project names
         run: uv run --locked --no-dev scripts/project_cli.py github-env >> "$GITHUB_ENV"
-
-      - name: Test shims and Swift sources
-        run: |
-          just check shim
-          just check swift
-          just integration
 
       - name: Prepare release notes
         run: uv run --locked --no-dev scripts/release.py notes "$RELEASE_VERSION" > "$RUNNER_TEMP/release-notes.md"

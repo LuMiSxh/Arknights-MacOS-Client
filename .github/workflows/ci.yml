@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The release workflow calls this gate before it builds a release.
+  workflow_call:
   # The wallpaper tag scan dispatches CI for its pull requests, which GITHUB_TOKEN cannot trigger.
   workflow_dispatch:
 

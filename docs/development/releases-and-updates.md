@@ -21,7 +21,7 @@ Run `just dmg` for a local DMG. The build needs no runtime.
 - Choose the `canary` channel for a release candidate, for example `just release X.Y.Z-rc.1 0 canary`. Only a canary release accepts the suffix.
 - To test the release path without publishing, run **Draft release** from any branch with **dry_run**. It uploads a `dry-run-vX.Y.Z` artifact and skips the deploy, attestation, and draft.
 
-[`release.yml`](../../.github/workflows/release.yml) validates the inputs, runs `just ci`, builds and signs everything, and creates a draft release. It publishes no runtime binary and never changes the live feed.
+[`release.yml`](../../.github/workflows/release.yml) validates the inputs, runs the [CI workflow](../../.github/workflows/ci.yml) as a gate, builds and signs everything, and creates a draft release. It publishes no runtime binary and never changes the live feed.
 
 ### Pipeline
 
