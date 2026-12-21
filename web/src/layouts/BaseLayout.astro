@@ -68,7 +68,6 @@ const robotsContent = [robots, 'max-image-preview:none']
 		<meta name="description" content={description} />
 		<meta name="robots" content={robotsContent} />
 		<link rel="canonical" href={canonical} />
-		<meta name="color-scheme" content="dark" />
 		<meta name="theme-color" content="#0c0c12" />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Arknights Client" />
@@ -182,7 +181,7 @@ const robotsContent = [robots, 'max-image-preview:none']
 					>
 						<Menu size={16} stroke-width={1.5} aria-hidden="true" />
 					</Button>
-					<nav class="top-nav" aria-label="Site">
+					<nav class="top-nav" aria-label="Site menu">
 						{nav.map((item) => (
 							<a
 								href={withBase(item.href)}

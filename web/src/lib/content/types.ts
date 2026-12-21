@@ -57,6 +57,8 @@ export interface ContentIndex {
 	root: ContentDirectory;
 	directories: ContentDirectory[];
 	byRoute: Map<string, ContentNode>;
+	/** Repository path of the file behind each route, such as `docs/help/faq.md`. */
+	sources: Map<string, string>;
 	changelog: ContentDocument;
 	release: ReleaseNote | null;
 }

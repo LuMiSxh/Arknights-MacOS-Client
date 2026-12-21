@@ -1,3 +1,4 @@
+import { lastCommitDate } from './loader/git-date.js';
 import { getContent } from './loader/index.js';
 import type { SiteRoute } from './types.js';
 
@@ -11,6 +12,32 @@ export interface PublicPage {
 	/** Hidden pages stay reachable and get a card, but the sitemap omits them. */
 	hidden?: boolean;
 }
+
+const handWrittenPages = [
+	{
+		route: '/',
+		title: 'Arknights Client',
+		section: 'Project',
+		file: 'index.astro'
+	},
+	{
+		route: '/servers/',
+		title: 'Servers',
+		section: 'Servers',
+		file: 'servers.astro'
+	},
+	{
+		route: '/privacy/',
+		title: 'Privacy notice',
+		section: 'Project',
+		file: 'privacy.astro'
+	}
+] as const satisfies readonly (Pick<
+	PublicPage,
+	'route' | 'title' | 'section'
+> & {
+	file: string;
+})[];
 
 const sections: Readonly<Record<string, string>> = {
 	help: 'Help',
@@ -30,8 +57,12 @@ function sectionFor(route: SiteRoute): string {
  * so they never appear here.
  */
 export function publicPages(): readonly PublicPage[] {
-	const { byRoute, release } = getContent();
+	const { byRoute, sources, release } = getContent();
 	const dates = new Map<string, string>();
+	for (const [route, source] of sources) {
+		const date = lastCommitDate(source);
+		if (date) dates.set(route, date);
+	}
 	if (release) dates.set('/changelog/', release.date);
 
 	const contentPages = [...byRoute.values()].map((node): PublicPage => ({
@@ -41,11 +72,15 @@ export function publicPages(): readonly PublicPage[] {
 		...(node.hidden ? { hidden: true } : {}),
 		...(dates.has(node.route) ? { lastmod: dates.get(node.route) } : {})
 	}));
-	const handWritten: readonly PublicPage[] = [
-		{ route: '/', title: 'Arknights Client', section: 'Project' },
-		{ route: '/servers/', title: 'Servers', section: 'Servers' },
-		{ route: '/privacy/', title: 'Privacy notice', section: 'Project' }
-	];
+	const handWritten = handWrittenPages.map((page): PublicPage => {
+		const date = lastCommitDate(`web/src/pages/${page.file}`);
+		return {
+			route: page.route,
+			title: page.title,
+			section: page.section,
+			...(date ? { lastmod: date } : {})
+		};
+	});
 	return [...handWritten, ...contentPages].sort((left, right) =>
 		left.route.localeCompare(right.route)
 	);

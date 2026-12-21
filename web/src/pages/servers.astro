@@ -9,6 +9,14 @@ import Table from '../components/Table.astro';
 import { publisherSupport, servers, supportCodePrefixes } from '$lib/game.js';
 import { ArrowUpRight } from 'lucide-astro';
 
+const serverAnchor = (name: string) =>
+	`server-${name
+		.toLowerCase()
+		.replaceAll(/[^a-z0-9]+/g, '-')
+		.replace(/-$/, '')}`;
+const supportUrl = (publisher: string) =>
+	publisherSupport.find((entry) => entry.publisher === publisher)?.url;
+
 const title = 'Servers and support · Arknights Client';
 const description =
 	'Which servers the launcher supports, who publishes each one, how large the downloads are, and where to get support.';
@@ -54,6 +62,27 @@ const description =
 				In-game additional resources add around 1–15 GB.
 			</span>
 		</p>
+		<div class="mt-6 grid grid-cols-[repeat(auto-fit,minmax(17rem,1fr))] gap-5">
+			{servers.map((server) => (
+				<Panel
+					title={`Arknights ${server.name} (${server.publisher}) on Mac`}
+					titleId={serverAnchor(server.name)}
+					level={3}
+				>
+					<p class="m-0 text-[0.88rem] text-ink-2">
+						{server.publisher} publishes this server. The reported
+						base game size is {server.size}. Get{' '}
+						<a
+							class="text-accent-ink no-underline hover:underline"
+							href={supportUrl(server.publisher)}
+						>
+							{server.publisher} support
+						</a>{' '}
+						for account and payment questions.
+					</p>
+				</Panel>
+			))}
+		</div>
 		<LinkPills
 			class="mt-5"
 			links={[

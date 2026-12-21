@@ -19,7 +19,13 @@ const srcset = (format: string) =>
 <div class:list={['site-backdrop', { tones: !art }]} aria-hidden="true">
 	{art && (
 		<>
-			<img class="backdrop-fill" src={file(960, 'webp')} alt="" />
+			<img
+				class="backdrop-fill"
+				src={file(960, 'webp')}
+				alt=""
+				width="960"
+				height="540"
+			/>
 			<picture>
 				<source
 					type="image/avif"

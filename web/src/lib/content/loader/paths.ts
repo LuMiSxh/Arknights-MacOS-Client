@@ -3,7 +3,7 @@ import { basename, resolve } from 'node:path';
 // The content loaders run from either the repository root or the website
 // package, so resolve the repository from whichever directory is current.
 const websiteFolder = basename(process.cwd());
-const repositoryRoot =
+export const repositoryRoot =
 	websiteFolder === 'web' ? resolve(process.cwd(), '..') : process.cwd();
 export const docsRoot = resolve(repositoryRoot, 'docs');
 export const changelogPath = resolve(repositoryRoot, 'CHANGELOG.md');

@@ -75,10 +75,12 @@ function loadIndex(): ContentIndex {
 	if (rootReadme !== undefined) root.readme = rootReadme;
 
 	const byRoute = new Map<string, ContentNode>();
+	const sources = new Map<string, string>([['/changelog/', 'CHANGELOG.md']]);
 	sourceRoutes.set('CHANGELOG.md', '/changelog/');
 	const allSources = [...documents, changelogSource];
 	const renderedBySource = renderSourceDocuments(allSources, sourceRoutes);
 	for (const document of documents) {
+		sources.set(document.route, document.source);
 		if (document.isReadme) continue;
 		const page = renderedBySource.get(document.relative);
 		if (!page) continue;
@@ -107,6 +109,7 @@ function loadIndex(): ContentIndex {
 		root: rootDirectory,
 		directories,
 		byRoute,
+		sources,
 		changelog,
 		release
 	};

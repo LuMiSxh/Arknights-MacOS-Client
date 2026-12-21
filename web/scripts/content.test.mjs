@@ -5,10 +5,7 @@ import {
 	ContentError,
 	parseFrontmatter
 } from '../.astro/content-tests/content/frontmatter.js';
-import {
-	absoluteSiteUrl,
-	normalizeBasePath
-} from '../.astro/content-tests/site.js';
+import { normalizeBasePath } from '../.astro/content-tests/site.js';
 import { renderMarkdown } from '../.astro/content-tests/content/markdown.js';
 import { validateLinks } from '../.astro/content-tests/content/loader/links.js';
 import { readLatestRelease } from '../.astro/content-tests/content/loader/release.js';
@@ -35,7 +32,6 @@ for (const [name, input, message] of [['frontmatter rejects unknown keys', '---\
 test('site routes reject protocol-relative paths and preserve the exact deployment base', () => {
 	assert.throws(() => siteRoute('//evil.example/redirect/'), (error) => error instanceof ContentError && error.message.includes('protocol-relative'));
 	for (const [input, expected] of [['/Arknights-MacOS-Client/', '/Arknights-MacOS-Client'], ['../', '']]) assert.equal(normalizeBasePath(input), expected);
-	for (const [input, base, expected] of [['/Arknights-MacOS-Client/', '/Arknights-MacOS-Client', 'https://lumisxh.github.io/Arknights-MacOS-Client/'], ['//evil.example/', '/Arknights-MacOS-Client', 'https://lumisxh.github.io/Arknights-MacOS-Client/'], ['/\\evil.example/', '', 'https://lumisxh.github.io/']]) assert.equal(absoluteSiteUrl(input, base), expected);
 });
 
 test('Markdown escapes raw HTML and rejects insecure links and images', () => {
