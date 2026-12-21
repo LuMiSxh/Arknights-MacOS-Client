@@ -8,6 +8,8 @@ package enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendab
 	case invalidPresetImage(URL)
 	case invalidCustomImage(URL)
 	case invalidCustomVideo(URL)
+	case emptyPresetImage(URL)
+	case bundledResourceDamaged(BundledResourceError)
 	case cannotEncodeAppIcon
 	case cannotSetAppIcon
 	case presetServiceFailed(status: Int)
@@ -23,6 +25,10 @@ package enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendab
 			"This image cannot be used as launcher artwork. \(Self.artworkRequirements)"
 		case .invalidCustomVideo:
 			"This video cannot be used as launcher artwork. \(Self.videoRequirements)"
+		case .emptyPresetImage:
+			"The gallery returned an empty image. Try again in a few minutes."
+		case .bundledResourceDamaged:
+			"The launcher is missing a file that it needs. Replace it with a complete copy from the release DMG."
 		case .cannotEncodeAppIcon:
 			"The selected image could not be converted into an app icon."
 		case .cannotSetAppIcon:
@@ -42,6 +48,9 @@ package enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendab
 			"The preset asset is not a supported image or has unsafe dimensions: \(url.absoluteString)"
 		case .invalidCustomImage(let url): "The selected file is not a supported image: \(url.path)"
 		case .invalidCustomVideo(let url): "The selected file is not a supported video: \(url.path)"
+		case .emptyPresetImage(let url):
+			"The preset service answered with an empty body: \(url.absoluteString)"
+		case .bundledResourceDamaged(let error): error.errorDescription ?? "\(error)"
 		case .presetServiceFailed(let status):
 			"The preset service returned HTTP status \(status)."
 		case .presetNetworkFailed(let detail):
@@ -77,8 +86,10 @@ extension CustomizationError: SupportCodeProviding {
 			.serviceError
 		case .presetNetworkFailed:
 			.networkUnavailable
-		case .invalidRemoteAsset:
+		case .invalidRemoteAsset, .emptyPresetImage:
 			.remoteContentInvalid
+		case .bundledResourceDamaged:
+			.bundledResourceDamaged
 		case .invalidPresetImage, .invalidCustomImage, .invalidCustomVideo:
 			.artworkImageInvalid
 		}

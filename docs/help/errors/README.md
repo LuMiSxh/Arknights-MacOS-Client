@@ -87,6 +87,7 @@ Each code has its own page. The page title starts with the code.
 
 | Code | Problem | What to do |
 | --- | --- | --- |
+| [UI-BND](ui-bnd.md) | Launcher file missing or damaged | Replace the launcher with a complete copy from the release DMG. |
 | [UI-ICN](ui-icn.md) | App icon not updated | Choose another image, then try again. |
 | [UI-IMG](ui-img.md) | Artwork image not usable | Choose an image or video that meets the size limits, then select it again. |
 <!-- support-codes:end codes -->

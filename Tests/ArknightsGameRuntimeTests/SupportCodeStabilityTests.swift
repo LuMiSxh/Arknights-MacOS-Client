@@ -38,6 +38,14 @@ private let supportCodeStabilityCases: [(any LauncherDiagnosticError & Sendable,
 		.artworkImageInvalid
 	),
 	(CustomizationError.invalidCustomImage(URL(filePath: "/tmp/c.txt")), .artworkImageInvalid),
+	(
+		CustomizationError.emptyPresetImage(URL(string: "https://cdn.example/p.png")!),
+		.remoteContentInvalid
+	),
+	(
+		CustomizationError.bundledResourceDamaged(.corrupt(path: "a.jpg", reason: "bad")),
+		.bundledResourceDamaged
+	),
 	(CustomizationError.cannotEncodeAppIcon, .appIconFailed),
 	(CustomizationError.cannotSetAppIcon, .appIconFailed),
 	(

@@ -122,7 +122,7 @@ extension PresetCatalogService {
 			throw Self.presetFetchError(error)
 		}
 		guard !result.data.isEmpty else {
-			throw URLError(.badServerResponse)
+			throw CustomizationError.emptyPresetImage(url)
 		}
 		try Self.validateImageData(result.data, source: url)
 		return result.data

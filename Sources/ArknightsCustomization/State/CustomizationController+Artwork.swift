@@ -48,6 +48,8 @@ extension CustomizationController {
 	package func applyLauncherArtwork() {
 		do {
 			applyCustomArtwork(from: try BundledResource.fallbackArtwork.url())
+		} catch let error as BundledResourceError {
+			lifecycle.show(CustomizationError.bundledResourceDamaged(error))
 		} catch {
 			lifecycle.show(error)
 		}

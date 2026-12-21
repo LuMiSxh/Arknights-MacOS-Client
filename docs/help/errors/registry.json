@@ -96,6 +96,10 @@
     "domain": "update"
   },
   {
+    "code": "UI-BND",
+    "domain": "customization"
+  },
+  {
     "code": "UI-ICN",
     "domain": "customization"
   },

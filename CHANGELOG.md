@@ -25,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Rebuilt the website on Astro. The new Servers page lists publishers, download sizes, publisher support, and error-code prefixes. Each server has its own heading.
 - Quitting Arknights Client while the game runs now asks you to confirm with **Quit** or **Cancel**. Logging out, restarting, or shutting down the Mac never asks.
 - Messages for game service, gallery service, and damaged download failures now say what to check and when to try again.
-- Preset gallery service failures and app icon update failures now show a support code with **Open Troubleshooting**.
+- Preset gallery service failures, empty gallery images, a missing launcher artwork file, and app icon update failures now show a support code with **Open Troubleshooting**.
 - The support code **Copy** button now announces "Copied" to VoiceOver.
 
 ### Removed

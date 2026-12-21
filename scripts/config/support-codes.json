@@ -561,6 +561,29 @@
       ],
       "report": "In the report, say whether the file came from the gallery or from a file you chose. Do not attach the file unless a maintainer asks for it.",
       "legacy": []
+    },
+    {
+      "code": "UI-BND",
+      "swiftName": "bundledResourceDamaged",
+      "domain": "customization",
+      "title": "Launcher file missing or damaged",
+      "status": "active",
+      "summary": "The launcher cannot read one of its own files.",
+      "action": "Replace the launcher with a complete copy from the release DMG.",
+      "allowsRetry": false,
+      "allowsRepair": false,
+      "causes": [
+        "The launcher app was copied without all of its files.",
+        "A file inside the app was changed or damaged.",
+        "A source build has no copy of the file."
+      ],
+      "steps": [
+        "Quit Arknights Client.",
+        "Download the latest complete DMG from the project release page.",
+        "Replace the launcher in Applications with that copy, then open it."
+      ],
+      "report": "In the report, say whether the app came from a release DMG or a local build.",
+      "legacy": []
     }
   ]
 }
