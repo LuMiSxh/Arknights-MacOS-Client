@@ -2,6 +2,10 @@
 
 import SwiftUI
 
+#warning(
+	"Technical debt (#145): the two Sendable warnings below come from the macOS 15 ForEach workaround. Remove it when macOS 15 support ends."
+)
+
 /// On macOS 15, SwiftUI calls a `ForEach` content closure off the main thread while it lays
 /// containers out, and a main-actor closure traps in the Swift 6 runtime there. This control
 /// therefore finishes every segment on the main actor, in `body`, and hands the content

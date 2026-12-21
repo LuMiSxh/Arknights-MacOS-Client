@@ -69,8 +69,9 @@ package enum LauncherVisuals {
 		static let footerLightOpacity = 0.12
 	}
 
-	/// Accent halo pulse opacities.
-	enum Halo {
+	/// Accent halo pulse opacities. Nonisolated because the `@Sendable` keyframe content closure
+	/// reads them.
+	nonisolated enum Halo {
 		static let restingOpacity = 0.1125
 		static let pulseOpacityGain = 0.1375
 	}
