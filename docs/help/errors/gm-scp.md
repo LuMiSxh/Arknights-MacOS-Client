@@ -19,6 +19,7 @@ Possible causes:
 - macOS asked you to confirm Screen Recording again, and no answer was given.
 - A new permission needs a launcher restart before it takes effect.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Open **System Settings → Privacy & Security → Screen & System Audio Recording**.

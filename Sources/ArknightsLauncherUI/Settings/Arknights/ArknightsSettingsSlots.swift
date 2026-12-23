@@ -29,11 +29,11 @@ struct ArknightsResetReminderRegionsRow: View {
 	let preferences: ArknightsPreferences
 	let reminders: ResetReminderController
 
-	private var regionsSummary: String {
+	private var regionsSummary: LocalizedStringResource {
 		let selected = reminders.availableRegions.filter(preferences.resetReminderRegions.contains)
 		switch selected.count {
 		case 0: return "None"
-		case 1: return selected[0].displayName
+		case 1: return selected[0].localizedDisplayName
 		default: return "\(selected.count) servers"
 		}
 	}

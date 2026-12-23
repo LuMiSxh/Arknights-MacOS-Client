@@ -18,6 +18,7 @@ Possible causes:
 - The game window was still opening or already closed.
 - The game window was minimized or on another Space.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Show the game window on the current Space.

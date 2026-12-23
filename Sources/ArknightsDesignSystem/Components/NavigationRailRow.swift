@@ -8,7 +8,7 @@ package struct NavigationRailRow: View {
 	@Environment(\.launcherTheme) private var theme
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@State private var isHovering = false
-	let title: String
+	let title: LocalizedStringResource
 	let systemImage: String
 	let isSelected: Bool
 
@@ -18,7 +18,7 @@ package struct NavigationRailRow: View {
 	let action: (() -> Void)?
 
 	package init(
-		title: String,
+		title: LocalizedStringResource,
 		systemImage: String,
 		isSelected: Bool,
 
@@ -35,7 +35,7 @@ package struct NavigationRailRow: View {
 
 	package var body: some View {
 		rail
-			.accessibilityLabel(title)
+			.accessibilityLabel(Text(title))
 			.accessibilityAddTraits(isSelected ? .isSelected : [])
 	}
 

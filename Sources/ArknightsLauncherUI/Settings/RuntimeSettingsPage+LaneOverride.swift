@@ -33,7 +33,7 @@ extension RuntimeSettingsPage {
 	}
 
 	private var runtimeChoices: [(value: RuntimeLaneChoice, title: String)] {
-		[(.automatic, "Automatic")]
+		[(.automatic, String(localized: "Automatic"))]
 			+ RuntimeLane.allCases
 			.filter { runtimeSelection.availableLanes.contains($0) }
 			.map { (.lane($0), $0.title) }

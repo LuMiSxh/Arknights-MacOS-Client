@@ -4,12 +4,16 @@ import SwiftUI
 
 /// A blocked-permission row shown directly under the feature it blocks, only while that feature is on.
 package struct SettingsStatusRow: View {
-	let label: String
-	var actionTitle: String?
+	let label: LocalizedStringResource
+	var actionTitle: LocalizedStringResource?
 	var action: (() -> Void)?
 	@Environment(\.launcherTheme) private var theme
 
-	package init(label: String, actionTitle: String? = nil, action: (() -> Void)? = nil) {
+	package init(
+		label: LocalizedStringResource,
+		actionTitle: LocalizedStringResource? = nil,
+		action: (() -> Void)? = nil
+	) {
 		self.label = label
 		self.actionTitle = actionTitle
 		self.action = action

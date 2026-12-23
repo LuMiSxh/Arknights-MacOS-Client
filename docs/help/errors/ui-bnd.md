@@ -19,6 +19,7 @@ Possible causes:
 - A file inside the app was changed or damaged.
 - A source build has no copy of the file.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Quit Arknights Client.

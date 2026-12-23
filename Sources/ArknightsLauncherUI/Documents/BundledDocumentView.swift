@@ -11,7 +11,7 @@ enum BundledDocument: String, Identifiable {
 
 	var id: String { rawValue }
 
-	var title: String {
+	var title: LocalizedStringResource {
 		switch self {
 		case .changelog: "Changelog"
 		case .projectLicense: "MPL-2.0 License"

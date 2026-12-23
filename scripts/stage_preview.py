@@ -10,6 +10,10 @@ import typer
 from lib.bundled_resources import stage_app_resources
 from lib.common import run_main
 from lib.console import make_app, warning
+from lib.localization import (
+    compile_localization_catalogs,
+    stage_localized_support_articles,
+)
 from lib.project_config import load_project_configuration
 from licenses import stage_bundle
 
@@ -22,6 +26,15 @@ def main(
 ) -> None:
     configuration = load_project_configuration()
     stage_app_resources(configuration, binary_dir)
+    compile_localization_catalogs(
+        configuration.project_directory,
+        binary_dir,
+        include_pseudo=True,
+    )
+    stage_localized_support_articles(
+        configuration.project_directory,
+        binary_dir / "SupportArticles",
+    )
     for message in stage_bundle(
         configuration.project_directory, binary_dir, strict=False
     ):

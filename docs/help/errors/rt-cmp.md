@@ -19,6 +19,7 @@ Possible causes:
 - An official updater or another tool changed a compatibility file.
 - The launcher does not overwrite unknown files.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Quit Arknights and any official updater.

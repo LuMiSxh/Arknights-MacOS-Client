@@ -5,8 +5,8 @@ import ArknightsDesignSystem
 import SwiftUI
 
 struct ThemedTextField: View {
-	let title: String
-	let prompt: String?
+	let title: LocalizedStringResource
+	let prompt: LocalizedStringResource?
 	@Binding var text: String
 	var systemImage: String?
 	var leadingText: String?
@@ -16,8 +16,8 @@ struct ThemedTextField: View {
 	@FocusState private var isFocused: Bool
 
 	init(
-		_ title: String,
-		prompt: String? = nil,
+		_ title: LocalizedStringResource,
+		prompt: LocalizedStringResource? = nil,
 		text: Binding<String>,
 		systemImage: String? = nil,
 		leadingText: String? = nil
@@ -52,7 +52,7 @@ struct ThemedTextField: View {
 			.focusEffectDisabled()
 			.focused($isFocused)
 			.foregroundStyle(theme.textPrimary)
-			.accessibilityLabel(title)
+			.accessibilityLabel(Text(title))
 		}
 		.font(.callout)
 		.launcherFieldSurface(isFocused: isFocused)

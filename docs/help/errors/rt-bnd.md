@@ -19,6 +19,7 @@ Possible causes:
 - The runtime information in the app was changed.
 - A source build has no runtime information.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Quit Arknights Client.

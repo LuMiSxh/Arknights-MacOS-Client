@@ -19,6 +19,7 @@ Possible causes:
 - The downloaded update did not pass verification.
 - The update could not be written to the app folder.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Check your connection. Then check for an update again later.

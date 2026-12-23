@@ -17,11 +17,11 @@ struct CustomWindowSizeRow: View {
 	let isDisabled: Bool
 	@State private var widthText = ""
 	@State private var heightText = ""
-	@State private var hint: String?
+	@State private var hint: LocalizedStringResource?
 	@Environment(\.launcherTheme) private var theme
 	@Environment(\.openWindow) private var openWindow
 
-	private static var limitHint: String {
+	private static var limitHint: LocalizedStringResource {
 		let minimum = AppConstants.Game.customWindowMinimum
 		let maximum = AppConstants.Game.customWindowMaximumDimension
 		return
@@ -148,10 +148,10 @@ struct GameWindowSizeRow: View {
 
 	private func windowSizeTitle(_ selection: WindowSizeSelection) -> String {
 		switch selection {
-		case .choice(.fillScreen): "Fill screen"
-		case .choice(.leaveRoom): "Compact"
+		case .choice(.fillScreen): String(localized: "Fill screen")
+		case .choice(.leaveRoom): String(localized: "Compact")
 		case .exact(let size): size.displayName
-		case .custom: "Custom…"
+		case .custom: String(localized: "Custom…")
 		}
 	}
 }

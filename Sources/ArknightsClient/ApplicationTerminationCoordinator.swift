@@ -96,7 +96,7 @@ final class ApplicationTerminationCoordinator: NSObject {
 		switch presentation {
 		case .none:
 			terminateApplication()
-		case .settings, .failure, .popup, .update:
+		case .settings, .devImport, .failure, .popup, .update:
 			dismissPresentationForQuit?()
 			terminateOnceSheetDetaches()
 		}
@@ -105,10 +105,11 @@ final class ApplicationTerminationCoordinator: NSObject {
 	private static func presentQuitConfirmation() -> Bool {
 		NSApp?.activate(ignoringOtherApps: true)
 		let alert = NSAlert()
-		alert.messageText = "Quit Arknights Client?"
-		alert.informativeText = "Quitting also stops the running game."
-		alert.addButton(withTitle: "Quit")
-		alert.addButton(withTitle: "Cancel")
+		let appName = AppBuildProfile.current.applicationDisplayName
+		alert.messageText = String(localized: "Quit \(appName)?")
+		alert.informativeText = String(localized: "Quitting also stops the running game.")
+		alert.addButton(withTitle: String(localized: "Quit"))
+		alert.addButton(withTitle: String(localized: "Cancel"))
 		return alert.runModal() == .alertFirstButtonReturn
 	}
 

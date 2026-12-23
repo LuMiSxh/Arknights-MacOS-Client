@@ -33,7 +33,7 @@ struct OnboardingRosettaPanel: View {
 		}
 	}
 
-	private var title: String {
+	private var title: LocalizedStringResource {
 		switch intelTranslationState {
 		case .waitingForLauncherCheck: "Waiting to check"
 		case .checking: "Checking your Mac"
@@ -45,7 +45,7 @@ struct OnboardingRosettaPanel: View {
 		}
 	}
 
-	private var detail: String? {
+	private var detail: LocalizedStringResource? {
 		switch intelTranslationState {
 		case .waitingForLauncherCheck: "Your Mac is checked right after the launcher update check."
 		case .checking, .available, .rosettaMissing: nil

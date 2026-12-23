@@ -19,6 +19,7 @@ Possible causes:
 - Another Wine process was running.
 - The message mentions Vuplex, PlatformProcess, the Bilibili login window, or a game helper. If so, see [RT-CMP](rt-cmp.md).
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Quit other Wine apps.

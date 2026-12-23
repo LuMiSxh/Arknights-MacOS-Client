@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import ArknightsCore
 import ArknightsDesignSystem
+import ArknightsLauncherServices
 import SwiftUI
 
 extension ContentView {
@@ -11,11 +13,29 @@ extension ContentView {
 			LauncherSettingsView(
 				dependencies: model.settingsDependencies,
 				restartOnboarding: restartOnboarding,
+				requestDevDataImport: requestDevDataImport,
+				relaunchApplication: {
+					presentation.dismissCurrent()
+					model.relaunchApplication()
+				},
 				requestLauncherUpdateCheck: requestLauncherUpdateCheck,
 				openProblemReport: { model.openProblemReport(source: .settings) },
 				developerSimulation: developerSimulationBinding, windowSize: windowSize,
 				selectedSection: $settingsSection
 			)
+		case .devImport:
+			if let summary = devImportSummary {
+				DevDataImportSheet(
+					summary: summary,
+					isUpgradePrompt: model.hasExistingDevImportState,
+					isImporting: isImportingDevData,
+					errorMessage: devImportErrorMessage,
+					onImport: performDevDataImport,
+					onSkip: skipDevDataImport
+				)
+			} else {
+				EmptyView()
+			}
 		case .failure(let failure):
 			LauncherFailureDetailView(
 				failure: failure,

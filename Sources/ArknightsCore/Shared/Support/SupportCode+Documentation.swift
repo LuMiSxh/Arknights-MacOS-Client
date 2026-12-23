@@ -3,19 +3,61 @@
 import Foundation
 
 extension SupportCode {
-	package func bundledTroubleshootingMarkdown(bundle: Bundle? = nil) -> String? {
-		let article = BundledResource.supportArticles.file("\(rawValue.lowercased()).md")
+	private static let recoveryMarker = "<!-- recovery-start -->"
+	private static let legacyRecoveryHeading = "## What you can do"
+
+	package func bundledTroubleshootingMarkdown(
+		bundle: Bundle? = nil,
+		preferredLanguages: [String] = Bundle.main.preferredLocalizations
+	) -> String? {
 		do {
-			let source = try loadArticle(article, bundle: bundle)
-			guard let contentStart = source.range(of: "## What you can do") else {
+			let source = try loadLocalizedArticle(
+				bundle: bundle,
+				preferredLanguages: preferredLanguages
+			)
+			guard let content = Self.extractRecoverySection(from: source) else {
 				assertionFailure("Troubleshooting page for \(rawValue) has no recovery section")
 				return nil
 			}
-			return Self.resolveDocumentationLinks(in: String(source[contentStart.lowerBound...]))
+			return Self.resolveDocumentationLinks(in: content)
 		} catch {
 			assertionFailure("Could not read troubleshooting page for \(rawValue): \(error)")
 			return nil
 		}
+	}
+
+	/// Extracts the user-facing recovery section starting after `<!-- recovery-start -->`,
+	/// falling back to the legacy English `## What you can do` heading.
+	static func extractRecoverySection(from source: String) -> String? {
+		if let markerRange = source.range(of: recoveryMarker) {
+			let remainder = source[markerRange.upperBound...]
+				.trimmingCharacters(in: .newlines)
+			return remainder.isEmpty ? nil : remainder
+		}
+		guard let headingRange = source.range(of: legacyRecoveryHeading) else {
+			return nil
+		}
+		return String(source[headingRange.lowerBound...])
+	}
+
+	private func loadLocalizedArticle(
+		bundle: Bundle?,
+		preferredLanguages: [String]
+	) throws -> String {
+		let fileName = "\(rawValue.lowercased()).md"
+		for language in preferredLanguages {
+			for candidate in LauncherLocalization.languageFallbackChain(for: language)
+			where candidate != "en" {
+				let localized = BundledResource.supportArticles.file("\(candidate)/\(fileName)")
+				do {
+					return try localized.text(in: bundle)
+				} catch BundledResourceError.missing {
+					continue
+				}
+			}
+		}
+		let english = BundledResource.supportArticles.file(fileName)
+		return try loadArticle(english, bundle: bundle)
 	}
 
 	private func loadArticle(_ article: BundledResource, bundle: Bundle?) throws -> String {

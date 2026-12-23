@@ -20,6 +20,7 @@ Possible causes:
 - The video is larger than 200 MB, or it is not an MP4 or MOV file with H.264 or HEVC video.
 - A gallery image is larger than the launcher allows.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Choose another file. Use a single still image, such as a PNG or JPEG, or a video.

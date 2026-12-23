@@ -18,6 +18,7 @@ Possible causes:
 - A game file was deleted, moved, or not finished installing.
 - Another app changed the game folder.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Quit any app that changes the game folder, such as an official updater.

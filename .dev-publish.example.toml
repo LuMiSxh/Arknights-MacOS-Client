@@ -1,0 +1,9 @@
+# Local configuration for `just dev publish` / `just dev list` / `just dev prune`.
+# Copy this file to `.dev-publish.toml` (gitignored) and fill in your host details,
+# or set DEV_CDN_SSH_HOST, DEV_CDN_REMOTE_DIR, DEV_CDN_BASE_URL, and DEV_CDN_REMOTE_OWNER.
+
+ssh_host = "your-cdn-host"
+remote_dir = "/srv/files/cdn/arknights-client/dev"
+base_url = "https://cdn.example.com/arknights-client/dev"
+remote_owner = "filebrowser:filebrowser"
+min_free_mb = 2048

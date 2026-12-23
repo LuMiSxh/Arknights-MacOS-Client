@@ -105,7 +105,7 @@ struct LauncherPrimaryActionPresentation {
 		}
 	}
 
-	var title: String {
+	var title: LocalizedStringResource {
 		switch kind {
 		case .stop: "Stop"
 		case .pause: "Pause"

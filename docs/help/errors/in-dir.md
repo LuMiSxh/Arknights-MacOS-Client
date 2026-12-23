@@ -20,6 +20,7 @@ Possible causes:
 - A temporary file in the folder is not safe to use.
 - Your account has no permission for the folder.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Quit Arknights and any app that uses the folder.

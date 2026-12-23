@@ -20,6 +20,7 @@ from lib.project_config import (
 
 FIELDS: dict[str, Callable[[ProjectConfiguration], str]] = {
     "app-bundle-name": lambda cfg: cfg.app_bundle_name,
+    "dev-app-bundle-name": lambda cfg: cfg.dev_app_bundle_name,
     "display-name": lambda cfg: cfg.product.display_name,
     "dmg-name": lambda cfg: cfg.dmg_name,
     "executable-name": lambda cfg: cfg.product.executable_name,

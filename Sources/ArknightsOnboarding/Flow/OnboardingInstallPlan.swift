@@ -15,5 +15,7 @@ nonisolated struct OnboardingInstallPlan: Equatable {
 
 	var needsDownload: Bool { gameNeedsDownload || runtimeNeedsDownload }
 
-	var primaryTitle: String { needsDownload ? "Download and Continue" : "Continue" }
+	var primaryTitle: LocalizedStringResource {
+		needsDownload ? "Download and Continue" : "Continue"
+	}
 }

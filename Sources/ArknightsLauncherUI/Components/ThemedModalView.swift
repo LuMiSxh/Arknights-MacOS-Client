@@ -5,8 +5,8 @@ import ArknightsDesignSystem
 import SwiftUI
 
 struct ThemedModalView<Content: View, Actions: View>: View {
-	let title: String
-	let subtitle: String?
+	private let titleText: Text
+	private let subtitleText: Text?
 
 	let width: CGFloat
 	let height: CGFloat
@@ -19,8 +19,9 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 	@State private var hasEntered = false
 
 	init(
-		title: String,
-		subtitle: String? = nil,
+		title: LocalizedStringResource,
+		subtitle: LocalizedStringResource? = nil,
+		verbatimSubtitle: String? = nil,
 
 		width: CGFloat,
 		height: CGFloat,
@@ -29,8 +30,31 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 		@ViewBuilder content: () -> Content,
 		@ViewBuilder actions: () -> Actions
 	) {
-		self.title = title
-		self.subtitle = subtitle
+		titleText = Text(title)
+		subtitleText = subtitle.map(Text.init) ?? verbatimSubtitle.map(Text.init(verbatim:))
+
+		self.width = width
+		self.height = height
+		self.minimumWidth = minimumWidth
+		self.minimumHeight = minimumHeight
+		self.content = content()
+		self.actions = actions()
+	}
+
+	init(
+		verbatimTitle: String,
+		subtitle: LocalizedStringResource? = nil,
+		verbatimSubtitle: String? = nil,
+
+		width: CGFloat,
+		height: CGFloat,
+		minimumWidth: CGFloat = LauncherTokens.Layout.modalMinimumWidth,
+		minimumHeight: CGFloat = LauncherTokens.Layout.modalMinimumHeight,
+		@ViewBuilder content: () -> Content,
+		@ViewBuilder actions: () -> Actions
+	) {
+		titleText = Text(verbatim: verbatimTitle)
+		subtitleText = subtitle.map(Text.init) ?? verbatimSubtitle.map(Text.init(verbatim:))
 
 		self.width = width
 		self.height = height
@@ -45,10 +69,10 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 	var body: some View {
 		VStack(spacing: 0) {
 			VStack(alignment: .leading, spacing: LauncherTokens.Spacing.control) {
-				Text(title)
+				titleText
 					.font(LauncherTokens.Typography.pageTitle)
-				if let subtitle {
-					Text(subtitle)
+				if let subtitleText {
+					subtitleText
 						.font(.body)
 						.foregroundStyle(theme.textSecondary)
 						.fixedSize(horizontal: false, vertical: true)

@@ -19,6 +19,7 @@ Possible causes:
 - A firewall, VPN, proxy, or DNS filter blocks the server.
 - The server is down or cannot be reached.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Check that the Mac can open ordinary websites.

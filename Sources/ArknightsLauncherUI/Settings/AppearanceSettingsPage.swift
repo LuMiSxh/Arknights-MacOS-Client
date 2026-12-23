@@ -15,7 +15,7 @@ private func isArtworkURL(_ url: URL) -> Bool {
 	CustomizationVideoIO.isVideo(url) || isImageURL(url)
 }
 
-private let useDefaultTitle = "Use Default"
+private let useDefaultTitle: LocalizedStringResource = "Use Default"
 
 struct AppearanceSettingsPage<HomeScreenGameRows: View>: View {
 

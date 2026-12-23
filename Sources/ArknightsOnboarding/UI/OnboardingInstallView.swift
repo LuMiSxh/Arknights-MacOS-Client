@@ -30,7 +30,7 @@ struct OnboardingInstallView: View {
 			SettingsPanel(title: "Runtime") {
 				SettingsActionRow(
 					title: lane == .x86 ? "x86_64" : "ARM64 (Apple Silicon)",
-					detail: laneDetail(lane)
+					verbatimDetail: laneDetail(lane)
 				) {
 					EmptyView()
 				}
@@ -80,25 +80,33 @@ struct OnboardingInstallView: View {
 		var parts: [String] = []
 		let state = runtimeSelection.state(for: lane)
 		switch state {
-		case .notInstalled: parts.append("Not installed")
-		case .outdated(let installed): parts.append("Installed, version \(installed)")
+		case .notInstalled: parts.append(String(localized: "Not installed"))
+		case .outdated(let installed):
+			parts.append(String(localized: "Installed, version \(installed)"))
 		case .current:
-			parts.append("Installed, version \(runtimeSelection.installedVersion(for: lane) ?? "")")
+			parts.append(
+				String(
+					localized:
+						"Installed, version \(runtimeSelection.installedVersion(for: lane) ?? "")"
+				))
 		}
 		guard let pin = runtimeSelection.pinnedRuntime(for: lane) else {
 			return parts.joined(separator: " · ")
 		}
 		switch state {
-		case .notInstalled: parts.append("Version \(pin.version)")
-		case .outdated: parts.append("Updates to \(pin.version)")
+		case .notInstalled: parts.append(String(localized: "Version \(pin.version)"))
+		case .outdated: parts.append(String(localized: "Updates to \(pin.version)"))
 		case .current: break
 		}
 		if state != .current {
 			parts.append(
-				"\(DownloadProgressFormatting.byteCount(Int64(pin.sizeBytes))) download"
+				String(
+					localized:
+						"\(DownloadProgressFormatting.byteCount(Int64(pin.sizeBytes))) download"
+				)
 			)
 		}
-		parts.append("Requires \(pin.minimumMacOS.macOSDisplayName) or later")
+		parts.append(String(localized: "Requires \(pin.minimumMacOS.macOSDisplayName) or later"))
 		return parts.joined(separator: " · ")
 	}
 }

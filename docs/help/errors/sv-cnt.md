@@ -19,6 +19,7 @@ Possible causes:
 - The content is larger than the launcher allows.
 - The service sent a response that the launcher does not accept.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Check for a launcher update. Install it if one is available.

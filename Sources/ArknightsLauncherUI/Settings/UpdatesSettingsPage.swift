@@ -10,7 +10,8 @@ struct UpdatesSettingsPage: View {
 	let communication: LauncherCommunicationController
 	let lifecycle: LauncherLifecycleStore
 	let appVersion: String
-	private static let announcementsTitle = "Announcements"
+	let buildProfile: AppBuildProfile = .current
+	private static let announcementsTitle: LocalizedStringResource = "Announcements"
 	let actions: any LauncherUpdateActions
 	let checkLauncherUpdates: () -> Void
 
@@ -19,34 +20,48 @@ struct UpdatesSettingsPage: View {
 			title: "Updates",
 			subtitle: "Keep the launcher and the game up to date"
 		) {
-			SettingsPanel(title: "Release channel") {
-				SettingsActionRow(
-					title: "Update channel",
-					detail:
-						"Canary gets early builds that may have bugs. Switching to Stable never downgrades."
-				) {
-					AdaptiveSegmentedControl(
-						selection: $settings.updateChannel,
-						options: UpdateChannel.allCases
-					) { channel in
-						Text(channelTitle(channel))
+			if buildProfile.allowsAutomaticUpdates {
+				SettingsPanel(title: "Release channel") {
+					SettingsActionRow(
+						title: "Update channel",
+						detail:
+							"Canary gets early builds that may have bugs. Switching to Stable never downgrades."
+					) {
+						AdaptiveSegmentedControl(
+							selection: $settings.updateChannel,
+							options: UpdateChannel.allCases
+						) { channel in
+							Text(channelTitle(channel))
+						}
+					}
+				}
+			} else {
+				SettingsPanel(title: "Development build") {
+					SettingsActionRow(
+						title: "Automatic launcher updates are disabled",
+						detail:
+							"Development builds use an isolated data folder and never replace themselves from the release feed. Download newer test builds directly when shared."
+					) {
+						DevelopmentBuildBadge()
 					}
 				}
 			}
 			SettingsPanel(
 				title: "Automatic checks"
 			) {
-				UpdateSettingsRow(
-					title: "Launcher updates",
-					explanation:
-						"Checks for new launcher versions automatically. Turning it on checks now.",
-					status: launcherStatusText,
-					isEnabled: $settings.automaticallyChecksLauncherUpdates,
-					isChecking: communication.isCheckingLauncherUpdates,
-					isDisabled: !communication.canOpenLauncherUpdate,
-					check: checkLauncherUpdates
-				)
-				SettingsHairline()
+				if buildProfile.allowsAutomaticUpdates {
+					UpdateSettingsRow(
+						title: "Launcher updates",
+						explanation:
+							"Checks for new launcher versions automatically. Turning it on checks now.",
+						status: launcherStatusText,
+						isEnabled: $settings.automaticallyChecksLauncherUpdates,
+						isChecking: communication.isCheckingLauncherUpdates,
+						isDisabled: !communication.canOpenLauncherUpdate,
+						check: checkLauncherUpdates
+					)
+					SettingsHairline()
+				}
 				UpdateSettingsRow(
 					title: "Game updates",
 					explanation:
@@ -84,24 +99,24 @@ struct UpdatesSettingsPage: View {
 		lifecycle.activity == .maintaining(.migratingStorage)
 	}
 
-	private var announcementsDetail: String? {
+	private var announcementsDetail: LocalizedStringResource? {
 		isAnnouncementsLocked
 			? lifecycle.activity.lockReason
 			: "Shows each project message once in the launcher."
 	}
 
-	private var activityLockReason: String? {
+	private var activityLockReason: LocalizedStringResource? {
 		lifecycle.canBeginExclusiveActivity ? nil : lifecycle.activity.lockReason
 	}
 
-	private func channelTitle(_ channel: UpdateChannel) -> String {
+	private func channelTitle(_ channel: UpdateChannel) -> LocalizedStringResource {
 		switch channel {
 		case .stable: "Stable"
 		case .canary: "Canary"
 		}
 	}
 
-	private var launcherStatusText: String {
+	private var launcherStatusText: LocalizedStringResource {
 		if communication.isCheckingLauncherUpdates {
 			return "Checking…"
 		}
@@ -113,14 +128,14 @@ struct UpdatesSettingsPage: View {
 
 	private var readiness: LauncherReadinessState { lifecycle.state.readiness }
 
-	private var versionText: String {
+	private var versionText: LocalizedStringResource {
 		(readiness.installPresence.installedVersion ?? readiness.configuration?.gameLatestVersion)
 			.map {
 				"Version \($0)"
 			} ?? "—"
 	}
 
-	private var gameStatusText: String {
+	private var gameStatusText: LocalizedStringResource {
 		if lifecycle.state.refresh.isChecking {
 			return "Checking…"
 		}

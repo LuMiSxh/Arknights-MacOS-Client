@@ -166,17 +166,19 @@ struct GameDisplaySettingsPanel: View {
 	}
 
 	private var displayChoices: [(value: GameDisplayIdentity?, title: String)] {
-		var choices: [(value: GameDisplayIdentity?, title: String)] = [(nil, "Primary display")]
+		var choices: [(value: GameDisplayIdentity?, title: String)] = [
+			(nil, String(localized: "Primary display"))
+		]
 		choices += displayList.screens.map {
 			(value: $0.identity as GameDisplayIdentity?, title: $0.identity.name)
 		}
 		if let saved = options.display, resolution?.isFallback == true {
-			choices.append((saved, "\(saved.name) (not connected)"))
+			choices.append((saved, String(localized: "\(saved.name) (not connected)")))
 		}
 		return choices
 	}
 
-	private var displayDetail: String {
+	private var displayDetail: LocalizedStringResource {
 		guard resolution?.isFallback == true, let saved = options.display else {
 			return
 				"Sets the display for fullscreen and the window size. Primary display follows the menu bar."
@@ -193,7 +195,7 @@ struct GameDisplaySettingsPanel: View {
 		)
 	}
 
-	private var scalingDetail: String {
+	private var scalingDetail: LocalizedStringResource {
 		switch plan.scaling {
 		case .native: "Shown without scaling."
 		case .metalFX: "MetalFX upscales it to fit your screen."
@@ -226,19 +228,19 @@ struct GameDisplaySettingsPanel: View {
 
 	// MARK: Text
 
-	private var displayModeDetail: String? {
+	private var displayModeDetail: LocalizedStringResource? {
 		options.displayMode == .borderlessWindow ? "Window without a title bar." : nil
 	}
 
 	private func displayModeTitle(_ mode: GameDisplayMode) -> String {
 		switch mode {
-		case .fullscreen: "Fullscreen"
-		case .windowed: "Windowed"
-		case .borderlessWindow: "Borderless window"
+		case .fullscreen: String(localized: "Fullscreen")
+		case .windowed: String(localized: "Windowed")
+		case .borderlessWindow: String(localized: "Borderless window")
 		}
 	}
 
-	private var renderingDetail: String {
+	private var renderingDetail: LocalizedStringResource {
 		guard options.renderingMode == .metalFX, metalFXSpatialUpscalingSupported == false else {
 			return
 				"Sets how the game renders: Retina is sharpest, MetalFX upscales a smaller render, and Standard uses the least GPU."
@@ -248,10 +250,12 @@ struct GameDisplaySettingsPanel: View {
 
 	private func renderingTitle(_ mode: GameRenderingMode) -> String {
 		switch mode {
-		case .retina: "Retina"
+		case .retina: String(localized: "Retina")
 		case .metalFX:
-			metalFXSpatialUpscalingSupported == false ? "MetalFX (unavailable)" : "MetalFX"
-		case .standard: "Standard"
+			metalFXSpatialUpscalingSupported == false
+				? String(localized: "MetalFX (unavailable)")
+				: String(localized: "MetalFX")
+		case .standard: String(localized: "Standard")
 		}
 	}
 

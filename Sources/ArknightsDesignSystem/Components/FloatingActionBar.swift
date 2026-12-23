@@ -94,20 +94,40 @@ private struct FloatingActionBarHeightPreferenceKey: PreferenceKey {
 }
 
 package struct FloatingDoneButton: View {
-	var title = "Done"
+	let title: LocalizedStringResource?
+	let verbatimTitle: String?
 	let action: () -> Void
-	package init(title: String = "Done", action: @escaping () -> Void) {
+
+	package init(title: LocalizedStringResource = "Done", action: @escaping () -> Void) {
 		self.title = title
+		verbatimTitle = nil
+		self.action = action
+	}
+
+	package init(verbatimTitle: String, action: @escaping () -> Void) {
+		title = nil
+		self.verbatimTitle = verbatimTitle
 		self.action = action
 	}
 
 	package var body: some View {
-		CapsuleActionButton(
-			title: title,
-			systemImage: "checkmark",
-			tone: .accent,
-			action: action
-		)
+		Group {
+			if let title {
+				CapsuleActionButton(
+					title: title,
+					systemImage: "checkmark",
+					tone: .accent,
+					action: action
+				)
+			} else if let verbatimTitle {
+				CapsuleActionButton(
+					verbatimTitle: verbatimTitle,
+					systemImage: "checkmark",
+					tone: .accent,
+					action: action
+				)
+			}
+		}
 		.controlSize(.large)
 		.keyboardShortcut(.defaultAction)
 	}

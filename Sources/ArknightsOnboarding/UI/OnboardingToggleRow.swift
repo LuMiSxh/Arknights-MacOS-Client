@@ -6,8 +6,8 @@ import SwiftUI
 
 // Adds the plain-language consequence that Settings tooltips cannot teach during setup.
 struct OnboardingToggleRow: View {
-	let title: String
-	let detail: String
+	let title: LocalizedStringResource
+	let detail: LocalizedStringResource
 	@Binding var isOn: Bool
 
 	var body: some View {

@@ -13,13 +13,14 @@ struct AboutSettingsPage: View {
 	let branding: LauncherBranding?
 	let revealApplication: () -> Void
 	@Binding var presentedDocument: BundledDocument?
+	let buildProfile: AppBuildProfile = .current
 
 	var body: some View {
 		SettingsPage(
 			title: "About",
-			subtitle: "Arknights Client, version \(appVersion)"
+			subtitle: "\(buildProfile.applicationDisplayName), version \(appVersion)"
 		) {
-			SettingsPanel(title: "Arknights Client") {
+			SettingsPanel(verbatimTitle: buildProfile.applicationDisplayName) {
 				ViewThatFits(in: .horizontal) {
 					HStack(alignment: .center, spacing: LauncherTokens.Spacing.content) {
 						identitySummary
@@ -33,6 +34,10 @@ struct AboutSettingsPage: View {
 							identityActions
 						}
 					}
+				}
+				if buildProfile.showsDevelopmentBadge {
+					SettingsHairline()
+					developmentBuildDetails
 				}
 			}
 
@@ -91,13 +96,42 @@ struct AboutSettingsPage: View {
 				)
 				.accessibilityHidden(true)
 			VStack(alignment: .leading, spacing: LauncherTokens.Spacing.control) {
-				Text("Unofficial macOS launcher")
-					.foregroundStyle(theme.textSecondary)
+				HStack(spacing: LauncherTokens.Spacing.control) {
+					Text("Unofficial macOS launcher")
+						.foregroundStyle(theme.textSecondary)
+					if buildProfile.showsDevelopmentBadge {
+						DevelopmentBuildBadge()
+					}
+				}
 				QuietLink(
 					title: "LuMiSxh",
 					destination: SupportLinks.maintainerProfile
 				)
 				.font(.callout.weight(.medium))
+			}
+		}
+	}
+
+	@ViewBuilder
+	private var developmentBuildDetails: some View {
+		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
+			Text(
+				"Development build with isolated preferences and data. Automatic launcher updates are disabled."
+			)
+			.font(.caption)
+			.foregroundStyle(theme.textSecondary)
+			if let info = buildProfile.developmentInfo {
+				let metadata = [
+					info.commit.map { "Commit \($0)" },
+					info.buildDate.map { "Built \($0)" },
+				]
+				.compactMap { $0 }
+				.joined(separator: " · ")
+				if !metadata.isEmpty {
+					Text(metadata)
+						.font(.caption.monospaced())
+						.foregroundStyle(theme.textTertiary)
+				}
 			}
 		}
 	}

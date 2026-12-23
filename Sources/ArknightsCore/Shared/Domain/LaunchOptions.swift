@@ -7,12 +7,16 @@ package enum GameDisplayMode: String, CaseIterable, Codable, Sendable {
 	case windowed
 	case borderlessWindow
 
-	package var displayName: String {
+	package var localizedDisplayName: LocalizedStringResource {
 		switch self {
 		case .fullscreen: "Fullscreen"
 		case .windowed: "Windowed"
 		case .borderlessWindow: "Borderless Window"
 		}
+	}
+
+	package var displayName: String {
+		String(localized: localizedDisplayName)
 	}
 }
 

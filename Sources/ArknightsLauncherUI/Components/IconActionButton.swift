@@ -5,7 +5,7 @@ import ArknightsDesignSystem
 import SwiftUI
 
 struct IconActionButton: View {
-	let title: String
+	let title: LocalizedStringResource
 	let systemImage: String
 	let tone: CapsuleActionTone
 	let role: ButtonRole?
@@ -20,7 +20,7 @@ struct IconActionButton: View {
 	@Environment(\.colorSchemeContrast) private var contrast
 
 	init(
-		title: String,
+		title: LocalizedStringResource,
 		systemImage: String,
 		tone: CapsuleActionTone = .neutral,
 		role: ButtonRole? = nil,
@@ -64,7 +64,7 @@ struct IconActionButton: View {
 		.frame(minWidth: hitTargetSize, minHeight: hitTargetSize)
 		.contentShape(Circle())
 		.keyboardFocusIndicator(in: Circle())
-		.accessibilityLabel(title)
+		.accessibilityLabel(Text(title))
 	}
 }
 

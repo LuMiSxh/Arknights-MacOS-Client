@@ -19,6 +19,7 @@ Possible causes:
 - A required runtime file was missing after extraction.
 - A runtime file did not have the expected signature.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Choose **Set Up Runtime** on Home. If you chose a runtime yourself, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**.

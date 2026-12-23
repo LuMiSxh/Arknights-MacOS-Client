@@ -4,6 +4,7 @@ import ArknightsCore
 import ArknightsDesignSystem
 import ArknightsGameInstallation
 import CoreGraphics
+import Foundation
 
 #if DEBUG
 	struct DeveloperSimulationState: Equatable, Sendable {
@@ -42,6 +43,18 @@ import CoreGraphics
 		enum Pill: String, CaseIterable { case none, music, version, status }
 		// Adds a simulated display to the Game display row only. Launches never read it.
 		enum Displays: String, CaseIterable { case system, twoDisplays }
+		enum PreviewLanguage: String, CaseIterable {
+			case system, en, zhHans, pseudo
+
+			var locale: Locale? {
+				switch self {
+				case .system: nil
+				case .en: Locale(identifier: "en")
+				case .zhHans: Locale(identifier: "zh-Hans")
+				case .pseudo: Locale(identifier: AppLanguageOption.pseudoLocaleCode)
+				}
+			}
+		}
 
 		static let launcherUpdateVersion = "0.6.1"
 		// Only the Game display row reads this. A saved choice of it is not connected at launch.
@@ -79,6 +92,7 @@ import CoreGraphics
 		var usesDynamicTheme = true
 		// The preview starts with a second display so the Game display row is visible.
 		var displays = Displays.twoDisplays
+		var previewLanguage = PreviewLanguage.system
 
 		static func isPreviewArgument(_ arguments: [String]) -> Bool {
 			arguments.contains("--developer-preview")

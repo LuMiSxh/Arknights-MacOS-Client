@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: MPL-2.0
+
+from pathlib import Path
+
+import httpx
+import publish_dev
+import pytest
+
+
+def test_load_publish_config_reads_toml_and_applies_env_overrides(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / ".dev-publish.toml").write_text(
+        'ssh_host = "box-a"\n'
+        'remote_dir = "/srv/files/cdn/dev/"\n'
+        'base_url = "https://cdn.example.com/dev/"\n'
+        'remote_owner = "filebrowser:filebrowser"\n',
+        encoding="utf-8",
+    )
+
+    config = publish_dev.load_publish_config(
+        project=tmp_path,
+        env={"DEV_CDN_SSH_HOST": "box-b", "DEV_CDN_MIN_FREE_MB": "4096"},
+    )
+
+    assert config.ssh_host == "box-b"
+    assert config.remote_dir == "/srv/files/cdn/dev"
+    assert config.base_url == "https://cdn.example.com/dev"
+    assert config.remote_owner == "filebrowser:filebrowser"
+    assert config.min_free_mb == 4096
+
+
+def test_load_publish_config_rejects_unsafe_remote_dir_and_http_url(
+    tmp_path: Path,
+) -> None:
+    with pytest.raises(RuntimeError, match="invalid publish configuration"):
+        publish_dev.load_publish_config(
+            project=tmp_path,
+            env={
+                "DEV_CDN_SSH_HOST": "box",
+                "DEV_CDN_REMOTE_DIR": "/srv/../etc",
+                "DEV_CDN_BASE_URL": "https://cdn.example.com/dev",
+            },
+        )
+    with pytest.raises(RuntimeError, match="invalid publish configuration"):
+        publish_dev.load_publish_config(
+            project=tmp_path,
+            env={
+                "DEV_CDN_SSH_HOST": "box",
+                "DEV_CDN_REMOTE_DIR": "/srv/cdn",
+                "DEV_CDN_BASE_URL": "http://cdn.example.com/dev",
+            },
+        )
+
+
+def test_build_subpath_extracts_dev_version_and_validates_label() -> None:
+    dmg = Path("dist/Arknights.Client.Dev-1.1.0-dev.87b206b3.dmg")
+    assert publish_dev.build_subpath(dmg) == "1.1.0-dev.87b206b3"
+    assert publish_dev.build_subpath(dmg, label="zh-hans-rc1") == "zh-hans-rc1"
+    assert (
+        publish_dev.build_subpath(
+            dmg, label="zh-hans", unlisted=True, random_suffix="abc1234567"
+        )
+        == "zh-hans-abc1234567"
+    )
+    with pytest.raises(RuntimeError, match="label must start"):
+        publish_dev.build_subpath(dmg, label="../escape")
+
+
+def test_parse_df_available_mb_and_prune_selection() -> None:
+    df = "Filesystem 1048576-blocks Used Available Capacity Mounted on\n/dev/sda1 45000 12000 31500 28% /\n"
+    assert publish_dev.parse_df_available_mb(df) == 31500
+    assert publish_dev.select_prune_targets(["d5", "d4", "d3", "d2", "d1"], keep=2) == [
+        "d3",
+        "d2",
+        "d1",
+    ]
+
+
+def test_remote_install_command_uses_sudo_install_when_owner_is_set() -> None:
+    config = publish_dev.PublishConfig(
+        ssh_host="cdn",
+        remote_dir="/srv/files/cdn/arknights-client/dev",
+        base_url="https://cdn.example.com/arknights-client/dev",
+        remote_owner="filebrowser:filebrowser",
+    )
+    command = publish_dev.remote_install_command(
+        config=config,
+        staging_dir="/tmp/stage",
+        target_dir="/srv/files/cdn/arknights-client/dev/test",
+        filenames=("app.dmg", "app.dmg.sha256"),
+    )
+    assert "sudo install -o filebrowser -g filebrowser -m 0644" in command
+    assert "rm -rf /tmp/stage" in command
+
+
+def test_verify_published_url_checks_status_and_content_length() -> None:
+    ok_transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, headers={"content-length": "1234"})
+    )
+    publish_dev.verify_published_url(
+        "https://cdn.example.com/dev/test.dmg",
+        1234,
+        transport=ok_transport,
+    )
+
+    mismatch_transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, headers={"content-length": "999"})
+    )
+    with pytest.raises(RuntimeError, match="size mismatch"):
+        publish_dev.verify_published_url(
+            "https://cdn.example.com/dev/test.dmg",
+            1234,
+            transport=mismatch_transport,
+        )

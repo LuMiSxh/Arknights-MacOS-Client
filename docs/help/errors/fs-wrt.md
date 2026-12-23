@@ -19,6 +19,7 @@ Possible causes:
 - Your account has no permission for the folder.
 - The volume is read-only.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Quit Arknights and any app that uses the affected folder.

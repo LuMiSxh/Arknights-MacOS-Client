@@ -10,11 +10,12 @@ enum InstallationConfirmation {
 	case rebuildEnvironment, resetSettings, deleteEnvironment
 	case uninstallGame(GameRegion)
 
-	static let rebuildDetail = "Next launch takes longer. Game files and logins stay."
-	static let settingsResetDetail =
+	static let rebuildDetail: LocalizedStringResource =
+		"Next launch takes longer. Game files and logins stay."
+	static let settingsResetDetail: LocalizedStringResource =
 		"Puts every launcher setting back to its default. Game files, the install location, and the server stay."
 
-	var title: String {
+	var title: LocalizedStringResource {
 		switch self {
 		case .rebuildEnvironment: "Rebuild the Game Environment?"
 		case .resetSettings: "Reset All Launcher Settings?"
@@ -23,7 +24,7 @@ enum InstallationConfirmation {
 		}
 	}
 
-	var confirmTitle: String {
+	var confirmTitle: LocalizedStringResource {
 		switch self {
 		case .rebuildEnvironment: "Rebuild Environment"
 		case .resetSettings: "Reset Settings"
@@ -32,7 +33,7 @@ enum InstallationConfirmation {
 		}
 	}
 
-	var message: String {
+	var message: LocalizedStringResource {
 		switch self {
 		case .rebuildEnvironment: Self.rebuildDetail
 		case .resetSettings: Self.settingsResetDetail
@@ -54,10 +55,10 @@ enum InstallationConfirmation {
 
 /// A danger row whose button opens the confirmation dialog for `confirming`.
 struct InstallationDestructiveRow: View {
-	let title: String
-	let detail: String
-	var help: String?
-	let buttonTitle: String
+	let title: LocalizedStringResource
+	let detail: LocalizedStringResource
+	var help: LocalizedStringResource?
+	let buttonTitle: LocalizedStringResource
 	let systemImage: String
 	let isDisabled: Bool
 	let confirming: InstallationConfirmation

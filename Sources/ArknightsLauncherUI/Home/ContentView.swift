@@ -4,6 +4,7 @@ import ArknightsAudio
 import ArknightsCore
 import ArknightsDesignSystem
 import ArknightsGameInstallation
+import ArknightsLauncherServices
 import ArknightsOnboarding
 import SwiftUI
 
@@ -19,6 +20,7 @@ package struct ContentView: View {
 	let scheduleSheetPromotion: @MainActor (@escaping @MainActor () -> Void) -> Void
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+	@Environment(\.locale) private var systemLocale
 	@State var presentation = LauncherPresentationArbiter()
 	@State var confirmation: LauncherConfirmation?
 	@State var decorativeMotionVisibility = DecorativeMotionVisibility()
@@ -26,6 +28,10 @@ package struct ContentView: View {
 	@State private var windowInstanceID = UUID()
 	@State var windowSize = CGSize.zero
 	@State var settingsSection = SettingsSection.initial
+	@State var devImportSummary: DevDataImportSummary?
+	@State var isImportingDevData = false
+	@State var devImportErrorMessage: String?
+	@State private var isShowingDevBadgePopover = false
 
 	package init(
 		model: LauncherViewModel,
@@ -238,8 +244,17 @@ package struct ContentView: View {
 			.overlay { initialArtworkCover }
 			// Keep this last so every sheet and overlay inherits the visibility gate.
 			.environment(\.decorativeMotionEnabled, decorativeMotionVisibility.isEnabled)
+			.environment(\.locale, effectiveLocale)
 
 			.launcherTheme(accent: model.customization.accentColor)
+	}
+
+	private var effectiveLocale: Locale {
+		#if DEBUG
+			return model.developerSimulation?.previewLanguage.locale ?? systemLocale
+		#else
+			return systemLocale
+		#endif
 	}
 
 	// Split out of `body`: the full modifier chain exceeds the type checker's budget.
@@ -324,23 +339,28 @@ package struct ContentView: View {
 					.launcherAnimation(.state, value: brandingColorScheme)
 			}
 			Spacer()
-			IconActionButton(
-				title: "Settings",
-				systemImage: "gearshape",
-				tone: .neutral,
-				foreground: .primary,
-				surface: .hud,
-				size: LauncherTokens.Control.homeSettingsButtonSize,
-				hitTargetSize: LauncherTokens.Control.minimumHitTarget,
-				action: requestSettings
-			)
-			.frame(
-				minWidth: LauncherTokens.Control.minimumHitTarget,
-				minHeight: LauncherTokens.Control.minimumHitTarget
-			)
-			.keyboardShortcut(",", modifiers: .command)
-			.accessibilityHint(Text("Open launcher settings"))
-			.help("Open launcher settings")
+			HStack(alignment: .center, spacing: LauncherTokens.Spacing.control) {
+				if AppBuildProfile.current.showsDevelopmentBadge {
+					developmentBadgeButton
+				}
+				IconActionButton(
+					title: "Settings",
+					systemImage: "gearshape",
+					tone: .neutral,
+					foreground: .primary,
+					surface: .hud,
+					size: LauncherTokens.Control.homeSettingsButtonSize,
+					hitTargetSize: LauncherTokens.Control.minimumHitTarget,
+					action: requestSettings
+				)
+				.frame(
+					minWidth: LauncherTokens.Control.minimumHitTarget,
+					minHeight: LauncherTokens.Control.minimumHitTarget
+				)
+				.keyboardShortcut(",", modifiers: .command)
+				.accessibilityHint(Text("Open launcher settings"))
+				.help("Open launcher settings")
+			}
 			.launcherTheme(accent: model.customization.accentColor)
 			.environment(\.colorScheme, homeColorScheme)
 			.launcherAnimation(.state, value: homeColorScheme)
@@ -348,6 +368,70 @@ package struct ContentView: View {
 		.padding(.top, LauncherTokens.Spacing.control)
 		.padding(.horizontal, LauncherTokens.Spacing.panel)
 		.ignoresSafeArea(.container, edges: .top)
+	}
+
+	private var developmentBadgeButton: some View {
+		Button {
+			isShowingDevBadgePopover = true
+		} label: {
+			DevelopmentBuildBadge()
+		}
+		.buttonStyle(ActionPressStyle())
+		.help("Development build details")
+		.popover(isPresented: $isShowingDevBadgePopover, arrowEdge: .bottom) {
+			developmentBadgePopover
+		}
+	}
+
+	private var developmentBadgePopover: some View {
+		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.control) {
+			Text(
+				AppBuildProfile.current.isPackagedDevelopment
+					? "Development build"
+					: "Developer preview"
+			)
+			.font(.headline)
+			Text("Version \(IssueReportURL.appVersion)")
+				.font(.caption.monospaced())
+				.foregroundStyle(.secondary)
+			if let info = AppBuildProfile.current.developmentInfo, let buildDate = info.buildDate {
+				Text("Built \(buildDate)")
+					.font(.caption)
+					.foregroundStyle(.secondary)
+			}
+			Text("Isolated data folder. Automatic updates are disabled.")
+				.font(.caption)
+				.foregroundStyle(.secondary)
+				.fixedSize(horizontal: false, vertical: true)
+			HStack(spacing: LauncherTokens.Spacing.control) {
+				CapsuleActionButton(
+					title: "About",
+					tone: .neutral,
+					presentation: .compact
+				) {
+					isShowingDevBadgePopover = false
+					guard canPresentSettings else { return }
+					settingsSection = .shell(.about)
+					presentation.request(.settings)
+				}
+				if AppBuildProfile.current.isPackagedDevelopment,
+					model.canPresentDevDataImport
+				{
+					CapsuleActionButton(
+						title: "Sync Data…",
+						tone: .neutral,
+						presentation: .compact
+					) {
+						isShowingDevBadgePopover = false
+						requestDevDataImport()
+					}
+					.disabled(!model.lifecycle.canBeginExclusiveActivity)
+				}
+			}
+		}
+		.padding(LauncherTokens.Spacing.panel)
+		.frame(width: 280, alignment: .leading)
+		.launcherTheme(accent: model.customization.accentColor)
 	}
 
 	/// Closes every sheet and dialog so AppKit accepts the quit, without advancing popup queues.
@@ -414,6 +498,12 @@ package struct ContentView: View {
 	}
 	private func startOnboardingIfNeeded() async {
 		guard await model.waitForStartup(), model.canStartOnboarding else { return }
+		if let summary = model.pendingStartupDevDataImport() {
+			devImportSummary = summary
+			devImportErrorMessage = nil
+			presentation.request(.devImport)
+			return
+		}
 		if model.onboardingShouldRefreshInstalledState {
 			await model.arknights.installation.updateInstalledState().value
 		}
@@ -425,6 +515,47 @@ package struct ContentView: View {
 			checkForUpdates: { await model.actions.launcherUpdateCheckForOnboarding() },
 			checkIntelTranslation: { await model.actions.refreshIntelTranslationForUI() })
 		if onboarding.isPresented { presentation.removeRosettaPreflightFailures() }
+	}
+
+	func requestDevDataImport() {
+		guard model.lifecycle.canBeginExclusiveActivity,
+			let summary = model.inspectStableDataForDevImport()
+		else { return }
+		devImportSummary = summary
+		devImportErrorMessage = nil
+		if presentation.current == .settings {
+			presentation.dismissCurrent()
+			scheduleSheetPromotion {
+				presentation.request(.devImport)
+			}
+		} else {
+			presentation.request(.devImport)
+		}
+	}
+
+	func skipDevDataImport() {
+		model.recordDevDataImportHandled()
+		devImportErrorMessage = nil
+		presentation.dismissCurrent()
+		Task { await startOnboardingIfNeeded() }
+	}
+
+	func performDevDataImport(options: DevDataImportOptions) {
+		guard !isImportingDevData else { return }
+		isImportingDevData = true
+		devImportErrorMessage = nil
+		Task {
+			do {
+				try await model.importStableDataForDev(options: options)
+				model.recordDevDataImportHandled()
+				isImportingDevData = false
+				presentation.dismissCurrent()
+				model.relaunchApplication()
+			} catch {
+				isImportingDevData = false
+				devImportErrorMessage = error.localizedDescription
+			}
+		}
 	}
 	private func retryOnboardingUpdateCheck() {
 		Task {

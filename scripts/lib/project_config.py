@@ -221,6 +221,23 @@ class ProjectConfiguration(BaseModel):
         return f"{self.product.display_name}.app"
 
     @property
+    def dev_display_name(self) -> str:
+        return f"{self.product.display_name} Dev"
+
+    @property
+    def dev_bundle_identifier(self) -> str:
+        return f"{self.product.bundle_identifier}.dev"
+
+    @property
+    def dev_app_bundle_name(self) -> str:
+        return f"{self.dev_display_name}.app"
+
+    def dev_dmg_name(self, commit: str | None = None) -> str:
+        stem = github_asset_stem(self.dev_display_name)
+        suffix = f"-dev.{commit}" if commit else "-dev"
+        return f"{stem}-{self.product.marketing_version}{suffix}.dmg"
+
+    @property
     def site_url(self) -> str:
         """Return the website root, which serves the Sparkle feed beside the site pages."""
         return self.product.sparkle_feed_url.removesuffix(APPCAST_FILE)

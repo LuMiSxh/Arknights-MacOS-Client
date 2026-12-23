@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import Foundation
 
 /// Sidebar group. The caption labels the group in the settings rail.
 enum SettingsGroup: CaseIterable {
@@ -8,7 +9,7 @@ enum SettingsGroup: CaseIterable {
 	case launcher
 	case support
 
-	var caption: String {
+	var caption: LocalizedStringResource {
 		switch self {
 		case .game: "Arknights"
 		case .launcher: "Launcher"
@@ -41,7 +42,7 @@ nonisolated enum ShellSettingsSection {
 		}
 	}
 
-	var title: String {
+	var title: LocalizedStringResource {
 		switch self {
 		case .runtime: "Runtime"
 		case .general: "General"
@@ -79,7 +80,7 @@ nonisolated enum ArknightsSettingsSection {
 	case storage
 	case statistics
 
-	var title: String {
+	var title: LocalizedStringResource {
 		switch self {
 		case .game: "Game"
 		case .servers: "Installation"
@@ -133,7 +134,7 @@ nonisolated enum SettingsSection: Hashable, Identifiable {
 		}
 	}
 
-	var title: String {
+	var title: LocalizedStringResource {
 		switch self {
 		case .shell(let section): section.title
 		case .arknights(let section): section.title

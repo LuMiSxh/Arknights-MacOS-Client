@@ -55,7 +55,7 @@ struct LauncherFailureDetailView: View {
 	var body: some View {
 		ThemedModalView(
 			title: "Needs attention",
-			subtitle: failure.message,
+			verbatimSubtitle: failure.message,
 			width: failure.code == nil
 				? LauncherTokens.Layout.failureSheetWidth
 				: LauncherTokens.Layout.failureSheetWidthWithCode,
@@ -174,7 +174,7 @@ struct LauncherFailureDetailView: View {
 	@ViewBuilder
 	private func recoveryButton(
 		action recoveryAction: RecoveryAction,
-		title: String,
+		title: LocalizedStringResource,
 		systemImage: String,
 		tone: CapsuleActionTone
 	) -> some View {

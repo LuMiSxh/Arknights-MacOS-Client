@@ -85,6 +85,7 @@ package struct LauncherPreferencesStore {
 			case afterLaunchBehavior
 			case skipsLauncherOnStartup
 			case notifiesWhenDownloadFinishes
+			case devLastPromptedBuildStamp = "dev.lastPromptedBuildStamp"
 		}
 
 		package static let automaticLauncherUpdates = ScalarKey(
@@ -140,7 +141,7 @@ package struct LauncherPreferencesStore {
 		package static func runtimePatchEnabled(_ patch: RuntimePatch) -> ScalarKey<Bool> {
 			ScalarKey("runtimePatch.\(patch.rawValue)", default: true)
 		}
-		static func installPath(for region: GameRegion) -> String {
+		package static func installPath(for region: GameRegion) -> String {
 			"installPath.\(region.rawValue)"
 		}
 		package static let selectedRegion = Name.selectedRegion.rawValue
@@ -148,7 +149,7 @@ package struct LauncherPreferencesStore {
 		static let resetReminderTiming = Name.resetReminderTiming.rawValue
 		static let resetReminderRegions = Name.resetReminderRegions.rawValue
 		package static let lastAppliedDynamicIconHue = Name.lastAppliedDynamicIconHue.rawValue
-		static let lastAppliedDynamicIconBuild = Name.lastAppliedDynamicIconBuild.rawValue
+		package static let lastAppliedDynamicIconBuild = Name.lastAppliedDynamicIconBuild.rawValue
 
 		static let preferencesMigrationVersion = Name.preferencesMigrationVersion.rawValue
 		package static let onboardingCompletedSchemaVersion =
@@ -159,6 +160,7 @@ package struct LauncherPreferencesStore {
 		static let brandingTheme = Name.brandingTheme.rawValue
 		static let updateChannel = Name.updateChannel.rawValue
 		static let afterLaunchBehavior = Name.afterLaunchBehavior.rawValue
+		package static let devLastPromptedBuildStamp = Name.devLastPromptedBuildStamp.rawValue
 
 		// Every persisted name this store owns. Per-value families such as
 		// `installPath.<region>` are written under dynamic names and are not listed here.
@@ -191,6 +193,7 @@ package struct LauncherPreferencesStore {
 				RawKey(onboardingCurrentStep, resettable: false),
 				RawKey(lastAppliedDynamicIconHue, resettable: false),
 				RawKey(lastAppliedDynamicIconBuild, resettable: false),
+				RawKey(devLastPromptedBuildStamp, resettable: false),
 			] + GameRegion.allCases.map { RawKey(installPath(for: $0), resettable: false) }
 			+ RuntimePatch.allCases.map { runtimePatchEnabled($0) }
 	}

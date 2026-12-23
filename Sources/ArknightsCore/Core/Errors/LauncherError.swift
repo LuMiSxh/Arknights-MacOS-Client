@@ -71,12 +71,14 @@ private func isSwiftNative(_ error: any Error) -> Bool {
 
 package func launcherUserMessage(for error: any Error) -> String {
 	if error is URLError {
-		return "A network error occurred. Check your connection and try again."
+		return String(localized: "A network error occurred. Check your connection and try again.")
 	}
 	if let description = (error as? any LauncherDiagnosticError)?.errorDescription {
 		return description
 	}
-	return "The operation could not be completed because of an unexpected error."
+	return String(
+		localized: "The operation could not be completed because of an unexpected error."
+	)
 }
 
 extension LauncherError: SupportCodeProviding {
@@ -101,7 +103,10 @@ package struct DiagnosticsError: LauncherDiagnosticError, SupportCodeProviding, 
 	}
 
 	package var errorDescription: String? {
-		"The diagnostics archive could not be saved. Check free disk space and the Downloads folder permissions, then try again."
+		String(
+			localized:
+				"The diagnostics archive could not be saved. Check free disk space and the Downloads folder permissions, then try again."
+		)
 	}
 
 	package var diagnosticDescription: String { "Diagnostics archive failed: \(detail)" }
@@ -119,13 +124,22 @@ package enum LauncherError: LocalizedError, LauncherDiagnosticError, Sendable {
 	package var errorDescription: String? {
 		switch self {
 		case .invalidResponse:
-			"The game service returned an unexpected response. The service may be down or under maintenance. Check the official announcements and try again in a few minutes."
+			String(
+				localized:
+					"The game service returned an unexpected response. The service may be down or under maintenance. Check the official announcements and try again in a few minutes."
+			)
 		case .server:
-			"The game service reported an error. The service may be down or under maintenance. Check the official announcements and try again in a few minutes."
+			String(
+				localized:
+					"The game service reported an error. The service may be down or under maintenance. Check the official announcements and try again in a few minutes."
+			)
 		case .remoteContentTooLarge:
-			"The requested content exceeds the launcher's size limit and cannot be used. Check for a launcher update and try again."
+			String(
+				localized:
+					"The requested content exceeds the launcher's size limit and cannot be used. Check for a launcher update and try again."
+			)
 		case .storageMigrationFailed:
-			"Launcher data could not be updated. Check the logs and try again."
+			String(localized: "Launcher data could not be updated. Check the logs and try again.")
 		}
 	}
 

@@ -45,7 +45,7 @@ struct InstallationSettingsPage: View {
 			) {
 				SettingsActionRow(
 					title: "Game files",
-					detail: gameFilesDetail
+					verbatimDetail: gameFilesDetail
 				) {
 					ExternalLinkButton(
 						title: "Show in Finder",
@@ -150,7 +150,9 @@ struct InstallationSettingsPage: View {
 		return "\(path) · \(gameFilesStatus)"
 	}
 
-	private func verificationSummary(_ verification: GameFileVerification) -> String {
+	private func verificationSummary(
+		_ verification: GameFileVerification
+	) -> LocalizedStringResource {
 		switch verification.damagedPaths.count {
 		case 0: "All files are intact."
 		case 1: "1 file is damaged or missing."
@@ -159,8 +161,10 @@ struct InstallationSettingsPage: View {
 	}
 
 	private var gameFilesStatus: String {
-		if case .installing(_, .verifying) = lifecycle.activity { return "Verifying files…" }
-		if installation.isDownloading { return "Downloading" }
+		if case .installing(_, .verifying) = lifecycle.activity {
+			return String(localized: "Verifying files…")
+		}
+		if installation.isDownloading { return String(localized: "Downloading") }
 		return LauncherDownloadProgressPresentation.gameStatus(
 			isDownloading: false,
 			progress: nil,

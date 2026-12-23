@@ -248,6 +248,7 @@ def render_code_page(entry: SupportCodeEntry, order: int) -> str:
         "",
         *(f"- {item}" for item in entry.causes),
         "",
+        "<!-- recovery-start -->",
         "## What you can do",
         "",
         *(f"{index}. {item}" for index, item in enumerate(entry.steps, start=1)),

@@ -21,14 +21,14 @@ extension EnvironmentValues {
 }
 
 package struct SectionPageHeader: View {
-	let title: String
-	let subtitle: String
+	let title: LocalizedStringResource
+	let subtitle: LocalizedStringResource
 	var fixesSubtitleHeight = false
 	@Environment(\.launcherTheme) private var theme
 
 	package init(
-		title: String,
-		subtitle: String,
+		title: LocalizedStringResource,
+		subtitle: LocalizedStringResource,
 		fixesSubtitleHeight: Bool = false
 	) {
 		self.title = title
@@ -60,13 +60,13 @@ package struct SectionPageHeader: View {
 }
 
 package struct SettingsPage<Content: View>: View {
-	let title: String
-	let subtitle: String
+	let title: LocalizedStringResource
+	let subtitle: LocalizedStringResource
 	@ViewBuilder package let content: Content
 
 	package init(
-		title: String,
-		subtitle: String,
+		title: LocalizedStringResource,
+		subtitle: LocalizedStringResource,
 		@ViewBuilder content: () -> Content
 	) {
 		self.title = title
@@ -144,19 +144,32 @@ package struct SettingsHairline: View {
 }
 
 package struct SettingsPanel<Content: View>: View {
-	let title: String
+	private let title: Text
 
 	var tone: SettingsPanelTone = .neutral
 	var isExpanded: Binding<Bool>?
 	@ViewBuilder package let content: Content
 
 	package init(
-		title: String,
+		title: LocalizedStringResource,
 		tone: SettingsPanelTone = .neutral,
 		isExpanded: Binding<Bool>? = nil,
 		@ViewBuilder content: () -> Content
 	) {
-		self.title = title
+		self.title = Text(title)
+
+		self.tone = tone
+		self.isExpanded = isExpanded
+		self.content = content()
+	}
+
+	package init(
+		verbatimTitle: String,
+		tone: SettingsPanelTone = .neutral,
+		isExpanded: Binding<Bool>? = nil,
+		@ViewBuilder content: () -> Content
+	) {
+		self.title = Text(verbatim: verbatimTitle)
 
 		self.tone = tone
 		self.isExpanded = isExpanded
@@ -197,7 +210,8 @@ package struct SettingsPanel<Content: View>: View {
 
 	@ViewBuilder
 	private var header: some View {
-		let label = Text(title)
+		let label =
+			title
 			.font(LauncherTokens.Typography.sectionLabel)
 			.foregroundStyle(tone == .neutral ? theme.textSecondary : tone.color(in: theme))
 			.padding(.leading, LauncherTokens.Spacing.content)
@@ -224,7 +238,11 @@ package struct SettingsPanel<Content: View>: View {
 			.keyboardFocusIndicator(
 				in: RoundedRectangle(cornerRadius: LauncherTokens.Radius.control)
 			)
-			.accessibilityValue(isExpanded.wrappedValue ? "Expanded" : "Collapsed")
+			.accessibilityValue(
+				isExpanded.wrappedValue
+					? Text("Expanded")
+					: Text("Collapsed")
+			)
 		} else {
 			label.padding(.top, LauncherTokens.Spacing.section)
 		}
@@ -248,10 +266,13 @@ package enum SettingsPanelTone {
 }
 
 package struct DangerZonePanel<Content: View>: View {
-	let title: String
+	let title: LocalizedStringResource
 	@ViewBuilder package let content: Content
 
-	package init(title: String = "Danger zone", @ViewBuilder content: () -> Content) {
+	package init(
+		title: LocalizedStringResource = "Danger zone",
+		@ViewBuilder content: () -> Content
+	) {
 		self.title = title
 		self.content = content()
 	}
@@ -264,18 +285,18 @@ package struct DangerZonePanel<Content: View>: View {
 }
 
 package struct UpdateSettingsRow: View {
-	let title: String
-	let explanation: String
-	package let status: String
+	let title: LocalizedStringResource
+	let explanation: LocalizedStringResource
+	package let status: LocalizedStringResource
 	@Binding package var isEnabled: Bool
 	let isChecking: Bool
 	var isDisabled = false
 	package let check: () -> Void
 
 	package init(
-		title: String,
-		explanation: String,
-		status: String,
+		title: LocalizedStringResource,
+		explanation: LocalizedStringResource,
+		status: LocalizedStringResource,
 		isEnabled: Binding<Bool>,
 		isChecking: Bool,
 		isDisabled: Bool = false,
@@ -291,7 +312,10 @@ package struct UpdateSettingsRow: View {
 	}
 
 	package var body: some View {
-		SettingsActionRow(title: title, detail: "\(explanation)\n\(status)") {
+		SettingsActionRow(
+			title: title,
+			detail: "\(explanation)\n\(status)"
+		) {
 			HStack(spacing: LauncherTokens.Spacing.control) {
 				SettingsToggle(title, isOn: $isEnabled)
 					.disabled(isDisabled)
@@ -318,25 +342,28 @@ package struct UpdateSettingsRow: View {
 }
 
 package struct SettingsActionRow<Actions: View>: View {
-	let title: String
-	let detail: String?
-	var help: String?
-	var badge: String?
-	var secondaryDetail: String?
+	let title: LocalizedStringResource
+	let detail: LocalizedStringResource?
+	let verbatimDetail: String?
+	var help: LocalizedStringResource?
+	var badge: LocalizedStringResource?
+	var secondaryDetail: LocalizedStringResource?
 	@ViewBuilder package let actions: Actions
 	@Environment(\.settingsPanelRows) private var isInSettingsPanel
 	@Environment(\.launcherTheme) private var theme
 
 	package init(
-		title: String,
-		detail: String? = nil,
-		help: String? = nil,
-		badge: String? = nil,
-		secondaryDetail: String? = nil,
+		title: LocalizedStringResource,
+		detail: LocalizedStringResource? = nil,
+		verbatimDetail: String? = nil,
+		help: LocalizedStringResource? = nil,
+		badge: LocalizedStringResource? = nil,
+		secondaryDetail: LocalizedStringResource? = nil,
 		@ViewBuilder actions: () -> Actions
 	) {
 		self.title = title
 		self.detail = detail
+		self.verbatimDetail = verbatimDetail
 		self.help = help
 		self.badge = badge
 		self.secondaryDetail = secondaryDetail
@@ -389,6 +416,11 @@ package struct SettingsActionRow<Actions: View>: View {
 			}
 			if let detail {
 				Text(detail)
+					.font(.caption)
+					.foregroundStyle(theme.textSecondary)
+					.fixedSize(horizontal: false, vertical: true)
+			} else if let verbatimDetail {
+				Text(verbatim: verbatimDetail)
 					.font(.caption)
 					.foregroundStyle(theme.textSecondary)
 					.fixedSize(horizontal: false, vertical: true)

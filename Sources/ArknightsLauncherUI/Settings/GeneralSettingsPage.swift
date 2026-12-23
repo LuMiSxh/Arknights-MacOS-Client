@@ -15,12 +15,51 @@ struct GeneralSettingsPage: View {
 	@Bindable var settings: LauncherPreferencesController
 	let lifecycle: LauncherLifecycleStore
 	let restartOnboarding: () -> Void
+	let requestDevDataImport: () -> Void
+	let relaunchApplication: () -> Void
+	let buildProfile: AppBuildProfile = .current
+	@State private var languageController = AppLanguageController()
+	@State private var selectedLanguage: AppLanguageOption = AppLanguageController().selectedOption
 
 	var body: some View {
 		SettingsPage(
 			title: "General",
-			subtitle: "Startup, window behavior, music, and setup"
+			subtitle: "Language, startup, window behavior, music, and setup"
 		) {
+			SettingsPanel(title: "Language") {
+				if languageRequiresRelaunch, !lifecycle.canBeginExclusiveActivity,
+					let reason = lifecycle.activity.lockReason
+				{
+					SettingsFootnote(reason)
+				}
+				SettingsActionRow(
+					title: "Launcher language",
+					detail: languageDetail
+				) {
+					GlassMenuPicker(
+						selection: languageBinding,
+						options: availableLanguageOptions.map { ($0, $0.nativeDisplayName) }
+					)
+				}
+				if languageRequiresRelaunch {
+					SettingsHairline()
+					SettingsActionRow(
+						title: "Relaunch required",
+						detail:
+							"Relaunch the launcher to switch all menus and windows to the selected language."
+					) {
+						CapsuleActionButton(
+							title: "Relaunch to Apply",
+							systemImage: "arrow.clockwise",
+							tone: .accent,
+							presentation: .compact,
+							action: relaunchApplication
+						)
+						.disabled(!lifecycle.canBeginExclusiveActivity)
+					}
+				}
+			}
+
 			SettingsPanel(title: "Launching") {
 				SettingsActionRow(
 					title: "After launching",
@@ -138,10 +177,61 @@ struct GeneralSettingsPage: View {
 					.disabled(lifecycle.activity.isGameActive)
 				}
 			}
+
+			if buildProfile.isPackagedDevelopment {
+				SettingsPanel(title: "Development") {
+					if !lifecycle.canBeginExclusiveActivity,
+						let reason = lifecycle.activity.lockReason
+					{
+						SettingsFootnote(reason)
+					}
+					SettingsActionRow(
+						title: "Sync from Arknights Client",
+						detail:
+							"Copy preferences, link installed game folders, or clone runtimes from your stable Arknights Client installation."
+					) {
+						CapsuleActionButton(
+							title: "Sync Data…", systemImage: "square.and.arrow.down",
+							tone: .neutral, presentation: .compact,
+							action: requestDevDataImport
+						)
+						.disabled(!lifecycle.canBeginExclusiveActivity)
+					}
+				}
+			}
 		}
 	}
 
-	private func afterLaunchTitle(_ behavior: LauncherAfterLaunchBehavior) -> String {
+	private var availableLanguageOptions: [AppLanguageOption] {
+		AppLanguageOption.availableOptions(
+			includePseudolocalization: buildProfile.isDevelopment
+		)
+	}
+
+	private var languageBinding: Binding<AppLanguageOption> {
+		Binding(
+			get: { selectedLanguage },
+			set: { next in
+				selectedLanguage = next
+				languageController.select(next)
+			}
+		)
+	}
+
+	private var languageRequiresRelaunch: Bool {
+		selectedLanguage != languageController.launchSelection
+	}
+
+	private var languageDetail: LocalizedStringResource {
+		if selectedLanguage == .system {
+			return "Follows your macOS language settings."
+		}
+		return "Overrides your macOS language for this launcher."
+	}
+
+	private func afterLaunchTitle(
+		_ behavior: LauncherAfterLaunchBehavior
+	) -> LocalizedStringResource {
 		switch behavior {
 		case .keepOpen: "Keep open"
 		case .hide: "Hide"

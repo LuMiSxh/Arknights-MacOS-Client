@@ -21,7 +21,8 @@ struct OnboardingGameFilesPanel: View {
 			VStack(alignment: .leading, spacing: LauncherTokens.Spacing.content) {
 				SettingsActionRow(
 					title: "Game files",
-					detail: (installation.installDirectory.path(percentEncoded: false) as NSString)
+					verbatimDetail: (installation.installDirectory.path(percentEncoded: false)
+						as NSString)
 						.abbreviatingWithTildeInPath
 				) {
 					GlassActionMenu(

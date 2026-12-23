@@ -37,7 +37,7 @@ package struct HUDPillSizing {
 package struct ExpandableHUDPill<Title: View, Detail: View>: View {
 	let systemImage: String
 	let iconFont: Font
-	let toggleNoun: String
+	let toggleNoun: LocalizedStringResource
 	let accessibilityValue: String
 	let canExpand: Bool
 	let expandedSpacing: CGFloat
@@ -52,7 +52,7 @@ package struct ExpandableHUDPill<Title: View, Detail: View>: View {
 	package init(
 		systemImage: String,
 		iconFont: Font = .caption.weight(.medium),
-		toggleNoun: String,
+		toggleNoun: LocalizedStringResource,
 		accessibilityValue: String,
 		canExpand: Bool = true,
 		expandedSpacing: CGFloat = 8,
@@ -107,13 +107,15 @@ package struct ExpandableHUDPill<Title: View, Detail: View>: View {
 	@ViewBuilder
 	private var header: some View {
 		if canExpand {
-			let label = expanded ? "Hide \(toggleNoun)" : "Show \(toggleNoun)"
+			let noun = String(localized: toggleNoun)
+			let label: LocalizedStringResource =
+				expanded ? "Hide \(noun)" : "Show \(noun)"
 			Button(action: toggle) { headerLabel }
 				.buttonStyle(ActionPressStyle())
 				.keyboardFocusIndicator(in: Capsule())
-				.accessibilityLabel(label)
+				.accessibilityLabel(Text(label))
 				.accessibilityValue(Text(accessibilityValue))
-				.help(label)
+				.help(Text(label))
 		} else {
 			headerLabel
 		}
