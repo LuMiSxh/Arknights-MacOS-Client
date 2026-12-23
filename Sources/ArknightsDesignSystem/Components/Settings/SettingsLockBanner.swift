@@ -4,11 +4,15 @@ import SwiftUI
 
 /// Page-level banner that explains why the whole page is locked. Place it above the first panel.
 package struct SettingsLockBanner: View {
-	let reason: String
+	private let reason: Text
 	@Environment(\.launcherTheme) private var theme
 
-	package init(reason: String) {
-		self.reason = reason
+	package init(reason: LocalizedStringResource) {
+		self.reason = Text(reason)
+	}
+
+	package init(verbatimReason reason: String) {
+		self.reason = Text(verbatim: reason)
 	}
 
 	package var body: some View {
@@ -16,7 +20,7 @@ package struct SettingsLockBanner: View {
 			Image(systemName: "lock.fill")
 				.foregroundStyle(theme.textSecondary)
 				.accessibilityHidden(true)
-			Text(reason)
+			reason
 				.font(.callout)
 				.foregroundStyle(theme.textPrimary)
 				.fixedSize(horizontal: false, vertical: true)

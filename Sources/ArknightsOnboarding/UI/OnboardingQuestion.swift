@@ -6,12 +6,12 @@ import SwiftUI
 
 struct OnboardingAnswer<Value: Hashable>: Identifiable {
 	let value: Value
-	let title: String
-	var detail = ""
+	let title: LocalizedStringResource
+	var detail: LocalizedStringResource?
 	let systemImage: String
 	var isRecommended = false
 	// Mechanism or alternate name, shown as a tooltip.
-	var help: String?
+	var help: LocalizedStringResource?
 	// Runs when an action card is tapped. Selection questions ignore it.
 	var action: (@MainActor () -> Void)?
 
@@ -28,17 +28,17 @@ struct OnboardingQuestion<Value: Hashable, Accessory: View>: View {
 		case action
 	}
 
-	let question: String
+	let question: LocalizedStringResource
 	let answers: [OnboardingAnswer<Value>]
 	private let interaction: Interaction
 	let isDisabled: Bool
-	let footnote: String?
+	let footnote: LocalizedStringResource?
 	let accessory: Accessory
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
 	private init(
-		question: String, answers: [OnboardingAnswer<Value>],
-		interaction: Interaction, isDisabled: Bool, footnote: String?,
+		question: LocalizedStringResource, answers: [OnboardingAnswer<Value>],
+		interaction: Interaction, isDisabled: Bool, footnote: LocalizedStringResource?,
 		accessory: Accessory
 	) {
 		self.question = question
@@ -52,7 +52,7 @@ struct OnboardingQuestion<Value: Hashable, Accessory: View>: View {
 	// Action cards, each with a chevron, that run their own closure. The accessory shows a
 	// preview of the current choice above the cards.
 	init(
-		question: String, actions: [OnboardingAnswer<Value>],
+		question: LocalizedStringResource, actions: [OnboardingAnswer<Value>],
 		@ViewBuilder accessory: () -> Accessory
 	) {
 		self.init(
@@ -69,7 +69,7 @@ struct OnboardingQuestion<Value: Hashable, Accessory: View>: View {
 				}
 			}
 			.accessibilityElement(children: .contain)
-			.accessibilityLabel(question)
+			.accessibilityLabel(Text(question))
 			if let footnote {
 				Text(footnote)
 					.font(.caption)
@@ -133,8 +133,8 @@ struct OnboardingQuestion<Value: Hashable, Accessory: View>: View {
 								.overlay(Capsule().stroke(theme.hairline))
 						}
 					}
-					if !answer.detail.isEmpty {
-						Text(answer.detail)
+					if let detail = answer.detail {
+						Text(detail)
 							.font(.callout)
 							.foregroundStyle(theme.textSecondary)
 							.multilineTextAlignment(.leading)
@@ -155,7 +155,7 @@ struct OnboardingQuestion<Value: Hashable, Accessory: View>: View {
 			OnboardingAnswerStyle(isSelected: isSelected, shape: shape)
 		)
 		.disabled(isDisabled)
-		.help(answer.help ?? "")
+		.help(answer.help.map { Text($0) } ?? Text(verbatim: ""))
 		.accessibilityElement(children: .combine)
 		.accessibilityAddTraits(isSelected ? .isSelected : [])
 	}
@@ -164,9 +164,9 @@ struct OnboardingQuestion<Value: Hashable, Accessory: View>: View {
 extension OnboardingQuestion where Accessory == EmptyView {
 	// One answer, applied the moment it is picked. The footnote adds a hint under the cards.
 	init(
-		question: String, answers: [OnboardingAnswer<Value>],
+		question: LocalizedStringResource, answers: [OnboardingAnswer<Value>],
 		selection: Binding<Value?>, isDisabled: Bool = false,
-		footnote: String? = nil
+		footnote: LocalizedStringResource? = nil
 	) {
 		self.init(
 			question: question, answers: answers,

@@ -214,7 +214,7 @@ package struct OnboardingView: View {
 		)
 	}
 
-	private var primaryTitle: String {
+	private var primaryTitle: LocalizedStringResource {
 		if coordinator.step == .server {
 			return switch coordinator.updateState {
 			case .checking: OnboardingUpdateState.checkingTitle

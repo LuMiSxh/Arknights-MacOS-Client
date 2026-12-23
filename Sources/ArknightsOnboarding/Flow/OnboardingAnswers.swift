@@ -112,7 +112,7 @@ extension WindowSizeAnswer {
 		case .preset(.leaveRoom):
 			OnboardingAnswer(
 				value: self,
-				title: "Compact" + (screen.map { " · \(size(on: $0).displayName)" } ?? ""),
+				title: screen.map { "Compact · \(size(on: $0).displayName)" } ?? "Compact",
 				systemImage: "rectangle.split.2x1")
 		case .custom(let size):
 			OnboardingAnswer(

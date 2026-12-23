@@ -3,27 +3,29 @@
 import SwiftUI
 
 package struct SettingsToggle: View {
-	let title: String
+	let title: LocalizedStringResource
 	@Binding var isOn: Bool
 	/// Semantic override, such as `warning` for experimental switches.
 	let tint: Color?
 	@Environment(\.launcherTheme) private var theme
 	@Environment(\.isEnabled) private var isEnabled
 
-	package init(_ title: String, isOn: Binding<Bool>, tint: Color? = nil) {
+	package init(_ title: LocalizedStringResource, isOn: Binding<Bool>, tint: Color? = nil) {
 		self.title = title
 		_isOn = isOn
 		self.tint = tint
 	}
 
 	package var body: some View {
-		Toggle(title, isOn: $isOn)
-			.labelsHidden()
-			.toggleStyle(.switch)
-			.controlSize(.regular)
-			.tint(
-				(tint ?? theme.accentFill).opacity(
-					isEnabled ? 1 : LauncherVisuals.Control.disabledForegroundOpacity))
+		Toggle(isOn: $isOn) {
+			Text(title)
+		}
+		.labelsHidden()
+		.toggleStyle(.switch)
+		.controlSize(.regular)
+		.tint(
+			(tint ?? theme.accentFill).opacity(
+				isEnabled ? 1 : LauncherVisuals.Control.disabledForegroundOpacity))
 	}
 }
 

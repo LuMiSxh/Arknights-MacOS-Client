@@ -18,6 +18,7 @@ Possible causes:
 - The volume does not have the free space that the operation needs.
 - A previous installation remains in the Trash.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Free the space that the launcher shows, plus extra space for updates.

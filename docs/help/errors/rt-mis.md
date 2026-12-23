@@ -19,6 +19,7 @@ Possible causes:
 - The runtime you selected is not available in this launcher release.
 - The runtime was removed while it was selected.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. On Home, choose **Set Up Runtime**. In setup, choose **Download and Continue**.

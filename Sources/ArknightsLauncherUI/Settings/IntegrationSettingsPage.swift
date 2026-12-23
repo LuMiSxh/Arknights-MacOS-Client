@@ -5,14 +5,16 @@ import ArknightsDesignSystem
 import ArknightsLauncherServices
 import SwiftUI
 
-private let timingOptions: [(value: ResetReminderTiming, title: String)] = [
-	(.off, "Off"),
-	(.atReset, "At reset"),
-	(.minutes15, "15 minutes before"),
-	(.minutes30, "30 minutes before"),
-	(.minutes60, "1 hour before"),
-	(.minutes120, "2 hours before"),
-]
+private var timingOptions: [(value: ResetReminderTiming, title: String)] {
+	[
+		(.off, String(localized: "Off")),
+		(.atReset, String(localized: "At reset")),
+		(.minutes15, String(localized: "15 minutes before")),
+		(.minutes30, String(localized: "30 minutes before")),
+		(.minutes60, String(localized: "1 hour before")),
+		(.minutes120, String(localized: "2 hours before")),
+	]
+}
 
 struct IntegrationSettingsPage<ReminderGameRows: View>: View {
 	@Bindable var settings: LauncherPreferencesController

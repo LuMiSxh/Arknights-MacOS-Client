@@ -78,7 +78,7 @@ struct SettingsOperationStrip: View {
 		let progress = game?.downloadProgress
 		let gameText =
 			SettingsOperationStripPresentation.text(status: status, progress: progress)
-			?? lifecycle.activity.lockReason
+			?? lifecycle.activity.lockReason.map { String(localized: $0) }
 		// A runtime install takes no lifecycle lease, so it needs its own branch.
 		if runtimeSelection.isInstalling {
 			line(text: RuntimeInstallPresentation.title(for: runtimeSelection.installProgress))

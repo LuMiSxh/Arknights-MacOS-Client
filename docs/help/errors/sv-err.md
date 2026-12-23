@@ -19,6 +19,7 @@ Possible causes:
 - A VPN, proxy, DNS filter, or network security tool blocks the request.
 - The launcher could not get valid configuration or service data for the selected server.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Check that the Mac can open ordinary websites.

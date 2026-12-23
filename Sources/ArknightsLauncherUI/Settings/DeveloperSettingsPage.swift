@@ -39,6 +39,7 @@ import SwiftUI
 					picker("Required onboarding", \.onboardingRequired)
 					picker("Rosetta missing", \.rosettaMissing)
 					picker("Xcode missing", \.xcodeMissing)
+					picker("Language", \.previewLanguage)
 				}
 				SettingsPanel(title: "Isolation") {
 					Text(

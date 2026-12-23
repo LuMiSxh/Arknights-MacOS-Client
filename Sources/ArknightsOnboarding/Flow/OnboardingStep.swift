@@ -25,7 +25,7 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Senda
 
 	var id: Int { rawValue }
 
-	var title: String {
+	var title: LocalizedStringResource {
 		switch self {
 		case .server: "Server"
 		case .install: "Install"

@@ -19,6 +19,7 @@ Possible causes:
 - The file did not match the expected size or checksum.
 - A proxy or network filter changed the download.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Check that the connection is stable.

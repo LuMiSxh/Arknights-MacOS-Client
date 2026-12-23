@@ -8,7 +8,9 @@ import binascii
 import os
 import plistlib
 import shutil
+import subprocess
 import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -29,6 +31,10 @@ from lib.common import (
     run_main,
 )
 from lib.console import info, make_app, success, warning
+from lib.localization import (
+    compile_localization_catalogs,
+    stage_localized_support_articles,
+)
 from lib.project_config import (
     INFO_PLIST,
     ProjectConfiguration,
@@ -39,6 +45,25 @@ from swift_build import run_swift_build
 
 SPARKLE_FRAMEWORK_NAME = "Sparkle.framework"
 SPARKLE_PUBLIC_KEY_BYTES = 32
+BuildProfile = Literal["release", "dev"]
+DEV_SPARKLE_KEYS_TO_STRIP = (
+    "SUFeedURL",
+    "SUEnableAutomaticChecks",
+    "SUAutomaticallyUpdate",
+)
+
+
+def git_short_commit(project: Path) -> str | None:
+    """Return the short HEAD commit SHA, or None when git metadata is unavailable."""
+    result = subprocess.run(
+        ["git", "rev-parse", "--short=8", "HEAD"],
+        cwd=project,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    commit = result.stdout.strip()
+    return commit if result.returncode == 0 and commit else None
 
 
 def sparkle_framework(binary_dir: Path, configuration: ProjectConfiguration) -> Path:
@@ -78,7 +103,16 @@ def copy_sparkle_framework(source: Path, destination: Path) -> Path:
     return destination
 
 
-def configure_info_plist(source: Path, destination: Path) -> None:
+def configure_info_plist(
+    source: Path,
+    destination: Path,
+    *,
+    profile: BuildProfile = "release",
+    commit: str | None = None,
+    build_date: str | None = None,
+    build_version: str | None = None,
+    localizations: tuple[str, ...] = ("en",),
+) -> None:
     try:
         with source.open("rb") as file:
             metadata = plistlib.load(file)
@@ -86,6 +120,37 @@ def configure_info_plist(source: Path, destination: Path) -> None:
         fail(f"could not read application Info.plist: {error}")
 
     validate_sparkle_public_key(metadata)
+
+    metadata["CFBundleDevelopmentRegion"] = "en"
+    metadata["CFBundleLocalizations"] = list(localizations)
+
+    if profile == "dev":
+        display_name = metadata.get("CFBundleDisplayName", "Arknights Client")
+        bundle_name = metadata.get("CFBundleName", display_name)
+        bundle_id = metadata.get("CFBundleIdentifier", "com.lumisxh.arknights-client")
+        marketing_version = metadata.get("CFBundleShortVersionString", "0.0.0")
+        now = datetime.now(UTC)
+        metadata["CFBundleDisplayName"] = f"{display_name} Dev"
+        metadata["CFBundleName"] = f"{bundle_name} Dev"
+        metadata["CFBundleIdentifier"] = f"{bundle_id}.dev"
+        metadata["CFBundleShortVersionString"] = (
+            f"{marketing_version}-dev.{commit}"
+            if commit
+            else f"{marketing_version}-dev"
+        )
+        metadata["CFBundleVersion"] = build_version or now.strftime("%Y%m%d%H%M")
+        metadata["LauncherBuildProfile"] = "dev"
+        if commit:
+            metadata["LauncherBuildCommit"] = commit
+        else:
+            metadata.pop("LauncherBuildCommit", None)
+        metadata["LauncherBuildDate"] = build_date or now.strftime("%Y-%m-%d %H:%M UTC")
+        for key in DEV_SPARKLE_KEYS_TO_STRIP:
+            metadata.pop(key, None)
+    else:
+        metadata["LauncherBuildProfile"] = "release"
+        metadata.pop("LauncherBuildCommit", None)
+        metadata.pop("LauncherBuildDate", None)
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("wb") as file:
@@ -172,12 +237,16 @@ def build(
     configuration: str = "release",
     project_configuration: ProjectConfiguration | None = None,
     strict_licenses: bool = False,
+    profile: BuildProfile = "release",
+    commit: str | None = None,
 ) -> Path:
     project_configuration = project_configuration or load_project_configuration()
     project = project_configuration.project_directory
     validate_inputs(project_configuration)
     architectures = project_configuration.product.architecture_priority
-    info(f"Building the {configuration} executable for {', '.join(architectures)}")
+    info(
+        f"Building the {profile} ({configuration}) executable for {', '.join(architectures)}"
+    )
     run_swift_build(project_configuration, configuration)
     binary_dir = Path(
         run_swift_build(
@@ -191,18 +260,41 @@ def build(
     if not os.access(binary, os.X_OK):
         fail(f"{configuration} executable not found: {binary}")
 
+    bundle_name = (
+        project_configuration.dev_app_bundle_name
+        if profile == "dev"
+        else project_configuration.app_bundle_name
+    )
+    resolved_commit = (
+        (commit if commit is not None else git_short_commit(project))
+        if profile == "dev"
+        else None
+    )
+
     dist = project / DIST_DIR.relative_to(PROJECT_DIR)
-    app_bundle = dist / project_configuration.app_bundle_name
+    app_bundle = dist / bundle_name
     dist.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".app-build.", dir=dist) as name:
-        staged_app = Path(name) / project_configuration.app_bundle_name
+        staged_app = Path(name) / bundle_name
         macos = staged_app / "Contents/MacOS"
         resources = staged_app / "Contents/Resources"
         macos.mkdir(parents=True)
         resources.mkdir(parents=True)
         copy_file(binary, macos / project_configuration.product.executable_name, 0o755)
-        configure_info_plist(project / INFO_PLIST, staged_app / "Contents/Info.plist")
         stage_app_resources(project_configuration, resources)
+        compiled_locales = compile_localization_catalogs(
+            project,
+            resources,
+            include_pseudo=(profile == "dev"),
+        )
+        stage_localized_support_articles(project, resources / "SupportArticles")
+        configure_info_plist(
+            project / INFO_PLIST,
+            staged_app / "Contents/Info.plist",
+            profile=profile,
+            commit=resolved_commit,
+            localizations=compiled_locales,
+        )
 
         helper_root = project / BUILD_DIR.relative_to(PROJECT_DIR) / "helpers"
         remove_path(helper_root)
@@ -248,12 +340,16 @@ def main(
         Literal["debug", "release"],
         typer.Option("--configuration", help="SwiftPM build configuration."),
     ] = "release",
+    profile: Annotated[
+        BuildProfile,
+        typer.Option("--profile", help="App bundle profile (release or dev)."),
+    ] = "release",
     strict_licenses: Annotated[
         bool,
         typer.Option("--strict-licenses", help="Fail on an unverified license."),
     ] = False,
 ) -> None:
-    build(configuration, strict_licenses=strict_licenses)
+    build(configuration, strict_licenses=strict_licenses, profile=profile)
 
 
 if __name__ == "__main__":

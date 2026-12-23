@@ -17,6 +17,8 @@ struct LauncherSettingsView: View {
 	@Environment(\.launcherTheme) private var theme
 	let dependencies: LauncherSettingsDependencies
 	let restartOnboarding: () -> Void
+	let requestDevDataImport: () -> Void
+	let relaunchApplication: () -> Void
 	let requestLauncherUpdateCheck: () -> Void
 	let openProblemReport: () -> Void
 	let developerSimulation: DeveloperSimulationBinding?
@@ -60,7 +62,9 @@ struct LauncherSettingsView: View {
 						GeneralSettingsPage(
 							settings: dependencies.settings,
 							lifecycle: dependencies.lifecycle,
-							restartOnboarding: restartOnboarding
+							restartOnboarding: restartOnboarding,
+							requestDevDataImport: requestDevDataImport,
+							relaunchApplication: relaunchApplication
 						)
 					case .shell(.appearance):
 						AppearanceSettingsPage(

@@ -6,7 +6,16 @@ order: 45
 
 # Startup and window behavior
 
-Choose what the launcher does at startup and while you play. The settings are in **Settings → General**.
+Choose the launcher language and what the launcher does at startup and while you play. The settings are in **Settings → General**.
+
+## Change the launcher language
+
+Choose **Launcher language** in **Settings → General → Language**:
+
+- **System Default** follows your macOS language settings.
+- Choosing a language overrides macOS for Arknights Client only.
+
+After you change the language, select **Relaunch to Apply**. You cannot relaunch while the game is running or a download is active.
 
 ## Hide the launcher while you play
 

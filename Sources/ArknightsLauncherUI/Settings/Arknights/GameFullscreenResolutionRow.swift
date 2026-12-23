@@ -12,7 +12,7 @@ struct GameFullscreenResolutionRow: View {
 
 	private var options: GameLaunchOptions { preferences.launchOptions }
 
-	private static let nativeResolution = "Native"
+	private static var nativeResolution: String { String(localized: "Native") }
 
 	var body: some View {
 		var resolutions = GameFullscreenResolution.choices(native: nativeFullscreenSize)

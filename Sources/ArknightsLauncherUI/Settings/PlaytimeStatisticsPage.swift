@@ -8,6 +8,7 @@ import SwiftUI
 
 package struct PlaytimeStatisticsPage: View {
 	@Environment(\.launcherTheme) private var theme
+	@Environment(\.locale) private var locale
 	let controller: PlaytimeStatisticsController
 	let regions: [GameRegion]
 	@State private var confirmsReset = false
@@ -24,7 +25,7 @@ package struct PlaytimeStatisticsPage: View {
 			&& controller.statistics.activeSession == nil
 	}
 
-	private var resetDetail: String {
+	private var resetDetail: LocalizedStringResource {
 		if resetIsEmpty {
 			return "Play the game to collect statistics first."
 		}
@@ -122,10 +123,6 @@ package struct PlaytimeStatisticsPage: View {
 		}
 	}
 
-	private var locale: Locale {
-		Locale(identifier: "en_US_POSIX")
-	}
-
 	private var metricDivider: some View {
 		Rectangle()
 			.fill(theme.hairline)
@@ -155,7 +152,7 @@ package struct PlaytimeStatisticsPage: View {
 		}
 	}
 
-	private func metric(_ title: String, duration: TimeInterval) -> some View {
+	private func metric(_ title: LocalizedStringResource, duration: TimeInterval) -> some View {
 		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
 			Text(durationText(duration))
 				.font(.title3.monospacedDigit().weight(.semibold))
@@ -167,7 +164,11 @@ package struct PlaytimeStatisticsPage: View {
 		.padding(.vertical, 10)
 	}
 
-	private func explanation(title: String, detail: String, systemImage: String) -> some View {
+	private func explanation(
+		title: LocalizedStringResource,
+		detail: LocalizedStringResource,
+		systemImage: String
+	) -> some View {
 		HStack(alignment: .top, spacing: LauncherTokens.Spacing.content) {
 			Image(systemName: systemImage)
 				.frame(width: 24)
@@ -205,7 +206,7 @@ package struct PlaytimeStatisticsPage: View {
 					.locale(locale)
 			)
 		}
-		guard duration >= 60 else { return "< 1 min" }
+		guard duration >= 60 else { return String(localized: "< 1 min") }
 		return Duration.seconds(duration).formatted(
 			.units(
 				allowed: [.hours, .minutes],

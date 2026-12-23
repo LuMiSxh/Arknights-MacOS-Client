@@ -88,18 +88,30 @@ package struct GlassMenuPicker<Value: Hashable, TrailingMenuItems: View>: View {
 }
 
 package struct GlassActionMenu<Content: View>: View {
-	let title: String
+	private let titleText: Text
 	var systemImage: String?
 	var isDisabled = false
 	@ViewBuilder package let content: Content
 
 	package init(
-		title: String,
+		title: LocalizedStringResource,
 		systemImage: String? = nil,
 		isDisabled: Bool = false,
 		@ViewBuilder content: () -> Content
 	) {
-		self.title = title
+		titleText = Text(title)
+		self.systemImage = systemImage
+		self.isDisabled = isDisabled
+		self.content = content()
+	}
+
+	package init(
+		verbatimTitle: String,
+		systemImage: String? = nil,
+		isDisabled: Bool = false,
+		@ViewBuilder content: () -> Content
+	) {
+		titleText = Text(verbatim: verbatimTitle)
 		self.systemImage = systemImage
 		self.isDisabled = isDisabled
 		self.content = content()
@@ -113,7 +125,7 @@ package struct GlassActionMenu<Content: View>: View {
 				Image(systemName: systemImage)
 					.accessibilityHidden(true)
 			}
-			Text(title)
+			titleText
 		}
 	}
 }
@@ -175,10 +187,10 @@ private struct GlassCapsuleMenu<Items: View, Label: View>: View {
 }
 
 package struct QuietLink: View {
-	let title: String
+	let title: LocalizedStringResource
 	let destination: URL
 
-	package init(title: String, destination: URL) {
+	package init(title: LocalizedStringResource, destination: URL) {
 		self.title = title
 		self.destination = destination
 	}
@@ -202,12 +214,12 @@ package struct QuietLink: View {
 }
 
 package struct DocumentLinkRow: View {
-	let title: String
+	let title: LocalizedStringResource
 	let systemImage: String
 	let action: () -> Void
 
 	package init(
-		title: String,
+		title: LocalizedStringResource,
 		systemImage: String,
 		action: @escaping () -> Void
 	) {
@@ -223,7 +235,11 @@ package struct DocumentLinkRow: View {
 	package var body: some View {
 		Button(action: action) {
 			HStack {
-				Label(title, systemImage: systemImage)
+				Label {
+					Text(title)
+				} icon: {
+					Image(systemName: systemImage)
+				}
 				Spacer()
 				Image(systemName: "chevron.right")
 					.font(.caption.weight(.medium))

@@ -18,6 +18,7 @@ Possible causes:
 - Other large downloads or first-run macOS work were still running.
 - The game files are missing or damaged.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Wait until other large downloads and first-run macOS work finish.

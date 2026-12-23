@@ -126,9 +126,13 @@ extension RuntimeSettingsPage {
 		}
 	}
 
-	private func capabilityRow(_ title: String, advertised: Bool) -> some View {
+	private func capabilityRow(_ title: LocalizedStringResource, advertised: Bool) -> some View {
 		SettingsActionRow(title: title) {
-			valueText(advertised ? "Advertised" : "Not advertised")
+			valueText(
+				advertised
+					? String(localized: "Advertised")
+					: String(localized: "Not advertised")
+			)
 		}
 	}
 
@@ -159,8 +163,9 @@ extension RuntimeSettingsPage {
 			if runtimeSelection.selectedLane == .x86 {
 				SettingsActionRow(
 					title: "Rosetta 2",
-					detail: intelTranslation.statusDetail
-						?? "Available. The x86_64 runtime can start."
+					detail: intelTranslation.statusDetail == nil
+						? "Available. The x86_64 runtime can start." : nil,
+					verbatimDetail: intelTranslation.statusDetail
 				) {
 					EmptyView()
 				}
@@ -223,10 +228,11 @@ extension RuntimeSettingsPage {
 		let lane = runtimeSelection.selectedLane
 		let state = runtimeSelection.state(for: lane)
 		return SettingsActionRow(
-			title: lane.title,
-			detail: lane.summary,
+			title: lane == .arm ? "ARM64 (Apple Silicon)" : "x86_64",
+			detail: lane.localizedSummary,
 			secondaryDetail: runtimeSelection.pausedLane == lane
-				? "Download paused" : runtimeLaneStatus(lane)
+				? "Download paused"
+				: LocalizedStringResource(stringLiteral: runtimeLaneStatus(lane))
 		) {
 			if runtimeSelection.pausedLane == lane {
 				CapsuleActionButton(
@@ -277,7 +283,7 @@ extension RuntimeSettingsPage {
 		}
 	}
 
-	func runtimeNote(_ text: String) -> some View {
+	func runtimeNote(_ text: LocalizedStringResource) -> some View {
 		SettingsFootnote(text)
 	}
 
@@ -293,13 +299,13 @@ extension RuntimeSettingsPage {
 		lifecycle.activity != .idle || runtimeSelection.isInstalling
 	}
 
-	private var runtimeChangesReason: String? {
+	private var runtimeChangesReason: LocalizedStringResource? {
 		if runtimeSelection.isInstalling { return "Wait for the download to finish." }
 		return lifecycle.activity.lockReason
 	}
 
 	/// The game reason is in the page banner. Panels show the rest.
-	var panelChangesReason: String? {
+	var panelChangesReason: LocalizedStringResource? {
 		lifecycle.activity.isGameActive ? nil : runtimeChangesReason
 	}
 
@@ -311,7 +317,7 @@ extension RuntimeSettingsPage {
 		runtimeSelection.installedVersion(for: runtimeOtherLane) != nil
 	}
 
-	private var runtimeOtherDetail: String {
+	private var runtimeOtherDetail: LocalizedStringResource {
 		guard runtimeOtherInstalled else {
 			return "No other runtime is installed."
 		}
@@ -324,26 +330,32 @@ extension RuntimeSettingsPage {
 		let pin = runtimeSelection.pinnedRuntime(for: lane)
 		switch runtimeSelection.state(for: lane) {
 		case .notInstalled:
-			parts.append("Not installed")
+			parts.append(String(localized: "Not installed"))
 			if let pin {
-				parts.append("Version \(pin.version)")
+				parts.append(String(localized: "Version \(pin.version)"))
 				parts.append(
-					"\(DownloadProgressFormatting.byteCount(Int64(pin.sizeBytes))) download"
+					String(
+						localized:
+							"\(DownloadProgressFormatting.byteCount(Int64(pin.sizeBytes))) download"
+					)
 				)
 			}
 		case .outdated(let installed):
 			if let pin {
-				parts.append("Update available: \(pin.version) (installed \(installed))")
+				parts.append(
+					String(localized: "Update available: \(pin.version) (installed \(installed))")
+				)
 			} else {
-				parts.append("Installed, version \(installed)")
+				parts.append(String(localized: "Installed, version \(installed)"))
 			}
 		case .current:
 			if let installed = runtimeSelection.installedVersion(for: lane) {
-				parts.append("Installed, version \(installed)")
+				parts.append(String(localized: "Installed, version \(installed)"))
 			}
 		}
 		if let pin, !ProcessInfo.processInfo.isOperatingSystemAtLeast(pin.minimumMacOS) {
-			parts.append("Requires \(pin.minimumMacOS.macOSDisplayName) or later")
+			parts.append(
+				String(localized: "Requires \(pin.minimumMacOS.macOSDisplayName) or later"))
 		}
 		return parts.joined(separator: " · ")
 	}

@@ -6,8 +6,8 @@ import SwiftUI
 
 // One check or summary line inside a setup panel. The panel supplies the row padding and dividers.
 struct OnboardingStatusRow<Content: View>: View {
-	let title: String
-	var detail: String?
+	let title: LocalizedStringResource
+	var detail: LocalizedStringResource?
 	// A nil image shows a spinner while a check runs.
 	var systemImage: String?
 	var tone: SettingsPanelTone = .neutral

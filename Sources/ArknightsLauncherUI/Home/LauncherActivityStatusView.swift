@@ -37,14 +37,14 @@ struct LauncherActivityStatusView: View {
 					isPausedDownload: isPausedDownload
 				)
 			} else {
-				PlainStatusText(title: statusTitle)
+				PlainStatusText(verbatimTitle: statusTitle)
 			}
 		}
 	}
 
 	private var statusTitle: String {
 		if lifecycle.state.presentation.failure?.blocksGameLaunch == true {
-			return "Needs attention"
+			return String(localized: "Needs attention")
 		}
 		return lifecycle.state.presentation.status.message
 	}
@@ -65,11 +65,19 @@ struct LauncherActivityStatusView: View {
 }
 
 private struct PlainStatusText: View {
-	let title: String
+	private let title: Text
+
+	init(title: LocalizedStringResource) {
+		self.title = Text(title)
+	}
+
+	init(verbatimTitle: String) {
+		title = Text(verbatim: verbatimTitle)
+	}
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
-			Text(title)
+			title
 				.font(LauncherTokens.Typography.statusTitle)
 				.contentTransition(.opacity)
 		}
@@ -98,7 +106,7 @@ private struct DownloadStatusLabel: View {
 				accessibilityValue: accessibilityProgressValue
 			)
 		} else {
-			PlainStatusText(title: statusTitle)
+			PlainStatusText(verbatimTitle: statusTitle)
 		}
 	}
 

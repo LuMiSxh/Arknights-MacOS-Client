@@ -18,6 +18,7 @@ Possible causes:
 - Another copy of the launcher is installing or updating the game.
 - An earlier launcher process has not finished.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Wait for the other launcher process to finish.

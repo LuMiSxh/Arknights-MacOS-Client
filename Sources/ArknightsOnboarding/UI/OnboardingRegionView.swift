@@ -16,8 +16,8 @@ struct OnboardingRegionView: View {
 
 	private static func regionAnswer(_ region: GameRegion) -> OnboardingAnswer<GameRegion> {
 		OnboardingAnswer(
-			value: region, title: region.displayName,
-			detail: region == .chinaBilibili ? "For Bilibili accounts." : "", systemImage: "globe")
+			value: region, title: region.localizedDisplayName,
+			detail: region == .chinaBilibili ? "For Bilibili accounts." : nil, systemImage: "globe")
 	}
 
 	var body: some View {
@@ -84,8 +84,8 @@ struct OnboardingRegionView: View {
 	}
 
 	private struct UpdateBanner {
-		let title: String
-		let detail: String
+		let title: LocalizedStringResource
+		let detail: LocalizedStringResource
 		let systemImage: String
 		let showsRetry: Bool
 	}
@@ -113,7 +113,7 @@ struct OnboardingRegionView: View {
 		}
 	}
 
-	static func requiredSetupReason(schema: Int) -> String {
+	static func requiredSetupReason(schema: Int) -> LocalizedStringResource {
 		switch schema {
 		case 2:
 			"Display settings work differently in this version. Confirm display mode, rendering, and cursor once."

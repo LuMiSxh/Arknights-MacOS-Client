@@ -169,13 +169,16 @@ package struct StorageOverviewPage: View {
 		}
 	}
 
-	private func regionName(for usage: StorageUsage) -> String {
+	private func regionName(for usage: StorageUsage) -> LocalizedStringResource {
 		guard case .game(let region) = usage.location.category else { return "" }
-		return region.displayName
+		return region.localizedDisplayName
 	}
 
-	private func usageRow(_ usage: StorageUsage, title: String, detail: String? = nil) -> some View
-	{
+	private func usageRow(
+		_ usage: StorageUsage,
+		title: LocalizedStringResource,
+		detail: LocalizedStringResource? = nil
+	) -> some View {
 		SettingsActionRow(title: title, detail: detail) {
 			sizeView(for: usage)
 		}

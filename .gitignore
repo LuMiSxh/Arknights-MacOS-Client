@@ -8,4 +8,5 @@ __pycache__/
 *.dmg
 *.log
 .DS_Store
+.dev-publish.toml
 docs/superpowers

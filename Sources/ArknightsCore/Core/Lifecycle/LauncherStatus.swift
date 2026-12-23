@@ -37,7 +37,7 @@ package enum LauncherStatus: Equatable, Sendable {
 		}
 	}
 
-	package var message: String {
+	package var localizedMessage: LocalizedStringResource {
 		switch self {
 		case .checking: "Checking…"
 		case .ready: "Ready"
@@ -62,5 +62,9 @@ package enum LauncherStatus: Equatable, Sendable {
 		case .winePrefixResetScheduled: "Wine setup will run again on next launch"
 		case .gameExecutableNotFound: "Arknights.exe not found"
 		}
+	}
+
+	package var message: String {
+		String(localized: localizedMessage)
 	}
 }

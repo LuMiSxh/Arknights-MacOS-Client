@@ -42,7 +42,7 @@ struct GameBatterySaverSettingsPanel: View {
 		}
 	}
 
-	private var frameRateLimitDetail: String {
+	private var frameRateLimitDetail: LocalizedStringResource {
 		usesOverride
 			? "Caps the frame rate at this limit or at Frame rate limit, whichever is lower."
 			: "Caps the frame rate at this limit. Frame rate limit does not apply while the override is off."

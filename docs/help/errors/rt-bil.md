@@ -18,6 +18,7 @@ Possible causes:
 - The login controller for China (Bilibili) did not start.
 - Another Wine process was running.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Quit other Wine apps.

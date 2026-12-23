@@ -8,7 +8,7 @@ import SwiftUI
 // The title is the step's rail label, so the two cannot drift apart.
 struct OnboardingPage<Content: View>: View {
 	let step: OnboardingStep
-	let subtitle: String
+	let subtitle: LocalizedStringResource
 	@ViewBuilder let content: Content
 	@Environment(\.launcherTheme) private var theme
 

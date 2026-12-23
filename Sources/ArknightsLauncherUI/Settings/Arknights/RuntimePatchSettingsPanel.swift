@@ -41,7 +41,7 @@ struct RuntimePatchSettingsPanel: View {
 			}
 		}
 		.confirmationDialog(
-			pendingTurnOff.map { "Turn Off \($0.label)?" } ?? "",
+			pendingTurnOff.map { Text("Turn Off \($0.label)?") } ?? Text(verbatim: ""),
 			isPresented: Binding(
 				get: { pendingTurnOff != nil },
 				set: { if !$0 { pendingTurnOff = nil } }
@@ -76,7 +76,7 @@ struct RuntimePatchSettingsPanel: View {
 }
 
 extension RuntimePatch {
-	fileprivate var label: String {
+	fileprivate var label: LocalizedStringResource {
 		switch self {
 		case .aceImports: "Anti-cheat imports"
 		case .appContainer: "Sandbox support"
@@ -93,7 +93,7 @@ extension RuntimePatch {
 		}
 	}
 
-	fileprivate var detail: String {
+	fileprivate var detail: LocalizedStringResource {
 		switch self {
 		case .aceImports:
 			"Provides the Windows functions that the anti-cheat module imports. Turning it off can stop the game from starting."

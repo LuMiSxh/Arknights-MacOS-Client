@@ -6,6 +6,7 @@ import Foundation
 
 package enum LauncherPresentationDestination: Equatable, Identifiable {
 	case settings
+	case devImport
 	case update
 	case failure(LauncherFailurePresentation)
 	case popup
@@ -13,6 +14,7 @@ package enum LauncherPresentationDestination: Equatable, Identifiable {
 	package var id: String {
 		switch self {
 		case .settings: "settings"
+		case .devImport: "dev-import"
 		case .update: "update"
 		case .failure(let failure): "failure-\(failure.id.uuidString)"
 		case .popup: "popup"
@@ -23,6 +25,7 @@ package enum LauncherPresentationDestination: Equatable, Identifiable {
 		switch self {
 		case .popup: 0
 		case .settings: 1
+		case .devImport: 2
 		case .update: 2
 		case .failure: 3
 		}

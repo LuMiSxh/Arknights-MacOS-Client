@@ -45,7 +45,7 @@ package enum GameRegion: String, CaseIterable, Codable, Sendable, Identifiable {
 
 	package var id: String { rawValue }
 
-	package var displayName: String {
+	package var localizedDisplayName: LocalizedStringResource {
 		switch self {
 		case .global: "Global"
 		case .japan: "Japan"
@@ -54,6 +54,10 @@ package enum GameRegion: String, CaseIterable, Codable, Sendable, Identifiable {
 		case .china: "China"
 		case .chinaBilibili: "China (Bilibili)"
 		}
+	}
+
+	package var displayName: String {
+		String(localized: localizedDisplayName)
 	}
 
 	/// Server time is a fixed UTC offset, not a named zone, so daylight saving never moves a reset.

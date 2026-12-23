@@ -1,0 +1,1938 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "FS-MIG.report" : {
+      "comment" : "Support code FS-MIG bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether another app used the launcher data folder."
+          }
+        }
+      }
+    },
+    "FS-MIG.step.1" : {
+      "comment" : "Support code FS-MIG recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Arknights and any app that uses the launcher data folder."
+          }
+        }
+      }
+    },
+    "FS-MIG.step.2" : {
+      "comment" : "Support code FS-MIG recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm that your account can write to the folder."
+          }
+        }
+      }
+    },
+    "FS-MIG.step.3" : {
+      "comment" : "Support code FS-MIG recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose **Retry**. If the error stays, open the launcher again."
+          }
+        }
+      }
+    },
+    "FS-MIG.summary" : {
+      "comment" : "Support code FS-MIG one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher could not move its saved data to the current format."
+          }
+        }
+      }
+    },
+    "FS-MIG.title" : {
+      "comment" : "Support code FS-MIG (files) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launcher data migration failed"
+          }
+        }
+      }
+    },
+    "FS-WRT.report" : {
+      "comment" : "Support code FS-WRT bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, give the volume type and say whether another location works."
+          }
+        }
+      }
+    },
+    "FS-WRT.step.1" : {
+      "comment" : "Support code FS-WRT recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Arknights and any app that uses the affected folder."
+          }
+        }
+      }
+    },
+    "FS-WRT.step.2" : {
+      "comment" : "Support code FS-WRT recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm that your account owns the folder and that the volume is writable."
+          }
+        }
+      }
+    },
+    "FS-WRT.step.3" : {
+      "comment" : "Support code FS-WRT recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another location when the launcher offers one."
+          }
+        }
+      }
+    },
+    "FS-WRT.summary" : {
+      "comment" : "Support code FS-WRT one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher could not finish a local file action."
+          }
+        }
+      }
+    },
+    "FS-WRT.title" : {
+      "comment" : "Support code FS-WRT (files) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local file action failed"
+          }
+        }
+      }
+    },
+    "GM-CRS.report" : {
+      "comment" : "Support code GM-CRS bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether a window appeared and what happened before the exit."
+          }
+        }
+      }
+    },
+    "GM-CRS.step.1" : {
+      "comment" : "Support code GM-CRS recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close overlays and tools that change game processes."
+          }
+        }
+      }
+    },
+    "GM-CRS.step.2" : {
+      "comment" : "Support code GM-CRS recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the code returns, see [The game does not start](../troubleshooting.md#the-game-does-not-start)."
+          }
+        }
+      }
+    },
+    "GM-CRS.summary" : {
+      "comment" : "Support code GM-CRS one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game or Wine process ended unexpectedly."
+          }
+        }
+      }
+    },
+    "GM-CRS.title" : {
+      "comment" : "Support code GM-CRS (game) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game closed unexpectedly"
+          }
+        }
+      }
+    },
+    "GM-SCP.report" : {
+      "comment" : "Support code GM-SCP bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether Arknights Client is listed and turned on under Screen Recording."
+          }
+        }
+      }
+    },
+    "GM-SCP.step.1" : {
+      "comment" : "Support code GM-SCP recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open **System Settings → Privacy & Security → Screen & System Audio Recording**."
+          }
+        }
+      }
+    },
+    "GM-SCP.step.2" : {
+      "comment" : "Support code GM-SCP recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Arknights Client."
+          }
+        }
+      }
+    },
+    "GM-SCP.step.3" : {
+      "comment" : "Support code GM-SCP recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit the launcher and open it again."
+          }
+        }
+      }
+    },
+    "GM-SCP.summary" : {
+      "comment" : "Support code GM-SCP one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher cannot take a screenshot because Screen Recording is off."
+          }
+        }
+      }
+    },
+    "GM-SCP.title" : {
+      "comment" : "Support code GM-SCP (game) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Recording is off"
+          }
+        }
+      }
+    },
+    "GM-SCW.report" : {
+      "comment" : "Support code GM-SCW bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether the game window was visible and which server was running."
+          }
+        }
+      }
+    },
+    "GM-SCW.step.1" : {
+      "comment" : "Support code GM-SCW recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the game window on the current Space."
+          }
+        }
+      }
+    },
+    "GM-SCW.step.2" : {
+      "comment" : "Support code GM-SCW recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the screenshot again."
+          }
+        }
+      }
+    },
+    "GM-SCW.summary" : {
+      "comment" : "Support code GM-SCW one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher found no visible game window to capture."
+          }
+        }
+      }
+    },
+    "GM-SCW.title" : {
+      "comment" : "Support code GM-SCW (game) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No game window to capture"
+          }
+        }
+      }
+    },
+    "GM-WIN.report" : {
+      "comment" : "Support code GM-WIN bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether this was the first launch after an update and whether a second attempt differed."
+          }
+        }
+      }
+    },
+    "GM-WIN.step.1" : {
+      "comment" : "Support code GM-WIN recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait until other large downloads and first-run macOS work finish."
+          }
+        }
+      }
+    },
+    "GM-WIN.step.2" : {
+      "comment" : "Support code GM-WIN recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the game window is visible and only the sign-in or Notices window is blank, see [Sign-in or Notices stay blank](../ak/troubleshooting.md#sign-in-or-notices-stay-blank)."
+          }
+        }
+      }
+    },
+    "GM-WIN.summary" : {
+      "comment" : "Support code GM-WIN one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game did not show a window within 90 seconds."
+          }
+        }
+      }
+    },
+    "GM-WIN.title" : {
+      "comment" : "Support code GM-WIN (game) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No game window"
+          }
+        }
+      }
+    },
+    "IN-BSY.report" : {
+      "comment" : "Support code IN-BSY bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether another launcher copy was open."
+          }
+        }
+      }
+    },
+    "IN-BSY.step.1" : {
+      "comment" : "Support code IN-BSY recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait for the other launcher process to finish."
+          }
+        }
+      }
+    },
+    "IN-BSY.step.2" : {
+      "comment" : "Support code IN-BSY recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If no other copy is open, restart the Mac. Then open the launcher again."
+          }
+        }
+      }
+    },
+    "IN-BSY.summary" : {
+      "comment" : "Support code IN-BSY one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another launcher process is using the installation."
+          }
+        }
+      }
+    },
+    "IN-BSY.title" : {
+      "comment" : "Support code IN-BSY (installation) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation in use"
+          }
+        }
+      }
+    },
+    "IN-DIR.report" : {
+      "comment" : "Support code IN-DIR bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether a new local folder works. Give the volume type."
+          }
+        }
+      }
+    },
+    "IN-DIR.step.1" : {
+      "comment" : "Support code IN-DIR recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Arknights and any app that uses the folder."
+          }
+        }
+      }
+    },
+    "IN-DIR.step.2" : {
+      "comment" : "Support code IN-DIR recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a local folder that your account owns and that is not a symbolic link. Set it with the **Change…** menu in **Settings → Installation → Location**."
+          }
+        }
+      }
+    },
+    "IN-DIR.step.3" : {
+      "comment" : "Support code IN-DIR recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do not change ownership or permissions across your home folder."
+          }
+        }
+      }
+    },
+    "IN-DIR.summary" : {
+      "comment" : "Support code IN-DIR one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The install folder cannot be used safely."
+          }
+        }
+      }
+    },
+    "IN-DIR.title" : {
+      "comment" : "Support code IN-DIR (installation) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install folder cannot be used"
+          }
+        }
+      }
+    },
+    "IN-DLD.report" : {
+      "comment" : "Support code IN-DLD bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether Retry and Repair both failed. If the official client also cannot download the file, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        }
+      }
+    },
+    "IN-DLD.step.1" : {
+      "comment" : "Support code IN-DLD recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that the connection is stable."
+          }
+        }
+      }
+    },
+    "IN-DLD.step.2" : {
+      "comment" : "Support code IN-DLD recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that no proxy rewrites downloads."
+          }
+        }
+      }
+    },
+    "IN-DLD.summary" : {
+      "comment" : "Support code IN-DLD one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A game file did not download completely or did not pass verification."
+          }
+        }
+      }
+    },
+    "IN-DLD.title" : {
+      "comment" : "Support code IN-DLD (installation) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download incomplete or damaged"
+          }
+        }
+      }
+    },
+    "IN-DSK.report" : {
+      "comment" : "Support code IN-DSK bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, give the volume format and the free space that Finder and the launcher each show. Report only if Finder shows enough free space and the code remains."
+          }
+        }
+      }
+    },
+    "IN-DSK.step.1" : {
+      "comment" : "Support code IN-DSK recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free the space that the launcher shows, plus extra space for updates."
+          }
+        }
+      }
+    },
+    "IN-DSK.step.2" : {
+      "comment" : "Support code IN-DSK recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty the Trash if it holds a previous installation."
+          }
+        }
+      }
+    },
+    "IN-DSK.step.3" : {
+      "comment" : "Support code IN-DSK recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If needed, choose another local volume with the **Change…** menu in **Settings → Installation → Location**. This moves only the game files. The runtime and game environment always stay on the startup disk."
+          }
+        }
+      }
+    },
+    "IN-DSK.summary" : {
+      "comment" : "Support code IN-DSK one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected volume has too little free space."
+          }
+        }
+      }
+    },
+    "IN-DSK.title" : {
+      "comment" : "Support code IN-DSK (installation) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough free disk space"
+          }
+        }
+      }
+    },
+    "IN-MAN.report" : {
+      "comment" : "Support code IN-MAN bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether the official client also rejects the release. If it does, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        }
+      }
+    },
+    "IN-MAN.step.1" : {
+      "comment" : "Support code IN-MAN recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check whether the official client is updating or in maintenance."
+          }
+        }
+      }
+    },
+    "IN-MAN.step.2" : {
+      "comment" : "Support code IN-MAN recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for a launcher update. Install it if one is available."
+          }
+        }
+      }
+    },
+    "IN-MAN.step.3" : {
+      "comment" : "Support code IN-MAN recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait for the publisher to publish a corrected file list. Then check again later."
+          }
+        }
+      }
+    },
+    "IN-MAN.step.4" : {
+      "comment" : "Support code IN-MAN recovery step 4",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do not bypass this check or create the rejected path by hand."
+          }
+        }
+      }
+    },
+    "IN-MAN.summary" : {
+      "comment" : "Support code IN-MAN one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The publisher file list contains an unsafe or conflicting path."
+          }
+        }
+      }
+    },
+    "IN-MAN.title" : {
+      "comment" : "Support code IN-MAN (installation) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsafe game file list"
+          }
+        }
+      }
+    },
+    "IN-MIS.report" : {
+      "comment" : "Support code IN-MIS bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether Repair completed."
+          }
+        }
+      }
+    },
+    "IN-MIS.step.1" : {
+      "comment" : "Support code IN-MIS recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit any app that changes the game folder, such as an official updater."
+          }
+        }
+      }
+    },
+    "IN-MIS.step.2" : {
+      "comment" : "Support code IN-MIS recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart the Mac, then start the game again."
+          }
+        }
+      }
+    },
+    "IN-MIS.summary" : {
+      "comment" : "Support code IN-MIS one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game files are missing when the game starts."
+          }
+        }
+      }
+    },
+    "IN-MIS.title" : {
+      "comment" : "Support code IN-MIS (installation) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game files missing"
+          }
+        }
+      }
+    },
+    "NW-OFF.report" : {
+      "comment" : "Support code NW-OFF bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether another network connects."
+          }
+        }
+      }
+    },
+    "NW-OFF.step.1" : {
+      "comment" : "Support code NW-OFF recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that the Mac can open ordinary websites."
+          }
+        }
+      }
+    },
+    "NW-OFF.step.2" : {
+      "comment" : "Support code NW-OFF recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off any VPN, proxy, or DNS filter, then try again."
+          }
+        }
+      }
+    },
+    "NW-OFF.step.3" : {
+      "comment" : "Support code NW-OFF recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try another network."
+          }
+        }
+      }
+    },
+    "NW-OFF.summary" : {
+      "comment" : "Support code NW-OFF one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher cannot connect to the server."
+          }
+        }
+      }
+    },
+    "NW-OFF.title" : {
+      "comment" : "Support code NW-OFF (network) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No network connection"
+          }
+        }
+      }
+    },
+    "RT-BIL.report" : {
+      "comment" : "Support code RT-BIL bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether other Wine apps were open."
+          }
+        }
+      }
+    },
+    "RT-BIL.step.1" : {
+      "comment" : "Support code RT-BIL recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit other Wine apps."
+          }
+        }
+      }
+    },
+    "RT-BIL.step.2" : {
+      "comment" : "Support code RT-BIL recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart the Mac. Then open the launcher again."
+          }
+        }
+      }
+    },
+    "RT-BIL.summary" : {
+      "comment" : "Support code RT-BIL one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Bilibili login window could not start."
+          }
+        }
+      }
+    },
+    "RT-BIL.title" : {
+      "comment" : "Support code RT-BIL (runtime) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilibili login unavailable"
+          }
+        }
+      }
+    },
+    "RT-BLK.report" : {
+      "comment" : "Support code RT-BLK bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say which runtime you use, whether you run a macOS 27 beta, and whether Legacy Game Test Mode was on."
+          }
+        }
+      }
+    },
+    "RT-BLK.step.1" : {
+      "comment" : "Support code RT-BLK recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On macOS 28 or later, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**. See [Game runtime](../runtime.md#macos-support)."
+          }
+        }
+      }
+    },
+    "RT-BLK.step.2" : {
+      "comment" : "Support code RT-BLK recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a macOS 27 beta, turn off Legacy Game Test Mode. Then restart the Mac. See [Game runtime](../runtime.md#legacy-game-test-mode-on-macos-27-beta)."
+          }
+        }
+      }
+    },
+    "RT-BLK.step.3" : {
+      "comment" : "Support code RT-BLK recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install pending macOS updates and launcher updates."
+          }
+        }
+      }
+    },
+    "RT-BLK.summary" : {
+      "comment" : "Support code RT-BLK one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosetta 2 is not available on macOS 28 and later, or translation is disabled on a macOS 27 beta."
+          }
+        }
+      }
+    },
+    "RT-BLK.title" : {
+      "comment" : "Support code RT-BLK (runtime) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intel translation blocked"
+          }
+        }
+      }
+    },
+    "RT-BND.report" : {
+      "comment" : "Support code RT-BND bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether the app came from a release DMG or a local build. Do not attach runtime binaries."
+          }
+        }
+      }
+    },
+    "RT-BND.step.1" : {
+      "comment" : "Support code RT-BND recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Arknights Client."
+          }
+        }
+      }
+    },
+    "RT-BND.step.2" : {
+      "comment" : "Support code RT-BND recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download the latest complete DMG from the project release page."
+          }
+        }
+      }
+    },
+    "RT-BND.step.3" : {
+      "comment" : "Support code RT-BND recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        }
+      }
+    },
+    "RT-BND.step.4" : {
+      "comment" : "Support code RT-BND recovery step 4",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do not add Wine or DXMT files from an unverified package to the app bundle."
+          }
+        }
+      }
+    },
+    "RT-BND.summary" : {
+      "comment" : "Support code RT-BND one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher cannot read its runtime information."
+          }
+        }
+      }
+    },
+    "RT-BND.title" : {
+      "comment" : "Support code RT-BND (runtime) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime information missing or damaged"
+          }
+        }
+      }
+    },
+    "RT-CMP.report" : {
+      "comment" : "Support code RT-CMP bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether the second Repair failed. Attach no helper binaries."
+          }
+        }
+      }
+    },
+    "RT-CMP.step.1" : {
+      "comment" : "Support code RT-CMP recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Arknights and any official updater."
+          }
+        }
+      }
+    },
+    "RT-CMP.step.2" : {
+      "comment" : "Support code RT-CMP recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do not delete or rename the files the launcher added to the game folder."
+          }
+        }
+      }
+    },
+    "RT-CMP.step.3" : {
+      "comment" : "Support code RT-CMP recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the code returns after Repair, restart the Mac. Then choose **Repair** in **Settings → Installation** again."
+          }
+        }
+      }
+    },
+    "RT-CMP.summary" : {
+      "comment" : "Support code RT-CMP one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher could not apply or restore a compatibility file in the game folder."
+          }
+        }
+      }
+    },
+    "RT-CMP.title" : {
+      "comment" : "Support code RT-CMP (runtime) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game compatibility setup failed"
+          }
+        }
+      }
+    },
+    "RT-MIS.report" : {
+      "comment" : "Support code RT-MIS bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say which runtime you selected and whether the download started."
+          }
+        }
+      }
+    },
+    "RT-MIS.step.1" : {
+      "comment" : "Support code RT-MIS recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Home, choose **Set Up Runtime**. In setup, choose **Download and Continue**."
+          }
+        }
+      }
+    },
+    "RT-MIS.step.2" : {
+      "comment" : "Support code RT-MIS recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait for the download to finish. Then start the game."
+          }
+        }
+      }
+    },
+    "RT-MIS.step.3" : {
+      "comment" : "Support code RT-MIS recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If setup cannot download the runtime, install pending launcher updates and try again."
+          }
+        }
+      }
+    },
+    "RT-MIS.summary" : {
+      "comment" : "Support code RT-MIS one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected runtime is not installed."
+          }
+        }
+      }
+    },
+    "RT-MIS.title" : {
+      "comment" : "Support code RT-MIS (runtime) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime not installed"
+          }
+        }
+      }
+    },
+    "RT-ROS.report" : {
+      "comment" : "Support code RT-ROS bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether the launcher offered Install Rosetta 2 and whether other Intel apps run."
+          }
+        }
+      }
+    },
+    "RT-ROS.step.1" : {
+      "comment" : "Support code RT-ROS recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the launcher offers **Install Rosetta 2…**, choose it. Confirm the macOS prompt, then wait."
+          }
+        }
+      }
+    },
+    "RT-ROS.step.2" : {
+      "comment" : "Support code RT-ROS recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install pending macOS updates, restart the Mac, then open the launcher again."
+          }
+        }
+      }
+    },
+    "RT-ROS.summary" : {
+      "comment" : "Support code RT-ROS one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosetta is missing or disabled."
+          }
+        }
+      }
+    },
+    "RT-ROS.title" : {
+      "comment" : "Support code RT-ROS (runtime) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosetta unavailable"
+          }
+        }
+      }
+    },
+    "RT-SET.report" : {
+      "comment" : "Support code RT-SET bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether another Wine process was open and which recovery step failed."
+          }
+        }
+      }
+    },
+    "RT-SET.step.1" : {
+      "comment" : "Support code RT-SET recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit other Wine apps."
+          }
+        }
+      }
+    },
+    "RT-SET.step.2" : {
+      "comment" : "Support code RT-SET recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose **Settings → Help → Troubleshooting → Rebuild…**, then start the game. This sets up the game environment again and deletes no files."
+          }
+        }
+      }
+    },
+    "RT-SET.step.3" : {
+      "comment" : "Support code RT-SET recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As a last resort, choose **Delete Environment…** in **Settings → Help → Danger zone**. This keeps your game files and signs you out. See [What cleanup removes](../storage.md#what-cleanup-removes)."
+          }
+        }
+      }
+    },
+    "RT-SET.summary" : {
+      "comment" : "Support code RT-SET one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher could not set up the game runtime."
+          }
+        }
+      }
+    },
+    "RT-SET.title" : {
+      "comment" : "Support code RT-SET (runtime) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime setup failed"
+          }
+        }
+      }
+    },
+    "RT-VER.report" : {
+      "comment" : "Support code RT-VER bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say which runtime failed verification and whether the download completed."
+          }
+        }
+      }
+    },
+    "RT-VER.step.1" : {
+      "comment" : "Support code RT-VER recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose **Set Up Runtime** on Home. If you chose a runtime yourself, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**."
+          }
+        }
+      }
+    },
+    "RT-VER.step.2" : {
+      "comment" : "Support code RT-VER recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait for the download to finish again."
+          }
+        }
+      }
+    },
+    "RT-VER.step.3" : {
+      "comment" : "Support code RT-VER recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If verification fails again, install pending launcher updates and report the problem."
+          }
+        }
+      }
+    },
+    "RT-VER.summary" : {
+      "comment" : "Support code RT-VER one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The downloaded runtime did not pass verification."
+          }
+        }
+      }
+    },
+    "RT-VER.title" : {
+      "comment" : "Support code RT-VER (runtime) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime failed verification"
+          }
+        }
+      }
+    },
+    "SV-CNT.report" : {
+      "comment" : "Support code SV-CNT bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether an update was available."
+          }
+        }
+      }
+    },
+    "SV-CNT.step.1" : {
+      "comment" : "Support code SV-CNT recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for a launcher update. Install it if one is available."
+          }
+        }
+      }
+    },
+    "SV-CNT.step.2" : {
+      "comment" : "Support code SV-CNT recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If no update is available, wait, then check again later."
+          }
+        }
+      }
+    },
+    "SV-CNT.summary" : {
+      "comment" : "Support code SV-CNT one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher received remote content that it cannot use."
+          }
+        }
+      }
+    },
+    "SV-CNT.title" : {
+      "comment" : "Support code SV-CNT (service) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remote content not usable"
+          }
+        }
+      }
+    },
+    "SV-ERR.report" : {
+      "comment" : "Support code SV-ERR bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether another network behaved differently. Do not add account details, response bodies, or private URLs. If the official service also fails, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        }
+      }
+    },
+    "SV-ERR.step.1" : {
+      "comment" : "Support code SV-ERR recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that the Mac can open ordinary websites."
+          }
+        }
+      }
+    },
+    "SV-ERR.step.2" : {
+      "comment" : "Support code SV-ERR recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the game service is in maintenance, wait until it is available."
+          }
+        }
+      }
+    },
+    "SV-ERR.step.3" : {
+      "comment" : "Support code SV-ERR recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off any VPN, proxy, DNS filter, or network security tool."
+          }
+        }
+      }
+    },
+    "SV-ERR.step.4" : {
+      "comment" : "Support code SV-ERR recovery step 4",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try another network."
+          }
+        }
+      }
+    },
+    "SV-ERR.summary" : {
+      "comment" : "Support code SV-ERR one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game service reported an error."
+          }
+        }
+      }
+    },
+    "SV-ERR.title" : {
+      "comment" : "Support code SV-ERR (service) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game service error"
+          }
+        }
+      }
+    },
+    "UI-BND.report" : {
+      "comment" : "Support code UI-BND bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether the app came from a release DMG or a local build."
+          }
+        }
+      }
+    },
+    "UI-BND.step.1" : {
+      "comment" : "Support code UI-BND recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Arknights Client."
+          }
+        }
+      }
+    },
+    "UI-BND.step.2" : {
+      "comment" : "Support code UI-BND recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download the latest complete DMG from the project release page."
+          }
+        }
+      }
+    },
+    "UI-BND.step.3" : {
+      "comment" : "Support code UI-BND recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        }
+      }
+    },
+    "UI-BND.summary" : {
+      "comment" : "Support code UI-BND one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher cannot read one of its own files."
+          }
+        }
+      }
+    },
+    "UI-BND.title" : {
+      "comment" : "Support code UI-BND (customization) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launcher file missing or damaged"
+          }
+        }
+      }
+    },
+    "UI-ICN.report" : {
+      "comment" : "Support code UI-ICN bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether macOS kept the old icon. Do not attach the image unless a maintainer asks for it."
+          }
+        }
+      }
+    },
+    "UI-ICN.step.1" : {
+      "comment" : "Support code UI-ICN recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another image, then try again."
+          }
+        }
+      }
+    },
+    "UI-ICN.step.2" : {
+      "comment" : "Support code UI-ICN recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If macOS keeps the old icon, restart the Mac."
+          }
+        }
+      }
+    },
+    "UI-ICN.summary" : {
+      "comment" : "Support code UI-ICN one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app icon could not be set or restored."
+          }
+        }
+      }
+    },
+    "UI-ICN.title" : {
+      "comment" : "Support code UI-ICN (customization) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App icon not updated"
+          }
+        }
+      }
+    },
+    "UI-IMG.report" : {
+      "comment" : "Support code UI-IMG bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say whether the file came from the gallery or from a file you chose. Do not attach the file unless a maintainer asks for it."
+          }
+        }
+      }
+    },
+    "UI-IMG.step.1" : {
+      "comment" : "Support code UI-IMG recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another file. Use a single still image, such as a PNG or JPEG, or a video."
+          }
+        }
+      }
+    },
+    "UI-IMG.step.2" : {
+      "comment" : "Support code UI-IMG recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use an image of 25 MB or less. It may have at most 16,384 pixels on each side and 120 million pixels in total."
+          }
+        }
+      }
+    },
+    "UI-IMG.step.3" : {
+      "comment" : "Support code UI-IMG recovery step 3",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a video of 200 MB or less in an MP4 or MOV file with H.264 or HEVC video."
+          }
+        }
+      }
+    },
+    "UI-IMG.step.4" : {
+      "comment" : "Support code UI-IMG recovery step 4",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If a gallery image still fails, check for a launcher update, then try again."
+          }
+        }
+      }
+    },
+    "UI-IMG.summary" : {
+      "comment" : "Support code UI-IMG one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The image or video cannot be used as launcher artwork."
+          }
+        }
+      }
+    },
+    "UI-IMG.title" : {
+      "comment" : "Support code UI-IMG (customization) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artwork image not usable"
+          }
+        }
+      }
+    },
+    "UP-ERR.report" : {
+      "comment" : "Support code UP-ERR bug-report note",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the report, say which stage failed: check, download, or install. Say whether the release page shows a newer version."
+          }
+        }
+      }
+    },
+    "UP-ERR.step.1" : {
+      "comment" : "Support code UP-ERR recovery step 1",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check your connection. Then check for an update again later."
+          }
+        }
+      }
+    },
+    "UP-ERR.step.2" : {
+      "comment" : "Support code UP-ERR recovery step 2",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the update keeps failing, download the latest DMG from the project release page. Replace the launcher in Applications with that copy."
+          }
+        }
+      }
+    },
+    "UP-ERR.summary" : {
+      "comment" : "Support code UP-ERR one-line summary",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher could not check for or install an update."
+          }
+        }
+      }
+    },
+    "UP-ERR.title" : {
+      "comment" : "Support code UP-ERR (update) title",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launcher update failed"
+          }
+        }
+      }
+    },
+    "support.heading.report" : {
+      "comment" : "Report section heading in error modals",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report the problem"
+          }
+        }
+      }
+    },
+    "support.heading.what_you_can_do" : {
+      "comment" : "Recovery section heading in error modals",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you can do"
+          }
+        }
+      }
+    },
+    "support.note.diagnostics" : {
+      "comment" : "Guidance to save diagnostics when asked",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**"
+          }
+        }
+      }
+    },
+    "support.note.repair" : {
+      "comment" : "Shown when the error supports Repair",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the steps do not help, select **Repair**. Repair checks the installed game files and asks you to confirm before it changes them."
+          }
+        }
+      }
+    },
+    "support.note.report_form" : {
+      "comment" : "Guidance to open Help → Report a Problem…",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose **Help → Report a Problem…** if these steps do not solve the problem. The report adds the code, the launcher version, and your Mac details."
+          }
+        }
+      }
+    },
+    "support.note.retry" : {
+      "comment" : "Shown when the error supports Retry",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select **Retry** after you finish these steps. Retry repeats the failed operation. It keeps valid downloads and game files."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -60,7 +60,8 @@ package enum CapsuleActionLabelMotion: Equatable {
 }
 
 package struct CapsuleActionButton: View {
-	let title: String
+	private let titleText: Text
+	private let titleIdentity: String
 	var systemImage: String?
 	let tone: CapsuleActionTone
 	package var presentation = CapsuleActionPresentation.standard
@@ -75,7 +76,7 @@ package struct CapsuleActionButton: View {
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
 	package init(
-		title: String,
+		title: LocalizedStringResource,
 		systemImage: String? = nil,
 		tone: CapsuleActionTone,
 		presentation: CapsuleActionPresentation = .standard,
@@ -84,7 +85,29 @@ package struct CapsuleActionButton: View {
 		labelMotion: CapsuleActionLabelMotion = .none,
 		action: @escaping () -> Void
 	) {
-		self.title = title
+		titleText = Text(title)
+		titleIdentity = title.key
+		self.systemImage = systemImage
+		self.tone = tone
+		self.presentation = presentation
+		self.role = role
+		self.showsTitle = showsTitle
+		self.labelMotion = labelMotion
+		self.action = action
+	}
+
+	package init(
+		verbatimTitle: String,
+		systemImage: String? = nil,
+		tone: CapsuleActionTone,
+		presentation: CapsuleActionPresentation = .standard,
+		role: ButtonRole? = nil,
+		showsTitle: Bool = true,
+		labelMotion: CapsuleActionLabelMotion = .none,
+		action: @escaping () -> Void
+	) {
+		titleText = Text(verbatim: verbatimTitle)
+		titleIdentity = verbatimTitle
 		self.systemImage = systemImage
 		self.tone = tone
 		self.presentation = presentation
@@ -109,12 +132,12 @@ package struct CapsuleActionButton: View {
 					}
 				}
 				if showsTitle {
-					Text(title)
+					titleText
 						.contentTransition(titleContentTransition)
-						.animation(labelAnimation, value: title)
+						.animation(labelAnimation, value: titleIdentity)
 				}
 			}
-			.accessibilityLabel(title)
+			.accessibilityLabel(titleText)
 			.fontWeight(.medium)
 			.modifier(
 				CapsuleActionLabelModifier(

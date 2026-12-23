@@ -4,7 +4,7 @@
 
 - Target Apple Silicon and macOS 15+. Guard macOS-26-only Liquid Glass APIs with `AdaptiveGlass.swift` fallbacks.
 - Treat Yostar Global, Japan, and Korea PC, Gryphline Taiwan, and Hypergryph China and China (Bilibili) as stable.
-- Keep source, docs, tests, UI copy, and commits in English; the app ships English-only. Write docs in plain technical English: one idea per sentence, about 25 words or fewer, active voice, imperative steps, UI labels in **bold** exactly as shown, and glossary terms (`docs/development/README.md#terms`). `docs/help/**` and `docs/installation.md` are strict; architecture docs may use precise technical terms.
+- Keep source, docs, tests, source UI copy, and commits in English; translations live in `Resources/Localization/*.xcstrings` and compile during packaging (`just l10n`). Write docs in plain technical English: one idea per sentence, about 25 words or fewer, active voice, imperative steps, UI labels in **bold** exactly as shown, and glossary terms (`docs/development/README.md#terms`). `docs/help/**` and `docs/installation.md` are strict; architecture docs may use precise technical terms.
 - Use SwiftPM as the source of truth; do not add an Xcode project.
 - Keep the static Astro site in `web/` (see `docs/development/README.md#documentation-website`); do not add Vitest.
 - Never commit game/runtime binaries, downloaded artwork, or `dist/`. Regenerate shipping icons only with `just icon`. The commissioned artwork is the only artwork exception: the website hero in `web/public/artwork/`, the launcher fallback `FallbackArtwork.jpg`, and the icon source in `Resources/AppIcon.icon`. Commit downscaled exports, never the originals.

@@ -18,6 +18,7 @@ Possible causes:
 - The launcher data folder cannot be read or written.
 - A file in the data folder is locked or damaged.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Quit Arknights and any app that uses the launcher data folder.

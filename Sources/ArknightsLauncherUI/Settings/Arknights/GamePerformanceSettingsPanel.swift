@@ -64,13 +64,13 @@ struct GamePerformanceSettingsPanel: View {
 		}
 	}
 
-	private var frameRateDetail: String {
+	private var frameRateDetail: LocalizedStringResource {
 		launcherDisplayControl
 			? "Caps the frames per second the game draws. Set the in-game frame rate to 120 FPS so this limit applies."
 			: "The game keeps its own frame rate while Override in-game display settings is off. Turn it on to change this."
 	}
 
-	private var gameModeDetail: String {
+	private var gameModeDetail: LocalizedStringResource {
 		guard launcherDisplayControl else { return overrideOffDetail }
 		return isGameModeAvailable
 			? "Asks macOS to give the game priority while it runs. Needs the free Xcode app from the App Store."
@@ -78,7 +78,7 @@ struct GamePerformanceSettingsPanel: View {
 	}
 
 	/// Game Mode and the Metal HUD ignore the launcher's choice while the override is off.
-	private var overrideOffDetail: String {
+	private var overrideOffDetail: LocalizedStringResource {
 		"The game keeps its own settings while Override in-game display settings is off. Turn it on to change this."
 	}
 }

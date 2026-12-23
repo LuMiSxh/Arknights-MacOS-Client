@@ -91,7 +91,7 @@ struct LauncherPopupView: View {
 
 	var body: some View {
 		ThemedModalView(
-			title: popup.title,
+			verbatimTitle: popup.title,
 
 			width: LauncherTokens.Layout.popupWidth,
 			height: popupHeight
@@ -115,18 +115,18 @@ struct LauncherPopupView: View {
 		} actions: {
 			if let actionTitle = popup.actionTitle {
 				CapsuleActionButton(
-					title: actionTitle,
+					verbatimTitle: actionTitle,
 					tone: .accent,
 					action: openAction
 				)
 				.keyboardShortcut(.defaultAction)
 
 				CapsuleActionButton(
-					title: popup.dismissTitle, tone: .neutral, action: dismiss
+					verbatimTitle: popup.dismissTitle, tone: .neutral, action: dismiss
 				)
 			} else {
 				FloatingDoneButton(
-					title: popup.dismissTitle,
+					verbatimTitle: popup.dismissTitle,
 					action: dismiss
 				)
 			}

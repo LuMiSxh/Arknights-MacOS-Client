@@ -19,6 +19,7 @@ Possible causes:
 - A file path appears more than once.
 - Two file paths conflict.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Check whether the official client is updating or in maintenance.

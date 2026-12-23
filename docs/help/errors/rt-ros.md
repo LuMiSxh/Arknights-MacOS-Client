@@ -18,6 +18,7 @@ Possible causes:
 - Rosetta is not installed on this Mac.
 - The Rosetta installation failed or was canceled.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. If the launcher offers **Install Rosetta 2…**, choose it. Confirm the macOS prompt, then wait.

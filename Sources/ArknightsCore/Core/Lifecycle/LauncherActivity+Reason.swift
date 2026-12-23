@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import Foundation
+
 extension LauncherActivity {
 	/// The one activity-to-reason mapping for locked settings, or `nil` while idle.
 	/// Every disabled control, banner, and footnote takes its reason from here.
-	package var lockReason: String? {
+	package var lockReason: LocalizedStringResource? {
 		switch self {
 		case .idle:
 			nil

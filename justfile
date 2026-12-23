@@ -11,7 +11,7 @@ just := quote(just_executable()) + " --justfile " + quote(justfile())
 default:
     @just --list
 
-# Run the focused isolated debug simulator for safe launcher UI states.
+# Run the focused isolated debug simulator for safe launcher UI states. Pass `--lang CODE` (e.g. `zh-Hans` or `pseudo`) to test a locale.
 [group('Development')]
 [positional-arguments]
 preview *args:
@@ -19,7 +19,34 @@ preview *args:
     set -euo pipefail
     binary_dir="$({{ uv }} scripts/swift_build.py --configuration debug --show-bin-path)"
     {{ uv }} scripts/stage_preview.py "$binary_dir"
-    "$binary_dir/$({{ uv }} scripts/project_cli.py executable-name)" --developer-preview "$@"
+    extra=()
+    pass=()
+    while (($#)); do
+        case "$1" in
+            --lang)
+                shift
+                lang="${1:?--lang requires a language code (e.g. zh-Hans or pseudo)}"
+                if [[ $lang == "pseudo" ]]; then lang="en-XA"; fi
+                extra+=(-AppleLanguages "($lang)")
+                ;;
+            --lang=*)
+                lang="${1#--lang=}"
+                if [[ $lang == "pseudo" ]]; then lang="en-XA"; fi
+                extra+=(-AppleLanguages "($lang)")
+                ;;
+            *)
+                pass+=("$1")
+                ;;
+        esac
+        shift || true
+    done
+    "$binary_dir/$({{ uv }} scripts/project_cli.py executable-name)" --developer-preview "${extra[@]}" "${pass[@]}"
+
+# Manage localization catalogs: extract, export LANG, import LANG FILE, status, or check.
+[group('Development')]
+[positional-arguments]
+l10n *args:
+    {{ uv_dev }} scripts/l10n.py "$@"
 
 # Start the local documentation website.
 [group('Development')]
@@ -183,7 +210,7 @@ runtime action='download' *arguments:
         *) echo "unknown action: $action; use download, update, or check" >&2; exit 2 ;;
     esac
 
-# Build the application bundle; pass `run` first to open it after building.
+# Build the local development application bundle (with DEV badge and isolated data); pass `run` first to open it. Pass `--profile release` for a release-identity bundle.
 [group('Packaging')]
 [positional-arguments]
 app *arguments:
@@ -191,10 +218,58 @@ app *arguments:
     set -euo pipefail
     open_after=false
     if [[ ${1:-} == "run" ]]; then open_after=true; shift; fi
+    profile="dev"
+    has_profile=false
+    args=("$@")
+    for ((i = 0; i < ${#args[@]}; i++)); do
+        case "${args[$i]}" in
+            --profile)
+                has_profile=true
+                if ((i + 1 < ${#args[@]})); then profile="${args[$((i + 1))]}"; fi
+                ;;
+            --profile=*)
+                has_profile=true
+                profile="${args[$i]#--profile=}"
+                ;;
+        esac
+    done
+    if ! $has_profile; then set -- --profile dev "$@"; fi
     {{ uv_packaging }} scripts/build_app.py "$@"
-    if $open_after; then open "dist/$({{ uv }} scripts/project_cli.py app-bundle-name)"; fi
+    if $open_after; then
+        field="dev-app-bundle-name"
+        if [[ $profile == "release" ]]; then field="app-bundle-name"; fi
+        open "dist/$({{ uv }} scripts/project_cli.py "$field")"
+    fi
 
-# Build the distributable disk image; pass `run` first to open it after building.
+# Build or publish a development build: dmg (default), app, run, publish, list, or prune.
+[group('Packaging')]
+[positional-arguments]
+dev action='dmg' *arguments:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    action={{ quote(action) }}
+    set -- {{ arguments }}
+    case "$action" in
+        dmg)
+            exec {{ uv_packaging }} scripts/build_dmg.py --profile dev "$@"
+            ;;
+        app)
+            exec {{ uv_packaging }} scripts/build_app.py --profile dev "$@"
+            ;;
+        run)
+            {{ uv_packaging }} scripts/build_app.py --profile dev "$@"
+            open "dist/$({{ uv }} scripts/project_cli.py dev-app-bundle-name)"
+            ;;
+        publish|list|prune)
+            exec {{ uv_packaging }} scripts/publish_dev.py "$action" "$@"
+            ;;
+        *)
+            echo "unknown dev action: $action; use dmg, app, run, publish, list, or prune" >&2
+            exit 2
+            ;;
+    esac
+
+# Build the distributable release disk image; pass `run` first to open it after building.
 [group('Packaging')]
 [positional-arguments]
 dmg *arguments:

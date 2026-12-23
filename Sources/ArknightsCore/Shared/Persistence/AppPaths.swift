@@ -19,7 +19,12 @@ enum AppPathsError: LocalizedError, Sendable {
 /// Every standard macOS location this app writes to, rooted under its bundle identifier;
 /// the one place these paths are computed, so nothing hardcodes a repository-local path.
 package struct AppPaths: Sendable {
-	package static let bundleIdentifier = "com.lumisxh.arknights-client"
+	package static let stableBundleIdentifier = "com.lumisxh.arknights-client"
+	package static let developmentBundleIdentifier = "com.lumisxh.arknights-client.dev"
+
+	package static var bundleIdentifier: String {
+		AppBuildProfile.current.bundleIdentifier
+	}
 
 	package let applicationSupportRoot: URL
 	let cacheRoot: URL
@@ -49,6 +54,7 @@ package struct AppPaths: Sendable {
 	/// Pure: reads no runtime document. Production resolves the selection once with `load`.
 	package init(
 		fileManager: FileManager = .default,
+		bundleIdentifier: String = Self.bundleIdentifier,
 		applicationSupportDirectory: URL? = nil,
 		cachesDirectory: URL? = nil,
 		libraryDirectory: URL? = nil,
@@ -69,11 +75,11 @@ package struct AppPaths: Sendable {
 			?? Self.userDomainDirectory(.libraryDirectory, fileManager)
 
 		applicationSupportRoot = supportDirectory.appending(
-			path: Self.bundleIdentifier,
+			path: bundleIdentifier,
 			directoryHint: .isDirectory
 		)
 		cacheRoot = cachesDirectory.appending(
-			path: Self.bundleIdentifier,
+			path: bundleIdentifier,
 			directoryHint: .isDirectory
 		)
 		diagnosticsDirectory =
@@ -90,7 +96,7 @@ package struct AppPaths: Sendable {
 		logRoot =
 			libraryDirectory
 			.appending(path: "Logs", directoryHint: .isDirectory)
-			.appending(path: Self.bundleIdentifier, directoryHint: .isDirectory)
+			.appending(path: bundleIdentifier, directoryHint: .isDirectory)
 		runtimeRoot = applicationSupportRoot.appending(
 			path: "Runtimes",
 			directoryHint: .isDirectory
@@ -119,6 +125,7 @@ package struct AppPaths: Sendable {
 	/// document falls back to the default selection and sets `runtimeLaneDiagnostic`.
 	package static func load(
 		fileManager: FileManager = .default,
+		bundleIdentifier: String = Self.bundleIdentifier,
 		applicationSupportDirectory: URL? = nil,
 		cachesDirectory: URL? = nil,
 		libraryDirectory: URL? = nil,
@@ -129,6 +136,7 @@ package struct AppPaths: Sendable {
 		func make(_ selection: RuntimeSelection, _ diagnostic: String?) -> AppPaths {
 			AppPaths(
 				fileManager: fileManager,
+				bundleIdentifier: bundleIdentifier,
 				applicationSupportDirectory: applicationSupportDirectory,
 				cachesDirectory: cachesDirectory,
 				libraryDirectory: libraryDirectory,
@@ -435,7 +443,7 @@ package struct AppPaths: Sendable {
 	}
 
 	/// Holds the user's chosen artwork, app icon, and logo source.
-	var artworkDirectory: URL {
+	package var artworkDirectory: URL {
 		applicationSupportRoot.appending(path: "Artwork", directoryHint: .isDirectory)
 	}
 

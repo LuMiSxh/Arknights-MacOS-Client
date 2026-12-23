@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The **Install** step shows the space the game needs and the free space, with a warning when the drive is too small.
 - **Download finished** in **Settings → Integration** sends a notification when an install or update ends while the launcher is in the background. It is off by default.
 - A **Play Arknights on Mac** help page compares Arknights Client with PlayCover.
+- **Launcher language** in **Settings → General → Language** lets you choose the launcher's language or follow **System Default**, with **Relaunch to Apply**.
+- Multi-language localization support with Apple String Catalogs, localized troubleshooting article fallback, and isolated development builds (`Arknights Client Dev.app`) with a **DEV** badge and stable-settings import.
 
 ### Changed
 

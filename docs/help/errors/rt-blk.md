@@ -18,6 +18,7 @@ Possible causes:
 - Rosetta 2 is not available on macOS 28 and later.
 - Legacy Game Test Mode turned off translation on a macOS 27 beta.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. On macOS 28 or later, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**. See [Game runtime](../runtime.md#macos-support).

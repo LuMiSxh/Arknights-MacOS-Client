@@ -57,7 +57,7 @@ struct ArknightsClientApp: App {
 			)
 		}
 
-		Window("Arknights Client", id: LauncherWindowID.main) {
+		Window(AppBuildProfile.current.applicationDisplayName, id: LauncherWindowID.main) {
 			ContentView(
 				model: model,
 				musicController: musicController,

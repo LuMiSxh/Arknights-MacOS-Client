@@ -52,7 +52,7 @@ struct ScreenshotsSettingsPanel: View {
 				title: "Save to",
 				detail: "Screenshots keep their names and are never overwritten."
 			) {
-				GlassActionMenu(title: folderTitle, systemImage: "folder") {
+				GlassActionMenu(verbatimTitle: folderTitle, systemImage: "folder") {
 					Button("Pictures/\(AppConstants.Screenshots.defaultFolderName)") {
 						settings.screenshotDirectory = nil
 					}

@@ -20,6 +20,7 @@ package final class LauncherUpdaterController: NSObject, SPUUpdaterDelegate {
 	private let log: LauncherLog
 	private let activateApplication: () -> Void
 	private let updateChannel: @MainActor () -> UpdateChannel
+	private let allowsAutomaticUpdates: Bool
 	private lazy var updater = SPUUpdater(
 		hostBundle: .main,
 		applicationBundle: .main,
@@ -42,6 +43,7 @@ package final class LauncherUpdaterController: NSObject, SPUUpdaterDelegate {
 		lifecycle: LauncherLifecycleStore,
 		log: LauncherLog,
 		updateChannel: @escaping @MainActor () -> UpdateChannel,
+		allowsAutomaticUpdates: Bool = AppBuildProfile.current.allowsAutomaticUpdates,
 		activateApplication: @escaping () -> Void =
 			{ LauncherUpdateUserDriver.activateApplicationInFront() }
 	) {
@@ -49,6 +51,7 @@ package final class LauncherUpdaterController: NSObject, SPUUpdaterDelegate {
 		self.log = log
 		self.activateApplication = activateApplication
 		self.updateChannel = updateChannel
+		self.allowsAutomaticUpdates = allowsAutomaticUpdates
 		super.init()
 		let driver = userDriver
 		let activityObserverID = lifecycle.observeActivityChanges { [weak driver] in
@@ -68,17 +71,19 @@ package final class LauncherUpdaterController: NSObject, SPUUpdaterDelegate {
 	}
 
 	var canOpenUpdate: Bool {
-		userDriver.phase != .hidden || lifecycle.canBeginExclusiveActivity
+		allowsAutomaticUpdates
+			&& (userDriver.phase != .hidden || lifecycle.canBeginExclusiveActivity)
 	}
 
-	var hasActiveUpdate: Bool { userDriver.phase != .hidden }
+	var hasActiveUpdate: Bool { allowsAutomaticUpdates && userDriver.phase != .hidden }
 	package var canTerminateForUpdate: Bool {
-		installationID != nil && lifecycle.isLauncherUpdatePending
+		allowsAutomaticUpdates && installationID != nil && lifecycle.isLauncherUpdatePending
 			&& !lifecycle.hasActiveActivity
 			&& userDriver.phase != .failed && userDriver.phase != .hidden
 	}
 
 	func checkForUpdates() {
+		guard allowsAutomaticUpdates else { return }
 		cancelIdleCheck()
 		if userDriver.phase != .hidden && !userDriver.isPresented {
 			userDriver.showUpdateInFocus()
@@ -116,6 +121,10 @@ package final class LauncherUpdaterController: NSObject, SPUUpdaterDelegate {
 	func checkForUpdateInformation(
 		completion: @escaping (LauncherUpdateCheckOutcome) -> Void
 	) {
+		guard allowsAutomaticUpdates else {
+			completion(.current)
+			return
+		}
 		guard lifecycle.canBeginExclusiveActivity, check == nil else {
 			completion(.failed)
 			return
@@ -131,6 +140,7 @@ package final class LauncherUpdaterController: NSObject, SPUUpdaterDelegate {
 	}
 
 	private func startIfNeeded(showError: Bool) -> Bool {
+		guard allowsAutomaticUpdates else { return false }
 		guard !hasStarted else { return true }
 		do {
 			try updater.start()

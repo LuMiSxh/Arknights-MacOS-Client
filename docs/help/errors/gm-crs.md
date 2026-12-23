@@ -19,6 +19,7 @@ Possible causes:
 - The process exited with an error while the game ran.
 - An overlay or tool that changes game processes interfered.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Close overlays and tools that change game processes.

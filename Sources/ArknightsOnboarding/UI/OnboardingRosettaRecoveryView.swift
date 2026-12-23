@@ -6,7 +6,7 @@ import ArknightsGameRuntime
 import SwiftUI
 
 struct OnboardingRosettaRecoveryView: View {
-	static let checkAgainTitle = "Check Again"
+	static let checkAgainTitle: LocalizedStringResource = "Check Again"
 
 	let installationState: RosettaInstallationState
 	let failureCode: SupportCode?

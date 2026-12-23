@@ -18,6 +18,7 @@ Possible causes:
 - The selected image could not be converted into an app icon.
 - macOS refused to update the app icon.
 
+<!-- recovery-start -->
 ## What you can do
 
 1. Choose another image, then try again.
