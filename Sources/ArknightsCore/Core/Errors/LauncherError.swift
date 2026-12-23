@@ -136,7 +136,7 @@ package enum LauncherError: LocalizedError, LauncherDiagnosticError, Sendable {
 		case .remoteContentTooLarge:
 			String(
 				localized:
-					"The requested content exceeds the launcher's size limit and cannot be used. Check for a launcher update and try again."
+					"The requested content exceeds the launcher’s size limit and cannot be used. Check for a launcher update and try again."
 			)
 		case .storageMigrationFailed:
 			String(localized: "Launcher data could not be updated. Check the logs and try again.")

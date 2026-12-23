@@ -178,7 +178,8 @@ private struct SpaceRequirementRow: View {
 
 	private var summary: String {
 		let required = DownloadProgressFormatting.byteCount(requiredBytes)
-		guard let freeBytes else { return "Needs about \(required)" }
-		return "Needs \(required), \(DownloadProgressFormatting.byteCount(freeBytes)) free"
+		guard let freeBytes else { return String(localized: "Needs about \(required)") }
+		let free = DownloadProgressFormatting.byteCount(freeBytes)
+		return String(localized: "Needs \(required), \(free) free")
 	}
 }

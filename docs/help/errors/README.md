@@ -64,7 +64,7 @@ Each code has its own page. The page title starts with the code.
 | [RT-BND](rt-bnd.md) | Runtime information missing or damaged | Replace the launcher with a complete copy from the release DMG. |
 | [RT-CMP](rt-cmp.md) | Game compatibility setup failed | Quit the official updater. Then choose **Repair**. |
 | [RT-MIS](rt-mis.md) | Runtime not installed | Choose **Set Up Runtime** on Home, then start the game. |
-| [RT-ROS](rt-ros.md) | Rosetta unavailable | Install Rosetta if the launcher offers it. |
+| [RT-ROS](rt-ros.md) | Rosetta 2 unavailable | Install Rosetta 2 if the launcher offers it. |
 | [RT-SET](rt-set.md) | Runtime setup failed | Choose **Settings → Help → Troubleshooting → Rebuild…**, then start the game. |
 | [RT-VER](rt-ver.md) | Runtime failed verification | Download the runtime again. If it fails again, report the problem. |
 
@@ -89,7 +89,7 @@ Each code has its own page. The page title starts with the code.
 | --- | --- | --- |
 | [UI-BND](ui-bnd.md) | Launcher file missing or damaged | Replace the launcher with a complete copy from the release DMG. |
 | [UI-ICN](ui-icn.md) | App icon not updated | Choose another image, then try again. |
-| [UI-IMG](ui-img.md) | Artwork image not usable | Choose an image or video that meets the size limits, then select it again. |
+| [UI-IMG](ui-img.md) | Artwork file not usable | Choose an image or video that meets the size limits, then select it again. |
 <!-- support-codes:end codes -->
 
 ## Codes before 1.0.0

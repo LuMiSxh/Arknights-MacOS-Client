@@ -30,4 +30,4 @@ Choose **Help → Report a Problem…** if these steps do not solve the problem.
 
 In the report, say whether the game window was visible and which server was running.
 
-A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**
+A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**.

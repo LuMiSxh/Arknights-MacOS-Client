@@ -33,4 +33,4 @@ Choose **Help → Report a Problem…** if these steps do not solve the problem.
 
 In the report, give the volume format and the free space that Finder and the launcher each show. Report only if Finder shows enough free space and the code remains.
 
-A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**
+A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**.

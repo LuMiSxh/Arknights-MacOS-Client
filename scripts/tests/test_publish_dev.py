@@ -91,7 +91,18 @@ def test_remote_install_command_uses_sudo_install_when_owner_is_set() -> None:
         filenames=("app.dmg", "app.dmg.sha256"),
     )
     assert "sudo install -o filebrowser -g filebrowser -m 0644" in command
+    assert (
+        "sudo chown filebrowser:filebrowser /srv/files/cdn/arknights-client" in command
+    )
     assert "rm -rf /tmp/stage" in command
+
+    df_cmd = publish_dev.remote_df_command(config)
+    assert df_cmd.startswith("sudo sh -c ")
+    assert "df -Pm" in df_cmd
+
+    list_cmd = publish_dev.remote_list_command(config)
+    assert list_cmd.startswith("sudo sh -c ")
+    assert "ls -1t" in list_cmd
 
 
 def test_verify_published_url_checks_status_and_content_length() -> None:

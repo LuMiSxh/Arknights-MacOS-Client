@@ -39,7 +39,7 @@ struct OnboardingRosettaRecoveryView: View {
 				InlineFailureView(message: message, code: failureCode)
 				Text("You can also install Rosetta manually in Terminal:")
 					.foregroundStyle(theme.textSecondary)
-				Text("softwareupdate --install-rosetta --agree-to-license")
+				Text(verbatim: "softwareupdate --install-rosetta --agree-to-license")
 					.font(.callout.monospaced())
 					.textSelection(.enabled)
 				HStack(spacing: LauncherTokens.Spacing.control) {

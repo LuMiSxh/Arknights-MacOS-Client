@@ -72,10 +72,12 @@ extension RuntimeSettingsPage {
 
 	var runtimeSwitchDialogTitle: String {
 		guard let lane = pendingRuntimeLane else { return RuntimeSwitchWarning.title }
-		return lane == .arm ? "Switch to ARM64?" : "Switch to x86_64?"
+		return lane == .arm
+			? String(localized: "Switch to ARM64?")
+			: String(localized: "Switch to x86_64?")
 	}
 
-	var runtimeSwitchButtonTitle: String { "Switch" }
+	var runtimeSwitchButtonTitle: String { String(localized: "Switch") }
 
 	var runtimeSwitchMessage: String {
 		guard let lane = pendingRuntimeLane, let pin = runtimeSelection.pinnedRuntime(for: lane)

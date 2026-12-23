@@ -11,7 +11,8 @@
             "value" : "Arknights Client"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "CFBundleName" : {
       "comment" : "Short application name",
@@ -23,7 +24,8 @@
             "value" : "Arknights Client"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "NSHumanReadableCopyright" : {
       "comment" : "Copyright notice shown in Finder Get Info and About panels",

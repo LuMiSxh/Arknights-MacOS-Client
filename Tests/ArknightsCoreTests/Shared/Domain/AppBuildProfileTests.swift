@@ -32,6 +32,22 @@ func buildProfileResolvesReleaseDevAndPreviewContracts() {
 				DevelopmentBuildInfo(
 					commit: "87b206b3",
 					buildDate: "2026-12-23 12:00 UTC",
+					buildStamp: "87b206b3"
+				)
+			)
+	)
+	let devWithoutCommit = AppBuildProfile.resolve(
+		infoDictionary: [
+			AppBuildProfile.infoPlistProfileKey: "dev",
+			"CFBundleVersion": "202612231200",
+		]
+	)
+	#expect(
+		devWithoutCommit
+			== .development(
+				DevelopmentBuildInfo(
+					commit: nil,
+					buildDate: nil,
 					buildStamp: "202612231200"
 				)
 			)

@@ -38,19 +38,30 @@ private struct InstallDirectoryConfirmationModifier: ViewModifier {
 
 	private func title(for issue: InstallDirectoryIssue) -> String {
 		switch issue {
-		case .overlapsOtherServer, .holdsLauncherData: "Choose a Different Folder"
-		case .hasFiles: "Use This Folder?"
+		case .overlapsOtherServer, .holdsLauncherData:
+			String(localized: "Choose a Different Folder")
+		case .hasFiles:
+			String(localized: "Use This Folder?")
 		}
 	}
 
 	private func message(for issue: InstallDirectoryIssue) -> String {
 		switch issue {
 		case .overlapsOtherServer(let region):
-			"This folder overlaps the game files for \(region.displayName). Each server needs its own folder."
+			String(
+				localized:
+					"This folder overlaps the game files for \(region.displayName). Each server needs its own folder."
+			)
 		case .holdsLauncherData:
-			"The launcher keeps its data inside this folder. Choose a folder for the game files only."
+			String(
+				localized:
+					"The launcher keeps its data inside this folder. Choose a folder for the game files only."
+			)
 		case .hasFiles:
-			"Arknights files are added to this folder. Uninstalling removes only the game files."
+			String(
+				localized:
+					"Arknights files are added to this folder. Uninstalling removes only the game files."
+			)
 		}
 	}
 }

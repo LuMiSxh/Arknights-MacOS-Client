@@ -132,12 +132,18 @@ enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 /// Copy shared by the setup step and Settings before a lane switch. The warning applies in both
 /// directions because each lane owns a separate game environment.
 package enum RuntimeSwitchWarning {
-	package static let title = "Switch runtime?"
-	package static let message =
-		"Switching runtimes uses a separate game environment. The game may treat this as a fresh install and ask you to sign in and download resources again. You can switch back later; both game environments stay on disk."
+	package static var title: String { String(localized: "Switch runtime?") }
+	package static var message: String {
+		String(
+			localized:
+				"Switching runtimes uses a separate game environment. The game may treat this as a fresh install and ask you to sign in and download resources again. You can switch back later; both game environments stay on disk."
+		)
+	}
 
 	package static func message(for pin: PinnedRuntime) -> String {
-		"\(message) Requires \(pin.minimumMacOS.macOSDisplayName) or later."
+		let minimumOS = pin.minimumMacOS.macOSDisplayName
+		let requirement = String(localized: "Requires \(minimumOS) or later.")
+		return "\(message) \(requirement)"
 	}
 }
 

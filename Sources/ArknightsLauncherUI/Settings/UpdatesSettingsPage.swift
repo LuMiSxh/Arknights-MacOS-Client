@@ -102,7 +102,7 @@ struct UpdatesSettingsPage: View {
 	private var announcementsDetail: LocalizedStringResource? {
 		isAnnouncementsLocked
 			? lifecycle.activity.lockReason
-			: "Shows each project message once in the launcher."
+			: "Shows each project announcement once in the launcher."
 	}
 
 	private var activityLockReason: LocalizedStringResource? {

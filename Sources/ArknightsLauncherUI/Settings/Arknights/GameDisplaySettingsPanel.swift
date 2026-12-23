@@ -142,7 +142,11 @@ struct GameDisplaySettingsPanel: View {
 					options: [true, false],
 					isDisabled: isLocked
 				) { usesMacPointer in
-					Text(usesMacPointer ? "macOS" : "Game")
+					if usesMacPointer {
+						Text(verbatim: "macOS")
+					} else {
+						Text("Game")
+					}
 				}
 			}
 			if options.usesGameSettings {
@@ -250,11 +254,11 @@ struct GameDisplaySettingsPanel: View {
 
 	private func renderingTitle(_ mode: GameRenderingMode) -> String {
 		switch mode {
-		case .retina: String(localized: "Retina")
+		case .retina: "Retina"
 		case .metalFX:
 			metalFXSpatialUpscalingSupported == false
 				? String(localized: "MetalFX (unavailable)")
-				: String(localized: "MetalFX")
+				: "MetalFX"
 		case .standard: String(localized: "Standard")
 		}
 	}

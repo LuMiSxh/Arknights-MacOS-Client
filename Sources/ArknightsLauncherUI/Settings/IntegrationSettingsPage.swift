@@ -67,7 +67,7 @@ struct IntegrationSettingsPage<ReminderGameRows: View>: View {
 				settings: settings, screenshots: screenshots,
 				openNotificationSettings: reminders.openSystemNotificationSettings)
 
-			SettingsPanel(title: "Discord") {
+			SettingsPanel(verbatimTitle: "Discord") {
 				SettingsActionRow(
 					title: "Discord presence",
 					detail:

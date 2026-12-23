@@ -187,11 +187,16 @@ private struct GlassCapsuleMenu<Items: View, Label: View>: View {
 }
 
 package struct QuietLink: View {
-	let title: LocalizedStringResource
+	private let titleText: Text
 	let destination: URL
 
 	package init(title: LocalizedStringResource, destination: URL) {
-		self.title = title
+		self.titleText = Text(title)
+		self.destination = destination
+	}
+
+	package init(verbatimTitle: String, destination: URL) {
+		self.titleText = Text(verbatim: verbatimTitle)
 		self.destination = destination
 	}
 
@@ -202,7 +207,7 @@ package struct QuietLink: View {
 	package var body: some View {
 		Link(destination: destination) {
 			HStack(spacing: LauncherTokens.Spacing.compact) {
-				Text(title)
+				titleText
 					.underline(isHovering)
 				Image(systemName: "arrow.up.right.square")
 					.accessibilityHidden(true)

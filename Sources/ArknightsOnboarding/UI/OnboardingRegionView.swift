@@ -24,8 +24,8 @@ struct OnboardingRegionView: View {
 		OnboardingPage(
 			step: .server,
 			subtitle: requiredSchema == nil
-				? "Welcome to Arknights Client. Choose your server to begin setup"
-				: "This version needs you to confirm setup once more. Your current settings are kept"
+				? "Welcome to Arknights Client. Choose your server to begin setup."
+				: "This version needs you to confirm setup once more. Your current settings are kept."
 		) {
 			if let requiredSchema {
 				SettingsPanel(

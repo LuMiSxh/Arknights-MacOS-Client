@@ -33,4 +33,4 @@ Choose **Help → Report a Problem…** if these steps do not solve the problem.
 
 In the report, say whether the app came from a release DMG or a local build. Do not attach runtime binaries.
 
-A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**
+A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**.

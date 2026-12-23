@@ -34,4 +34,4 @@ Choose **Help → Report a Problem…** if these steps do not solve the problem.
 
 In the report, give the volume type and say whether another location works.
 
-A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**
+A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**.

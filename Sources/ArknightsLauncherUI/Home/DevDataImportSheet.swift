@@ -106,7 +106,7 @@ struct DevDataImportSheet: View {
 						SettingsActionRow(
 							title: "Clone runtimes and game environments",
 							detail:
-								"Creates an isolated APFS copy of installed runtimes and Wine prefixes using minimal extra disk space."
+								"Creates an isolated APFS copy of installed runtimes and game environments using minimal extra disk space."
 						) {
 							SettingsToggle(
 								"Clone runtimes and game environments",

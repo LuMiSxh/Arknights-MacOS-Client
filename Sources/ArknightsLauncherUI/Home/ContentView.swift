@@ -178,7 +178,7 @@ package struct ContentView: View {
 				Button("Cancel", role: .cancel, action: cancelRepair)
 			} message: {
 				Text(
-					"Every game file for this region will be checked. Missing or damaged files will be downloaded again and may use substantial data. Launcher settings and the Wine prefix are preserved."
+					"Every game file for this server will be checked. Missing or damaged files will be downloaded again and may use substantial data. Launcher settings and the game environment stay as they are."
 				)
 			}
 			.aceWarningConfirmation(model: model)
