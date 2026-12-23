@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MPL-2.0
+
+preserve_hierarchy: true
+
+files:
+  - source: /Resources/Localization/Localizable.xcstrings
+    translation: /Resources/Localization/Localizable.xcstrings
+    multilingual: true
+  - source: /Resources/Localization/InfoPlist.xcstrings
+    translation: /Resources/Localization/InfoPlist.xcstrings
+    multilingual: true
+  - source: /Resources/Localization/SupportArticles.xcstrings
+    translation: /Resources/Localization/SupportArticles.xcstrings
+    multilingual: true
