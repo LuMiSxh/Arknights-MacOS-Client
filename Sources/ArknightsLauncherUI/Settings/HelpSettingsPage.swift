@@ -72,11 +72,18 @@ struct HelpSettingsPage: View {
 				if let game {
 					SettingsActionRow(
 						title: "Account and payment",
-						detail:
-							"Contact \(game.publisherName) for account, payment, or game-event problems."
+						detail: LocalizedStringResource(
+							"Contact \(game.publisherName) for account, payment, or game-event problems.",
+							comment:
+								"%1$@ is the game publisher name (e.g. 'Yostar', 'Gryphline', or 'Hypergryph')."
+						)
 					) {
 						CapsuleActionButton(
-							title: "Contact \(game.publisherName)…",
+							title: LocalizedStringResource(
+								"Contact \(game.publisherName)…",
+								comment:
+									"Button opening publisher support: %1$@ is the publisher name (e.g. 'Contact Yostar…')."
+							),
 							systemImage: "arrow.up.right.square",
 							tone: .neutral, presentation: .compact
 						) {

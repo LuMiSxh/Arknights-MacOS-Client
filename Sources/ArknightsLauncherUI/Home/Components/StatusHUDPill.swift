@@ -67,7 +67,11 @@ struct StatusHUDPill: View {
 	private func countdown(for region: GameRegion, now: Date) -> String {
 		let remaining = max(0, region.dailyReset(after: now).timeIntervalSince(now))
 		let text = Self.countdownText(for: Duration.seconds(remaining))
-		return String(localized: "Reset in \(text)")
+		return String(
+			localized: "Reset in \(text)",
+			comment:
+				"Countdown to the 04:00 daily server reset: %1$@ is the remaining time (e.g. 'Reset in 3h 24m')."
+		)
 	}
 
 	/// Whole hours plus zero-padded minutes, like "5h 03m". The HUD redraws on minute

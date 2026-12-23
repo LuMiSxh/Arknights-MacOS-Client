@@ -18,7 +18,11 @@ struct AboutSettingsPage: View {
 	var body: some View {
 		SettingsPage(
 			title: "About",
-			subtitle: "\(buildProfile.applicationDisplayName), version \(appVersion)"
+			subtitle: LocalizedStringResource(
+				"\(buildProfile.applicationDisplayName), version \(appVersion)",
+				comment:
+					"About page subtitle: %1$@ is app name ('Arknights Client'), %2$@ is version number ('1.1.0')."
+			)
 		) {
 			SettingsPanel(verbatimTitle: buildProfile.applicationDisplayName) {
 				ViewThatFits(in: .horizontal) {

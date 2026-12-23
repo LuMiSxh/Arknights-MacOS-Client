@@ -106,7 +106,10 @@ final class ApplicationTerminationCoordinator: NSObject {
 		NSApp?.activate(ignoringOtherApps: true)
 		let alert = NSAlert()
 		let appName = AppBuildProfile.current.applicationDisplayName
-		alert.messageText = String(localized: "Quit \(appName)?")
+		alert.messageText = String(
+			localized: "Quit \(appName)?",
+			comment: "Quit confirmation title: %1$@ is the app name ('Arknights Client')."
+		)
 		alert.informativeText = String(localized: "Quitting also stops the running game.")
 		alert.addButton(withTitle: String(localized: "Quit"))
 		alert.addButton(withTitle: String(localized: "Cancel"))

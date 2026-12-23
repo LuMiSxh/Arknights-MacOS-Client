@@ -24,8 +24,11 @@ struct CustomWindowSizeRow: View {
 	private static var limitHint: LocalizedStringResource {
 		let minimum = AppConstants.Game.customWindowMinimum
 		let maximum = AppConstants.Game.customWindowMaximumDimension
-		return
-			"Enter whole points: width \(minimum.width) to \(maximum), height \(minimum.height) to \(maximum)."
+		return LocalizedStringResource(
+			"Enter whole points: width \(minimum.width) to \(maximum), height \(minimum.height) to \(maximum).",
+			comment:
+				"Window size validation range in macOS points: %1$lld–%2$lld is min/max width, %3$lld–%4$lld is min/max height."
+		)
 	}
 
 	var body: some View {

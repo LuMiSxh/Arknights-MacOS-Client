@@ -53,8 +53,14 @@ struct ScreenshotsSettingsPanel: View {
 				detail: "Screenshots keep their names and are never overwritten."
 			) {
 				GlassActionMenu(verbatimTitle: folderTitle, systemImage: "folder") {
-					Button("Pictures/\(AppConstants.Screenshots.defaultFolderName)") {
+					Button {
 						settings.screenshotDirectory = nil
+					} label: {
+						Text(
+							"Pictures/\(AppConstants.Screenshots.defaultFolderName)",
+							comment:
+								"Short display path inside the user's Pictures folder: %1$@ is the subfolder name ('Arknights Client')."
+						)
 					}
 					Button("Choose Folder…", action: chooseFolder)
 				}

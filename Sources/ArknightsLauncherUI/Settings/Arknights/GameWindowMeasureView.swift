@@ -100,10 +100,14 @@ private struct GameWindowMeasurePanel: View {
 				.font(.largeTitle.weight(.medium))
 				.monospacedDigit()
 				.foregroundStyle(validSize == nil ? theme.textSecondary : theme.textPrimary)
-			Text("\(aspectRatioText) · points")
-				.font(.callout)
-				.monospacedDigit()
-				.foregroundStyle(theme.textSecondary)
+			Text(
+				"\(aspectRatioText) · points",
+				comment:
+					"%1$@ is the current aspect ratio label, followed by the unit 'points' (e.g. '16:9 · points')."
+			)
+			.font(.callout)
+			.monospacedDigit()
+			.foregroundStyle(theme.textSecondary)
 			if let hint = sizeLimitHint {
 				Text(hint)
 					.font(.callout.weight(.medium))

@@ -145,7 +145,8 @@ struct DevDataImportSheet: View {
 	private var linkedGamesDetail: String {
 		let names = summary.linkedGameRegions.map(\.displayName).joined(separator: ", ")
 		return String(
-			localized: "Reuses existing game folders without copying game files: \(names)."
+			localized: "Reuses existing game folders without copying game files: \(names).",
+			comment: "%1$@ is a comma-separated list of server names (e.g. 'Global, China')."
 		)
 	}
 }

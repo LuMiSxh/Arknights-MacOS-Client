@@ -79,7 +79,9 @@ struct OnboardingPreferencesView: View {
 			)
 
 			Text(
-				"\(displaySummary) Adjust updates, reminders, screenshots, Discord, and more anytime in Settings."
+				"\(displaySummary) Adjust updates, reminders, screenshots, Discord, and more anytime in Settings.",
+				comment:
+					"%1$@ is the formatted display summary sentence (e.g. 'Windowed, fill screen, Retina, 120 FPS limit.')."
 			)
 			.font(.callout)
 			.foregroundStyle(theme.textSecondary)
@@ -107,7 +109,10 @@ struct OnboardingPreferencesView: View {
 			case (.window, .preset(.leaveRoom)):
 				String(localized: "Windowed, compact")
 			case (.window, .custom(let size)):
-				String(localized: "Windowed, \(size.displayName)")
+				String(
+					localized: "Windowed, \(size.displayName)",
+					comment: "%1$@ is a custom window size in points (e.g. 'Windowed, 1280 × 720')."
+				)
 			case (.fullscreen, _):
 				String(localized: "Fullscreen")
 			}
@@ -118,7 +123,11 @@ struct OnboardingPreferencesView: View {
 			case .standard: String(localized: "Standard")
 			}
 		let limit = displayAnswers.frameRateLimit.displayName
-		return String(localized: "\(placement), \(rendering), \(limit) limit.")
+		return String(
+			localized: "\(placement), \(rendering), \(limit) limit.",
+			comment:
+				"Display setup summary: %1$@ is window mode (e.g. 'Windowed, fill screen'), %2$@ is rendering mode (e.g. 'Retina'), %3$@ is frame rate cap (e.g. '120 FPS')."
+		)
 	}
 
 	private func displayBinding<Value>(

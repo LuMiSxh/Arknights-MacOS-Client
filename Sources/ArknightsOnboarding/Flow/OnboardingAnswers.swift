@@ -112,11 +112,22 @@ extension WindowSizeAnswer {
 		case .preset(.leaveRoom):
 			OnboardingAnswer(
 				value: self,
-				title: screen.map { "Compact · \(size(on: $0).displayName)" } ?? "Compact",
+				title: screen.map {
+					LocalizedStringResource(
+						"Compact · \(size(on: $0).displayName)",
+						comment:
+							"%1$@ is the compact window size in points (e.g. 'Compact · 1600 × 900')."
+					)
+				} ?? "Compact",
 				systemImage: "rectangle.split.2x1")
 		case .custom(let size):
 			OnboardingAnswer(
-				value: self, title: "Custom · \(size.displayName)",
+				value: self,
+				title: LocalizedStringResource(
+					"Custom · \(size.displayName)",
+					comment:
+						"%1$@ is the custom window size in points (e.g. 'Custom · 1280 × 720')."
+				),
 				systemImage: "slider.horizontal.3")
 		}
 	}

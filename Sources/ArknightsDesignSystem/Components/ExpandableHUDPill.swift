@@ -109,7 +109,17 @@ package struct ExpandableHUDPill<Title: View, Detail: View>: View {
 		if canExpand {
 			let noun = String(localized: toggleNoun)
 			let label: LocalizedStringResource =
-				expanded ? "Hide \(noun)" : "Show \(noun)"
+				expanded
+				? LocalizedStringResource(
+					"Hide \(noun)",
+					comment:
+						"VoiceOver button label collapsing a HUD pill: %1$@ is the pill name (e.g. 'music controls', 'version details')."
+				)
+				: LocalizedStringResource(
+					"Show \(noun)",
+					comment:
+						"VoiceOver button label expanding a HUD pill: %1$@ is the pill name (e.g. 'music controls', 'version details')."
+				)
 			Button(action: toggle) { headerLabel }
 				.buttonStyle(ActionPressStyle())
 				.keyboardFocusIndicator(in: Capsule())

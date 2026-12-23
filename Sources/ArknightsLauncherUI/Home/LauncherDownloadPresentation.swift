@@ -27,7 +27,10 @@ enum LauncherDownloadProgressPresentation {
 		guard let title = title(for: progress, isPaused: isPaused) else { return nil }
 		return isPaused || progress?.isVerifying == true
 			? title
-			: String(localized: "Downloading · \(title)")
+			: String(
+				localized: "Downloading · \(title)",
+				comment: "%1$@ is the download completion percentage (e.g. 'Downloading · 42%')."
+			)
 	}
 
 	/// The widest title for a state. The HUD reserves this width so the label does not shift.
@@ -36,8 +39,20 @@ enum LauncherDownloadProgressPresentation {
 	}
 
 	private static func title(percentage: Int, isVerifying: Bool, isPaused: Bool) -> String {
-		if isVerifying { return String(localized: "Verifying · \(percentage)%") }
-		return isPaused ? String(localized: "Paused · \(percentage)%") : "\(percentage)%"
+		if isVerifying {
+			return String(
+				localized: "Verifying · \(percentage)%",
+				comment:
+					"%1$lld is the verification percentage from 0 to 100 (e.g. 'Verifying · 42%')."
+			)
+		}
+		return isPaused
+			? String(
+				localized: "Paused · \(percentage)%",
+				comment:
+					"%1$lld is the paused download percentage from 0 to 100 (e.g. 'Paused · 42%')."
+			)
+			: "\(percentage)%"
 	}
 
 	static func gameStatus(

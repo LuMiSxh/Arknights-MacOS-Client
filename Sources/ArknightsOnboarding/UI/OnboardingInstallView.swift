@@ -24,8 +24,11 @@ struct OnboardingInstallView: View {
 	var body: some View {
 		OnboardingPage(
 			step: .install,
-			subtitle:
-				"Set up the runtime and game files for \(installation.region.displayName) from \(installation.region.publisherName)"
+			subtitle: LocalizedStringResource(
+				"Set up the runtime and game files for \(installation.region.displayName) from \(installation.region.publisherName)",
+				comment:
+					"Install step subtitle: %1$@ is the server name (e.g. 'Global'), %2$@ is the publisher name (e.g. 'Yostar')."
+			)
 		) {
 			SettingsPanel(title: "Runtime") {
 				SettingsActionRow(
@@ -96,18 +99,28 @@ struct OnboardingInstallView: View {
 		}
 		switch state {
 		case .notInstalled: parts.append(String(localized: "Version \(pin.version)"))
-		case .outdated: parts.append(String(localized: "Updates to \(pin.version)"))
+		case .outdated:
+			parts.append(
+				String(
+					localized: "Updates to \(pin.version)",
+					comment: "%1$@ is the new runtime version (e.g. 'Updates to 1.1.0')."
+				))
 		case .current: break
 		}
 		if state != .current {
 			parts.append(
 				String(
 					localized:
-						"\(DownloadProgressFormatting.byteCount(Int64(pin.sizeBytes))) download"
+						"\(DownloadProgressFormatting.byteCount(Int64(pin.sizeBytes))) download",
+					comment: "%1$@ is the formatted download size (e.g. '120 MB download')."
 				)
 			)
 		}
-		parts.append(String(localized: "Requires \(pin.minimumMacOS.macOSDisplayName) or later"))
+		parts.append(
+			String(
+				localized: "Requires \(pin.minimumMacOS.macOSDisplayName) or later",
+				comment: "%1$@ is the minimum macOS version (e.g. 'Requires macOS 26.5 or later')."
+			))
 		return parts.joined(separator: " · ")
 	}
 }

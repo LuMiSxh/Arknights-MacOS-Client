@@ -41,7 +41,13 @@ struct RuntimePatchSettingsPanel: View {
 			}
 		}
 		.confirmationDialog(
-			pendingTurnOff.map { Text("Turn Off \($0.label)?") } ?? Text(verbatim: ""),
+			pendingTurnOff.map {
+				Text(
+					"Turn Off \($0.label)?",
+					comment:
+						"Confirmation title for disabling a runtime patch: %1$@ is the patch name (e.g. 'Address sorting')."
+				)
+			} ?? Text(verbatim: ""),
 			isPresented: Binding(
 				get: { pendingTurnOff != nil },
 				set: { if !$0 { pendingTurnOff = nil } }
@@ -49,8 +55,14 @@ struct RuntimePatchSettingsPanel: View {
 			titleVisibility: .visible,
 			presenting: pendingTurnOff
 		) { patch in
-			Button("Turn Off \(patch.label)", role: .destructive) {
+			Button(role: .destructive) {
 				preferences.disabledRuntimePatches.insert(patch)
+			} label: {
+				Text(
+					"Turn Off \(patch.label)",
+					comment:
+						"Destructive confirmation button for disabling a runtime patch: %1$@ is the patch name."
+				)
 			}
 			Button("Cancel", role: .cancel) {}
 		} message: { _ in
