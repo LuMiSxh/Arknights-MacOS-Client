@@ -164,6 +164,27 @@ def parse_df_available_mb(df_output: str) -> int:
         fail(f"could not parse available MB from df row: {lines[-1]!r}")
 
 
+def remote_df_command(config: PublishConfig) -> str:
+    """Build a remote command that runs `df -Pm` on the nearest existing directory."""
+    inner = (
+        f"d={shlex.quote(config.remote_dir)}; "
+        'while [ ! -e "$d" ] && [ "$d" != "/" ]; do d=$(dirname "$d"); done; '
+        'df -Pm "$d"'
+    )
+    if config.remote_owner:
+        return f"sudo sh -c {shlex.quote(inner)}"
+    return inner
+
+
+def remote_list_command(config: PublishConfig) -> str:
+    """Build a remote command that lists uploaded build folders newest-first."""
+    quoted = shlex.quote(config.remote_dir)
+    inner = f"if [ -d {quoted} ]; then ls -1t {quoted}; fi"
+    if config.remote_owner:
+        return f"sudo sh -c {shlex.quote(inner)}"
+    return inner
+
+
 def remote_install_command(
     *,
     config: PublishConfig,
@@ -179,12 +200,14 @@ def remote_install_command(
     ]
     if config.remote_owner:
         owner = shlex.quote(config.remote_owner)
-        parts.append(
-            f"sudo chown {owner} {shlex.quote(config.remote_dir)} {shlex.quote(target_dir)}"
+        parent_dir = str(PurePosixPath(config.remote_dir).parent)
+        dirs = " ".join(
+            shlex.quote(path)
+            for path in (parent_dir, config.remote_dir, target_dir)
+            if path != "/"
         )
-        parts.append(
-            f"sudo chmod 0755 {shlex.quote(config.remote_dir)} {shlex.quote(target_dir)}"
-        )
+        parts.append(f"sudo chown {owner} {dirs}")
+        parts.append(f"sudo chmod 0755 {dirs}")
     for filename in filenames:
         staged = shlex.quote(f"{staging_dir}/{filename}")
         dest = shlex.quote(f"{target_dir}/{filename}")
@@ -270,15 +293,14 @@ def cmd_publish(
     target_dir = f"{config.remote_dir}/{subpath}"
 
     info(f"Checking free disk space on {config.ssh_host}")
-    parent_dir = str(PurePosixPath(config.remote_dir).parent)
     df_result = run(
-        ["ssh", config.ssh_host, f"df -Pm {shlex.quote(parent_dir)}"],
+        ["ssh", config.ssh_host, remote_df_command(config)],
         capture=True,
     )
     available_mb = parse_df_available_mb(df_result.stdout)
     if available_mb < config.min_free_mb:
         fail(
-            f"{config.ssh_host} only has {available_mb} MB free under {parent_dir} "
+            f"{config.ssh_host} only has {available_mb} MB free under {config.remote_dir} "
             f"(minimum {config.min_free_mb} MB); run `just dev prune --apply` first"
         )
 
@@ -346,11 +368,7 @@ def cmd_list() -> None:
     """List uploaded development build folders on the CDN host (newest first)."""
     require_commands(("ssh",))
     config = load_publish_config()
-    cmd = (
-        f"if [ -d {shlex.quote(config.remote_dir)} ]; then "
-        f"cd {shlex.quote(config.remote_dir)} && ls -1t; fi"
-    )
-    result = run(["ssh", config.ssh_host, cmd], capture=True)
+    result = run(["ssh", config.ssh_host, remote_list_command(config)], capture=True)
     entries = [line.strip() for line in result.stdout.splitlines() if line.strip()]
     if not entries:
         info("No development builds uploaded yet.")
@@ -373,11 +391,7 @@ def cmd_prune(
     """Remove older development build folders from the CDN host."""
     require_commands(("ssh",))
     config = load_publish_config()
-    cmd = (
-        f"if [ -d {shlex.quote(config.remote_dir)} ]; then "
-        f"cd {shlex.quote(config.remote_dir)} && ls -1t; fi"
-    )
-    result = run(["ssh", config.ssh_host, cmd], capture=True)
+    result = run(["ssh", config.ssh_host, remote_list_command(config)], capture=True)
     entries = [line.strip() for line in result.stdout.splitlines() if line.strip()]
     targets = select_prune_targets(entries, keep)
     if not targets:
