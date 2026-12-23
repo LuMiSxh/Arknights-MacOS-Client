@@ -29,7 +29,8 @@ struct OnboardingInstallView: View {
 		) {
 			SettingsPanel(title: "Runtime") {
 				SettingsActionRow(
-					title: lane == .x86 ? "x86_64" : "ARM64 (Apple Silicon)",
+					verbatimTitle: lane == .x86
+						? "x86_64" : String(localized: "ARM64 (Apple Silicon)"),
 					verbatimDetail: laneDetail(lane)
 				) {
 					EmptyView()
@@ -140,12 +141,14 @@ private struct RuntimeProgressPanel: View {
 	}
 
 	private var title: String {
-		guard let progress = controller.installProgress else { return "Preparing runtime…" }
+		guard let progress = controller.installProgress else {
+			return String(localized: "Preparing runtime…")
+		}
 		return switch progress.phase {
-		case .downloading: "Downloading runtime…"
-		case .extracting: "Extracting runtime…"
-		case .validating: "Verifying runtime…"
-		case .installing: "Installing runtime…"
+		case .downloading: String(localized: "Downloading runtime…")
+		case .extracting: String(localized: "Extracting runtime…")
+		case .validating: String(localized: "Verifying runtime…")
+		case .installing: String(localized: "Installing runtime…")
 		}
 	}
 
@@ -153,7 +156,9 @@ private struct RuntimeProgressPanel: View {
 		guard let progress = controller.installProgress, progress.phase == .downloading,
 			progress.totalBytes > 0
 		else { return nil }
-		return
-			"\(DownloadProgressFormatting.byteCount(progress.downloadedBytes)) of \(DownloadProgressFormatting.byteCount(progress.totalBytes))"
+		return DownloadProgressFormatting.transferSummary(
+			downloadedBytes: progress.downloadedBytes,
+			totalBytes: progress.totalBytes
+		)
 	}
 }

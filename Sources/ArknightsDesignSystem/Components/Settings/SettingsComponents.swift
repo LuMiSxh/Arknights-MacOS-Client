@@ -314,7 +314,7 @@ package struct UpdateSettingsRow: View {
 	package var body: some View {
 		SettingsActionRow(
 			title: title,
-			detail: "\(explanation)\n\(status)"
+			verbatimDetail: "\(String(localized: explanation))\n\(String(localized: status))"
 		) {
 			HStack(spacing: LauncherTokens.Spacing.control) {
 				SettingsToggle(title, isOn: $isEnabled)
@@ -342,7 +342,7 @@ package struct UpdateSettingsRow: View {
 }
 
 package struct SettingsActionRow<Actions: View>: View {
-	let title: LocalizedStringResource
+	private let titleText: Text
 	let detail: LocalizedStringResource?
 	let verbatimDetail: String?
 	var help: LocalizedStringResource?
@@ -361,7 +361,25 @@ package struct SettingsActionRow<Actions: View>: View {
 		secondaryDetail: LocalizedStringResource? = nil,
 		@ViewBuilder actions: () -> Actions
 	) {
-		self.title = title
+		self.titleText = Text(title)
+		self.detail = detail
+		self.verbatimDetail = verbatimDetail
+		self.help = help
+		self.badge = badge
+		self.secondaryDetail = secondaryDetail
+		self.actions = actions()
+	}
+
+	package init(
+		verbatimTitle: String,
+		detail: LocalizedStringResource? = nil,
+		verbatimDetail: String? = nil,
+		help: LocalizedStringResource? = nil,
+		badge: LocalizedStringResource? = nil,
+		secondaryDetail: LocalizedStringResource? = nil,
+		@ViewBuilder actions: () -> Actions
+	) {
+		self.titleText = Text(verbatim: verbatimTitle)
 		self.detail = detail
 		self.verbatimDetail = verbatimDetail
 		self.help = help
@@ -403,7 +421,7 @@ package struct SettingsActionRow<Actions: View>: View {
 	private var label: some View {
 		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
 			HStack(spacing: LauncherTokens.Spacing.control) {
-				Text(title)
+				titleText
 					.foregroundStyle(theme.textPrimary)
 				if let badge {
 					Text(badge)

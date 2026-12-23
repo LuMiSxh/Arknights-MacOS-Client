@@ -33,4 +33,4 @@ Choose **Help → Report a Problem…** if these steps do not solve the problem.
 
 In the report, say which stage failed: check, download, or install. Say whether the release page shows a newer version.
 
-A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**
+A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**.

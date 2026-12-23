@@ -104,7 +104,7 @@ struct AboutSettingsPage: View {
 					}
 				}
 				QuietLink(
-					title: "LuMiSxh",
+					verbatimTitle: "LuMiSxh",
 					destination: SupportLinks.maintainerProfile
 				)
 				.font(.callout.weight(.medium))

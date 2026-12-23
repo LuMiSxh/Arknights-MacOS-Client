@@ -27,7 +27,7 @@ package struct PlaytimeStatisticsPage: View {
 
 	private var resetDetail: LocalizedStringResource {
 		if resetIsEmpty {
-			return "Play the game to collect statistics first."
+			return "Play the game to start recording playtime."
 		}
 		return "Deletes all local totals and daily data. This cannot be undone."
 	}
@@ -135,7 +135,7 @@ package struct PlaytimeStatisticsPage: View {
 			if let session = controller.statistics.latestSession {
 				SettingsActionRow(
 					title: "Latest session",
-					detail:
+					verbatimDetail:
 						"\(session.region.displayName) · \(dateText(session.startedAt))"
 				) {
 					Text(durationText(session.duration))

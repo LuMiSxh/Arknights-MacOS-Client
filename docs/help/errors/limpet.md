@@ -11,4 +11,4 @@ hidden: true
 Open the page for the code that matches your error:
 
 - [RT-BLK](rt-blk.md): Rosetta 2 is not available on macOS 28 and later, or translation is disabled on a macOS 27 beta.
-- [RT-ROS](rt-ros.md): Rosetta is missing or disabled.
+- [RT-ROS](rt-ros.md): Rosetta 2 is missing or disabled.

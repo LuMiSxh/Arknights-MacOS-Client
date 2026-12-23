@@ -102,18 +102,23 @@ struct OnboardingPreferencesView: View {
 	private var displaySummary: String {
 		let placement =
 			switch (displayAnswers.placement, displayAnswers.windowSize) {
-			case (.window, .preset(.fillScreen)): "Windowed, fill screen"
-			case (.window, .preset(.leaveRoom)): "Windowed, compact"
-			case (.window, .custom(let size)): "Windowed, \(size.displayName)"
-			case (.fullscreen, _): "Fullscreen"
+			case (.window, .preset(.fillScreen)):
+				String(localized: "Windowed, fill screen")
+			case (.window, .preset(.leaveRoom)):
+				String(localized: "Windowed, compact")
+			case (.window, .custom(let size)):
+				String(localized: "Windowed, \(size.displayName)")
+			case (.fullscreen, _):
+				String(localized: "Fullscreen")
 			}
 		let rendering =
 			switch displayAnswers.rendering {
 			case .retina: "Retina"
 			case .metalFX: "MetalFX"
-			case .standard: "Standard"
+			case .standard: String(localized: "Standard")
 			}
-		return "\(placement), \(rendering), \(displayAnswers.frameRateLimit.displayName) limit."
+		let limit = displayAnswers.frameRateLimit.displayName
+		return String(localized: "\(placement), \(rendering), \(limit) limit.")
 	}
 
 	private func displayBinding<Value>(

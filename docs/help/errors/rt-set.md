@@ -34,4 +34,4 @@ Choose **Help → Report a Problem…** if these steps do not solve the problem.
 
 In the report, say whether another Wine process was open and which recovery step failed.
 
-A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**
+A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**.

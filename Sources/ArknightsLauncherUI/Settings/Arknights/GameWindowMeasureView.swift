@@ -173,7 +173,7 @@ private nonisolated enum LockedRatio: CaseIterable {
 
 	var title: String {
 		switch self {
-		case .free: "Free"
+		case .free: String(localized: "Free")
 		case .widescreen: "16:9"
 		case .tenToSixteen: "16:10"
 		case .fourToThree: "4:3"

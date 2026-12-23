@@ -241,6 +241,14 @@ def extract_swift_catalog(project: Path) -> int:
     for key, entry in list(strings.items()):
         if not isinstance(entry, dict):
             continue
+        if entry.get("extractionState") == "stale":
+            locs = entry.get("localizations")
+            has_other_locales = isinstance(locs, dict) and any(
+                lang != "en" for lang in locs
+            )
+            if not has_other_locales:
+                del strings[key]
+                continue
         # Remove empty or trivial placeholder-only keys that offer nothing to translate.
         if key == "" or key in {"—", "\u00d7", "%@", "%lld", "%lld%%"}:
             entry["shouldTranslate"] = False

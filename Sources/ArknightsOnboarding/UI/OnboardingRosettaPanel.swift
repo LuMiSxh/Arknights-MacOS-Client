@@ -13,7 +13,7 @@ struct OnboardingRosettaPanel: View {
 	let installRosetta: () -> Void
 
 	var body: some View {
-		SettingsPanel(title: "Rosetta 2", tone: panelTone) {
+		SettingsPanel(verbatimTitle: "Rosetta 2", tone: panelTone) {
 			OnboardingStatusRow(
 				title: title,
 				detail: detail,
@@ -70,7 +70,7 @@ struct OnboardingRosettaPanel: View {
 			)
 		case .gameTestModeEnabled:
 			VStack(alignment: .leading, spacing: LauncherTokens.Spacing.control) {
-				Text("sudo game-test-tool disable")
+				Text(verbatim: "sudo game-test-tool disable")
 					.font(.callout.monospaced())
 					.textSelection(.enabled)
 				checkAgainButton

@@ -34,11 +34,26 @@ func devPromptTriggersOnFirstLaunchAndBuildUpgradeOnly() {
 		hasStableArtworkOrPlaytime: false
 	)
 
-	let buildOne = AppBuildProfile.development(
-		DevelopmentBuildInfo(commit: "aaaa1111", buildDate: nil, buildStamp: "202612231200")
+	let buildOne = AppBuildProfile.resolve(
+		infoDictionary: [
+			AppBuildProfile.infoPlistProfileKey: "dev",
+			AppBuildProfile.infoPlistCommitKey: "aaaa1111",
+			"CFBundleVersion": "202612231200",
+		]
 	)
-	let buildTwo = AppBuildProfile.development(
-		DevelopmentBuildInfo(commit: "bbbb2222", buildDate: nil, buildStamp: "202612241200")
+	let buildOneRebuilt = AppBuildProfile.resolve(
+		infoDictionary: [
+			AppBuildProfile.infoPlistProfileKey: "dev",
+			AppBuildProfile.infoPlistCommitKey: "aaaa1111",
+			"CFBundleVersion": "202612231430",
+		]
+	)
+	let buildTwo = AppBuildProfile.resolve(
+		infoDictionary: [
+			AppBuildProfile.infoPlistProfileKey: "dev",
+			AppBuildProfile.infoPlistCommitKey: "bbbb2222",
+			"CFBundleVersion": "202612241200",
+		]
 	)
 
 	#expect(
@@ -64,6 +79,10 @@ func devPromptTriggersOnFirstLaunchAndBuildUpgradeOnly() {
 	#expect(
 		!DevDataImportService.shouldPromptOnLaunch(
 			buildProfile: buildOne, devDefaults: devDefaults, summary: summary
+		))
+	#expect(
+		!DevDataImportService.shouldPromptOnLaunch(
+			buildProfile: buildOneRebuilt, devDefaults: devDefaults, summary: summary
 		))
 	#expect(
 		DevDataImportService.shouldPromptOnLaunch(

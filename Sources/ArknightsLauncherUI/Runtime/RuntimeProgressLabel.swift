@@ -88,12 +88,12 @@ struct RuntimeDownloadStatusLabel: View {
 /// Copy and progress for a runtime install, matching the game download line.
 enum RuntimeInstallPresentation {
 	static func phaseTitle(for progress: RuntimeInstallProgress?) -> String {
-		guard let progress else { return "Preparing runtime…" }
+		guard let progress else { return String(localized: "Preparing runtime…") }
 		return switch progress.phase {
-		case .downloading: "Downloading runtime…"
-		case .extracting: "Extracting runtime…"
-		case .validating: "Verifying runtime…"
-		case .installing: "Installing runtime…"
+		case .downloading: String(localized: "Downloading runtime…")
+		case .extracting: String(localized: "Extracting runtime…")
+		case .validating: String(localized: "Verifying runtime…")
+		case .installing: String(localized: "Installing runtime…")
 		}
 	}
 
@@ -167,7 +167,7 @@ enum RuntimeInstallPresentation {
 extension RuntimeLane {
 	/// Full lane name for headings and rows.
 	var title: String {
-		self == .x86 ? "x86_64" : "ARM64 (Apple Silicon)"
+		self == .x86 ? "x86_64" : String(localized: "ARM64 (Apple Silicon)")
 	}
 
 	/// Short lane name for sentences.

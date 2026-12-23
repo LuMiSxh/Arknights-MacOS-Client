@@ -204,24 +204,36 @@ package final class IntelTranslationController {
 
 	package var statusDetail: String? {
 		if lifecycle.state.readiness.rosettaInstallation.isInstalling {
-			return "Apple’s software update tool is installing the Intel compatibility layer."
+			return String(
+				localized:
+					"Apple’s software update tool is installing the Intel compatibility layer."
+			)
 		}
 		if let failure = lifecycle.state.readiness.rosettaInstallation.failureMessage {
 			return failure
 		}
 		return switch lifecycle.state.readiness.intelTranslation {
 		case .waitingForLauncherCheck, .checking:
-			"The launcher is verifying that the x86_64 runtime can start."
+			String(localized: "The launcher is verifying that the x86_64 runtime can start.")
 		case .available:
 			nil
 		case .rosettaMissing:
-			"Install Rosetta 2, then check again."
+			String(localized: "Install Rosetta 2, then check again.")
 		case .gameTestModeEnabled:
-			"On macOS 27 beta, Legacy Game Test Mode disables Rosetta. If it is enabled, turn it off, restart your Mac, then check again."
+			String(
+				localized:
+					"On macOS 27 beta, Legacy Game Test Mode disables Rosetta 2. If it is enabled, turn it off, restart your Mac, then check again."
+			)
 		case .unavailable:
-			"macOS could not start an Intel test process. Check Rosetta, restart your Mac, then check again."
+			String(
+				localized:
+					"macOS could not start an Intel test process. Check Rosetta 2, restart your Mac, then check again."
+			)
 		case .unsupportedOS:
-			"Rosetta 2 is not available on macOS 28 and later. Switch to the ARM64 runtime in Settings → Runtime."
+			String(
+				localized:
+					"Rosetta 2 is not available on macOS 28 and later. Switch to the ARM64 runtime in Settings → Runtime."
+			)
 		}
 	}
 

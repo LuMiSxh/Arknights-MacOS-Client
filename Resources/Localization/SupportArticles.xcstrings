@@ -1280,7 +1280,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rosetta is missing or disabled."
+            "value" : "Rosetta 2 is missing or disabled."
           }
         }
       }
@@ -1292,7 +1292,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rosetta unavailable"
+            "value" : "Rosetta 2 unavailable"
           }
         }
       }
@@ -1796,7 +1796,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Artwork image not usable"
+            "value" : "Artwork file not usable"
           }
         }
       }
@@ -1892,7 +1892,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**"
+            "value" : "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**."
           }
         }
       }

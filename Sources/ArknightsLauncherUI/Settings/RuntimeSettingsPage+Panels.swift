@@ -82,7 +82,7 @@ extension RuntimeSettingsPage {
 				if isShowingTechnicalDetails {
 					SettingsHairline()
 					SettingsActionRow(
-						title: "Wine",
+						verbatimTitle: "Wine",
 						detail: runtime.wineCommit.map {
 							"Commit \($0.prefix(commitPrefixLength))"
 						}
@@ -91,7 +91,7 @@ extension RuntimeSettingsPage {
 					}
 					SettingsHairline()
 					SettingsActionRow(
-						title: "DXMT",
+						verbatimTitle: "DXMT",
 						detail: runtime.dxmtCommit.map {
 							"Commit \($0.prefix(commitPrefixLength))"
 						}
@@ -101,7 +101,7 @@ extension RuntimeSettingsPage {
 					if let mesaVersion = runtime.mesaVersion {
 						SettingsHairline()
 						SettingsActionRow(
-							title: "Mesa",
+							verbatimTitle: "Mesa",
 							detail: runtime.mesaCommit.map {
 								"Commit \($0.prefix(commitPrefixLength))"
 							}
@@ -162,7 +162,7 @@ extension RuntimeSettingsPage {
 
 			if runtimeSelection.selectedLane == .x86 {
 				SettingsActionRow(
-					title: "Rosetta 2",
+					verbatimTitle: "Rosetta 2",
 					detail: intelTranslation.statusDetail == nil
 						? "Available. The x86_64 runtime can start." : nil,
 					verbatimDetail: intelTranslation.statusDetail
@@ -228,7 +228,7 @@ extension RuntimeSettingsPage {
 		let lane = runtimeSelection.selectedLane
 		let state = runtimeSelection.state(for: lane)
 		return SettingsActionRow(
-			title: lane == .arm ? "ARM64 (Apple Silicon)" : "x86_64",
+			verbatimTitle: lane.title,
 			detail: lane.localizedSummary,
 			secondaryDetail: runtimeSelection.pausedLane == lane
 				? "Download paused"

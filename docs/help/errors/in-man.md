@@ -33,4 +33,4 @@ Choose **Help → Report a Problem…** if these steps do not solve the problem.
 
 In the report, say whether the official client also rejects the release. If it does, see [publisher support routing](../ak/README.md#publisher-support-routing).
 
-A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**
+A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**.

@@ -60,7 +60,8 @@ package enum AppBuildProfile: Equatable, Sendable {
 		let buildDate = Self.nonEmptyString(infoDictionary?[infoPlistBuildDateKey])
 		let bundleVersion = Self.nonEmptyString(infoDictionary?["CFBundleVersion"])
 		let shortVersion = Self.nonEmptyString(infoDictionary?["CFBundleShortVersionString"])
-		let buildStamp = bundleVersion ?? commit ?? shortVersion ?? "dev"
+		// Prefer commit so local rebuilds on the same revision do not re-trigger the dev import sheet.
+		let buildStamp = commit ?? bundleVersion ?? shortVersion ?? "dev"
 		return .development(
 			DevelopmentBuildInfo(
 				commit: commit,

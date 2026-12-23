@@ -1,5 +1,5 @@
 ---
-title: "UI-IMG: Artwork image not usable"
+title: "UI-IMG: Artwork file not usable"
 description: "The image or video cannot be used as launcher artwork."
 order: 27
 audience: users
@@ -34,4 +34,4 @@ Choose **Help → Report a Problem…** if these steps do not solve the problem.
 
 In the report, say whether the file came from the gallery or from a file you chose. Do not attach the file unless a maintainer asks for it.
 
-A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**
+A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**.

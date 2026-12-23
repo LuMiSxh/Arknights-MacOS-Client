@@ -65,7 +65,7 @@ REPORT_FORM_NOTE = (
     "Choose **Help → Report a Problem…** if these steps do not solve the problem. "
     "The report adds the code, the launcher version, and your Mac details."
 )
-DIAGNOSTICS_NOTE = "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**"
+DIAGNOSTICS_NOTE = "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**."
 LEGACY_SUMMARY = "This code was replaced by more specific codes."
 LEGACY_SINGLE_SUMMARY = "This code was replaced by a new code."
 LEGACY_ORDER = 900

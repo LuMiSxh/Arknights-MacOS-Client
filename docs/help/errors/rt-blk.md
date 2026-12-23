@@ -31,4 +31,4 @@ Choose **Help → Report a Problem…** if these steps do not solve the problem.
 
 In the report, say which runtime you use, whether you run a macOS 27 beta, and whether Legacy Game Test Mode was on.
 
-A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**
+A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**.

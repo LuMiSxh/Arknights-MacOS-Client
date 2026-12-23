@@ -25,7 +25,9 @@ enum LauncherDownloadProgressPresentation {
 	/// gets the operation name.
 	static func labeledTitle(for progress: DownloadProgress?, isPaused: Bool) -> String? {
 		guard let title = title(for: progress, isPaused: isPaused) else { return nil }
-		return isPaused || progress?.isVerifying == true ? title : "Downloading · \(title)"
+		return isPaused || progress?.isVerifying == true
+			? title
+			: String(localized: "Downloading · \(title)")
 	}
 
 	/// The widest title for a state. The HUD reserves this width so the label does not shift.
@@ -34,8 +36,8 @@ enum LauncherDownloadProgressPresentation {
 	}
 
 	private static func title(percentage: Int, isVerifying: Bool, isPaused: Bool) -> String {
-		if isVerifying { return "Verifying · \(percentage)%" }
-		return isPaused ? "Paused · \(percentage)%" : "\(percentage)%"
+		if isVerifying { return String(localized: "Verifying · \(percentage)%") }
+		return isPaused ? String(localized: "Paused · \(percentage)%") : "\(percentage)%"
 	}
 
 	static func gameStatus(
@@ -45,10 +47,13 @@ enum LauncherDownloadProgressPresentation {
 		hasPartialDownload: Bool
 	) -> String {
 		if isDownloading {
-			return labeledTitle(for: progress, isPaused: false) ?? "Preparing download"
+			return labeledTitle(for: progress, isPaused: false)
+				?? String(localized: "Preparing download")
 		}
-		if isInstalled { return "Installed" }
-		return hasPartialDownload ? "Paused" : "Not installed"
+		if isInstalled { return String(localized: "Installed") }
+		return hasPartialDownload
+			? String(localized: "Paused")
+			: String(localized: "Not installed")
 	}
 
 	static func fraction(

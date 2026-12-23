@@ -232,7 +232,7 @@ private struct MarkdownBlockView: View {
 			.padding(.leading, LauncherTokens.Spacing.control)
 		case .numbered(let number, let source):
 			HStack(alignment: .firstTextBaseline, spacing: LauncherTokens.Spacing.control) {
-				Text("\(number).")
+				Text(verbatim: "\(number).")
 					.foregroundStyle(theme.accentInk)
 					.monospacedDigit()
 				Text(markdownInline(source))
