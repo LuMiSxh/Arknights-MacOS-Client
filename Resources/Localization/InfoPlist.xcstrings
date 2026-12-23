@@ -10,6 +10,24 @@
             "state" : "translated",
             "value" : "Arknights Client"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Arknights Client"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Arknights Client"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Arknights Client"
+          }
         }
       }
     },
@@ -20,6 +38,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Arknights Client"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Arknights Client"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Arknights Client"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Arknights Client"
           }
         }
@@ -34,6 +70,24 @@
             "state" : "translated",
             "value" : "Copyright © 2026 LuMiSxh. Arknights belongs to Hypergryph and Yostar."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Copyright © 2026 LuMiSxh. Arknights belongs to Hypergryph and Yostar."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Copyright © 2026 LuMiSxh. Arknights belongs to Hypergryph and Yostar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Copyright © 2026 LuMiSxh. Arknights belongs to Hypergryph and Yostar."
+          }
         }
       }
     },
@@ -44,6 +98,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Arknights uses local networking while the Windows game is running."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Arknights uses local networking while the Windows game is running."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Arknights uses local networking while the Windows game is running."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Arknights uses local networking while the Windows game is running."
           }
         }
