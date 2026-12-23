@@ -28,8 +28,14 @@ struct WallpaperCategoryFilter: View {
 				if !operatorCounts.isEmpty {
 					Menu("Operators") {
 						ForEach(operatorCounts) { entry in
-							Button("\(entry.displayName) (\(entry.count))") {
+							Button {
 								onSelectOperator(entry.tag)
+							} label: {
+								Text(
+									"\(entry.displayName) (\(entry.count))",
+									comment:
+										"Gallery menu item showing operator name (%1$@) and wallpaper count (%2$lld), e.g. 'Amiya (12)'."
+								)
 							}
 						}
 					}

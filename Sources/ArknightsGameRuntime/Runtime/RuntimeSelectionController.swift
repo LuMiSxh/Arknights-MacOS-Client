@@ -142,7 +142,10 @@ package enum RuntimeSwitchWarning {
 
 	package static func message(for pin: PinnedRuntime) -> String {
 		let minimumOS = pin.minimumMacOS.macOSDisplayName
-		let requirement = String(localized: "Requires \(minimumOS) or later.")
+		let requirement = String(
+			localized: "Requires \(minimumOS) or later.",
+			comment: "%1$@ is the minimum macOS version (e.g. 'Requires macOS 26.5 or later.')."
+		)
 		return "\(message) \(requirement)"
 	}
 }

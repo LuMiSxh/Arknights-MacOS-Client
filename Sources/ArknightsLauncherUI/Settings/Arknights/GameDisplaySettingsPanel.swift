@@ -177,7 +177,15 @@ struct GameDisplaySettingsPanel: View {
 			(value: $0.identity as GameDisplayIdentity?, title: $0.identity.name)
 		}
 		if let saved = options.display, resolution?.isFallback == true {
-			choices.append((saved, String(localized: "\(saved.name) (not connected)")))
+			choices.append(
+				(
+					saved,
+					String(
+						localized: "\(saved.name) (not connected)",
+						comment:
+							"Disconnected display in picker: %1$@ is the display name (e.g. 'Studio Display (not connected)')."
+					)
+				))
 		}
 		return choices
 	}
@@ -187,7 +195,10 @@ struct GameDisplaySettingsPanel: View {
 			return
 				"Sets the display for fullscreen and the window size. Primary display follows the menu bar."
 		}
-		return "\(saved.name) is not connected. The game opens on the primary display."
+		return LocalizedStringResource(
+			"\(saved.name) is not connected. The game opens on the primary display.",
+			comment: "%1$@ is the saved display name (e.g. 'Studio Display')."
+		)
 	}
 
 	// MARK: Override and render resolution

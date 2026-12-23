@@ -179,8 +179,10 @@ extension RuntimeSettingsPage {
 			SettingsHairline()
 			SettingsActionRow(
 				title: "Remove runtime",
-				detail:
-					"Delete the \(runtimeSelection.selectedLane.shortLabel) runtime. The game environment stays."
+				detail: LocalizedStringResource(
+					"Delete the \(runtimeSelection.selectedLane.shortLabel) runtime. The game environment stays.",
+					comment: "%1$@ is the runtime architecture ('ARM64' or 'x86_64')."
+				)
 			) {
 				CapsuleActionButton(
 					title: "Remove Runtime…",
@@ -268,7 +270,11 @@ extension RuntimeSettingsPage {
 		{
 			SettingsActionRow(
 				title: "Runtime update",
-				detail: "Update available: \(pin.version) (installed \(installed))"
+				detail: LocalizedStringResource(
+					"Update available: \(pin.version) (installed \(installed))",
+					comment:
+						"Runtime update status: %1$@ is the available version, %2$@ is the currently installed version."
+				)
 			) {
 				CapsuleActionButton(
 					title: "Update Runtime",
@@ -321,8 +327,10 @@ extension RuntimeSettingsPage {
 		guard runtimeOtherInstalled else {
 			return "No other runtime is installed."
 		}
-		return
-			"Deletes the \(runtimeOtherLane.shortLabel) runtime you are not using. Its game environment stays on disk."
+		return LocalizedStringResource(
+			"Deletes the \(runtimeOtherLane.shortLabel) runtime you are not using. Its game environment stays on disk.",
+			comment: "%1$@ is the inactive runtime architecture ('ARM64' or 'x86_64')."
+		)
 	}
 
 	private func runtimeLaneStatus(_ lane: RuntimeLane) -> String {
@@ -343,7 +351,11 @@ extension RuntimeSettingsPage {
 		case .outdated(let installed):
 			if let pin {
 				parts.append(
-					String(localized: "Update available: \(pin.version) (installed \(installed))")
+					String(
+						localized: "Update available: \(pin.version) (installed \(installed))",
+						comment:
+							"Runtime update status: %1$@ is the available version, %2$@ is the currently installed version."
+					)
 				)
 			} else {
 				parts.append(String(localized: "Installed, version \(installed)"))

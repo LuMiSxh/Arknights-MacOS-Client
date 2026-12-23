@@ -120,8 +120,10 @@ struct InstallationSettingsPage: View {
 			DangerZonePanel {
 				InstallationDestructiveRow(
 					title: "Uninstall game",
-					detail:
+					detail: LocalizedStringResource(
 						"Move the game files for \(installation.region.displayName) to the Trash.",
+						comment: "%1$@ is the server name (e.g. 'Global')."
+					),
 					buttonTitle: "Uninstall Game…",
 					systemImage: "trash",
 					isDisabled: !installation.canUninstallGame,

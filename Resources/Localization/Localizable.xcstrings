@@ -14,7 +14,7 @@
       "shouldTranslate" : false
     },
     "%@ (%lld)" : {
-      "comment" : "Area: ArknightsCustomizationUI / WallpaperCategoryFilter.swift",
+      "comment" : "Gallery menu item showing operator name (%1$@) and wallpaper count (%2$lld), e.g. 'Amiya (12)'.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -25,7 +25,7 @@
       }
     },
     "%@ (not connected)" : {
-      "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
+      "comment" : "Disconnected display in picker: %1$@ is the display name (e.g. 'Studio Display (not connected)').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -36,7 +36,7 @@
       }
     },
     "%@ Adjust updates, reminders, screenshots, Discord, and more anytime in Settings." : {
-      "comment" : "Area: ArknightsOnboarding / OnboardingPreferencesView.swift",
+      "comment" : "%1$@ is the formatted display summary sentence (e.g. 'Windowed, fill screen, Retina, 120 FPS limit.').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -47,7 +47,7 @@
       }
     },
     "%@ download" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift, ArknightsOnboarding / OnboardingInstallView.swift",
+      "comment" : "%1$@ is the formatted download size (e.g. '120 MB download').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -58,7 +58,7 @@
       }
     },
     "%@ is not connected. The game opens on the primary display." : {
-      "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
+      "comment" : "%1$@ is the saved display name (e.g. 'Studio Display').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -69,7 +69,7 @@
       }
     },
     "%@ of %@" : {
-      "comment" : "Area: ArknightsGameInstallation / DownloadProgressFormatting.swift",
+      "comment" : "Download progress bytes: %1$@ is downloaded size, %2$@ is total size (e.g. '1.2 GB of 8.5 GB').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -80,7 +80,7 @@
       }
     },
     "%@ · %@ left" : {
-      "comment" : "Area: ArknightsGameInstallation / DownloadProgressFormatting.swift",
+      "comment" : "Active transfer status: %1$@ is download speed, %2$@ is estimated time remaining (e.g. '12 MB/s · 4 min left').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -91,7 +91,7 @@
       }
     },
     "%@ · points" : {
-      "comment" : "Area: ArknightsLauncherUI / GameWindowMeasureView.swift",
+      "comment" : "%1$@ is the current aspect ratio label, followed by the unit 'points' (e.g. '16:9 · points').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -102,7 +102,7 @@
       }
     },
     "%@, %@, %@ limit." : {
-      "comment" : "Area: ArknightsOnboarding / OnboardingPreferencesView.swift",
+      "comment" : "Display setup summary: %1$@ is window mode (e.g. 'Windowed, fill screen'), %2$@ is rendering mode (e.g. 'Retina'), %3$@ is frame rate cap (e.g. '120 FPS').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -113,7 +113,7 @@
       }
     },
     "%@, version %@" : {
-      "comment" : "Area: ArknightsLauncherUI / AboutSettingsPage.swift",
+      "comment" : "About page subtitle: %1$@ is app name ('Arknights Client'), %2$@ is version number ('1.1.0').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -124,7 +124,7 @@
       }
     },
     "%@. Free up space or choose a new location." : {
-      "comment" : "Area: ArknightsOnboarding / OnboardingGameFilesPanel.swift",
+      "comment" : "%1$@ is the disk space requirement summary (e.g. 'Needs 12 GB, 4 GB free').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -554,7 +554,7 @@
       }
     },
     "Arknights %@ macOS client" : {
-      "comment" : "Area: ArknightsLauncherUI / LauncherChromeViews.swift",
+      "comment" : "VoiceOver label for the server logo on Home: %1$@ is the server name (e.g. 'Global').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -819,7 +819,7 @@
       }
     },
     "Built %@" : {
-      "comment" : "Area: ArknightsLauncherUI / ContentView.swift",
+      "comment" : "Development build timestamp shown in the DEV popover (e.g. 'Built 2026-12-23 12:00 UTC').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1270,7 +1270,7 @@
       }
     },
     "Compact · %@" : {
-      "comment" : "Area: ArknightsOnboarding / OnboardingAnswers.swift",
+      "comment" : "%1$@ is the compact window size in points (e.g. 'Compact · 1600 × 900').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1292,7 +1292,7 @@
       }
     },
     "Contact %@ for account, payment, or game-event problems." : {
-      "comment" : "Area: ArknightsLauncherUI / HelpSettingsPage.swift",
+      "comment" : "%1$@ is the game publisher name (e.g. 'Yostar', 'Gryphline', or 'Hypergryph').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1303,7 +1303,7 @@
       }
     },
     "Contact %@…" : {
-      "comment" : "Area: ArknightsLauncherUI / HelpSettingsPage.swift",
+      "comment" : "Button opening publisher support: %1$@ is the publisher name (e.g. 'Contact Yostar…').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1490,7 +1490,7 @@
       }
     },
     "Custom · %@" : {
-      "comment" : "Area: ArknightsOnboarding / OnboardingAnswers.swift",
+      "comment" : "%1$@ is the custom window size in points (e.g. 'Custom · 1280 × 720').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1600,7 +1600,7 @@
       }
     },
     "Delete the %@ runtime. The game environment stays." : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
+      "comment" : "%1$@ is the runtime architecture ('ARM64' or 'x86_64').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1633,7 +1633,7 @@
       }
     },
     "Deletes the %@ runtime you are not using. Its game environment stays on disk." : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
+      "comment" : "%1$@ is the inactive runtime architecture ('ARM64' or 'x86_64').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1996,7 +1996,7 @@
       }
     },
     "Downloading · %@" : {
-      "comment" : "Area: ArknightsLauncherUI / LauncherDownloadPresentation.swift",
+      "comment" : "%1$@ is the download completion percentage (e.g. 'Downloading · 42%').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2062,7 +2062,7 @@
       }
     },
     "Enter whole points: width %lld to %lld, height %lld to %lld." : {
-      "comment" : "Area: ArknightsLauncherUI / GameWindowSizeRow.swift",
+      "comment" : "Window size validation range in macOS points: %1$lld–%2$lld is min/max width, %3$lld–%4$lld is min/max height.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2073,7 +2073,7 @@
       }
     },
     "Error code %@, spelled %@" : {
-      "comment" : "Area: ArknightsLauncherUI / LauncherSupportCodeLabel.swift",
+      "comment" : "VoiceOver label for support codes: %1$@ is the code (e.g. 'SV-ERR'), %2$@ is the character-by-character spelling.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2480,7 +2480,7 @@
       }
     },
     "Hide %@" : {
-      "comment" : "Area: ArknightsDesignSystem / ExpandableHUDPill.swift",
+      "comment" : "VoiceOver button label collapsing a HUD pill: %1$@ is the pill name (e.g. 'music controls', 'version details').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3404,7 +3404,7 @@
       }
     },
     "Move the game files for %@ to the Trash." : {
-      "comment" : "Area: ArknightsLauncherUI / InstallationSettingsPage.swift",
+      "comment" : "%1$@ is the server name (e.g. 'Global').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3514,7 +3514,7 @@
       }
     },
     "Needs %@, %@ free" : {
-      "comment" : "Area: ArknightsOnboarding / OnboardingGameFilesPanel.swift",
+      "comment" : "Disk space check: %1$@ is space needed, %2$@ is available free space (e.g. 'Needs 12 GB, 40 GB free').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3525,7 +3525,7 @@
       }
     },
     "Needs about %@" : {
-      "comment" : "Area: ArknightsOnboarding / OnboardingGameFilesPanel.swift",
+      "comment" : "%1$@ is the approximate required disk space (e.g. 'Needs about 12 GB').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3910,7 +3910,7 @@
       }
     },
     "Paused · %lld%%" : {
-      "comment" : "Area: ArknightsLauncherUI / LauncherDownloadPresentation.swift",
+      "comment" : "%1$lld is the paused download percentage from 0 to 100 (e.g. 'Paused · 42%').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3976,7 +3976,7 @@
       }
     },
     "Pictures/%@" : {
-      "comment" : "Area: ArknightsLauncherUI / ScreenshotsSettingsPanel.swift",
+      "comment" : "Short display path inside the user's Pictures folder: %1$@ is the subfolder name ('Arknights Client').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4284,7 +4284,7 @@
       }
     },
     "Quit %@?" : {
-      "comment" : "Area: ArknightsClient / ApplicationTerminationCoordinator.swift",
+      "comment" : "Quit confirmation title: %1$@ is the app name ('Arknights Client').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4526,7 +4526,7 @@
       }
     },
     "Remove %@ tag" : {
-      "comment" : "Area: ArknightsCustomizationUI / PresetGalleryView+Search.swift",
+      "comment" : "VoiceOver label on a filter chip remove button: %1$@ is the tag name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4746,7 +4746,7 @@
       }
     },
     "Requires %@ or later" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift, ArknightsOnboarding / OnboardingInstallView.swift",
+      "comment" : "%1$@ is the minimum macOS version (e.g. 'Requires macOS 26.5 or later').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4757,7 +4757,7 @@
       }
     },
     "Requires %@ or later." : {
-      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
+      "comment" : "%1$@ is the minimum macOS version (e.g. 'Requires macOS 26.5 or later.').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4823,7 +4823,7 @@
       }
     },
     "Reset in %@" : {
-      "comment" : "Area: ArknightsLauncherUI / StatusHUDPill.swift",
+      "comment" : "Countdown to the 04:00 daily server reset: %1$@ is the remaining time (e.g. 'Reset in 3h 24m').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4922,7 +4922,7 @@
       }
     },
     "Reuses existing game folders without copying game files: %@." : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
+      "comment" : "%1$@ is a comma-separated list of server names (e.g. 'Global, China').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5318,7 +5318,7 @@
       }
     },
     "Set up the runtime and game files for %@ from %@" : {
-      "comment" : "Area: ArknightsOnboarding / OnboardingInstallView.swift",
+      "comment" : "Install step subtitle: %1$@ is the server name (e.g. 'Global'), %2$@ is the publisher name (e.g. 'Yostar').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5527,7 +5527,7 @@
       }
     },
     "Show %@" : {
-      "comment" : "Area: ArknightsDesignSystem / ExpandableHUDPill.swift",
+      "comment" : "VoiceOver button label expanding a HUD pill: %1$@ is the pill name (e.g. 'music controls', 'version details').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6385,7 +6385,7 @@
       }
     },
     "This folder overlaps the game files for %@. Each server needs its own folder." : {
-      "comment" : "Area: ArknightsLauncherUI / InstallDirectoryConfirmation.swift",
+      "comment" : "%1$@ is the conflicting server name (e.g. 'Global').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6539,7 +6539,7 @@
       }
     },
     "Turn Off %@" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimePatchSettingsPanel.swift",
+      "comment" : "Destructive confirmation button for disabling a runtime patch: %1$@ is the patch name.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6550,7 +6550,7 @@
       }
     },
     "Turn Off %@?" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimePatchSettingsPanel.swift",
+      "comment" : "Confirmation title for disabling a runtime patch: %1$@ is the patch name (e.g. 'Address sorting').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6572,7 +6572,7 @@
       }
     },
     "Uninstall Arknights for %@?" : {
-      "comment" : "Area: ArknightsLauncherUI / InstallationConfirmation.swift",
+      "comment" : "Uninstall confirmation title: %1$@ is the server name (e.g. 'Global').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6660,7 +6660,7 @@
       }
     },
     "Update available: %@ (installed %@)" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
+      "comment" : "Runtime update status: %1$@ is the available version, %2$@ is the currently installed version.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6737,7 +6737,7 @@
       }
     },
     "Updates to %@" : {
-      "comment" : "Area: ArknightsOnboarding / OnboardingInstallView.swift",
+      "comment" : "%1$@ is the new runtime version (e.g. 'Updates to 1.1.0').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6869,7 +6869,7 @@
       }
     },
     "Verifying · %lld%%" : {
-      "comment" : "Area: ArknightsLauncherUI / LauncherDownloadPresentation.swift",
+      "comment" : "%1$lld is the verification percentage from 0 to 100 (e.g. 'Verifying · 42%').",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7210,7 +7210,7 @@
       }
     },
     "Windowed, %@" : {
-      "comment" : "Area: ArknightsOnboarding / OnboardingPreferencesView.swift",
+      "comment" : "%1$@ is a custom window size in points (e.g. 'Windowed, 1280 × 720').",
       "localizations" : {
         "en" : {
           "stringUnit" : {

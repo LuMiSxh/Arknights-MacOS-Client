@@ -395,9 +395,13 @@ package struct ContentView: View {
 				.font(.caption.monospaced())
 				.foregroundStyle(.secondary)
 			if let info = AppBuildProfile.current.developmentInfo, let buildDate = info.buildDate {
-				Text("Built \(buildDate)")
-					.font(.caption)
-					.foregroundStyle(.secondary)
+				Text(
+					"Built \(buildDate)",
+					comment:
+						"Development build timestamp shown in the DEV popover (e.g. 'Built 2026-12-23 12:00 UTC')."
+				)
+				.font(.caption)
+				.foregroundStyle(.secondary)
 			}
 			Text("Isolated data folder. Automatic updates are disabled.")
 				.font(.caption)

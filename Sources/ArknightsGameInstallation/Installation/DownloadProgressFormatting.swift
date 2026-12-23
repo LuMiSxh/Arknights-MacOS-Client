@@ -28,7 +28,11 @@ package enum DownloadProgressFormatting {
 	package static func transferSummary(downloadedBytes: Int64, totalBytes: Int64) -> String {
 		let downloaded = byteCount(downloadedBytes)
 		let total = byteCount(totalBytes)
-		return String(localized: "\(downloaded) of \(total)")
+		return String(
+			localized: "\(downloaded) of \(total)",
+			comment:
+				"Download progress bytes: %1$@ is downloaded size, %2$@ is total size (e.g. '1.2 GB of 8.5 GB')."
+		)
 	}
 
 	/// The time left at the current rate, rounded so the label does not flicker on every tick:
@@ -59,7 +63,11 @@ package enum DownloadProgressFormatting {
 				remainingBytes: remainingBytes, bytesPerSecond: bytesPerSecond)
 		else { return rate }
 		let remainingText = remaining.formatted(remainingTimeStyle)
-		return String(localized: "\(rate) · \(remainingText) left")
+		return String(
+			localized: "\(rate) · \(remainingText) left",
+			comment:
+				"Active transfer status: %1$@ is download speed, %2$@ is estimated time remaining (e.g. '12 MB/s · 4 min left')."
+		)
 	}
 
 	// A week of remaining time is a rate too low to estimate, so no label is better than one.

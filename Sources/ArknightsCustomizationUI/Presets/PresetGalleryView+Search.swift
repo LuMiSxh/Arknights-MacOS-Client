@@ -98,7 +98,12 @@ struct PresetGallerySearchBar: View {
 		.buttonStyle(ActionPressStyle())
 		.keyboardFocusIndicator(in: Capsule())
 		.frame(height: Self.contentHeight)
-		.accessibilityLabel("Remove \(tag) tag")
+		.accessibilityLabel(
+			Text(
+				"Remove \(tag) tag",
+				comment: "VoiceOver label on a filter chip remove button: %1$@ is the tag name."
+			)
+		)
 	}
 
 	private func promoteTrailingTag() {

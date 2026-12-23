@@ -50,7 +50,8 @@ private struct InstallDirectoryConfirmationModifier: ViewModifier {
 		case .overlapsOtherServer(let region):
 			String(
 				localized:
-					"This folder overlaps the game files for \(region.displayName). Each server needs its own folder."
+					"This folder overlaps the game files for \(region.displayName). Each server needs its own folder.",
+				comment: "%1$@ is the conflicting server name (e.g. 'Global')."
 			)
 		case .holdsLauncherData:
 			String(

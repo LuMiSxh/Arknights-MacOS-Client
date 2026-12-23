@@ -159,7 +159,11 @@ private struct SpaceRequirementRow: View {
 	var body: some View {
 		if isInsufficient {
 			Label {
-				Text("\(summary). Free up space or choose a new location.")
+				Text(
+					"\(summary). Free up space or choose a new location.",
+					comment:
+						"%1$@ is the disk space requirement summary (e.g. 'Needs 12 GB, 4 GB free')."
+				)
 			} icon: {
 				Image(systemName: "exclamationmark.triangle.fill")
 			}
@@ -178,8 +182,17 @@ private struct SpaceRequirementRow: View {
 
 	private var summary: String {
 		let required = DownloadProgressFormatting.byteCount(requiredBytes)
-		guard let freeBytes else { return String(localized: "Needs about \(required)") }
+		guard let freeBytes else {
+			return String(
+				localized: "Needs about \(required)",
+				comment: "%1$@ is the approximate required disk space (e.g. 'Needs about 12 GB')."
+			)
+		}
 		let free = DownloadProgressFormatting.byteCount(freeBytes)
-		return String(localized: "Needs \(required), \(free) free")
+		return String(
+			localized: "Needs \(required), \(free) free",
+			comment:
+				"Disk space check: %1$@ is space needed, %2$@ is available free space (e.g. 'Needs 12 GB, 40 GB free')."
+		)
 	}
 }

@@ -15,8 +15,9 @@ struct LauncherSupportCodeLabel: View {
 			.textSelection(.enabled)
 			.accessibilityLabel(
 				Text(
-
-					"Error code \(code.rawValue), spelled \(code.rawValue.map(String.init).joined(separator: " "))"
+					"Error code \(code.rawValue), spelled \(code.rawValue.map(String.init).joined(separator: " "))",
+					comment:
+						"VoiceOver label for support codes: %1$@ is the code (e.g. 'SV-ERR'), %2$@ is the character-by-character spelling."
 				)
 			)
 	}

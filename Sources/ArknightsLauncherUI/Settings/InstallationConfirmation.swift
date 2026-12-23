@@ -20,7 +20,11 @@ enum InstallationConfirmation {
 		case .rebuildEnvironment: "Rebuild the Game Environment?"
 		case .resetSettings: "Reset All Launcher Settings?"
 		case .deleteEnvironment: "Delete the Game Environment?"
-		case .uninstallGame(let region): "Uninstall Arknights for \(region.displayName)?"
+		case .uninstallGame(let region):
+			LocalizedStringResource(
+				"Uninstall Arknights for \(region.displayName)?",
+				comment: "Uninstall confirmation title: %1$@ is the server name (e.g. 'Global')."
+			)
 		}
 	}
 

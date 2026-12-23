@@ -40,7 +40,11 @@ struct ArknightsWordmark: View {
 		.animation(wordmarkAnimation, value: wordmarkIdentity)
 		.accessibilityElement(children: .ignore)
 		.accessibilityLabel(
-			"Arknights \(region.displayName) macOS client"
+			Text(
+				"Arknights \(region.displayName) macOS client",
+				comment:
+					"VoiceOver label for the server logo on Home: %1$@ is the server name (e.g. 'Global')."
+			)
 		)
 	}
 
