@@ -10,6 +10,24 @@
             "state" : "translated",
             "value" : "In the report, say whether another app used the launcher data folder."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another app used the launcher data folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another app used the launcher data folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another app used the launcher data folder."
+          }
         }
       }
     },
@@ -20,6 +38,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Quit Arknights and any app that uses the launcher data folder."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights and any app that uses the launcher data folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights and any app that uses the launcher data folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Quit Arknights and any app that uses the launcher data folder."
           }
         }
@@ -34,6 +70,24 @@
             "state" : "translated",
             "value" : "Confirm that your account can write to the folder."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Confirm that your account can write to the folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Confirm that your account can write to the folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Confirm that your account can write to the folder."
+          }
         }
       }
     },
@@ -44,6 +98,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Choose **Retry**. If the error stays, open the launcher again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose **Retry**. If the error stays, open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose **Retry**. If the error stays, open the launcher again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Choose **Retry**. If the error stays, open the launcher again."
           }
         }
@@ -58,6 +130,24 @@
             "state" : "translated",
             "value" : "The launcher could not move its saved data to the current format."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not move its saved data to the current format."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not move its saved data to the current format."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not move its saved data to the current format."
+          }
         }
       }
     },
@@ -68,6 +158,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Launcher data migration failed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Launcher data migration failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Launcher data migration failed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Launcher data migration failed"
           }
         }
@@ -82,6 +190,24 @@
             "state" : "translated",
             "value" : "In the report, give the volume type and say whether another location works."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, give the volume type and say whether another location works."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, give the volume type and say whether another location works."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, give the volume type and say whether another location works."
+          }
         }
       }
     },
@@ -92,6 +218,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Quit Arknights and any app that uses the affected folder."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights and any app that uses the affected folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights and any app that uses the affected folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Quit Arknights and any app that uses the affected folder."
           }
         }
@@ -106,6 +250,24 @@
             "state" : "translated",
             "value" : "Confirm that your account owns the folder and that the volume is writable."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Confirm that your account owns the folder and that the volume is writable."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Confirm that your account owns the folder and that the volume is writable."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Confirm that your account owns the folder and that the volume is writable."
+          }
         }
       }
     },
@@ -116,6 +278,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Choose another location when the launcher offers one."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose another location when the launcher offers one."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose another location when the launcher offers one."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Choose another location when the launcher offers one."
           }
         }
@@ -130,6 +310,24 @@
             "state" : "translated",
             "value" : "The launcher could not finish a local file action."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not finish a local file action."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not finish a local file action."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not finish a local file action."
+          }
         }
       }
     },
@@ -140,6 +338,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Local file action failed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Local file action failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Local file action failed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Local file action failed"
           }
         }
@@ -154,6 +370,24 @@
             "state" : "translated",
             "value" : "In the report, say whether a window appeared and what happened before the exit."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether a window appeared and what happened before the exit."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether a window appeared and what happened before the exit."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether a window appeared and what happened before the exit."
+          }
         }
       }
     },
@@ -164,6 +398,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Close overlays and tools that change game processes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Close overlays and tools that change game processes."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Close overlays and tools that change game processes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Close overlays and tools that change game processes."
           }
         }
@@ -178,6 +430,24 @@
             "state" : "translated",
             "value" : "If the code returns, see [The game does not start](../troubleshooting.md#the-game-does-not-start)."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the code returns, see [The game does not start](../troubleshooting.md#the-game-does-not-start)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the code returns, see [The game does not start](../troubleshooting.md#the-game-does-not-start)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the code returns, see [The game does not start](../troubleshooting.md#the-game-does-not-start)."
+          }
         }
       }
     },
@@ -188,6 +458,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "The game or Wine process ended unexpectedly."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The game or Wine process ended unexpectedly."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The game or Wine process ended unexpectedly."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "The game or Wine process ended unexpectedly."
           }
         }
@@ -202,6 +490,24 @@
             "state" : "translated",
             "value" : "Game closed unexpectedly"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game closed unexpectedly"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game closed unexpectedly"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game closed unexpectedly"
+          }
         }
       }
     },
@@ -212,6 +518,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, say whether Arknights Client is listed and turned on under Screen Recording."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether Arknights Client is listed and turned on under Screen Recording."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether Arknights Client is listed and turned on under Screen Recording."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, say whether Arknights Client is listed and turned on under Screen Recording."
           }
         }
@@ -226,6 +550,24 @@
             "state" : "translated",
             "value" : "Open **System Settings → Privacy & Security → Screen & System Audio Recording**."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open **System Settings → Privacy & Security → Screen & System Audio Recording**."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open **System Settings → Privacy & Security → Screen & System Audio Recording**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Open **System Settings → Privacy & Security → Screen & System Audio Recording**."
+          }
         }
       }
     },
@@ -236,6 +578,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Turn on Arknights Client."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn on Arknights Client."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn on Arknights Client."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Turn on Arknights Client."
           }
         }
@@ -250,6 +610,24 @@
             "state" : "translated",
             "value" : "Quit the launcher and open it again."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit the launcher and open it again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit the launcher and open it again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit the launcher and open it again."
+          }
         }
       }
     },
@@ -260,6 +638,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "The launcher cannot take a screenshot because Screen Recording is off."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher cannot take a screenshot because Screen Recording is off."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher cannot take a screenshot because Screen Recording is off."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "The launcher cannot take a screenshot because Screen Recording is off."
           }
         }
@@ -274,6 +670,24 @@
             "state" : "translated",
             "value" : "Screen Recording is off"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Screen Recording is off"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Screen Recording is off"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Screen Recording is off"
+          }
         }
       }
     },
@@ -284,6 +698,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, say whether the game window was visible and which server was running."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the game window was visible and which server was running."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the game window was visible and which server was running."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, say whether the game window was visible and which server was running."
           }
         }
@@ -298,6 +730,24 @@
             "state" : "translated",
             "value" : "Show the game window on the current Space."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Show the game window on the current Space."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Show the game window on the current Space."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Show the game window on the current Space."
+          }
         }
       }
     },
@@ -308,6 +758,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Take the screenshot again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Take the screenshot again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Take the screenshot again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Take the screenshot again."
           }
         }
@@ -322,6 +790,24 @@
             "state" : "translated",
             "value" : "The launcher found no visible game window to capture."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher found no visible game window to capture."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher found no visible game window to capture."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher found no visible game window to capture."
+          }
         }
       }
     },
@@ -332,6 +818,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "No game window to capture"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No game window to capture"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No game window to capture"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "No game window to capture"
           }
         }
@@ -346,6 +850,24 @@
             "state" : "translated",
             "value" : "In the report, say whether this was the first launch after an update and whether a second attempt differed."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether this was the first launch after an update and whether a second attempt differed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether this was the first launch after an update and whether a second attempt differed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether this was the first launch after an update and whether a second attempt differed."
+          }
         }
       }
     },
@@ -356,6 +878,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Wait until other large downloads and first-run macOS work finish."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait until other large downloads and first-run macOS work finish."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait until other large downloads and first-run macOS work finish."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Wait until other large downloads and first-run macOS work finish."
           }
         }
@@ -370,6 +910,24 @@
             "state" : "translated",
             "value" : "If the game window is visible and only the sign-in or Notices window is blank, see [Sign-in or Notices stay blank](../ak/troubleshooting.md#sign-in-or-notices-stay-blank)."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the game window is visible and only the sign-in or Notices window is blank, see [Sign-in or Notices stay blank](../ak/troubleshooting.md#sign-in-or-notices-stay-blank)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the game window is visible and only the sign-in or Notices window is blank, see [Sign-in or Notices stay blank](../ak/troubleshooting.md#sign-in-or-notices-stay-blank)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the game window is visible and only the sign-in or Notices window is blank, see [Sign-in or Notices stay blank](../ak/troubleshooting.md#sign-in-or-notices-stay-blank)."
+          }
         }
       }
     },
@@ -380,6 +938,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "The game did not show a window within 90 seconds."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The game did not show a window within 90 seconds."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The game did not show a window within 90 seconds."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "The game did not show a window within 90 seconds."
           }
         }
@@ -394,6 +970,24 @@
             "state" : "translated",
             "value" : "No game window"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No game window"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No game window"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No game window"
+          }
         }
       }
     },
@@ -404,6 +998,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, say whether another launcher copy was open."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another launcher copy was open."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another launcher copy was open."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, say whether another launcher copy was open."
           }
         }
@@ -418,6 +1030,24 @@
             "state" : "translated",
             "value" : "Wait for the other launcher process to finish."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for the other launcher process to finish."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for the other launcher process to finish."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for the other launcher process to finish."
+          }
         }
       }
     },
@@ -428,6 +1058,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "If no other copy is open, restart the Mac. Then open the launcher again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If no other copy is open, restart the Mac. Then open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If no other copy is open, restart the Mac. Then open the launcher again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "If no other copy is open, restart the Mac. Then open the launcher again."
           }
         }
@@ -442,6 +1090,24 @@
             "state" : "translated",
             "value" : "Another launcher process is using the installation."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Another launcher process is using the installation."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Another launcher process is using the installation."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Another launcher process is using the installation."
+          }
         }
       }
     },
@@ -452,6 +1118,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Installation in use"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Installation in use"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Installation in use"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Installation in use"
           }
         }
@@ -466,6 +1150,24 @@
             "state" : "translated",
             "value" : "In the report, say whether a new local folder works. Give the volume type."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether a new local folder works. Give the volume type."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether a new local folder works. Give the volume type."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether a new local folder works. Give the volume type."
+          }
         }
       }
     },
@@ -476,6 +1178,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Quit Arknights and any app that uses the folder."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights and any app that uses the folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights and any app that uses the folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Quit Arknights and any app that uses the folder."
           }
         }
@@ -490,6 +1210,24 @@
             "state" : "translated",
             "value" : "Choose a local folder that your account owns and that is not a symbolic link. Set it with the **Change…** menu in **Settings → Installation → Location**."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose a local folder that your account owns and that is not a symbolic link. Set it with the **Change…** menu in **Settings → Installation → Location**."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose a local folder that your account owns and that is not a symbolic link. Set it with the **Change…** menu in **Settings → Installation → Location**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose a local folder that your account owns and that is not a symbolic link. Set it with the **Change…** menu in **Settings → Installation → Location**."
+          }
         }
       }
     },
@@ -500,6 +1238,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Do not change ownership or permissions across your home folder."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Do not change ownership or permissions across your home folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Do not change ownership or permissions across your home folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Do not change ownership or permissions across your home folder."
           }
         }
@@ -514,6 +1270,24 @@
             "state" : "translated",
             "value" : "The install folder cannot be used safely."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The install folder cannot be used safely."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The install folder cannot be used safely."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The install folder cannot be used safely."
+          }
         }
       }
     },
@@ -524,6 +1298,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Install folder cannot be used"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Install folder cannot be used"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Install folder cannot be used"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Install folder cannot be used"
           }
         }
@@ -538,6 +1330,24 @@
             "state" : "translated",
             "value" : "In the report, say whether Retry and Repair both failed. If the official client also cannot download the file, see [publisher support routing](../ak/README.md#publisher-support-routing)."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether Retry and Repair both failed. If the official client also cannot download the file, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether Retry and Repair both failed. If the official client also cannot download the file, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether Retry and Repair both failed. If the official client also cannot download the file, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
         }
       }
     },
@@ -548,6 +1358,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Check that the connection is stable."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that the connection is stable."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that the connection is stable."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Check that the connection is stable."
           }
         }
@@ -562,6 +1390,24 @@
             "state" : "translated",
             "value" : "Check that no proxy rewrites downloads."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that no proxy rewrites downloads."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that no proxy rewrites downloads."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that no proxy rewrites downloads."
+          }
         }
       }
     },
@@ -572,6 +1418,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "A game file did not download completely or did not pass verification."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A game file did not download completely or did not pass verification."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A game file did not download completely or did not pass verification."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "A game file did not download completely or did not pass verification."
           }
         }
@@ -586,6 +1450,24 @@
             "state" : "translated",
             "value" : "Download incomplete or damaged"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download incomplete or damaged"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download incomplete or damaged"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download incomplete or damaged"
+          }
         }
       }
     },
@@ -596,6 +1478,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, give the volume format and the free space that Finder and the launcher each show. Report only if Finder shows enough free space and the code remains."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, give the volume format and the free space that Finder and the launcher each show. Report only if Finder shows enough free space and the code remains."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, give the volume format and the free space that Finder and the launcher each show. Report only if Finder shows enough free space and the code remains."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, give the volume format and the free space that Finder and the launcher each show. Report only if Finder shows enough free space and the code remains."
           }
         }
@@ -610,6 +1510,24 @@
             "state" : "translated",
             "value" : "Free the space that the launcher shows, plus extra space for updates."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Free the space that the launcher shows, plus extra space for updates."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Free the space that the launcher shows, plus extra space for updates."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Free the space that the launcher shows, plus extra space for updates."
+          }
         }
       }
     },
@@ -620,6 +1538,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Empty the Trash if it holds a previous installation."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Empty the Trash if it holds a previous installation."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Empty the Trash if it holds a previous installation."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Empty the Trash if it holds a previous installation."
           }
         }
@@ -634,6 +1570,24 @@
             "state" : "translated",
             "value" : "If needed, choose another local volume with the **Change…** menu in **Settings → Installation → Location**. This moves only the game files. The runtime and game environment always stay on the startup disk."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If needed, choose another local volume with the **Change…** menu in **Settings → Installation → Location**. This moves only the game files. The runtime and game environment always stay on the startup disk."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If needed, choose another local volume with the **Change…** menu in **Settings → Installation → Location**. This moves only the game files. The runtime and game environment always stay on the startup disk."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If needed, choose another local volume with the **Change…** menu in **Settings → Installation → Location**. This moves only the game files. The runtime and game environment always stay on the startup disk."
+          }
         }
       }
     },
@@ -644,6 +1598,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "The selected volume has too little free space."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The selected volume has too little free space."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The selected volume has too little free space."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "The selected volume has too little free space."
           }
         }
@@ -658,6 +1630,24 @@
             "state" : "translated",
             "value" : "Not enough free disk space"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not enough free disk space"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not enough free disk space"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not enough free disk space"
+          }
         }
       }
     },
@@ -668,6 +1658,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, say whether the official client also rejects the release. If it does, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the official client also rejects the release. If it does, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the official client also rejects the release. If it does, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, say whether the official client also rejects the release. If it does, see [publisher support routing](../ak/README.md#publisher-support-routing)."
           }
         }
@@ -682,6 +1690,24 @@
             "state" : "translated",
             "value" : "Check whether the official client is updating or in maintenance."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check whether the official client is updating or in maintenance."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check whether the official client is updating or in maintenance."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check whether the official client is updating or in maintenance."
+          }
         }
       }
     },
@@ -692,6 +1718,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Check for a launcher update. Install it if one is available."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check for a launcher update. Install it if one is available."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check for a launcher update. Install it if one is available."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Check for a launcher update. Install it if one is available."
           }
         }
@@ -706,6 +1750,24 @@
             "state" : "translated",
             "value" : "Wait for the publisher to publish a corrected file list. Then check again later."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for the publisher to publish a corrected file list. Then check again later."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for the publisher to publish a corrected file list. Then check again later."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for the publisher to publish a corrected file list. Then check again later."
+          }
         }
       }
     },
@@ -716,6 +1778,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Do not bypass this check or create the rejected path by hand."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Do not bypass this check or create the rejected path by hand."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Do not bypass this check or create the rejected path by hand."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Do not bypass this check or create the rejected path by hand."
           }
         }
@@ -730,6 +1810,24 @@
             "state" : "translated",
             "value" : "The publisher file list contains an unsafe or conflicting path."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The publisher file list contains an unsafe or conflicting path."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The publisher file list contains an unsafe or conflicting path."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The publisher file list contains an unsafe or conflicting path."
+          }
         }
       }
     },
@@ -740,6 +1838,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Unsafe game file list"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unsafe game file list"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unsafe game file list"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Unsafe game file list"
           }
         }
@@ -754,6 +1870,24 @@
             "state" : "translated",
             "value" : "In the report, say whether Repair completed."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether Repair completed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether Repair completed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether Repair completed."
+          }
         }
       }
     },
@@ -764,6 +1898,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Quit any app that changes the game folder, such as an official updater."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit any app that changes the game folder, such as an official updater."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit any app that changes the game folder, such as an official updater."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Quit any app that changes the game folder, such as an official updater."
           }
         }
@@ -778,6 +1930,24 @@
             "state" : "translated",
             "value" : "Restart the Mac, then start the game again."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Restart the Mac, then start the game again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Restart the Mac, then start the game again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Restart the Mac, then start the game again."
+          }
         }
       }
     },
@@ -788,6 +1958,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Game files are missing when the game starts."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game files are missing when the game starts."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game files are missing when the game starts."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Game files are missing when the game starts."
           }
         }
@@ -802,6 +1990,24 @@
             "state" : "translated",
             "value" : "Game files missing"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game files missing"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game files missing"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game files missing"
+          }
         }
       }
     },
@@ -812,6 +2018,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, say whether another network connects."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another network connects."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another network connects."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, say whether another network connects."
           }
         }
@@ -826,6 +2050,24 @@
             "state" : "translated",
             "value" : "Check that the Mac can open ordinary websites."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that the Mac can open ordinary websites."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that the Mac can open ordinary websites."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that the Mac can open ordinary websites."
+          }
         }
       }
     },
@@ -836,6 +2078,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Turn off any VPN, proxy, or DNS filter, then try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn off any VPN, proxy, or DNS filter, then try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn off any VPN, proxy, or DNS filter, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Turn off any VPN, proxy, or DNS filter, then try again."
           }
         }
@@ -850,6 +2110,24 @@
             "state" : "translated",
             "value" : "Try another network."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Try another network."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Try another network."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Try another network."
+          }
         }
       }
     },
@@ -860,6 +2138,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "The launcher cannot connect to the server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher cannot connect to the server."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher cannot connect to the server."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "The launcher cannot connect to the server."
           }
         }
@@ -874,6 +2170,24 @@
             "state" : "translated",
             "value" : "No network connection"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No network connection"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No network connection"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "No network connection"
+          }
         }
       }
     },
@@ -884,6 +2198,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, say whether other Wine apps were open."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether other Wine apps were open."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether other Wine apps were open."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, say whether other Wine apps were open."
           }
         }
@@ -898,6 +2230,24 @@
             "state" : "translated",
             "value" : "Quit other Wine apps."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit other Wine apps."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit other Wine apps."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit other Wine apps."
+          }
         }
       }
     },
@@ -908,6 +2258,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Restart the Mac. Then open the launcher again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Restart the Mac. Then open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Restart the Mac. Then open the launcher again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Restart the Mac. Then open the launcher again."
           }
         }
@@ -922,6 +2290,24 @@
             "state" : "translated",
             "value" : "The Bilibili login window could not start."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The Bilibili login window could not start."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The Bilibili login window could not start."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The Bilibili login window could not start."
+          }
         }
       }
     },
@@ -932,6 +2318,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Bilibili login unavailable"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bilibili login unavailable"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bilibili login unavailable"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Bilibili login unavailable"
           }
         }
@@ -946,6 +2350,24 @@
             "state" : "translated",
             "value" : "In the report, say which runtime you use, whether you run a macOS 27 beta, and whether Legacy Game Test Mode was on."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say which runtime you use, whether you run a macOS 27 beta, and whether Legacy Game Test Mode was on."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say which runtime you use, whether you run a macOS 27 beta, and whether Legacy Game Test Mode was on."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say which runtime you use, whether you run a macOS 27 beta, and whether Legacy Game Test Mode was on."
+          }
         }
       }
     },
@@ -956,6 +2378,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "On macOS 28 or later, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**. See [Game runtime](../runtime.md#macos-support)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On macOS 28 or later, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**. See [Game runtime](../runtime.md#macos-support)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On macOS 28 or later, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**. See [Game runtime](../runtime.md#macos-support)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "On macOS 28 or later, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**. See [Game runtime](../runtime.md#macos-support)."
           }
         }
@@ -970,6 +2410,24 @@
             "state" : "translated",
             "value" : "On a macOS 27 beta, turn off Legacy Game Test Mode. Then restart the Mac. See [Game runtime](../runtime.md#legacy-game-test-mode-on-macos-27-beta)."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On a macOS 27 beta, turn off Legacy Game Test Mode. Then restart the Mac. See [Game runtime](../runtime.md#legacy-game-test-mode-on-macos-27-beta)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On a macOS 27 beta, turn off Legacy Game Test Mode. Then restart the Mac. See [Game runtime](../runtime.md#legacy-game-test-mode-on-macos-27-beta)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On a macOS 27 beta, turn off Legacy Game Test Mode. Then restart the Mac. See [Game runtime](../runtime.md#legacy-game-test-mode-on-macos-27-beta)."
+          }
         }
       }
     },
@@ -980,6 +2438,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Install pending macOS updates and launcher updates."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Install pending macOS updates and launcher updates."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Install pending macOS updates and launcher updates."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Install pending macOS updates and launcher updates."
           }
         }
@@ -994,6 +2470,24 @@
             "state" : "translated",
             "value" : "Rosetta 2 is not available on macOS 28 and later, or translation is disabled on a macOS 27 beta."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rosetta 2 is not available on macOS 28 and later, or translation is disabled on a macOS 27 beta."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rosetta 2 is not available on macOS 28 and later, or translation is disabled on a macOS 27 beta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rosetta 2 is not available on macOS 28 and later, or translation is disabled on a macOS 27 beta."
+          }
         }
       }
     },
@@ -1004,6 +2498,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Intel translation blocked"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Intel translation blocked"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Intel translation blocked"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Intel translation blocked"
           }
         }
@@ -1018,6 +2530,24 @@
             "state" : "translated",
             "value" : "In the report, say whether the app came from a release DMG or a local build. Do not attach runtime binaries."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the app came from a release DMG or a local build. Do not attach runtime binaries."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the app came from a release DMG or a local build. Do not attach runtime binaries."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the app came from a release DMG or a local build. Do not attach runtime binaries."
+          }
         }
       }
     },
@@ -1028,6 +2558,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Quit Arknights Client."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights Client."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights Client."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Quit Arknights Client."
           }
         }
@@ -1042,6 +2590,24 @@
             "state" : "translated",
             "value" : "Download the latest complete DMG from the project release page."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download the latest complete DMG from the project release page."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download the latest complete DMG from the project release page."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download the latest complete DMG from the project release page."
+          }
         }
       }
     },
@@ -1052,6 +2618,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Replace the launcher in Applications with that copy, then open it."
           }
         }
@@ -1066,6 +2650,24 @@
             "state" : "translated",
             "value" : "Do not add Wine or DXMT files from an unverified package to the app bundle."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Do not add Wine or DXMT files from an unverified package to the app bundle."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Do not add Wine or DXMT files from an unverified package to the app bundle."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Do not add Wine or DXMT files from an unverified package to the app bundle."
+          }
         }
       }
     },
@@ -1076,6 +2678,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "The launcher cannot read its runtime information."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher cannot read its runtime information."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher cannot read its runtime information."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "The launcher cannot read its runtime information."
           }
         }
@@ -1090,6 +2710,24 @@
             "state" : "translated",
             "value" : "Runtime information missing or damaged"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Runtime information missing or damaged"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Runtime information missing or damaged"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Runtime information missing or damaged"
+          }
         }
       }
     },
@@ -1100,6 +2738,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, say whether the second Repair failed. Attach no helper binaries."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the second Repair failed. Attach no helper binaries."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the second Repair failed. Attach no helper binaries."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, say whether the second Repair failed. Attach no helper binaries."
           }
         }
@@ -1114,6 +2770,24 @@
             "state" : "translated",
             "value" : "Quit Arknights and any official updater."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights and any official updater."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights and any official updater."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights and any official updater."
+          }
         }
       }
     },
@@ -1124,6 +2798,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Do not delete or rename the files the launcher added to the game folder."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Do not delete or rename the files the launcher added to the game folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Do not delete or rename the files the launcher added to the game folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Do not delete or rename the files the launcher added to the game folder."
           }
         }
@@ -1138,6 +2830,24 @@
             "state" : "translated",
             "value" : "If the code returns after Repair, restart the Mac. Then choose **Repair** in **Settings → Installation** again."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the code returns after Repair, restart the Mac. Then choose **Repair** in **Settings → Installation** again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the code returns after Repair, restart the Mac. Then choose **Repair** in **Settings → Installation** again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the code returns after Repair, restart the Mac. Then choose **Repair** in **Settings → Installation** again."
+          }
         }
       }
     },
@@ -1148,6 +2858,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "The launcher could not apply or restore a compatibility file in the game folder."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not apply or restore a compatibility file in the game folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not apply or restore a compatibility file in the game folder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "The launcher could not apply or restore a compatibility file in the game folder."
           }
         }
@@ -1162,6 +2890,24 @@
             "state" : "translated",
             "value" : "Game compatibility setup failed"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game compatibility setup failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game compatibility setup failed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game compatibility setup failed"
+          }
         }
       }
     },
@@ -1172,6 +2918,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, say which runtime you selected and whether the download started."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say which runtime you selected and whether the download started."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say which runtime you selected and whether the download started."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, say which runtime you selected and whether the download started."
           }
         }
@@ -1186,6 +2950,24 @@
             "state" : "translated",
             "value" : "On Home, choose **Set Up Runtime**. In setup, choose **Download and Continue**."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On Home, choose **Set Up Runtime**. In setup, choose **Download and Continue**."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On Home, choose **Set Up Runtime**. In setup, choose **Download and Continue**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "On Home, choose **Set Up Runtime**. In setup, choose **Download and Continue**."
+          }
         }
       }
     },
@@ -1196,6 +2978,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Wait for the download to finish. Then start the game."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for the download to finish. Then start the game."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for the download to finish. Then start the game."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Wait for the download to finish. Then start the game."
           }
         }
@@ -1210,6 +3010,24 @@
             "state" : "translated",
             "value" : "If setup cannot download the runtime, install pending launcher updates and try again."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If setup cannot download the runtime, install pending launcher updates and try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If setup cannot download the runtime, install pending launcher updates and try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If setup cannot download the runtime, install pending launcher updates and try again."
+          }
         }
       }
     },
@@ -1220,6 +3038,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "The selected runtime is not installed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The selected runtime is not installed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The selected runtime is not installed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "The selected runtime is not installed."
           }
         }
@@ -1234,6 +3070,24 @@
             "state" : "translated",
             "value" : "Runtime not installed"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Runtime not installed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Runtime not installed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Runtime not installed"
+          }
         }
       }
     },
@@ -1244,6 +3098,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, say whether the launcher offered Install Rosetta 2 and whether other Intel apps run."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the launcher offered Install Rosetta 2 and whether other Intel apps run."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the launcher offered Install Rosetta 2 and whether other Intel apps run."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, say whether the launcher offered Install Rosetta 2 and whether other Intel apps run."
           }
         }
@@ -1258,6 +3130,24 @@
             "state" : "translated",
             "value" : "If the launcher offers **Install Rosetta 2…**, choose it. Confirm the macOS prompt, then wait."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the launcher offers **Install Rosetta 2…**, choose it. Confirm the macOS prompt, then wait."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the launcher offers **Install Rosetta 2…**, choose it. Confirm the macOS prompt, then wait."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the launcher offers **Install Rosetta 2…**, choose it. Confirm the macOS prompt, then wait."
+          }
         }
       }
     },
@@ -1268,6 +3158,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Install pending macOS updates, restart the Mac, then open the launcher again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Install pending macOS updates, restart the Mac, then open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Install pending macOS updates, restart the Mac, then open the launcher again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Install pending macOS updates, restart the Mac, then open the launcher again."
           }
         }
@@ -1282,6 +3190,24 @@
             "state" : "translated",
             "value" : "Rosetta is missing or disabled."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rosetta is missing or disabled."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rosetta is missing or disabled."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rosetta is missing or disabled."
+          }
         }
       }
     },
@@ -1292,6 +3218,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Rosetta unavailable"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rosetta unavailable"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rosetta unavailable"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Rosetta unavailable"
           }
         }
@@ -1306,6 +3250,24 @@
             "state" : "translated",
             "value" : "In the report, say whether another Wine process was open and which recovery step failed."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another Wine process was open and which recovery step failed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another Wine process was open and which recovery step failed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another Wine process was open and which recovery step failed."
+          }
         }
       }
     },
@@ -1316,6 +3278,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Quit other Wine apps."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit other Wine apps."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit other Wine apps."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Quit other Wine apps."
           }
         }
@@ -1330,6 +3310,24 @@
             "state" : "translated",
             "value" : "Choose **Settings → Help → Troubleshooting → Rebuild…**, then start the game. This sets up the game environment again and deletes no files."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose **Settings → Help → Troubleshooting → Rebuild…**, then start the game. This sets up the game environment again and deletes no files."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose **Settings → Help → Troubleshooting → Rebuild…**, then start the game. This sets up the game environment again and deletes no files."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose **Settings → Help → Troubleshooting → Rebuild…**, then start the game. This sets up the game environment again and deletes no files."
+          }
         }
       }
     },
@@ -1340,6 +3338,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "As a last resort, choose **Delete Environment…** in **Settings → Help → Danger zone**. This keeps your game files and signs you out. See [What cleanup removes](../storage.md#what-cleanup-removes)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "As a last resort, choose **Delete Environment…** in **Settings → Help → Danger zone**. This keeps your game files and signs you out. See [What cleanup removes](../storage.md#what-cleanup-removes)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "As a last resort, choose **Delete Environment…** in **Settings → Help → Danger zone**. This keeps your game files and signs you out. See [What cleanup removes](../storage.md#what-cleanup-removes)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "As a last resort, choose **Delete Environment…** in **Settings → Help → Danger zone**. This keeps your game files and signs you out. See [What cleanup removes](../storage.md#what-cleanup-removes)."
           }
         }
@@ -1354,6 +3370,24 @@
             "state" : "translated",
             "value" : "The launcher could not set up the game runtime."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not set up the game runtime."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not set up the game runtime."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not set up the game runtime."
+          }
         }
       }
     },
@@ -1364,6 +3398,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Runtime setup failed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Runtime setup failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Runtime setup failed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Runtime setup failed"
           }
         }
@@ -1378,6 +3430,24 @@
             "state" : "translated",
             "value" : "In the report, say which runtime failed verification and whether the download completed."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say which runtime failed verification and whether the download completed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say which runtime failed verification and whether the download completed."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say which runtime failed verification and whether the download completed."
+          }
         }
       }
     },
@@ -1388,6 +3458,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Choose **Set Up Runtime** on Home. If you chose a runtime yourself, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose **Set Up Runtime** on Home. If you chose a runtime yourself, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose **Set Up Runtime** on Home. If you chose a runtime yourself, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Choose **Set Up Runtime** on Home. If you chose a runtime yourself, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**."
           }
         }
@@ -1402,6 +3490,24 @@
             "state" : "translated",
             "value" : "Wait for the download to finish again."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for the download to finish again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for the download to finish again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wait for the download to finish again."
+          }
         }
       }
     },
@@ -1412,6 +3518,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "If verification fails again, install pending launcher updates and report the problem."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If verification fails again, install pending launcher updates and report the problem."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If verification fails again, install pending launcher updates and report the problem."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "If verification fails again, install pending launcher updates and report the problem."
           }
         }
@@ -1426,6 +3550,24 @@
             "state" : "translated",
             "value" : "The downloaded runtime did not pass verification."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The downloaded runtime did not pass verification."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The downloaded runtime did not pass verification."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The downloaded runtime did not pass verification."
+          }
         }
       }
     },
@@ -1436,6 +3578,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Runtime failed verification"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Runtime failed verification"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Runtime failed verification"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Runtime failed verification"
           }
         }
@@ -1450,6 +3610,24 @@
             "state" : "translated",
             "value" : "In the report, say whether an update was available."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether an update was available."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether an update was available."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether an update was available."
+          }
         }
       }
     },
@@ -1460,6 +3638,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Check for a launcher update. Install it if one is available."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check for a launcher update. Install it if one is available."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check for a launcher update. Install it if one is available."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Check for a launcher update. Install it if one is available."
           }
         }
@@ -1474,6 +3670,24 @@
             "state" : "translated",
             "value" : "If no update is available, wait, then check again later."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If no update is available, wait, then check again later."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If no update is available, wait, then check again later."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If no update is available, wait, then check again later."
+          }
         }
       }
     },
@@ -1484,6 +3698,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "The launcher received remote content that it cannot use."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher received remote content that it cannot use."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher received remote content that it cannot use."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "The launcher received remote content that it cannot use."
           }
         }
@@ -1498,6 +3730,24 @@
             "state" : "translated",
             "value" : "Remote content not usable"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remote content not usable"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remote content not usable"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Remote content not usable"
+          }
         }
       }
     },
@@ -1508,6 +3758,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, say whether another network behaved differently. Do not add account details, response bodies, or private URLs. If the official service also fails, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another network behaved differently. Do not add account details, response bodies, or private URLs. If the official service also fails, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether another network behaved differently. Do not add account details, response bodies, or private URLs. If the official service also fails, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, say whether another network behaved differently. Do not add account details, response bodies, or private URLs. If the official service also fails, see [publisher support routing](../ak/README.md#publisher-support-routing)."
           }
         }
@@ -1522,6 +3790,24 @@
             "state" : "translated",
             "value" : "Check that the Mac can open ordinary websites."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that the Mac can open ordinary websites."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that the Mac can open ordinary websites."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check that the Mac can open ordinary websites."
+          }
         }
       }
     },
@@ -1532,6 +3818,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "If the game service is in maintenance, wait until it is available."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the game service is in maintenance, wait until it is available."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the game service is in maintenance, wait until it is available."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "If the game service is in maintenance, wait until it is available."
           }
         }
@@ -1546,6 +3850,24 @@
             "state" : "translated",
             "value" : "Turn off any VPN, proxy, DNS filter, or network security tool."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn off any VPN, proxy, DNS filter, or network security tool."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn off any VPN, proxy, DNS filter, or network security tool."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Turn off any VPN, proxy, DNS filter, or network security tool."
+          }
         }
       }
     },
@@ -1556,6 +3878,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Try another network."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Try another network."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Try another network."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Try another network."
           }
         }
@@ -1570,6 +3910,24 @@
             "state" : "translated",
             "value" : "The game service reported an error."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The game service reported an error."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The game service reported an error."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The game service reported an error."
+          }
         }
       }
     },
@@ -1580,6 +3938,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Game service error"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game service error"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game service error"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Game service error"
           }
         }
@@ -1594,6 +3970,24 @@
             "state" : "translated",
             "value" : "In the report, say whether the app came from a release DMG or a local build."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the app came from a release DMG or a local build."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the app came from a release DMG or a local build."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the app came from a release DMG or a local build."
+          }
         }
       }
     },
@@ -1604,6 +3998,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Quit Arknights Client."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights Client."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Quit Arknights Client."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Quit Arknights Client."
           }
         }
@@ -1618,6 +4030,24 @@
             "state" : "translated",
             "value" : "Download the latest complete DMG from the project release page."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download the latest complete DMG from the project release page."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download the latest complete DMG from the project release page."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download the latest complete DMG from the project release page."
+          }
         }
       }
     },
@@ -1628,6 +4058,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Replace the launcher in Applications with that copy, then open it."
           }
         }
@@ -1642,6 +4090,24 @@
             "state" : "translated",
             "value" : "The launcher cannot read one of its own files."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher cannot read one of its own files."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher cannot read one of its own files."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher cannot read one of its own files."
+          }
         }
       }
     },
@@ -1652,6 +4118,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Launcher file missing or damaged"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Launcher file missing or damaged"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Launcher file missing or damaged"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Launcher file missing or damaged"
           }
         }
@@ -1666,6 +4150,24 @@
             "state" : "translated",
             "value" : "In the report, say whether macOS kept the old icon. Do not attach the image unless a maintainer asks for it."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether macOS kept the old icon. Do not attach the image unless a maintainer asks for it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether macOS kept the old icon. Do not attach the image unless a maintainer asks for it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether macOS kept the old icon. Do not attach the image unless a maintainer asks for it."
+          }
         }
       }
     },
@@ -1676,6 +4178,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Choose another image, then try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose another image, then try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose another image, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Choose another image, then try again."
           }
         }
@@ -1690,6 +4210,24 @@
             "state" : "translated",
             "value" : "If macOS keeps the old icon, restart the Mac."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If macOS keeps the old icon, restart the Mac."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If macOS keeps the old icon, restart the Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If macOS keeps the old icon, restart the Mac."
+          }
         }
       }
     },
@@ -1700,6 +4238,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "The app icon could not be set or restored."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The app icon could not be set or restored."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The app icon could not be set or restored."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "The app icon could not be set or restored."
           }
         }
@@ -1714,6 +4270,24 @@
             "state" : "translated",
             "value" : "App icon not updated"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "App icon not updated"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "App icon not updated"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "App icon not updated"
+          }
         }
       }
     },
@@ -1724,6 +4298,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "In the report, say whether the file came from the gallery or from a file you chose. Do not attach the file unless a maintainer asks for it."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the file came from the gallery or from a file you chose. Do not attach the file unless a maintainer asks for it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say whether the file came from the gallery or from a file you chose. Do not attach the file unless a maintainer asks for it."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "In the report, say whether the file came from the gallery or from a file you chose. Do not attach the file unless a maintainer asks for it."
           }
         }
@@ -1738,6 +4330,24 @@
             "state" : "translated",
             "value" : "Choose another file. Use a single still image, such as a PNG or JPEG, or a video."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose another file. Use a single still image, such as a PNG or JPEG, or a video."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose another file. Use a single still image, such as a PNG or JPEG, or a video."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose another file. Use a single still image, such as a PNG or JPEG, or a video."
+          }
         }
       }
     },
@@ -1748,6 +4358,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Use an image of 25 MB or less. It may have at most 16,384 pixels on each side and 120 million pixels in total."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use an image of 25 MB or less. It may have at most 16,384 pixels on each side and 120 million pixels in total."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use an image of 25 MB or less. It may have at most 16,384 pixels on each side and 120 million pixels in total."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Use an image of 25 MB or less. It may have at most 16,384 pixels on each side and 120 million pixels in total."
           }
         }
@@ -1762,6 +4390,24 @@
             "state" : "translated",
             "value" : "Use a video of 200 MB or less in an MP4 or MOV file with H.264 or HEVC video."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a video of 200 MB or less in an MP4 or MOV file with H.264 or HEVC video."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a video of 200 MB or less in an MP4 or MOV file with H.264 or HEVC video."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a video of 200 MB or less in an MP4 or MOV file with H.264 or HEVC video."
+          }
         }
       }
     },
@@ -1772,6 +4418,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "If a gallery image still fails, check for a launcher update, then try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If a gallery image still fails, check for a launcher update, then try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If a gallery image still fails, check for a launcher update, then try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "If a gallery image still fails, check for a launcher update, then try again."
           }
         }
@@ -1786,6 +4450,24 @@
             "state" : "translated",
             "value" : "The image or video cannot be used as launcher artwork."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The image or video cannot be used as launcher artwork."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The image or video cannot be used as launcher artwork."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The image or video cannot be used as launcher artwork."
+          }
         }
       }
     },
@@ -1796,6 +4478,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Artwork image not usable"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Artwork image not usable"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Artwork image not usable"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Artwork image not usable"
           }
         }
@@ -1810,6 +4510,24 @@
             "state" : "translated",
             "value" : "In the report, say which stage failed: check, download, or install. Say whether the release page shows a newer version."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say which stage failed: check, download, or install. Say whether the release page shows a newer version."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say which stage failed: check, download, or install. Say whether the release page shows a newer version."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In the report, say which stage failed: check, download, or install. Say whether the release page shows a newer version."
+          }
         }
       }
     },
@@ -1820,6 +4538,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Check your connection. Then check for an update again later."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check your connection. Then check for an update again later."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check your connection. Then check for an update again later."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Check your connection. Then check for an update again later."
           }
         }
@@ -1834,6 +4570,24 @@
             "state" : "translated",
             "value" : "If the update keeps failing, download the latest DMG from the project release page. Replace the launcher in Applications with that copy."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the update keeps failing, download the latest DMG from the project release page. Replace the launcher in Applications with that copy."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the update keeps failing, download the latest DMG from the project release page. Replace the launcher in Applications with that copy."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the update keeps failing, download the latest DMG from the project release page. Replace the launcher in Applications with that copy."
+          }
         }
       }
     },
@@ -1844,6 +4598,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "The launcher could not check for or install an update."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not check for or install an update."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "The launcher could not check for or install an update."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "The launcher could not check for or install an update."
           }
         }
@@ -1858,6 +4630,24 @@
             "state" : "translated",
             "value" : "Launcher update failed"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Launcher update failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Launcher update failed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Launcher update failed"
+          }
         }
       }
     },
@@ -1868,6 +4658,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Report the problem"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Report the problem"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Report the problem"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Report the problem"
           }
         }
@@ -1882,6 +4690,24 @@
             "state" : "translated",
             "value" : "What you can do"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What you can do"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What you can do"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "What you can do"
+          }
         }
       }
     },
@@ -1892,6 +4718,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**"
           }
         }
@@ -1906,6 +4750,24 @@
             "state" : "translated",
             "value" : "If the steps do not help, select **Repair**. Repair checks the installed game files and asks you to confirm before it changes them."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the steps do not help, select **Repair**. Repair checks the installed game files and asks you to confirm before it changes them."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the steps do not help, select **Repair**. Repair checks the installed game files and asks you to confirm before it changes them."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "If the steps do not help, select **Repair**. Repair checks the installed game files and asks you to confirm before it changes them."
+          }
         }
       }
     },
@@ -1918,6 +4780,24 @@
             "state" : "translated",
             "value" : "Choose **Help → Report a Problem…** if these steps do not solve the problem. The report adds the code, the launcher version, and your Mac details."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose **Help → Report a Problem…** if these steps do not solve the problem. The report adds the code, the launcher version, and your Mac details."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose **Help → Report a Problem…** if these steps do not solve the problem. The report adds the code, the launcher version, and your Mac details."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose **Help → Report a Problem…** if these steps do not solve the problem. The report adds the code, the launcher version, and your Mac details."
+          }
         }
       }
     },
@@ -1928,6 +4808,24 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Select **Retry** after you finish these steps. Retry repeats the failed operation. It keeps valid downloads and game files."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Select **Retry** after you finish these steps. Retry repeats the failed operation. It keeps valid downloads and game files."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Select **Retry** after you finish these steps. Retry repeats the failed operation. It keeps valid downloads and game files."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "new",
             "value" : "Select **Retry** after you finish these steps. Retry repeats the failed operation. It keeps valid downloads and game files."
           }
         }
