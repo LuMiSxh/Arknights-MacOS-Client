@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
-import AppKit
+import CoreGraphics
 
 package struct GameScreenMetrics: Equatable, Sendable {
 	package let visibleSize: CGSize

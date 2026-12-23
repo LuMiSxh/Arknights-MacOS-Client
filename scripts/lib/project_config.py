@@ -34,9 +34,12 @@ SPARKLE_ARCHIVE_SUFFIXES = (".tar.xz", ".zip")
 MINIMUM_MIGRATABLE_BUILD = 18
 # Fixed tag of the prerelease whose `appcast.xml` asset is the canonical Sparkle feed.
 APPCAST_FEED_TAG = "appcast-feed"
+# File name of the Sparkle feed, served from the website root.
+APPCAST_FILE = "appcast.xml"
 # App bundle metadata and compiled icon catalog, relative to the repository root.
-INFO_PLIST = Path("Resources/Info.plist")
-ASSET_CATALOG = Path("Resources/Assets.car")
+RESOURCES_DIRECTORY = Path("Resources")
+INFO_PLIST = RESOURCES_DIRECTORY / "Info.plist"
+ASSET_CATALOG = RESOURCES_DIRECTORY / "Assets.car"
 # Support-code outputs, relative to the repository root. The catalog generates them.
 SUPPORT_CODE_CATALOG = Path("scripts/config/support-codes.json")
 # Pinned runtime configuration, relative to the repository root.
@@ -48,10 +51,10 @@ ISSUE_REPORT_TEMPLATE = Path(".github/ISSUE_TEMPLATE/problem-report.yml")
 # enforces, and its allowlist.
 DESIGN_LINT_SOURCE_ROOT = Path("Sources")
 DESIGN_LINT_EXEMPT_FILES = (
-    Path("Sources/ArknightsCore/Shared/UI/LauncherTheme.swift"),
-    Path("Sources/ArknightsCore/Shared/UI/LauncherVisuals.swift"),
-    Path("Sources/ArknightsCore/Shared/UI/LauncherTokens.swift"),
-    Path("Sources/ArknightsCore/Shared/UI/AdaptiveGlass.swift"),
+    Path("Sources/ArknightsDesignSystem/LauncherTheme.swift"),
+    Path("Sources/ArknightsDesignSystem/LauncherVisuals.swift"),
+    Path("Sources/ArknightsDesignSystem/LauncherTokens.swift"),
+    Path("Sources/ArknightsDesignSystem/AdaptiveGlass.swift"),
 )
 DESIGN_LINT_ALLOWLIST = Path("scripts/config/design-lint-allowlist.txt")
 
@@ -117,9 +120,19 @@ class ProductMetadata(BaseModel):
     icon_name: SafeComponent = Field(alias="CFBundleIconName")
     icon_file: SafeComponent = Field(alias="CFBundleIconFile")
     minimum_macos_version: NonEmptyStr = Field(alias="LSMinimumSystemVersion")
+    sparkle_feed_url: NonEmptyStr = Field(alias="SUFeedURL")
     architecture_priority: tuple[NonEmptyStr, ...] = Field(
         alias="LSArchitecturePriority"
     )
+
+    @field_validator("sparkle_feed_url")
+    @classmethod
+    def _validate_feed_url(cls, value: str) -> str:
+        if not value.startswith("https://") or not value.endswith(f"/{APPCAST_FILE}"):
+            raise ValueError(
+                f"SUFeedURL must be an HTTPS URL ending in /{APPCAST_FILE}"
+            )
+        return value
 
     @field_validator("architecture_priority")
     @classmethod
@@ -206,6 +219,11 @@ class ProjectConfiguration(BaseModel):
     @property
     def app_bundle_name(self) -> str:
         return f"{self.product.display_name}.app"
+
+    @property
+    def site_url(self) -> str:
+        """Return the website root, which serves the Sparkle feed beside the site pages."""
+        return self.product.sparkle_feed_url.removesuffix(APPCAST_FILE)
 
     @property
     def release_asset_stem(self) -> str:

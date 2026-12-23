@@ -12,8 +12,6 @@ enum RuntimeMigration: String, CaseIterable, Codable, Sendable, LogValue {
 	case configureRegistry = "configure-registry"
 	/// Appended last so prefixes migrated by earlier builds replay only this step.
 	case shareRuntimeLibraries = "share-runtime-libraries"
-	/// Drops Wine's and the launcher's 32-bit libraries from `syswow64` for 64-bit-only runtimes.
-	case removeLegacy32BitLibraries = "remove-legacy-32-bit-libraries"
 }
 
 package struct RuntimeMigrationState: Codable, Equatable, Sendable {
@@ -30,6 +28,20 @@ package struct RuntimeMigrationState: Codable, Equatable, Sendable {
 		schemaVersion = Self.currentSchemaVersion
 		self.runtimeRevision = runtimeRevision
 		self.completed = completed
+	}
+
+	private enum CodingKeys: String, CodingKey {
+		case schemaVersion, runtimeRevision, completed
+	}
+
+	/// Skips step names this build no longer knows. 1.0.x recorded `remove-legacy-32-bit-libraries`,
+	/// a step since retired, and a prefix state that holds it must still load.
+	package init(from decoder: any Decoder) throws {
+		let container = try decoder.container(keyedBy: CodingKeys.self)
+		schemaVersion = try container.decode(Int.self, forKey: .schemaVersion)
+		runtimeRevision = try container.decode(String.self, forKey: .runtimeRevision)
+		completed = try container.decode([String].self, forKey: .completed)
+			.compactMap(RuntimeMigration.init(rawValue:))
 	}
 
 	func contains(_ migration: RuntimeMigration) -> Bool {
@@ -97,13 +109,9 @@ enum WinePrefixUpdateStamp {
 	}
 }
 
-// Reads and writes `RuntimeMigrationState` inside the Wine prefix, importing the legacy
-// single-file revision/configuration markers older builds used before this schema existed.
-// Remove this legacy import in 1.1.
+// Reads and writes `RuntimeMigrationState` inside the Wine prefix.
 struct RuntimeMigrationStore {
 	static let stateFileName = ".arknights-runtime-migrations.json"
-	static let legacyRevisionFileName = ".arknights-runtime-revision"
-	static let legacyConfigurationFileName = ".arknights-runtime-configuration"
 
 	private static let stateStore = JSONFileStore(
 		maximumBytes: AppConstants.Game.runtimeMigrationStateMaximumBytes
@@ -122,37 +130,6 @@ struct RuntimeMigrationStore {
 		)
 	}
 
-	func loadLegacy(
-		from prefixDirectory: URL,
-		expectedRevision: String,
-		hasSystemRegistry: Bool
-	) throws -> RuntimeMigrationState? {
-		guard hasSystemRegistry else { return nil }
-		let revision = try readLegacyMarker(
-			Self.legacyRevisionFileName,
-			from: prefixDirectory
-		)
-		let configuration = try readLegacyMarker(
-			Self.legacyConfigurationFileName,
-			from: prefixDirectory
-		)
-		guard revision == expectedRevision || configuration == expectedRevision else {
-			return nil
-		}
-
-		var completed: [RuntimeMigration] = []
-		if revision == expectedRevision {
-			completed.append(.initializeWinePrefix)
-		}
-		if configuration == expectedRevision {
-			completed.append(contentsOf: [.installDXMT, .configureRegistry])
-		}
-		return RuntimeMigrationState(
-			runtimeRevision: expectedRevision,
-			completed: completed
-		)
-	}
-
 	func save(_ state: RuntimeMigrationState, to prefixDirectory: URL) throws {
 		try Self.stateStore.write(state, to: prefixDirectory.appending(path: Self.stateFileName))
 	}
@@ -162,14 +139,6 @@ struct RuntimeMigrationStore {
 	func reset(prefixDirectory: URL) throws {
 		let stateURL = prefixDirectory.appending(path: Self.stateFileName)
 		try removeIfPresent(at: stateURL)
-		try removeLegacyMarkers(from: prefixDirectory)
-	}
-
-	func removeLegacyMarkers(from prefixDirectory: URL) throws {
-		for name in [Self.legacyRevisionFileName, Self.legacyConfigurationFileName] {
-			let marker = prefixDirectory.appending(path: name)
-			try removeIfPresent(at: marker)
-		}
 	}
 
 	private func removeIfPresent(at url: URL) throws {
@@ -177,22 +146,6 @@ struct RuntimeMigrationStore {
 			try fileManager.removeItem(at: url)
 		} catch let error where GameShimIO.isMissingFile(error) {
 			return
-		}
-	}
-
-	private func readLegacyMarker(_ name: String, from prefixDirectory: URL) throws -> String? {
-		let url = prefixDirectory.appending(path: name)
-		do {
-			let data = try BoundedFileReader.readRegularFile(
-				at: url,
-				maximumBytes: AppConstants.Game.runtimeMigrationStateMaximumBytes
-			)
-			guard let marker = String(data: data, encoding: .utf8) else {
-				throw CocoaError(.fileReadCorruptFile)
-			}
-			return marker
-		} catch let error as POSIXError where error.code == .ENOENT {
-			return nil
 		}
 	}
 }

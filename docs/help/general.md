@@ -6,43 +6,59 @@ order: 45
 
 # Startup and window behavior
 
-Change how the launcher behaves at startup and while you play in **Settings → General → Launching**.
+Choose what the launcher does at startup and while you play. The settings are in **Settings → General**.
 
-## After launching
+## Hide the launcher while you play
 
-Choose what happens once the game window opens (also available in the **Preferences** step of setup):
+Choose **After launching** in **Settings → General → Launching**:
 
 - **Keep open** leaves the launcher open behind the game. This is the default.
-- **Hide** closes the launcher window and hides its Dock icon while you play. The launcher reopens when the game closes.
-- **Hide and quit** closes the launcher window and hides its Dock icon while you play. The launcher quits when the game closes cleanly.
+- **Hide** closes the launcher window and hides its Dock icon. The launcher reopens when the game closes.
+- **Hide and quit** closes the launcher window and hides its Dock icon. The launcher quits when the game closes cleanly.
 
-If the game crashes or fails to start, the launcher always reopens so you can see the error.
+If the game crashes or fails to start, the launcher reopens so you can see the error. The setup assistant asks the same question in its **Preferences** step.
 
-## Skip launcher on startup
+## Skip the launcher on startup
 
-Turn on **Skip launcher on startup** to start your last selected server right away without opening the launcher window. The launcher quits when the game closes cleanly.
+Turn on **Skip launcher on startup** to start your last selected server without opening the launcher window. The launcher quits when the game closes cleanly.
 
-The launcher opens automatically instead of starting the game when something needs your attention:
+The launcher opens instead of starting the game when something needs you:
 
 - A game update or launcher update is available.
 - An unseen announcement or publisher notice is waiting.
 - Setup, the runtime, or Rosetta needs your input.
-- The last server is not installed, or launch fails.
+- The last server is not installed, or the launch fails.
 
-To open the launcher at any time on startup, hold **Option** while opening Arknights Client.
+To open the launcher on any startup, hold **Option** while you open Arknights Client.
 
-## Menu bar controls
+## Control the game from the menu bar
 
-While the launcher window is hidden or starting without a window, the Arknights Client icon appears in the macOS menu bar. Click it to see the game status or choose:
+While the launcher window is hidden or not open, the Arknights Client icon appears in the macOS menu bar. Click it to see the game status or choose:
 
-- **Open Launcher** to show the launcher window again.
+- **Open Launcher** to show the launcher window.
 - **Settings…** to open launcher settings.
 - **Take Screenshot** while the game runs.
 - **Stop Game** to close the running game.
-- **Report a Problem…** or **Quit Arknights Client**.
+- **Report a Problem…** or **Quit Arknights Client**. While the game runs, the launcher asks you to confirm before it quits and stops the game.
 
-If your menu bar hides the icon behind a notch, open Arknights Client again from Spotlight, Finder, or Applications to bring the launcher window back.
+The status line shows **Downloading** with a percent while the launcher downloads game files.
 
-## Music and setup
+## Game menu and Dock icon
 
-Manage **Launcher music** (YouTube playlist URL, volume, and **Now playing** controls) under **Settings → General → Music**. To go through first-run setup again, choose **Run Setup Again…** under **Settings → General → Setup**.
+Use the **Game** menu in the menu bar to control the game:
+
+- **Play** (**⌘R**) starts the selected server.
+- **Stop Game** (**⇧⌘.**) closes the running game.
+- **Take Screenshot** while the game runs.
+
+While the launcher downloads game files, the Dock icon shows the percent as a badge. The badge disappears when the download ends.
+
+If a notch hides the icon, open Arknights Client from Spotlight, Finder, or **Applications** to show the launcher window again.
+
+## Play launcher music
+
+Turn on **Launcher music** in **Settings → General → Music** and enter a YouTube link. Set the volume and turn on **Now playing** to show the playback controls on Home. The music pauses while the game runs.
+
+## Run setup again
+
+Choose **Run Setup Again…** in **Settings → General → Setup** to go through the setup assistant again.

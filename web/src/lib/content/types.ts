@@ -38,11 +38,6 @@ export interface ContentDocument extends ContentSummary {
 	toc: boolean;
 }
 
-export interface BlogPost extends ContentDocument {
-	date: string;
-	draft: boolean;
-}
-
 export interface ContentDirectory extends ContentSummary {
 	kind: 'directory';
 	html: string;
@@ -62,8 +57,9 @@ export interface ContentIndex {
 	root: ContentDirectory;
 	directories: ContentDirectory[];
 	byRoute: Map<string, ContentNode>;
+	/** Repository path of the file behind each route, such as `docs/help/faq.md`. */
+	sources: Map<string, string>;
 	changelog: ContentDocument;
-	blog: BlogPost[];
 	release: ReleaseNote | null;
 }
 

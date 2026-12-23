@@ -6,8 +6,8 @@
 - Treat Yostar Global, Japan, and Korea PC, Gryphline Taiwan, and Hypergryph China and China (Bilibili) as stable.
 - Keep source, docs, tests, UI copy, and commits in English; the app ships English-only. Write docs in plain technical English: one idea per sentence, about 25 words or fewer, active voice, imperative steps, UI labels in **bold** exactly as shown, and glossary terms (`docs/development/README.md#terms`). `docs/help/**` and `docs/installation.md` are strict; architecture docs may use precise technical terms.
 - Use SwiftPM as the source of truth; do not add an Xcode project.
-- Keep the static SvelteKit site in `web/` (see `docs/development/README.md#documentation-website`); do not add Vitest.
-- Never commit game/runtime binaries, downloaded artwork, or `dist/`. Regenerate shipping icons only with `just icon`. The commissioned artwork is the only artwork exception: the website hero in `web/static/artwork/`, the launcher fallback `FallbackArtwork.jpg`, and the icon source in `Resources/AppIcon.icon`. Commit downscaled exports, never the originals.
+- Keep the static Astro site in `web/` (see `docs/development/README.md#documentation-website`); do not add Vitest.
+- Never commit game/runtime binaries, downloaded artwork, or `dist/`. Regenerate shipping icons only with `just icon`. The commissioned artwork is the only artwork exception: the website hero in `web/public/artwork/`, the launcher fallback `FallbackArtwork.jpg`, and the icon source in `Resources/AppIcon.icon`. Commit downscaled exports, never the originals.
 - Do not install, launch, download, uninstall, or alter the user's game/runtime unless explicitly requested. Run `just preview`, `just app run`, and Xcode/SwiftUI previews only with user approval.
 - `just test FILTER`: unit tests whose name matches FILTER (regex, case-sensitive).
 - `just check swift`, `just check scripts`, `just check web`: focused lint and tests for one area.
@@ -27,7 +27,7 @@
 - Log through the structured `LauncherLog` API; follow `docs/development/logging.md`.
 - Keep production Swift under 800 lines and tests under 450. Split a type by responsibility (`Type+Download.swift`), never by line count. C/Objective-C shims and scripts are exempt.
 - Do not use `try?` for filesystem, process, or network work. Use `log.attempt(.category, "event") { try … }` for best-effort work.
-- Use `try?` only to remove an app-owned temporary file, with `// best effort:` on that line or the line above. `scripts/lib/try_lint.py` enforces this in Core, Customization, Infrastructure, Installation, Presence, and Runtime.
+- Use `try?` only to remove an app-owned temporary file, with `// best effort:` on that line or the line above. `scripts/lib/try_lint.py` enforces this in Core, Customization, Infrastructure, Installation, LauncherServices, Presence, and Runtime.
 - Preserve MPL-2.0 SPDX headers in handwritten Swift, C, and Python.
 - Comment only non-obvious WHYs, workarounds, and security/concurrency invariants. Add DocC only to `package` APIs whose behavior the name does not state.
 - Keep developer simulation in `SimulatedLauncherActions` (`#if DEBUG`), driven by `CaseIterable` state and generic pickers. Production action bodies never branch on developer mode.
@@ -54,7 +54,7 @@
 
 ## UI
 
-- Follow `docs/development/design.md`. Reuse controls only when semantics, spacing, accessibility, and state match. Declare shared controls and tokens in `Shared/UI`; keep feature-only components in their feature.
+- Follow `docs/development/design.md`. Reuse controls only when semantics, spacing, accessibility, and state match. Declare shared controls and tokens in `ArknightsDesignSystem`; keep feature-only components in their feature.
 - Get colors from `LauncherTheme` roles, read through `\.launcherTheme`. Never write a fixed cyan. `LauncherVisuals.cyan` is the fallback accent only, for when no artwork accent exists.
 - Take spacing, radius, layout, control sizes, and typography from `LauncherTokens`. `LauncherVisuals` holds colors and opacities only.
 - Keep dynamic artwork or theme accents on the primary operation, progress, selection, and interaction highlights. Do not replace them with hardcoded neutrals.
@@ -73,7 +73,7 @@
 
 ## CI and Workflows
 
-- Pin actions by SHA. Give each job only the permissions it needs. Never put `${{ }}` event data inside `run:`; pass it through `env:`.
+- Pin actions to explicit version tags. Give each job only the permissions it needs. Never put `${{ }}` event data inside `run:`; pass it through `env:`.
 - Release secrets live only in the `release` environment, limited to `main`, `release/*`, and `version-*`.
 - `main` requires the "Source and integration tests" check.
 - Pull requests opened by automation dispatch CI themselves (`gh workflow run ci.yml --ref`).
@@ -82,6 +82,6 @@
 
 - Run focused checks while iterating; run `just check web` and the production build for website changes, and `just ci` before handoff. Run Python through the root `pyproject.toml`/`uv.lock` with `uv run --locked`; reuse `scripts/lib` and test changed behavior.
 - Define each repository path once: in the module that owns it, or in `project_config` when two or more scripts or workflows share it. Derive product and package metadata only through `project_config`, and runtime layout through `scripts/config/runtime.json`. Scripts never hard-code source paths.
-- Same change: when a UI label, setting, menu item, or network host changes, update `docs/help`, `docs/development/design.md`, `web/src/routes/privacy/+page.svelte`, and `CHANGELOG.md` together. When a doc contradicts code, the code wins; fix the doc.
+- Same change: when a UI label, setting, menu item, or network host changes, update `docs/help`, `docs/development/design.md`, `web/src/pages/privacy.astro`, and `CHANGELOG.md` together. When a doc contradicts code, the code wins; fix the doc.
 - User help uses glossary terms (server, game environment). CHANGELOG entries use exact UI labels and describe the shipped change, not intermediate builds. Record user-visible changes in `CHANGELOG.md`; follow `docs/development/releases-and-updates.md` for releases.
 - Follow existing commit style. Never mention agent or model vendors. Push only with explicit consent.

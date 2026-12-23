@@ -309,7 +309,11 @@ struct RuntimeInstallerDeltaTests {
 		#expect(outcome.requests == ["delta.tar.xz"])
 		#expect(try snapshot(of: outcome.installed.directory) == expectedSnapshot)
 		let paths = makeInstallerPaths(temporary)
-		#expect(paths.installedRuntimeVersion(for: .x86) == "1.0.0")
+		#expect(
+			RuntimeStore(
+				paths: paths,
+				selectionStore: RuntimeSelectionStore(fileURL: paths.runtimeSelectionFile)
+			).installedVersion(for: .x86) == "1.0.0")
 		#expect(
 			!FileManager.default.fileExists(
 				atPath: paths.runtimeVersionDirectory(for: .x86, version: "0.9.0").path))

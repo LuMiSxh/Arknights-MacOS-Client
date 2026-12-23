@@ -1,0 +1,450 @@
+@layer components {
+	/* --- Bundled Markdown. Ported from the current site's prose rules. --- */
+
+	.content-copy {
+		@apply max-w-[76ch] text-ink text-[1.0625rem] leading-[1.72];
+	}
+
+	.content-copy :is(strong, h1, h2, h3, h4) {
+		@apply text-ink;
+	}
+
+	.content-copy a {
+		color: var(--color-accent-ink);
+		font-weight: inherit;
+		text-decoration-line: underline;
+		text-decoration-color: color-mix(
+			in srgb,
+			var(--color-accent-ink) 55%,
+			transparent
+		);
+		text-underline-offset: 0.16em;
+	}
+
+	.content-copy a:hover,
+	.content-copy a:focus-visible {
+		text-decoration-color: currentColor;
+	}
+
+	/* Heading links: the glyph follows the heading text and a transparent
+	   overlay gives the 44px target. Hidden until hover, focus, copy, or a
+	   touch device, so prose stays clean. */
+	.content-copy .heading-link {
+		position: relative;
+		margin-left: 0.3em;
+		color: var(--color-ink-3);
+		font-family: var(--font-mono);
+		font-size: 0.8em;
+		font-weight: 500;
+		opacity: 0;
+		text-decoration: none;
+		transition:
+			opacity var(--motion-fast) ease,
+			color var(--motion-fast) ease;
+	}
+
+	.content-copy .heading-link::after {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: var(--spacing-touch);
+		height: var(--spacing-touch);
+		transform: translate(-50%, -50%);
+		content: '';
+	}
+
+	.content-copy :is(h2, h3, h4, h5, h6):hover .heading-link,
+	.content-copy .heading-link:focus-visible,
+	.content-copy .heading-link[data-copied='true'] {
+		opacity: 1;
+	}
+
+	@media (hover: none), (pointer: coarse) {
+		.content-copy .heading-link {
+			opacity: 1;
+		}
+	}
+
+	.content-copy .heading-link:hover,
+	.content-copy .heading-link:focus-visible {
+		color: var(--color-accent-ink);
+	}
+
+	.content-copy .heading-link[data-copied='true'] {
+		color: var(--color-success);
+	}
+
+	/* The copy result lives outside the visual reading order. */
+	.copy-status {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.content-copy h1,
+	.content-copy h2,
+	.content-copy h3,
+	.content-copy h4 {
+		@apply font-medium;
+	}
+
+	.content-copy h1 {
+		@apply mb-[1.3rem] text-[clamp(2rem,4vw,3.5rem)] tracking-[-0.02em];
+	}
+
+	.content-copy h2 {
+		@apply mt-12 mb-[0.9rem] border-t border-hairline pt-6 text-[1.6rem] leading-[1.25];
+	}
+
+	/* Cards inside an article keep their own heading and row styles, not the
+	   prose ones. Without this the panel title inherits the h2 border, margin,
+	   and display size. */
+	.content-copy .panel-title {
+		margin: 0 0 0.5rem;
+		border: 0;
+		padding: 0;
+		font-size: 1rem;
+		line-height: 1.4;
+	}
+
+	.content-copy .row-list a {
+		color: var(--color-ink);
+		text-decoration: none;
+	}
+
+	.content-copy > h2:first-child {
+		@apply mt-0 border-t-0 pt-0;
+	}
+
+	.content-copy h3 {
+		@apply mt-8 mb-[0.6rem] text-[1.2rem];
+	}
+
+	.content-copy p,
+	.content-copy ul,
+	.content-copy ol,
+	.content-copy blockquote {
+		@apply my-[0.85rem];
+	}
+
+	.content-copy ul,
+	.content-copy ol {
+		@apply pl-[1.35rem];
+	}
+
+	.content-copy ul {
+		list-style-type: disc;
+	}
+
+	.content-copy ol {
+		list-style-type: decimal;
+	}
+
+	.content-copy ul ul {
+		list-style-type: circle;
+	}
+
+	.content-copy ol ol {
+		list-style-type: lower-alpha;
+	}
+
+	.content-copy li::marker {
+		color: var(--color-ink-2);
+	}
+
+	.content-copy li + li {
+		@apply mt-[0.35rem];
+	}
+
+	.content-copy blockquote {
+		border-left: 3px solid var(--color-ink-2);
+		background: color-mix(in srgb, var(--color-ink) 5%, var(--color-group));
+		padding: 0.8rem 1rem;
+	}
+
+	.content-copy blockquote p {
+		margin: 0;
+	}
+
+	.content-copy .markdown-alert {
+		--alert-color: var(--color-ink);
+		--alert-border: var(--color-stroke);
+		--alert-surface: color-mix(
+			in srgb,
+			var(--color-ink) 4%,
+			var(--color-group)
+		);
+		border: 1px solid var(--alert-border);
+		border-radius: 6px;
+		background: var(--alert-surface);
+		margin: 1rem 0;
+		padding: 0.8rem 0.9rem;
+		color: var(--color-ink);
+	}
+
+	.content-copy .markdown-alert-tip {
+		--alert-color: var(--color-success);
+		--alert-border: var(--color-success-border);
+		--alert-surface: var(--color-success-surface);
+	}
+
+	.content-copy .markdown-alert-note {
+		--alert-color: var(--color-accent-ink);
+		--alert-border: color-mix(
+			in srgb,
+			var(--color-accent) 40%,
+			transparent
+		);
+		--alert-surface: color-mix(
+			in srgb,
+			var(--color-accent) 14%,
+			transparent
+		);
+	}
+
+	.content-copy .markdown-alert-important {
+		--alert-border: var(--color-stroke);
+		--alert-surface: var(--color-control);
+	}
+
+	.content-copy .markdown-alert-warning {
+		--alert-color: var(--color-warning);
+		--alert-border: var(--color-warning-border);
+		--alert-surface: var(--color-warning-surface);
+	}
+
+	.content-copy .markdown-alert-caution {
+		--alert-color: var(--color-danger);
+		--alert-border: var(--color-danger-border);
+		--alert-surface: var(--color-danger-surface);
+	}
+
+	.content-copy .markdown-alert-title {
+		margin: 0 0 0.35rem;
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: var(--alert-color);
+	}
+
+	.content-copy .markdown-alert > :last-child {
+		margin-bottom: 0;
+	}
+
+	.content-copy code {
+		border: 1px solid var(--color-stroke);
+		border-radius: 6px;
+		background: color-mix(in srgb, var(--color-control) 65%, transparent);
+		padding: 0.1em 0.3em;
+		font-size: 0.86em;
+		overflow-wrap: anywhere;
+	}
+
+	.content-copy pre {
+		overflow-x: auto;
+		border: 1px solid var(--color-stroke);
+		border-radius: var(--radius-control);
+		background: var(--color-control);
+		padding: 1rem;
+	}
+
+	.content-copy pre code {
+		border: 0;
+		background: transparent;
+		padding: 0;
+		color: var(--color-ink);
+		font-size: 0.88rem;
+		line-height: 1.65;
+	}
+
+	.content-copy details {
+		margin: 1rem 0;
+		border: 1px solid var(--color-stroke);
+		border-radius: var(--radius-control);
+		background: var(--color-control);
+		padding: 0.7rem 0.9rem;
+	}
+
+	.content-copy summary {
+		color: var(--color-ink-2);
+		cursor: pointer;
+		font-size: 0.75rem;
+		font-weight: 500;
+	}
+
+	.content-copy details[open] > summary {
+		margin-bottom: 0.5rem;
+	}
+
+	/* Disclosures open by height where ::details-content is supported
+	   (Chromium); elsewhere they toggle instantly. */
+	.content-copy details {
+		interpolate-size: allow-keywords;
+	}
+
+	.content-copy details::details-content {
+		block-size: 0;
+		overflow: clip;
+		transition:
+			block-size var(--motion-base) var(--ease-state),
+			content-visibility var(--motion-base) allow-discrete;
+	}
+
+	.content-copy details[open]::details-content {
+		block-size: auto;
+	}
+
+	.content-copy .table-frame {
+		margin: 0.85rem 0;
+	}
+
+	.content-copy img {
+		max-width: 100%;
+		height: auto;
+		border: 1px solid var(--color-stroke);
+		border-radius: var(--radius-control);
+	}
+
+	/* Contact callouts from fenced `contact` blocks. */
+	.content-copy .contact-callout {
+		display: grid;
+		justify-items: start;
+		gap: 0.75rem;
+		margin: 1.25rem 0;
+		border: 1px solid
+			color-mix(in srgb, var(--color-accent) 40%, transparent);
+		border-radius: var(--radius-panel);
+		background: var(--color-group);
+		padding: 1.25rem 1.5rem;
+	}
+
+	.content-copy .contact-callout-title,
+	.content-copy .contact-callout-text {
+		margin: 0;
+	}
+
+	.content-copy .contact-callout-title {
+		color: var(--color-ink);
+		font-weight: 500;
+	}
+
+	.content-copy .contact-callout-action {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--spacing-touch);
+		border: 1px solid
+			color-mix(in srgb, var(--color-accent) 40%, transparent);
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+		padding-inline: 1rem;
+		color: var(--color-accent-ink);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	/* Share charts from fenced `share-chart` blocks. */
+	.content-copy .share-chart {
+		--share-chart-1: var(--color-accent-ink);
+		--share-chart-2: #a88cdb;
+		--share-chart-3: #5fc3b8;
+		--share-chart-4: #d9a25f;
+		--share-chart-5: #e58fb3;
+		--share-chart-6: #a8c96a;
+		--share-chart-7: #7d838c;
+		margin: 1.25rem 0;
+		border: 1px solid var(--color-hairline);
+		border-radius: var(--radius-panel);
+		background: var(--color-group);
+		padding: 1.25rem 1.5rem;
+	}
+
+	.content-copy .share-chart figcaption {
+		margin-bottom: 0.75rem;
+		color: var(--color-ink);
+		font-weight: 500;
+	}
+
+	.content-copy .share-chart ol {
+		display: grid;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.content-copy .share-chart li,
+	.content-copy .share-chart li + li {
+		display: grid;
+		grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) 3rem;
+		align-items: center;
+		gap: 0.75rem;
+		margin-top: 0;
+	}
+
+	.content-copy .share-chart-label {
+		color: var(--color-ink);
+		font-size: 0.9rem;
+	}
+
+	.content-copy .share-chart-track {
+		display: block;
+		height: 0.6rem;
+		border-radius: 999px;
+		background: var(--color-control);
+		overflow: hidden;
+	}
+
+	.content-copy .share-chart-fill {
+		display: block;
+		height: 100%;
+		border-radius: inherit;
+		background: var(--share-chart-1);
+	}
+
+	.content-copy .share-chart-verbal {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.content-copy .share-chart-value {
+		color: var(--color-ink);
+		font-size: 0.9rem;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+	}
+
+	.content-copy .share-chart-pie-body {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 1.25rem;
+	}
+
+	.content-copy .share-chart-donut {
+		flex: none;
+		width: 9rem;
+		height: 9rem;
+	}
+
+	.content-copy .share-chart-legend {
+		flex: 1 1 12rem;
+	}
+
+	.content-copy .share-chart-legend li,
+	.content-copy .share-chart-legend li + li {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+
+	.content-copy .share-chart-swatch {
+		width: 0.75rem;
+		height: 0.75rem;
+		border-radius: 3px;
+	}
+}

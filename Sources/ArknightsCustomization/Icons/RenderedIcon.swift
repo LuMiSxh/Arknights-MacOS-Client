@@ -14,11 +14,11 @@ final class RenderedIcon: @unchecked Sendable {
 }
 
 // `@unchecked`: NSImage is not Sendable, but this wrapper never mutates either image after `init`.
-final class RenderedIconPair: @unchecked Sendable {
-	let launcher: NSImage
-	let game: NSImage
+package final class RenderedIconPair: @unchecked Sendable {
+	package let launcher: NSImage
+	package let game: NSImage
 
-	init(launcher: NSImage, game: NSImage) {
+	package init(launcher: NSImage, game: NSImage) {
 		self.launcher = launcher
 		self.game = game
 	}

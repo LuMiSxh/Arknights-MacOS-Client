@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsDesignSystem
 import ArknightsGameInstallation
 import SwiftUI
 
@@ -13,6 +14,7 @@ struct OnboardingGameFilesPanel: View {
 	let chooseInstallDirectory: () -> Void
 	let locateExistingInstallation: () -> Void
 	@Environment(\.launcherTheme) private var theme
+	@State private var freeSpace: Int64?
 
 	var body: some View {
 		SettingsPanel(title: "Location") {
@@ -43,9 +45,11 @@ struct OnboardingGameFilesPanel: View {
 						} else {
 							Text(installationTitle)
 								.fontWeight(.medium)
-							Text(installationDetail)
-								.font(.callout)
-								.foregroundStyle(theme.textSecondary)
+							if let installationDetail {
+								Text(installationDetail)
+									.font(.callout)
+									.foregroundStyle(theme.textSecondary)
+							}
 						}
 					}
 					Spacer()
@@ -58,13 +62,20 @@ struct OnboardingGameFilesPanel: View {
 					}
 				}
 
+				if showsSpaceRequirement, let requiredBytes {
+					SpaceRequirementRow(requiredBytes: requiredBytes, freeBytes: freeSpace)
+				}
+
 				if installation.isDownloading, let progress = installation.progress {
 					ProgressView(value: progress.fraction)
 						.tint(theme.accentFill)
 						.accessibilityLabel(Text(installationTitle))
-					Text(progress.transferSummary)
-						.font(.caption.monospacedDigit())
-						.foregroundStyle(theme.textSecondary)
+					Text(
+						[progress.transferSummary, progress.transferStatus]
+							.compactMap { $0 }.joined(separator: " · ")
+					)
+					.font(.caption.monospacedDigit())
+					.foregroundStyle(theme.textSecondary)
 				}
 
 				if let failure = gameFailure {
@@ -80,6 +91,9 @@ struct OnboardingGameFilesPanel: View {
 				}
 			}
 		}
+		.task(id: installation.installDirectory) {
+			freeSpace = await installation.freeSpace()
+		}
 	}
 
 	// The Home failure sheet waits while setup is visible, so a download failure shows here.
@@ -94,7 +108,14 @@ struct OnboardingGameFilesPanel: View {
 		return "Ready to install \(installation.region.displayName)"
 	}
 
-	private var installationDetail: String {
+	private var requiredBytes: Int64? { installation.configuration?.requiredInstallBytes }
+
+	private var showsSpaceRequirement: Bool {
+		!installation.isInstalled && !installation.isDownloading && !installation.hasPartialDownload
+			&& !isLoadingInstallationMetadata
+	}
+
+	private var installationDetail: String? {
 		if installation.isDownloading {
 			return isVerifying
 				? "You can keep going while the game files are checked."
@@ -110,7 +131,7 @@ struct OnboardingGameFilesPanel: View {
 		if installation.hasPartialDownload {
 			return "Setup continues from where the download stopped."
 		}
-		return "Needs about \(installationSize) of space once installed."
+		return nil
 	}
 
 	private var isVerifying: Bool {
@@ -125,12 +146,38 @@ struct OnboardingGameFilesPanel: View {
 			&& !installation.hasPartialDownload
 			&& !installation.isDownloading
 	}
+}
 
-	private var installationSize: String {
-		guard let configuration = installation.configuration else { return "—" }
-		if let requiredInstallBytes = configuration.requiredInstallBytes {
-			return DownloadProgressFormatting.byteCount(requiredInstallBytes)
+/// The install size beside the free space on the target drive. It turns to a warning when the
+/// drive cannot hold the game, before the download fails on it.
+private struct SpaceRequirementRow: View {
+	let requiredBytes: Int64
+	let freeBytes: Int64?
+	@Environment(\.launcherTheme) private var theme
+
+	var body: some View {
+		if isInsufficient {
+			Label {
+				Text("\(summary). Free up space or choose a new location.")
+			} icon: {
+				Image(systemName: "exclamationmark.triangle.fill")
+			}
+			.font(.callout)
+			.foregroundStyle(theme.dangerText)
+		} else {
+			Text(summary)
+				.font(.callout)
+				.foregroundStyle(theme.textSecondary)
 		}
-		return configuration.decompressionSize
+	}
+
+	private var isInsufficient: Bool {
+		freeBytes.map { $0 < requiredBytes } ?? false
+	}
+
+	private var summary: String {
+		let required = DownloadProgressFormatting.byteCount(requiredBytes)
+		guard let freeBytes else { return "Needs about \(required)" }
+		return "Needs \(required), \(DownloadProgressFormatting.byteCount(freeBytes)) free"
 	}
 }

@@ -19,6 +19,14 @@ extension LauncherViewModel {
 		}
 		settings.onResetReminderChanged = resetReminderChanged
 		settings.arknights.onResetReminderChanged = resetReminderChanged
+		settings.onDownloadNotificationChanged = { [weak self] in
+			guard let notifier = self?.downloadNotifier else { return }
+			Task { await notifier.preferenceDidChange() }
+		}
+		arknights.installation.onDownloadFinished = { [weak self] region in
+			guard let notifier = self?.downloadNotifier else { return }
+			Task { await notifier.downloadDidFinish(region: region) }
+		}
 		arknights.installation.onInstalledRegionsChanged = { [weak self] in
 			self?.reminders.installedRegionsDidChange()
 		}
@@ -61,7 +69,7 @@ extension LauncherViewModel {
 			await self?.environmentRefresh.cancelAndWait()
 		}
 		arknights.installation.onLaunchRequested = { [weak self] in
-			self?.arknights.gameSession.launch()
+			self?.launch()
 		}
 		arknights.gameSession.customGameIconURL = { [weak self] in
 			guard let self else { return nil }

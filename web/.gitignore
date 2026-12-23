@@ -1,3 +1,5 @@
-.svelte-kit
-build
+# build output
+dist
+# generated types and content-test output
+.astro
 node_modules

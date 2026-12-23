@@ -9,11 +9,12 @@
     "uplot.txt": "uPlot LICENSE file in node_modules (version in index)",
     "yaml.txt": "yaml LICENSE file in node_modules (version in index)",
     "svelte.txt": "svelte LICENSE file in node_modules (version in index)",
-    "sveltejs-kit.txt": "@sveltejs/kit LICENSE file in node_modules (version in index)",
-    "anasthasia.txt": "anasthasia LICENSE file in node_modules (version in index)",
     "apache-2.0.txt": "canonical text, earlier release",
     "lgpl-2.1.txt": "canonical text, earlier release",
-    "mit.txt": "runtime repository LICENSES/runtime/MIT.txt (SPDX license-list-data v3.29.0)"
+    "mit.txt": "runtime repository LICENSES/runtime/MIT.txt (SPDX license-list-data v3.29.0)",
+    "astro.txt": "astro LICENSE file in node_modules (version in index)",
+    "lucide-astro.txt": "lucide-astro LICENSE file in node_modules (version in index)",
+    "sindresorhus-slugify.txt": "@sindresorhus/slugify license file in node_modules (version in index)"
   },
   "components": [
     {
@@ -159,9 +160,9 @@
     },
     {
       "name": "svelte",
-      "version": "5.57.3",
+      "version": "5.60.2",
       "spdx": "MIT",
-      "source": "https://github.com/sveltejs/svelte/tree/svelte@5.57.0",
+      "source": "https://github.com/sveltejs/svelte/tree/svelte@5.60.2",
       "files": ["svelte.txt"],
       "status": "verified",
       "basis": "license-file-in-package",
@@ -170,28 +171,40 @@
       "package": "svelte"
     },
     {
-      "name": "@sveltejs/kit",
-      "version": "2.70.4",
+      "name": "astro",
+      "version": "7.5.0",
       "spdx": "MIT",
-      "source": "https://github.com/sveltejs/kit/tree/@sveltejs/kit@2.70.3",
-      "files": ["sveltejs-kit.txt"],
+      "source": "https://github.com/withastro/astro/tree/astro@7.5.0",
+      "files": ["astro.txt"],
       "status": "verified",
       "basis": "license-file-in-package",
       "scope": "website",
       "ecosystem": "npm",
-      "package": "@sveltejs/kit"
+      "package": "astro"
     },
     {
-      "name": "anasthasia",
-      "version": "0.2.4",
-      "spdx": "BSD-3-Clause",
-      "source": "https://github.com/LuMiSxh/Anasthasia/tree/v0.2.4",
-      "files": ["anasthasia.txt"],
+      "name": "lucide-astro",
+      "version": "0.556.0",
+      "spdx": "MIT",
+      "source": "https://github.com/dzeiocom/lucide-astro/tree/0.556.0",
+      "files": ["lucide-astro.txt"],
       "status": "verified",
+      "basis": "license-file-in-package",
       "scope": "website",
       "ecosystem": "npm",
-      "package": "anasthasia",
-      "basis": "license-file-in-source"
+      "package": "lucide-astro"
+    },
+    {
+      "name": "@sindresorhus/slugify",
+      "version": "4.0.1",
+      "spdx": "MIT",
+      "source": "https://github.com/sindresorhus/slugify/tree/v4.0.1",
+      "files": ["sindresorhus-slugify.txt"],
+      "status": "verified",
+      "basis": "license-file-in-package",
+      "scope": "website",
+      "ecosystem": "npm",
+      "package": "@sindresorhus/slugify"
     },
     {
       "name": "uPlot",
@@ -212,7 +225,7 @@
       "files": [],
       "status": "verified",
       "basis": "commissioned-artwork",
-      "source": "https://github.com/LuMiSxh/Arknights-MacOS-Client/tree/main/web/static/artwork",
+      "source": "https://github.com/LuMiSxh/Arknights-MacOS-Client/tree/main/web/public/artwork",
       "scope": "website",
       "note": "(commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved)"
     },

@@ -2,6 +2,7 @@
 
 import AppKit
 import ArknightsCore
+import ArknightsDesignSystem
 import ArknightsInfrastructure
 import Carbon.HIToolbox
 import SwiftUI

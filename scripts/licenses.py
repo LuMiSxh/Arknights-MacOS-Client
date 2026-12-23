@@ -53,7 +53,6 @@ NOTICES_DOCUMENT = Path("docs/legal/third-party-notices.md")
 SOURCE_DOCUMENT = Path("docs/legal/source-code.md")
 LICENSE_TEXTS_DOCUMENT = Path("docs/legal/license-texts.md")
 BUNDLE_NOTICES_NAME = "ThirdPartyNotices.deflate"
-SITE_URL = "https://lumisxh.github.io/Arknights-MacOS-Client/"
 RESOURCE_SUBDIRECTORY = Path("Resources")
 RUNTIME_LICENSE_DIRECTORY = "Licenses"
 RUNTIME_NOTICE_FILE = "NOTICE.md"
@@ -592,7 +591,9 @@ def _text_id(spdx: str, taken: Iterable[str]) -> str:
     return candidate
 
 
-def render_compiled_notices(root: Path, components: tuple[Component, ...]) -> str:
+def render_compiled_notices(
+    root: Path, components: tuple[Component, ...], site_url: str
+) -> str:
     directory = root / LICENSE_DIRECTORY
     ids_by_text: dict[str, str] = {}
     bodies: dict[str, str] = {}
@@ -619,9 +620,9 @@ def render_compiled_notices(root: Path, components: tuple[Component, ...]) -> st
     text = (
         "# Third-party notices\n\n"
         "This file lists the third-party components of the app and holds each license "
-        f"text once. The same content is on the website: {SITE_URL}legal/third-party-notices/ "
-        f"and {SITE_URL}legal/license-texts/. The source offer is at "
-        f"{SITE_URL}legal/source-code/. The app does not ship a runtime; the installed "
+        f"text once. The same content is on the website: {site_url}legal/third-party-notices/ "
+        f"and {site_url}legal/license-texts/. The source offer is at "
+        f"{site_url}legal/source-code/. The app does not ship a runtime; the installed "
         "runtime archive carries its own notices.\n\n"
         "## Launcher components\n\n| Component | Version | License | Text |\n"
         "| --- | --- | --- | --- |\n" + "\n".join(rows) + "\n\n## License texts\n\n"
@@ -649,7 +650,8 @@ def stage_bundle(root: Path, resources: Path, strict: bool) -> list[str]:
     warnings = _unverified_warnings(c for c in components if c.scope == APP_SCOPE)
     if strict and warnings:
         fail("strict license check failed:\n" + "\n".join(warnings))
-    text = render_compiled_notices(root, components)
+    site_url = load_project_configuration(root).site_url
+    text = render_compiled_notices(root, components, site_url)
     (resources / BUNDLE_NOTICES_NAME).write_bytes(compress_notices(text))
     return warnings
 

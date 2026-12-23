@@ -1,0 +1,120 @@
+---
+interface Fact {
+	term: string;
+	detail: string;
+	note?: string;
+	/** Spans both columns of a two-column list. */
+	full?: boolean;
+}
+
+interface Props {
+	facts: readonly Fact[];
+	/** `stacked`: term above detail, two columns when wide. `rows`: term left, detail right. */
+	layout: 'stacked' | 'rows';
+	class?: string;
+}
+
+const { facts, layout, class: className } = Astro.props;
+---
+
+<dl class:list={['fact-list', layout, className]}>
+	{facts.map((fact) => (
+		<div class:list={{ full: fact.full }}>
+			<dt>{fact.term}</dt>
+			<dd>
+				{fact.detail}
+				{fact.note && <small>{fact.note}</small>}
+			</dd>
+		</div>
+	))}
+</dl>
+
+<style>
+	.fact-list {
+		display: grid;
+		margin: 0;
+	}
+
+	.fact-list div {
+		border-top: 1px solid var(--color-divider);
+	}
+
+	dt {
+		margin: 0;
+		color: var(--color-ink-3);
+	}
+
+	dd {
+		margin: 0;
+		color: var(--color-ink);
+	}
+
+	dd small {
+		display: block;
+		color: var(--color-ink-3);
+	}
+
+	/* The panel draws its own top edge, so the first row needs no
+	   separator; in two columns, neither does the second. */
+	.stacked div:first-child {
+		border-top: 0;
+	}
+
+	.stacked div {
+		padding: 0.7rem 0;
+	}
+
+	.stacked dt {
+		margin-bottom: 0.15rem;
+		font-size: 0.78rem;
+	}
+
+	.stacked dd {
+		font-size: 0.95rem;
+	}
+
+	.stacked dd small {
+		font-size: 0.76rem;
+	}
+
+	.rows div {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.55rem 0;
+	}
+
+	.rows dt {
+		font-size: 0.8rem;
+	}
+
+	.rows dd {
+		font-size: 0.88rem;
+		text-align: right;
+	}
+
+	.rows dd small {
+		font-size: 0.74rem;
+	}
+
+	/* Matches --breakpoint-wide; scoped styles cannot read Tailwind variants. */
+	@media (width >= 1100px) {
+		.stacked {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 4rem;
+		}
+
+		.stacked div:nth-child(2) {
+			border-top: 0;
+		}
+
+		.rows {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 3rem;
+		}
+
+		.full {
+			grid-column: span 2;
+		}
+	}
+</style>

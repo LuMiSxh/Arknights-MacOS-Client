@@ -11,9 +11,6 @@ import Testing
 // Edit only this table when a `LauncherError` case changes. Each row pins the
 // support code of one case. Message text is copy and is not pinned here.
 private let supportCodeStabilityCases: [(any LauncherDiagnosticError & Sendable, SupportCode?)] = [
-	(CaptureError.permissionDenied, .screenCapturePermissionDenied),
-	(CaptureError.noGameWindow, .screenCaptureWindowMissing),
-	(CaptureError.saveFailed("test"), .localFileFailed),
 	(LauncherError.invalidResponse, .remoteContentInvalid),
 	(LauncherError.server(code: 500, message: "test"), .serviceError),
 	(InstallerError.invalidManifestPath("../test"), .manifestUnsafe),
@@ -41,6 +38,14 @@ private let supportCodeStabilityCases: [(any LauncherDiagnosticError & Sendable,
 		.artworkImageInvalid
 	),
 	(CustomizationError.invalidCustomImage(URL(filePath: "/tmp/c.txt")), .artworkImageInvalid),
+	(
+		CustomizationError.emptyPresetImage(URL(string: "https://cdn.example/p.png")!),
+		.remoteContentInvalid
+	),
+	(
+		CustomizationError.bundledResourceDamaged(.corrupt(path: "a.jpg", reason: "bad")),
+		.bundledResourceDamaged
+	),
 	(CustomizationError.cannotEncodeAppIcon, .appIconFailed),
 	(CustomizationError.cannotSetAppIcon, .appIconFailed),
 	(
@@ -84,13 +89,14 @@ private let supportCodeStabilityCases: [(any LauncherDiagnosticError & Sendable,
 		.gameClosedUnexpectedly
 	),
 	(
-		GameRuntimeError.bilibiliControllerFailed("spawn denied"),
+		GameRuntimeError.launchHelperFailed("spawn denied"),
 		.bilibiliLoginUnavailable
 	),
 	(CustomizationError.presetServiceFailed(status: 503), .serviceError),
 	(CustomizationError.presetNetworkFailed(detail: "offline"), .networkUnavailable),
 	(LauncherError.storageMigrationFailed("disk"), .dataMigrationFailed),
 	(DiagnosticsError(detail: "ditto exited with status 1"), .localFileFailed),
+	(IconPublicationSnapshotError(diagnosticDescription: "changed"), .appIconFailed),
 ]
 
 // Plain file-system errors reach the controllers without a launcher wrapper, so they are pinned
@@ -110,6 +116,16 @@ struct SupportCodeStabilityTests {
 		_ code: SupportCode?
 	) {
 		#expect(resolvedSupportCode(for: error) == code)
+	}
+
+	/// Gallery and storage failures reach the failure window through the lifecycle store alone.
+	@Test(arguments: supportCodeStabilityCases)
+	func lifecycleStoreResolvesFeatureCodes(
+		_ error: any LauncherDiagnosticError & Sendable,
+		_ code: SupportCode?
+	) throws {
+		guard error is LauncherError || error is IconPublicationSnapshotError else { return }
+		#expect(LauncherLifecycleStore.supportCode(for: error) == code)
 	}
 
 	@Test(arguments: storageErrorStabilityCases)

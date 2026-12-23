@@ -3,17 +3,19 @@
 import ArknightsCore
 import Foundation
 
-enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendable {
+package enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendable {
 	case invalidRemoteAsset(URL)
 	case invalidPresetImage(URL)
 	case invalidCustomImage(URL)
 	case invalidCustomVideo(URL)
+	case emptyPresetImage(URL)
+	case bundledResourceDamaged(BundledResourceError)
 	case cannotEncodeAppIcon
 	case cannotSetAppIcon
 	case presetServiceFailed(status: Int)
 	case presetNetworkFailed(detail: String)
 
-	var errorDescription: String? {
+	package var errorDescription: String? {
 		switch self {
 		case .invalidRemoteAsset:
 			"The requested content uses an unsupported download address. Check for a launcher update and try again."
@@ -23,18 +25,22 @@ enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendable {
 			"This image cannot be used as launcher artwork. \(Self.artworkRequirements)"
 		case .invalidCustomVideo:
 			"This video cannot be used as launcher artwork. \(Self.videoRequirements)"
+		case .emptyPresetImage:
+			"The gallery returned an empty image. Try again in a few minutes."
+		case .bundledResourceDamaged:
+			"The launcher is missing a file that it needs. Replace it with a complete copy from the release DMG."
 		case .cannotEncodeAppIcon:
 			"The selected image could not be converted into an app icon."
 		case .cannotSetAppIcon:
 			"macOS refused to update the app icon."
 		case .presetServiceFailed:
-			"The gallery service returned an error. Try again later."
+			"The gallery service returned an error. The service may be down. Try again in a few minutes."
 		case .presetNetworkFailed:
 			"The gallery could not be reached. Check your connection and try again."
 		}
 	}
 
-	var diagnosticDescription: String {
+	package var diagnosticDescription: String {
 		switch self {
 		case .invalidRemoteAsset(let url):
 			"Refused an unsupported remote asset URL: \(url.absoluteString)"
@@ -42,6 +48,9 @@ enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendable {
 			"The preset asset is not a supported image or has unsafe dimensions: \(url.absoluteString)"
 		case .invalidCustomImage(let url): "The selected file is not a supported image: \(url.path)"
 		case .invalidCustomVideo(let url): "The selected file is not a supported video: \(url.path)"
+		case .emptyPresetImage(let url):
+			"The preset service answered with an empty body: \(url.absoluteString)"
+		case .bundledResourceDamaged(let error): error.errorDescription ?? "\(error)"
 		case .presetServiceFailed(let status):
 			"The preset service returned HTTP status \(status)."
 		case .presetNetworkFailed(let detail):
@@ -69,7 +78,7 @@ enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendable {
 }
 
 extension CustomizationError: SupportCodeProviding {
-	var supportCode: SupportCode? {
+	package var supportCode: SupportCode? {
 		switch self {
 		case .cannotEncodeAppIcon, .cannotSetAppIcon:
 			.appIconFailed
@@ -77,8 +86,10 @@ extension CustomizationError: SupportCodeProviding {
 			.serviceError
 		case .presetNetworkFailed:
 			.networkUnavailable
-		case .invalidRemoteAsset:
+		case .invalidRemoteAsset, .emptyPresetImage:
 			.remoteContentInvalid
+		case .bundledResourceDamaged:
+			.bundledResourceDamaged
 		case .invalidPresetImage, .invalidCustomImage, .invalidCustomVideo:
 			.artworkImageInvalid
 		}

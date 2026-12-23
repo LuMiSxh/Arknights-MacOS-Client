@@ -10,8 +10,7 @@ import type {
 import { docsRoot, supportCodeRegistryPath } from './paths.js';
 import { routeForRelative, sourceName } from './routes.js';
 
-// Blog posts load through loader/blog.ts and are not documentation pages.
-const ignoredDirectories = new Set(['superpowers', 'blog']);
+const ignoredDirectories = new Set(['superpowers']);
 const registrySource = 'docs/help/errors/registry.json';
 
 function walkMarkdown(directory: string, prefix = ''): string[] {

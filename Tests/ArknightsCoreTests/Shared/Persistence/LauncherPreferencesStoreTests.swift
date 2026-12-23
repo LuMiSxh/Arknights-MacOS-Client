@@ -70,35 +70,6 @@ struct LauncherPreferencesStoreTests {
 	}
 
 	@Test
-	func installDirectoryMigrationPreservesSeparateRegionalUserChoices() {
-		let (defaults, suiteName) = makeIsolatedDefaults("LauncherPreferencesStoreTests")
-		defer { defaults.removePersistentDomain(forName: suiteName) }
-		let store = LauncherPreferencesStore(
-			defaults: defaults, themeCacheURL: makeUnusedThemeCacheURL())
-		let legacyGlobal = URL(filePath: "/tmp/Legacy-Global", directoryHint: .isDirectory)
-		let legacyJapan = URL(filePath: "/tmp/Legacy-Japan", directoryHint: .isDirectory)
-		let fallback = URL(filePath: "/tmp/Fallback", directoryHint: .isDirectory)
-
-		store.setInstallDirectory(legacyGlobal, for: .global)
-		store.setInstallDirectory(legacyJapan, for: .japan)
-
-		#expect(store.installDirectory(for: .global, default: fallback) == legacyGlobal)
-		#expect(store.installDirectory(for: .japan, default: fallback) == legacyJapan)
-		#expect(store.installDirectory(for: .korea, default: fallback) == fallback)
-		let customJapan = URL(filePath: "/tmp/Custom-Japan", directoryHint: .isDirectory)
-		let currentGlobal = URL(filePath: "/tmp/Yostar/Global", directoryHint: .isDirectory)
-		let currentJapan = URL(filePath: "/tmp/Yostar/Japan", directoryHint: .isDirectory)
-		let snapshot = store.persistedInstallDirectories()
-		store.setInstallDirectory(customJapan, for: .japan)
-
-		store.updateInstallDirectories(
-			[.global: currentGlobal, .japan: currentJapan], replacing: snapshot)
-
-		#expect(store.installDirectory(for: .global, default: legacyGlobal) == currentGlobal)
-		#expect(store.installDirectory(for: .japan, default: legacyJapan) == customJapan)
-	}
-
-	@Test
 	func resetKeepsRegionInstallLocationsAndTheMigrationVersion() {
 		let (defaults, suiteName) = makeIsolatedDefaults("LauncherPreferencesStoreTests")
 		defer { defaults.removePersistentDomain(forName: suiteName) }

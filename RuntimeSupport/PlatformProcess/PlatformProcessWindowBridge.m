@@ -31,6 +31,16 @@ static CGWindowID logged_notice_window;
 static pthread_mutex_t swizzle_lock = PTHREAD_MUTEX_INITIALIZER;
 static BOOL (*original_set_activation_policy)(id, SEL, NSApplicationActivationPolicy);
 static void (*original_draw_rect)(id, SEL, NSRect);
+static void (*original_order_below)(id, SEL, id, id, BOOL);
+static void (*original_adjust_window_levels)(id, SEL, BOOL);
+static id (*original_metal_init)(id, SEL);
+static void (*original_metal_set_opaque)(id, SEL, BOOL);
+static void (*original_add_sublayer)(id, SEL, CALayer *);
+
+static void configure_window(NSWindow *window);
+static NSWindow *notice_window(void);
+static void maintain_presentation(void);
+static void sync_notice_stacking(NSWindow *window);
 
 /* Wine starts with LSUIElement enabled, then requests Regular when showing its first
  * window. Keep that request accessory-only before AppKit can publish a Dock tile;
@@ -168,6 +178,93 @@ static BOOL clear_metal_backdrop(CALayer *layer) {
 	return hosts_metal;
 }
 
+/* CAMetalLayer defaults to opaque=YES and DXMT/Wine can reset it before the first present.
+ * Keep every Metal layer in this notices-only helper transparent from creation so the first
+ * frame never flashes solid black. */
+static void metal_layer_set_opaque(id self, SEL selector, BOOL opaque) {
+	void (*original)(id, SEL, BOOL);
+	(void)opaque;
+
+	pthread_mutex_lock(&swizzle_lock);
+	original = original_metal_set_opaque;
+	pthread_mutex_unlock(&swizzle_lock);
+	if (original != NULL)
+		original(self, selector, NO);
+}
+
+static id metal_layer_init(id self, SEL selector) {
+	id (*original)(id, SEL);
+	void (*set_opaque)(id, SEL, BOOL);
+	CALayer *layer;
+
+	pthread_mutex_lock(&swizzle_lock);
+	original = original_metal_init;
+	set_opaque = original_metal_set_opaque;
+	pthread_mutex_unlock(&swizzle_lock);
+	layer = original != NULL ? original(self, selector) : nil;
+	if (layer != nil) {
+		if (set_opaque != NULL)
+			set_opaque(layer, @selector(setOpaque:), NO);
+		layer.backgroundColor = NULL;
+	}
+	return layer;
+}
+
+static void layer_add_sublayer(id self, SEL selector, CALayer *sublayer) {
+	void (*original)(id, SEL, CALayer *);
+
+	pthread_mutex_lock(&swizzle_lock);
+	original = original_add_sublayer;
+	pthread_mutex_unlock(&swizzle_lock);
+	if (original != NULL)
+		original(self, selector, sublayer);
+	if ([sublayer isKindOfClass:[CAMetalLayer class]]) {
+		for (CALayer *ancestor = (CALayer *)self; ancestor != nil; ancestor = ancestor.superlayer) {
+			if (ancestor.contents != nil)
+				ancestor.contents = nil;
+			if (ancestor.opaque)
+				ancestor.opaque = NO;
+		}
+	}
+}
+
+/* Replaces or adds an instance method on `cls` without altering superclass implementations
+ * when `cls` inherits `selector`. Caller must hold `swizzle_lock`. */
+static IMP override_instance_method(Class cls, SEL selector, IMP replacement) {
+	Method method;
+	IMP existing;
+
+	if (cls == Nil)
+		return NULL;
+	method = class_getInstanceMethod(cls, selector);
+	if (method == NULL)
+		return NULL;
+	existing = method_getImplementation(method);
+	if (class_addMethod(cls, selector, replacement, method_getTypeEncoding(method)))
+		return existing;
+	return method_setImplementation(method, replacement);
+}
+
+static void install_metal_layer_hooks(void) {
+	Class metal_class = [CAMetalLayer class];
+	Class layer_class = [CALayer class];
+
+	pthread_mutex_lock(&swizzle_lock);
+	if (original_metal_set_opaque == NULL) {
+		original_metal_set_opaque = (void (*)(id, SEL, BOOL))override_instance_method(
+		    metal_class, @selector(setOpaque:), (IMP)metal_layer_set_opaque);
+	}
+	if (original_metal_init == NULL) {
+		original_metal_init = (id (*)(id, SEL))override_instance_method(
+		    metal_class, @selector(init), (IMP)metal_layer_init);
+	}
+	if (original_add_sublayer == NULL) {
+		original_add_sublayer = (void (*)(id, SEL, CALayer *))override_instance_method(
+		    layer_class, @selector(addSublayer:), (IMP)layer_add_sublayer);
+	}
+	pthread_mutex_unlock(&swizzle_lock);
+}
+
 /* Skips Wine's surface painting in a view that hosts the notice's Metal layer; see
  * clear_metal_backdrop. Other Wine views draw as usual. */
 static void draw_wine_content_view(id view, SEL selector, NSRect rect) {
@@ -181,26 +278,85 @@ static void draw_wine_content_view(id view, SEL selector, NSRect rect) {
 		original(view, selector, rect);
 }
 
-/* Wine's AppKit classes live in winemac.so, which loads after this bridge. */
-static void install_draw_rect_hook(void) {
-	Class content_view_class;
-	Method method;
+/* Same 400x300 heuristic as PlatformProcessShim.c and notice_window(), without requiring
+ * visibility so orderBelow: can configure the notice before its first frame is shown. */
+static BOOL is_notice_window_candidate(NSWindow *window) {
+	return window != nil && window.frame.size.width >= 400 && window.frame.size.height >= 300;
+}
+
+/* Wine orders the notice window in on first show and again on first click (with activate=YES).
+ * Allowing activation steals focus from the game, and letting orderFront:/adjustWindowLevels
+ * finish before the 16ms timer leaves the notice behind the game or opaque for a frame. */
+static void wine_window_order_below(id self, SEL selector, id prev, id next, BOOL activate) {
+	void (*original)(id, SEL, id, id, BOOL);
+	NSWindow *window = (NSWindow *)self;
+	BOOL is_notice = is_notice_window_candidate(window);
 
 	pthread_mutex_lock(&swizzle_lock);
-	if (original_draw_rect != NULL) {
-		pthread_mutex_unlock(&swizzle_lock);
-		return;
-	}
-	content_view_class = objc_getClass("WineContentView");
-	method = content_view_class ? class_getInstanceMethod(content_view_class, @selector(drawRect:))
-	                            : NULL;
-	if (method == NULL) {
-		pthread_mutex_unlock(&swizzle_lock);
-		return;
-	}
-	original_draw_rect =
-	    (void (*)(id, SEL, NSRect))method_setImplementation(method, (IMP)draw_wine_content_view);
+	original = original_order_below;
 	pthread_mutex_unlock(&swizzle_lock);
+	if (original == NULL)
+		return;
+	if (!is_notice) {
+		original(self, selector, prev, next, activate);
+		return;
+	}
+	configure_window(window);
+	original(self, selector, prev, next, NO);
+	configure_window(window);
+	sync_notice_stacking(window);
+}
+
+/* Reasserts the notice's level and relative z-order in the same turn whenever Wine's
+ * adjustWindowLevels: resets window levels. */
+static void wine_app_adjust_window_levels(id self, SEL selector, BOOL active) {
+	void (*original)(id, SEL, BOOL);
+	NSWindow *window;
+
+	pthread_mutex_lock(&swizzle_lock);
+	original = original_adjust_window_levels;
+	pthread_mutex_unlock(&swizzle_lock);
+	if (original != NULL)
+		original(self, selector, active);
+	window = notice_window();
+	if (window != nil)
+		sync_notice_stacking(window);
+}
+
+/* Wine's AppKit classes live in winemac.so, which loads after this bridge. */
+static void install_wine_hooks(void) {
+	pthread_mutex_lock(&swizzle_lock);
+	if (original_draw_rect == NULL) {
+		original_draw_rect = (void (*)(id, SEL, NSRect))override_instance_method(
+		    objc_getClass("WineContentView"), @selector(drawRect:), (IMP)draw_wine_content_view);
+	}
+	if (original_order_below == NULL) {
+		original_order_below = (void (*)(id, SEL, id, id, BOOL))override_instance_method(
+		    objc_getClass("WineWindow"),
+		    @selector(orderBelow:orAbove:activate:),
+		    (IMP)wine_window_order_below);
+	}
+	if (original_adjust_window_levels == NULL) {
+		original_adjust_window_levels = (void (*)(id, SEL, BOOL))override_instance_method(
+		    objc_getClass("WineApplicationController"),
+		    @selector(adjustWindowLevels:),
+		    (IMP)wine_app_adjust_window_levels);
+	}
+	pthread_mutex_unlock(&swizzle_lock);
+}
+
+static void make_layer_transparent(NSView *view) {
+	CALayer *layer;
+
+	if (view == nil)
+		return;
+	if (!view.wantsLayer)
+		view.wantsLayer = YES;
+	layer = view.layer;
+	if (layer.opaque)
+		layer.opaque = NO;
+	if (layer.backgroundColor != NULL)
+		layer.backgroundColor = NULL;
 }
 
 /* The core presentation policy, reapplied every tick since Wine's window server can revert
@@ -259,18 +415,10 @@ static void configure_window(NSWindow *window) {
 	}
 	if (window.opaque)
 		window.opaque = NO;
-	if (content != nil) {
-		content.wantsLayer = YES;
-		content.layer.opaque = NO;
-		content.layer.backgroundColor = NSColor.clearColor.CGColor;
-	}
-	if (frame != nil) {
-		frame.wantsLayer = YES;
-		frame.layer.opaque = NO;
-		frame.layer.backgroundColor = NSColor.clearColor.CGColor;
-	}
+	make_layer_transparent(content);
+	make_layer_transparent(frame);
 	apply_notice_mask(frame != nil ? frame : content);
-	install_draw_rect_hook();
+	install_wine_hooks();
 	clear_metal_backdrop((frame != nil ? frame : content).layer);
 
 	if (logged_notice_window != window.windowNumber) {
@@ -365,17 +513,11 @@ static void set_notice_hidden(NSWindow *window, BOOL hidden) {
 		window.ignoresMouseEvents = hidden;
 }
 
-/* Runs on every presentation timer tick: locates and reconfigures the notice window, and
- * stacks it directly above the game window at the game's own window level. The notice then
- * behaves like part of the game: other apps can cover it, and it hides while the game is
- * minimized, hidden, or on another Space. A fixed level above the fullscreen shielding
- * window, with an order-front on every tick, kept the notice above every window on the Mac. */
-static void maintain_presentation(void) {
-	NSWindow *window = notice_window();
+/* Refreshes the tracked game window state. `allow_immediate_search` bypasses the 250 ms
+ * search backoff so Wine ordering hooks can stack the notice on its first frame. */
+static BOOL
+refresh_tracked_game(NSWindow *window, BOOL allow_immediate_search, struct game_state *out_state) {
 	struct game_state game = {NO, NO, 0};
-
-	if (window == nil)
-		return;
 
 	if (tracked_game_window != kCGNullWindowID) {
 		game = tracked_game_state(tracked_game_window);
@@ -383,7 +525,7 @@ static void maintain_presentation(void) {
 			tracked_game_window = kCGNullWindowID;
 	}
 	if (tracked_game_window == kCGNullWindowID) {
-		if (game_search_countdown > 0) {
+		if (!allow_immediate_search && game_search_countdown > 0) {
 			game_search_countdown--;
 		} else {
 			struct game_window found = game_window_info();
@@ -407,23 +549,54 @@ static void maintain_presentation(void) {
 			}
 		}
 	}
+	*out_state = game;
+	return tracked_game_window != kCGNullWindowID;
+}
 
-	/* Until the game window is known, leave the notice at Wine's own level and order. */
-	if (tracked_game_window == kCGNullWindowID) {
-		set_notice_hidden(window, NO);
-		configure_window(window);
-		return;
-	}
-
-	set_notice_hidden(window, !game.on_screen);
-	configure_window(window);
+/* Stacks `window` directly above the tracked game window at the game's own window level. */
+static void apply_notice_stacking(NSWindow *window, struct game_state game) {
 	if (!game.on_screen)
 		return;
-
 	if (window.level != (NSWindowLevel)game.layer)
 		window.level = (NSWindowLevel)game.layer;
 	if (!notice_is_directly_above(window, tracked_game_window))
 		[window orderWindow:NSWindowAbove relativeTo:(NSInteger)tracked_game_window];
+}
+
+/* Synchronously resolves the game window if needed and stacks `window` directly above it
+ * at the game's level. Used by the Wine ordering hooks so the notice never blinks behind the
+ * game between Wine's ordering call and the next timer tick. */
+static void sync_notice_stacking(NSWindow *window) {
+	struct game_state game;
+
+	if (window == nil || !refresh_tracked_game(window, YES, &game))
+		return;
+	set_notice_hidden(window, !game.on_screen);
+	apply_notice_stacking(window, game);
+}
+
+/* Runs on every presentation timer tick: locates and reconfigures the notice window, and
+ * stacks it directly above the game window at the game's own window level. The notice then
+ * behaves like part of the game: other apps can cover it, and it hides while the game is
+ * minimized, hidden, or on another Space. A fixed level above the fullscreen shielding
+ * window, with an order-front on every tick, kept the notice above every window on the Mac. */
+static void maintain_presentation(void) {
+	NSWindow *window;
+	struct game_state game;
+
+	install_wine_hooks();
+	window = notice_window();
+	if (window == nil)
+		return;
+	if (!refresh_tracked_game(window, NO, &game)) {
+		/* Until the game window is known, leave the notice at Wine's own level and order. */
+		set_notice_hidden(window, NO);
+		configure_window(window);
+		return;
+	}
+	set_notice_hidden(window, !game.on_screen);
+	configure_window(window);
+	apply_notice_stacking(window, game);
 }
 
 /* The notice is a non-activating panel in its own process, so a click on it never brings
@@ -441,6 +614,19 @@ static void activate_game_for_click(void) {
 	[NSApp activate];
 	[NSApp yieldActivationToApplication:game];
 	[game activateFromApplication:NSRunningApplication.currentApplication options:0];
+	maintain_presentation();
+}
+
+static void install_workspace_observer(void) {
+	[[NSWorkspace sharedWorkspace].notificationCenter
+	    addObserverForName:NSWorkspaceDidActivateApplicationNotification
+	                object:nil
+	                 queue:[NSOperationQueue mainQueue]
+	            usingBlock:^(NSNotification *notification) {
+		          NSRunningApplication *app = notification.userInfo[NSWorkspaceApplicationKey];
+		          if (game_process > 0 && app.processIdentifier == game_process)
+			          maintain_presentation();
+	            }];
 }
 
 static void install_click_activation(void) {
@@ -473,6 +659,7 @@ __attribute__((constructor)) static void install_platform_process_bridge(void) {
 	    (BOOL (*)(id, SEL, NSApplicationActivationPolicy))method_setImplementation(
 	        method, (IMP)set_activation_policy);
 	pthread_mutex_unlock(&swizzle_lock);
+	install_metal_layer_hooks();
 	fprintf(
 	    stderr,
 	    "platform-window-bridge: loaded pid=%d process=%s\n",
@@ -480,7 +667,9 @@ __attribute__((constructor)) static void install_platform_process_bridge(void) {
 	    NSProcessInfo.processInfo.processName.UTF8String);
 
 	dispatch_async(dispatch_get_main_queue(), ^{
+	  install_wine_hooks();
 	  install_click_activation();
+	  install_workspace_observer();
 	  presentation_timer =
 		  dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_main_queue());
 	  dispatch_source_set_timer(

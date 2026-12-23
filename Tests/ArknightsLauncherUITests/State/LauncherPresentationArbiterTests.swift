@@ -16,19 +16,16 @@ func aSameFailureUpdateReplacesThePresentedValue() {
 		message: "Waiting",
 		code: nil,
 		context: SupportContext(operation: .launcher, region: nil),
-		actions: [.quit],
-		blocksGameLaunch: true,
-		showsDismissAction: false
+		actions: [.retry],
+		blocksGameLaunch: true
 	)
 	let busy = LauncherFailurePresentation(
 		id: id,
-		message: "Deleting…",
+		message: "Retrying…",
 		code: nil,
 		context: failure.context,
 		actions: failure.actions,
-		blocksGameLaunch: true,
-		showsDismissAction: false,
-		isBusy: true
+		blocksGameLaunch: true
 	)
 
 	arbiter.request(.failure(failure))

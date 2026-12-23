@@ -29,17 +29,13 @@ def _open_https_stream(
     user_agent: str,
     timeout: float,
     headers: Mapping[str, str] | None = None,
-    data: bytes | None = None,
-    method: str | None = None,
     transport: httpx.BaseTransport | None = None,
 ) -> Iterator[httpx.Response]:
     current_url = httpx.URL(url)
     if current_url.scheme != "https":
         raise HttpError(f"remote URL must use HTTPS: {url}")
 
-    request_method = method or ("POST" if data is not None else "GET")
     request_headers = {"User-Agent": user_agent, **(headers or {})}
-    request_body = data
 
     try:
         with httpx.Client(
@@ -47,10 +43,7 @@ def _open_https_stream(
         ) as client:
             for _ in range(MAX_REDIRECTS + 1):
                 with client.stream(
-                    request_method,
-                    current_url,
-                    headers=request_headers,
-                    content=request_body,
+                    "GET", current_url, headers=request_headers
                 ) as response:
                     if response.is_redirect and "location" in response.headers:
                         next_url = current_url.join(response.headers["location"])
@@ -59,9 +52,6 @@ def _open_https_stream(
                                 f"request redirected to a non-HTTPS URL: {next_url}"
                             )
                         current_url = next_url
-                        if response.status_code in {301, 302, 303}:
-                            request_method = "GET"
-                            request_body = None
                         continue
                     if response.status_code >= 400:
                         raise HttpError(
@@ -83,18 +73,14 @@ def fetch(
     timeout: float,
     max_bytes: int,
     headers: Mapping[str, str] | None = None,
-    data: bytes | None = None,
-    method: str | None = None,
     transport: httpx.BaseTransport | None = None,
 ) -> Response:
-    """Return the body of an HTTPS request, following redirects only to HTTPS URLs."""
+    """Return the body of an HTTPS GET, following redirects only to HTTPS URLs."""
     with _open_https_stream(
         url,
         user_agent=user_agent,
         timeout=timeout,
         headers=headers,
-        data=data,
-        method=method,
         transport=transport,
     ) as response:
         content_type = response.headers.get("Content-Type", "").split(";")[0].strip()

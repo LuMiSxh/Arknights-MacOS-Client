@@ -32,7 +32,10 @@ struct GameModeRequestsTests {
 				while :; do :; done
 				""")
 		let log = LauncherLog(fileURL: directory.url.appending(path: "launcher.log"))
-		let requests = GameModeRequests(executable: fake, quitWait: .milliseconds(300))
+		// The quit budget starts at spawn and cannot wait for the fake to be ready. A TERM that
+		// lands before the shell installs its trap kills it silently, so the budget must outlast
+		// shell startup under a loaded parallel test run.
+		let requests = GameModeRequests(executable: fake, quitWait: .seconds(2))
 
 		requests.setGameModeBlocking(on: false, log: log)
 

@@ -2,6 +2,7 @@
 
 import ArknightsCore
 import ArknightsCustomization
+import ArknightsDesignSystem
 import ArknightsGameInstallation
 import ArknightsGameRuntime
 import SwiftUI
@@ -75,6 +76,7 @@ struct LauncherSettingsView: View {
 						IntegrationSettingsPage(
 							settings: dependencies.settings,
 							reminders: dependencies.reminders,
+							downloadNotifier: dependencies.downloadNotifier,
 							screenshots: dependencies.screenshots
 						) {
 							reminderGameRows

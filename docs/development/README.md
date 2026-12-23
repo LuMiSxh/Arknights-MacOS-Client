@@ -65,11 +65,11 @@ Use these terms in user help. Keep one term for each concept.
 
 ## Documentation website
 
-The SvelteKit site in `web/` builds `docs/` and `CHANGELOG.md` into the project website. It is dark-only and uses the tokens in `web/src/lib/styles/arknights-client.css`.
+The Astro site in `web/` builds `docs/` and `CHANGELOG.md` into the project website. It uses Svelte islands, Tailwind, and Pagefind search. It is dark-only and uses the tokens in `web/src/styles/theme.css`.
 
-- The home page shows the project's commissioned artwork from `web/static/artwork/`. Show it uncropped at 16:9 and credit the artist beside it.
-- `--site-accent-fill` is the accent `WallpaperColorExtractor` derives from that artwork; `--site-accent-ink` is its AA-readable text variant. Update both together.
-- Keep `--site-accent-ink` a literal hex. `web/scripts/postbuild.mjs` checks its contrast against `--site-bg`.
+- The home page shows the project's commissioned artwork from `web/public/artwork/`. Show it uncropped at 16:9 and credit the artist beside it.
+- `--color-accent` is the accent `WallpaperColorExtractor` derives from that artwork; `--color-accent-ink` is its AA-readable text variant. Update both together.
+- Keep `--color-accent-ink` a literal hex. `web/scripts/postbuild.mjs` checks its contrast against `--color-bg`.
 - Use the signal only for the primary download action, active navigation, and focus, with tinted fills. Keep secondary controls as quiet neutral capsules.
 
 Use Node 24.14 or newer and the `pnpm` version in `web/package.json`. The site has no Vitest suite.
@@ -84,9 +84,7 @@ BASE_PATH=/Arknights-MacOS-Client pnpm build
 
 `just ci` does not run these checks, and a documentation-only edit does not trigger Pages. Run **Actions → Publish website → Run workflow** from `main`, or let the release workflow call it. Other branches fail before deployment.
 
-### Blog posts and fenced blocks
+### Fenced blocks
 
-- Write a post as `docs/blog/YYYY-MM-DD-slug.md`. The file name date must match `date`. The URL carries only the slug, so keep it stable after publishing. The blog is not part of the documentation tree.
-- A post needs `title`, `summary`, and `date`. `draft: true` hides it in production and shows it under `pnpm dev`.
 - Fenced `share-chart`, `contact`, and `chart` blocks are specified by `web/src/lib/content/share-chart.ts`, `contact-callout.ts`, and `chart.ts`. The build fails on an invalid block.
 - For developer notes inside a page, use `<details>` and `<summary>` with no attributes and a blank line around the Markdown. Other raw HTML is escaped.

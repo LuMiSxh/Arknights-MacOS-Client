@@ -15,7 +15,7 @@
 /*
  * Process-local Dock policy for the Arknights Wine process tree.
  *
- * The launcher injects this x86-64 dylib with DYLD_INSERT_LIBRARIES. Wine later asks
+ * The launcher injects this universal dylib with DYLD_INSERT_LIBRARIES. Wine later asks
  * NSApplication to publish the icon it extracted from Arknights.exe. Intercepting that
  * single public AppKit setter lets the launcher replace the icon with a launcher-owned PNG,
  * without modifying Wine, its prefix, or the game executable. Without a custom icon, Wine's
@@ -78,10 +78,6 @@ static id send_id(id receiver, SEL selector) {
 
 static id send_id_with_id(id receiver, SEL selector, id value) {
 	return ((id (*)(id, SEL, id))objc_msgSend)(receiver, selector, value);
-}
-
-static void send_void(id receiver, SEL selector) {
-	((void (*)(id, SEL))objc_msgSend)(receiver, selector);
 }
 
 static void send_void_with_integer(id receiver, SEL selector, long value) {

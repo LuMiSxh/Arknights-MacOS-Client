@@ -105,6 +105,15 @@ package final class LauncherPreferencesController {
 				skipsLauncherOnStartup, from: oldValue, for: Key.skipsLauncherOnStartup)
 		}
 	}
+	package var notifiesWhenDownloadFinishes = Key.notifiesWhenDownloadFinishes.defaultValue {
+		didSet {
+			writer.persist(
+				notifiesWhenDownloadFinishes, from: oldValue, for: Key.notifiesWhenDownloadFinishes
+			) {
+				onDownloadNotificationChanged?()
+			}
+		}
+	}
 	package var homeTheme: HomeTheme = .automatic {
 		didSet {
 			writer.persist(Key.homeTheme, from: oldValue.rawValue, to: homeTheme.rawValue) {
@@ -170,6 +179,7 @@ package final class LauncherPreferencesController {
 	@ObservationIgnored package var onDynamicThemeChanged: (() -> Void)?
 
 	@ObservationIgnored package var onDiscordPresenceChanged: (() -> Void)?
+	@ObservationIgnored package var onDownloadNotificationChanged: (() -> Void)?
 	/// Called with the new value after the user turns debug logging on or off.
 	@ObservationIgnored package var onDebugLoggingChanged: ((Bool) -> Void)?
 	@ObservationIgnored package var onResetReminderChanged: (() -> Void)?
@@ -227,6 +237,7 @@ package final class LauncherPreferencesController {
 		updateChannel = store.updateChannel()
 		afterLaunchBehavior = store.afterLaunchBehavior()
 		skipsLauncherOnStartup = store.value(Key.skipsLauncherOnStartup)
+		notifiesWhenDownloadFinishes = store.value(Key.notifiesWhenDownloadFinishes)
 		homeTheme = store.homeTheme()
 		brandingTheme = store.brandingTheme()
 		resetReminderTiming = store.resetReminderTiming()

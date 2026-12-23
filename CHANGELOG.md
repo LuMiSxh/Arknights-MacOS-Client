@@ -11,6 +11,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Game → Play** (⌘R) and **Game → Stop Game** (⇧⌘.) start and stop the game from the menu bar.
+- The Dock icon shows game download progress as a percent badge, and the menu bar menu shows **Downloading** with the percent.
+- The setup rail and Home show the download speed and the time left.
+- The **Install** step shows the space the game needs and the free space, with a warning when the drive is too small.
+- **Download finished** in **Settings → Integration** sends a notification when an install or update ends while the launcher is in the background. It is off by default.
+- A **Play Arknights on Mac** help page compares Arknights Client with PlayCover.
+
+### Changed
+
+- Rebuilt the website on Astro. The new Servers page lists publishers, download sizes, publisher support, and error-code prefixes. Each server has its own heading.
+- Quitting Arknights Client while the game runs now asks you to confirm with **Quit** or **Cancel**. Logging out, restarting, or shutting down the Mac never asks.
+- Messages for game service, gallery service, and damaged download failures now say what to check and when to try again.
+- Preset gallery service failures, empty gallery images, a missing launcher artwork file, and app icon update failures now show a support code with **Open Troubleshooting**.
+- The support code **Copy** button now announces "Copied" to VoiceOver.
+
+### Removed
+
+- The launcher no longer moves data from launcher versions 0.6 and 0.7, and no longer shows **Data from an old launcher version** with **Delete Data Folder** for data from versions older than 0.6. To keep data from those versions, open version 1.0.9 once before you update. Otherwise, the launcher starts a fresh setup.
+
+### Fixed
+
+- In-game notices now use GPU compositing on both ARM64 and x86_64 runtimes instead of falling back to slow software rendering during fades and scrolling.
+- Clicking inside the in-game notices window for the first time no longer makes it blink behind the game, and its Metal surface stays transparent from the first frame.
+- Starting with `--launch` or `--install-and-launch` now shows the **ACE Anti-Cheat client** warning before the first start on a server that uses it.
+- With **Skip launcher on startup** on, clicking a **Screenshot saved** notification or its **Show in Finder** button after quitting no longer starts the game.
+
 ## [1.0.9] - 2026-12-17
 
 ### Fixed

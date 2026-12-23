@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 
-"""Find design literals in feature Swift code that should read the theme from `Shared/UI`.
+"""Find design literals in feature Swift code that should read the theme from `ArknightsDesignSystem`.
 
 Each rule names one literal family. Existing violations are listed in the allowlist as
 `path:rule:count` entries. The count is the exact number of violations the file may have for

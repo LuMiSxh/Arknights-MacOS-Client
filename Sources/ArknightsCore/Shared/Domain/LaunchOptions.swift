@@ -18,8 +18,8 @@ package enum GameDisplayMode: String, CaseIterable, Codable, Sendable {
 
 package struct GameLaunchOptions: Codable, Sendable, Equatable {
 	package var displayMode: GameDisplayMode
-	/// The official resolution closest to `fullscreenResolution`, the only fullscreen size
-	/// launchers before 0.7.0 read, and the fallback when the display is unknown.
+	/// The official resolution closest to `fullscreenResolution`, and the fallback when the
+	/// display is unknown.
 	package var resolution: GameDisplaySize
 	/// The resolution fullscreen shows, like a game's output resolution. Native follows the
 	/// fullscreen display, so displays beyond 4K or with uncommon sizes are not scaled unevenly.
@@ -41,8 +41,6 @@ package struct GameLaunchOptions: Codable, Sendable, Equatable {
 		case displayMode, resolution, fullscreenResolution, windowSize, usesGameSettings
 		case renderingMode
 		case usesMetalPerformanceHUD, usesGameMode, synchronizationMode, frameRateLimit, display
-		/// Pre-0.7.0 Retina toggle; still written so older launchers keep their pixel density.
-		case usesHighResolutionMode
 	}
 
 	init(
@@ -111,7 +109,6 @@ package struct GameLaunchOptions: Codable, Sendable, Equatable {
 		try container.encode(windowSize, forKey: .windowSize)
 		try container.encode(usesGameSettings, forKey: .usesGameSettings)
 		try container.encode(renderingMode, forKey: .renderingMode)
-		try container.encode(renderingMode == .retina, forKey: .usesHighResolutionMode)
 		try container.encode(usesMetalPerformanceHUD, forKey: .usesMetalPerformanceHUD)
 		try container.encode(usesGameMode, forKey: .usesGameMode)
 		try container.encode(synchronizationMode, forKey: .synchronizationMode)

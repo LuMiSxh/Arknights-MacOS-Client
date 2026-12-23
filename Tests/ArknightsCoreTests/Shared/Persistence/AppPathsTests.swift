@@ -92,7 +92,7 @@ func missingSelectionUsesTheOSDefaultWhateverTheRuntimeTreesHold() throws {
 	try Data(#"{"architecture":"arm"}"#.utf8).write(
 		to: armRuntime.appending(path: "RUNTIME.json"))
 
-	let paths = AppPaths(
+	let paths = AppPaths.load(
 		applicationSupportDirectory: support,
 		runtimeAccess: RuntimeAccess(
 			macOSVersion: OperatingSystemVersion(
@@ -101,5 +101,4 @@ func missingSelectionUsesTheOSDefaultWhateverTheRuntimeTreesHold() throws {
 
 	#expect(paths.runtimeLane == .arm)
 	#expect(paths.winePrefix(for: .yostar).lastPathComponent == "yostar-arm")
-	#expect(paths.installedRuntimeVersion(for: .arm) == nil)
 }

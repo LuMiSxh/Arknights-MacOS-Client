@@ -2,6 +2,18 @@
 	"schemaVersion": 1,
 	"announcements": [
 		{
+			"id": "translators-1.1.0",
+			"enabled": true,
+			"title": "Help translate Arknights Client for 1.1.0",
+			"body": "We want to support as many languages as possible in **version 1.1.0**, and we are looking for volunteer translators for a language of your choice.\n\n- Simplified Chinese is already underway. We would especially love help with **Japanese**, **Korean**, or any other language you want to bring to the launcher.\n- No coding or Git experience is required.\n- You can test development builds on your Mac to review your translation in context.\n\nIf you want to help, open the form below and tell us which language you would like to translate.",
+			"actionTitle": "Volunteer to Translate",
+			"actionURL": "https://tally.so/r/gbbPYd?topic=Translation",
+			"minimumVersion": null,
+			"maximumVersion": "1.0.9",
+			"startsAt": null,
+			"endsAt": "2027-01-16T23:59:59Z"
+		},
+		{
 			"id": "whats-new-1.0.8",
 			"enabled": true,
 			"title": "New in 1.0.8",

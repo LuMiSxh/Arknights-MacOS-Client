@@ -16,7 +16,7 @@ package enum GameRuntimeError: LocalizedError, LauncherDiagnosticError, Sendable
 	case runtimeConfiguration(String)
 	case gameCompatibility(String)
 	case runtimeExited(status: Int32, log: URL)
-	case bilibiliControllerFailed(String)
+	case launchHelperFailed(String)
 
 	package var errorDescription: String? {
 		switch self {
@@ -40,7 +40,7 @@ package enum GameRuntimeError: LocalizedError, LauncherDiagnosticError, Sendable
 			"Game-file compatibility setup could not be completed. Repair the game files and try again."
 		case .runtimeExited:
 			"Arknights closed unexpectedly. Check the Wine log in Settings and try again."
-		case .bilibiliControllerFailed:
+		case .launchHelperFailed:
 			"The Bilibili sign-in helper could not start. Check the Wine log in Settings and try again."
 		}
 	}
@@ -52,7 +52,7 @@ package enum GameRuntimeError: LocalizedError, LauncherDiagnosticError, Sendable
 			"The Windows runtime could not be configured: \(message)"
 		case .gameCompatibility(let message):
 			"Game compatibility setup could not be completed: \(message)"
-		case .bilibiliControllerFailed(let message):
+		case .launchHelperFailed(let message):
 			"The Bilibili window controller could not start: \(message)"
 		case .runtimeExited(let status, let log):
 			"The Windows runtime exited with status \(status). See \(log.path)."

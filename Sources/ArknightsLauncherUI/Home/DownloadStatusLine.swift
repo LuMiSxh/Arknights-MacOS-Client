@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsDesignSystem
 import SwiftUI
 
 /// The Home status line for a transfer: title with percentage, byte detail, and transfer rate.

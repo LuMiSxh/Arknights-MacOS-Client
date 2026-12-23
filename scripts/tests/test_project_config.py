@@ -13,6 +13,7 @@ def plist(*, executable: str = "Client") -> dict[str, object]:
         "CFBundleExecutable": executable,
         "CFBundleIdentifier": "example.client",
         "CFBundleShortVersionString": "1.2.3",
+        "SUFeedURL": "https://example.github.io/Client/appcast.xml",
         "CFBundleIconName": "AppIcon",
         "CFBundleIconFile": "AppIcon",
         "LSMinimumSystemVersion": "15.0",

@@ -1,0 +1,48 @@
+---
+interface Props {
+	href?: string;
+	variant?: 'accent' | 'quiet';
+	size?: 'md' | 'sm';
+	as?: 'a' | 'button' | 'summary';
+	type?: 'button' | 'submit' | 'reset';
+	class?: string;
+	[key: string]: unknown;
+}
+
+const {
+	href,
+	variant = 'quiet',
+	size = 'md',
+	as,
+	type = 'button',
+	class: className,
+	...rest
+} = Astro.props;
+const tag = as ?? (href ? 'a' : 'button');
+const classes = [
+	'inline-flex items-center justify-center gap-2 rounded-full font-medium no-underline transition-colors',
+	size === 'sm'
+		? 'min-h-9 px-3.5 text-[0.82rem]'
+		: 'min-h-[2.75rem] px-[1.1rem] text-[0.9rem]',
+	variant === 'accent'
+		? 'border border-accent-stroke bg-accent-glass text-accent-ink hover:border-accent hover:bg-accent-hover hover:text-ink'
+		: 'border border-stroke bg-control text-ink hover:bg-control-hover',
+	className
+]
+	.filter(Boolean)
+	.join(' ');
+---
+
+{tag === 'a' ? (
+	<a class={classes} data-variant={variant} href={href} {...rest}>
+		<slot />
+	</a>
+) : tag === 'summary' ? (
+	<summary class={classes} data-variant={variant} {...rest}>
+		<slot />
+	</summary>
+) : (
+	<button class={classes} data-variant={variant} type={type} {...rest}>
+		<slot />
+	</button>
+)}

@@ -43,9 +43,10 @@ package struct AppPaths: Sendable {
 	package let runtimeStagingRoot: URL
 	/// The persisted runtime document: the selected lane and installed versions, written atomically.
 	package let runtimeSelectionFile: URL
-	/// Records the Application Support layout version. A missing file means the 0.6/0.7 layout.
+	/// Records the Application Support layout version; startup stamps a missing file.
 	package let layoutFile: URL
 
+	/// Pure: reads no runtime document. Production resolves the selection once with `load`.
 	package init(
 		fileManager: FileManager = .default,
 		applicationSupportDirectory: URL? = nil,
@@ -53,7 +54,8 @@ package struct AppPaths: Sendable {
 		libraryDirectory: URL? = nil,
 		downloadsDirectory: URL? = nil,
 		picturesDirectory: URL? = nil,
-		runtimeSelection: RuntimeSelection? = nil,
+		runtimeSelection: RuntimeSelection = RuntimeSelection(),
+		runtimeLaneDiagnostic: String? = nil,
 		runtimeAccess: RuntimeAccess = RuntimeAccess()
 	) {
 		let supportDirectory =
@@ -101,33 +103,55 @@ package struct AppPaths: Sendable {
 			path: ".staging",
 			directoryHint: .isDirectory
 		)
-		let selectionFile = applicationSupportRoot.appending(
+		runtimeSelectionFile = applicationSupportRoot.appending(
 			path: AppConstants.Runtime.runtimeSelectionFilename
 		)
-		runtimeSelectionFile = selectionFile
 		layoutFile = applicationSupportRoot.appending(
 			path: AppConstants.Storage.layoutFilename
 		)
 
-		let selection: RuntimeSelection
-		var diagnostic: String?
-		if let runtimeSelection {
-			selection = runtimeSelection
-		} else {
-			do {
-				// A lock-free read is safe here: `JSONFileStore.write` replaces the file
-				// atomically, so a concurrent writer never exposes a partial document.
-				selection = try RuntimeSelectionStore(fileURL: selectionFile).load()
-			} catch {
-				selection = RuntimeSelection()
-				diagnostic =
-					"Could not read the runtime selection at \(selectionFile.path): "
-					+ "\(error.localizedDescription); using the \(runtimeAccess.defaultLane.rawValue) lane"
-			}
+		self.runtimeLaneDiagnostic = runtimeLaneDiagnostic
+		runtimeLane = runtimeSelection.effectiveLane(access: runtimeAccess)
+		runtimeLaneOverride = runtimeSelection.validOverride(access: runtimeAccess)
+	}
+
+	/// Resolves the persisted runtime selection once and builds the paths from it. An unreadable
+	/// document falls back to the default selection and sets `runtimeLaneDiagnostic`.
+	package static func load(
+		fileManager: FileManager = .default,
+		applicationSupportDirectory: URL? = nil,
+		cachesDirectory: URL? = nil,
+		libraryDirectory: URL? = nil,
+		downloadsDirectory: URL? = nil,
+		picturesDirectory: URL? = nil,
+		runtimeAccess: RuntimeAccess = RuntimeAccess()
+	) -> AppPaths {
+		func make(_ selection: RuntimeSelection, _ diagnostic: String?) -> AppPaths {
+			AppPaths(
+				fileManager: fileManager,
+				applicationSupportDirectory: applicationSupportDirectory,
+				cachesDirectory: cachesDirectory,
+				libraryDirectory: libraryDirectory,
+				downloadsDirectory: downloadsDirectory,
+				picturesDirectory: picturesDirectory,
+				runtimeSelection: selection,
+				runtimeLaneDiagnostic: diagnostic,
+				runtimeAccess: runtimeAccess
+			)
 		}
-		runtimeLaneDiagnostic = diagnostic
-		runtimeLane = selection.effectiveLane(access: runtimeAccess)
-		runtimeLaneOverride = selection.validOverride(access: runtimeAccess)
+		let unselected = make(RuntimeSelection(), nil)
+		do {
+			// A lock-free read is safe here: `JSONFileStore.write` replaces the file
+			// atomically, so a concurrent writer never exposes a partial document.
+			return make(
+				try RuntimeSelectionStore(fileURL: unselected.runtimeSelectionFile).load(), nil)
+		} catch {
+			return make(
+				RuntimeSelection(),
+				"Could not read the runtime selection at \(unselected.runtimeSelectionFile.path): "
+					+ "\(error.localizedDescription); using the \(runtimeAccess.defaultLane.rawValue) lane"
+			)
+		}
 	}
 
 	private static func environmentDirectoryName(
@@ -170,27 +194,15 @@ package struct AppPaths: Sendable {
 			.appending(path: lane.rawValue, directoryHint: .isDirectory)
 	}
 
-	/// The installed version for `lane`, taken from the runtime document.
-	package func installedRuntimeVersion(for lane: RuntimeLane) -> String? {
-		Self.installedRuntimeVersion(for: lane, selectionFile: runtimeSelectionFile)
+	/// The `RUNTIME.json` of an installed runtime version.
+	package func runtimeConfigurationURL(for lane: RuntimeLane, version: String) -> URL {
+		Self.runtimeConfigurationURL(in: runtimeRoot, lane: lane, version: version)
 	}
 
-	private static func installedRuntimeVersion(
-		for lane: RuntimeLane,
-		selectionFile: URL
-	) -> String? {
-		do {
-			return try RuntimeSelectionStore(fileURL: selectionFile).load()
-				.installedVersion(for: lane)
-		} catch {
-			return nil
-		}
-	}
-
-	/// The lane's installed `RUNTIME.json`, or `nil` when no runtime is installed.
-	package func installedRuntimeConfigurationURL(for lane: RuntimeLane) -> URL? {
-		guard let version = installedRuntimeVersion(for: lane) else { return nil }
-		return runtimeVersionDirectory(for: lane, version: version)
+	private static func runtimeConfigurationURL(
+		in runtimeRoot: URL, lane: RuntimeLane, version: String
+	) -> URL {
+		runtimeVersionDirectory(in: runtimeRoot, lane: lane, version: version)
 			.appending(path: "RUNTIME.json")
 	}
 
@@ -200,14 +212,13 @@ package struct AppPaths: Sendable {
 	) -> [(lane: RuntimeLane, url: URL)] {
 		let runtimeRoot = applicationSupportRoot.appending(
 			path: "Runtimes", directoryHint: .isDirectory)
-		let selectionFile = applicationSupportRoot.appending(
-			path: AppConstants.Runtime.runtimeSelectionFilename)
+		// The diagnostics archive knows only the support root, so it opens the document directly.
+		let selectionStore = RuntimeSelectionStore(
+			fileURL: applicationSupportRoot.appending(
+				path: AppConstants.Runtime.runtimeSelectionFilename))
 		return RuntimeLane.allCases.compactMap { lane in
-			guard let version = installedRuntimeVersion(for: lane, selectionFile: selectionFile)
-			else { return nil }
-			let url = runtimeVersionDirectory(in: runtimeRoot, lane: lane, version: version)
-				.appending(path: "RUNTIME.json")
-			return (lane, url)
+			guard let version = selectionStore.installedVersion(for: lane) else { return nil }
+			return (lane, runtimeConfigurationURL(in: runtimeRoot, lane: lane, version: version))
 		}
 	}
 
@@ -461,21 +472,6 @@ package struct AppPaths: Sendable {
 
 	package var operatorPresetAvatar: URL {
 		artworkDirectory.appending(path: "operator-avatar-source")
-	}
-
-	/// The pre-0.8 custom artwork folder, flat in the new layout.
-	var legacyCustomArtworkDirectory: URL {
-		artworkDirectory.appending(path: "Custom", directoryHint: .isDirectory)
-	}
-
-	/// A cache folder that pre-0.8 builds wrote; the migration deletes it.
-	var legacyArtworkDownloadCache: URL {
-		cacheRoot.appending(path: "Artwork/Downloaded", directoryHint: .isDirectory)
-	}
-
-	/// A cache folder that pre-0.8 builds wrote; the migration deletes it.
-	var legacyPresetGalleryCache: URL {
-		cacheRoot.appending(path: "PresetGallery", directoryHint: .isDirectory)
 	}
 
 	package var storageOverviewCache: URL {

@@ -19,7 +19,7 @@ extension PresetCatalogService {
 	}
 
 	/// `priority` is `.interactive` only for downloads a user action waits on.
-	func imageData(
+	package func imageData(
 		for url: URL,
 		cacheKey: String,
 		priority: PresetImageFetchLimiter.Priority = .background
@@ -122,7 +122,7 @@ extension PresetCatalogService {
 			throw Self.presetFetchError(error)
 		}
 		guard !result.data.isEmpty else {
-			throw URLError(.badServerResponse)
+			throw CustomizationError.emptyPresetImage(url)
 		}
 		try Self.validateImageData(result.data, source: url)
 		return result.data

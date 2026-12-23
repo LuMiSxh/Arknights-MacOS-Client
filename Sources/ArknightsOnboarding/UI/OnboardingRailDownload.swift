@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsDesignSystem
 import ArknightsGameInstallation
 import ArknightsGameRuntime
 import SwiftUI
@@ -58,9 +59,7 @@ private struct GameDownloadProgress: View {
 			if let progress = installation.progress {
 				ProgressView(value: progress.fraction)
 					.tint(theme.accentFill)
-				Text(progress.transferSummary)
-					.font(.caption2.monospacedDigit())
-					.foregroundStyle(theme.textSecondary)
+				TransferCaption(summary: progress.transferSummary, status: progress.transferStatus)
 			} else {
 				ProgressView()
 					.controlSize(.small)
@@ -79,6 +78,22 @@ private struct GameDownloadProgress: View {
 	private var isPausing: Bool {
 		if case .installing(_, .pausing) = installation.lifecycle.activity { return true }
 		return false
+	}
+}
+
+/// The byte count with the speed and remaining time under it, in the narrow rail.
+private struct TransferCaption: View {
+	let summary: String?
+	let status: String?
+	@Environment(\.launcherTheme) private var theme
+
+	var body: some View {
+		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
+			if let summary { Text(summary) }
+			if let status { Text(status) }
+		}
+		.font(.caption2.monospacedDigit())
+		.foregroundStyle(theme.textSecondary)
 	}
 }
 
@@ -144,6 +159,9 @@ private struct RuntimeDownloadProgress: View {
 			if let fraction = controller.installFraction {
 				ProgressView(value: fraction)
 					.tint(theme.accentFill)
+				if let status = controller.installProgress?.transferStatus {
+					TransferCaption(summary: nil, status: status)
+				}
 			} else {
 				ProgressView()
 					.controlSize(.small)

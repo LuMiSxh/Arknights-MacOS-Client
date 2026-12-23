@@ -2,7 +2,7 @@
 
 import AppKit
 import ArknightsCore
-import SwiftUI
+import Foundation
 
 extension CustomizationController {
 	// Keeps Dynamic Theme state aligned with the current artwork and the region supplied by the
@@ -12,7 +12,7 @@ extension CustomizationController {
 		self.themeOperationID = themeOperationID
 		guard usesDynamicTheme(), let heroArtwork else {
 			dynamicThemeHue = nil
-			accentColor = LauncherVisuals.cyan
+			accent = nil
 			updateDynamicAppIcon(hue: nil)
 			_ = startOperatorPresetIconRefresh(hue: nil)
 			StartupTimeline.shared.mark("theme colors applied")
@@ -67,10 +67,10 @@ extension CustomizationController {
 
 	// Scores the artwork's Home composition off the main actor. Scores are cached per artwork key,
 	// and a result for artwork that is no longer visible is dropped.
-	func updateArtworkColorScheme() {
+	func updateArtworkTone() {
 		guard let heroArtwork else {
 			homeSchemeSlot.invalidate()
-			artworkColorScheme = .dark
+			artworkTone = .dark
 			return
 		}
 		let cacheKey = activeThemeCacheKey
@@ -83,20 +83,10 @@ extension CustomizationController {
 				self.activeThemeCacheKey == cacheKey
 			else { return }
 			guard let score else {
-				self.artworkColorScheme = .dark
+				self.artworkTone = .dark
 				return
 			}
-			self.artworkColorScheme = HomeLuminance.colorScheme(
-				for: score, previous: self.artworkColorScheme)
-		}
-	}
-
-	// The wordmark pill never uses this; it always stays dark.
-	package func homeColorScheme(for theme: HomeTheme) -> ColorScheme {
-		switch theme {
-		case .automatic: artworkColorScheme
-		case .dark: .dark
-		case .light: .light
+			self.artworkTone = HomeLuminance.tone(for: score, previous: self.artworkTone)
 		}
 	}
 
@@ -130,7 +120,7 @@ extension CustomizationController {
 
 	private func applyThemeAccent(_ extracted: ExtractedAccent?) {
 		dynamicThemeHue = extracted?.hue
-		accentColor = extracted?.accentColor ?? LauncherVisuals.cyan
+		accent = extracted
 	}
 
 	private func applyDynamicLauncherIcon(_ image: NSImage, persistToBundle: Bool) {

@@ -15,6 +15,11 @@
 static const volatile char launcher_marker[] = "Arknights Client Bilibili window controller";
 static const wchar_t login_class_prefix[] = L"CNativeLoginDlg_P_";
 
+enum {
+	POLL_INTERVAL_MS = 50,
+	GAME_MISSING_LIMIT = 20,
+};
+
 struct window_targets {
 	HWND game;
 	HWND login;
@@ -155,9 +160,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, wchar_t *command_lin
 			} else {
 				previous_login = NULL;
 			}
-		} else if (saw_game && ++missing_game_ticks >= 20) {
+		} else if (saw_game && ++missing_game_ticks >= GAME_MISSING_LIMIT) {
 			return 0;
 		}
-		Sleep(50);
+		Sleep(POLL_INTERVAL_MS);
 	}
 }

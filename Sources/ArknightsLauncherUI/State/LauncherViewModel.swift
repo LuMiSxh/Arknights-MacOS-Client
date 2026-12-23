@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import AppKit
 import ArknightsCore
 import ArknightsCustomization
+import ArknightsDesignSystem
 import ArknightsGameInstallation
 import ArknightsGameRuntime
 import ArknightsInfrastructure
+import ArknightsLauncherServices
 import ArknightsOnboarding
 import ArknightsPresence
 import Foundation
@@ -25,6 +28,7 @@ package final class LauncherViewModel {
 	let storageOverview: StorageOverviewController
 	let discordPresence: DiscordPresenceController
 	let reminders: ResetReminderController
+	let downloadNotifier: DownloadFinishedNotifier
 	package let screenshots: GameScreenshotController
 	package let windowController: LauncherWindowController
 
@@ -41,8 +45,6 @@ package final class LauncherViewModel {
 		var developerSimulation: DeveloperSimulationState?
 	#endif
 	package internal(set) var isSavingDiagnostics = false
-	/// True after the pre-0.6 data deletion finishes, so the view can start setup.
-	package internal(set) var legacyDataDeletionCompleted = false
 	let paths: AppPaths
 	/// The single owner of `runtime-selection.json`; every writer shares it.
 	let selectionStore: RuntimeSelectionStore
@@ -50,15 +52,30 @@ package final class LauncherViewModel {
 	@ObservationIgnored var startupOptions = StartupOptions()
 	@ObservationIgnored var hasPendingExternalLaunch = false
 	@ObservationIgnored var storageMigrationFailureID: UUID?
-	/// Set by the app composition to the sheet-aware quit path.
-	@ObservationIgnored package var requestApplicationQuit: @MainActor () -> Void = {}
-	@ObservationIgnored var legacyDataDeletionTask: Task<Void, Never>?
 
 	@ObservationIgnored let runtimeInstallSlot = TaskSlot()
 
 	/// True when no activity and no refresh is in flight. Shared by the real and simulated actions.
 	package var canRequestDockLaunch: Bool {
 		lifecycle.activity == .idle && !lifecycle.state.refresh.isChecking
+	}
+
+	/// True when menus can start the game.
+	package var canLaunchGame: Bool {
+		arknights.gameSession.canLaunch
+	}
+
+	/// True while the Anti-Cheat notice waits in the launcher window for a launch to continue.
+	package var isACEWarningPending: Bool {
+		arknights.pendingACEWarningRegion != nil
+	}
+
+	/// Whole-percent progress of a running game download, or nil when none is measurable.
+	package var downloadPercent: Int? {
+		guard arknights.installation.isDownloading,
+			let progress = arknights.installation.progress, !progress.isVerifying
+		else { return nil }
+		return Int(progress.fraction * 100)
 	}
 
 	/// True while the running or starting game can be stopped from menus.
@@ -68,6 +85,7 @@ package final class LauncherViewModel {
 
 	/// Short status line shown at the top of the menu bar menu while headless.
 	package var menuBarStatusText: String {
+		if let downloadPercent { return "Downloading \(downloadPercent)%" }
 		let region = arknights.gameSession.activeGameRegion ?? arknights.installation.region
 		return windowController.menuBarStatusText(region: region)
 	}
@@ -79,7 +97,7 @@ package final class LauncherViewModel {
 	init(
 		api: any LauncherAPIProviding = LauncherAPI(),
 		installer: (any GameInstalling)? = nil,
-		paths: AppPaths = AppPaths(),
+		paths: AppPaths = .load(),
 		artworkCache: ArtworkCache? = nil,
 		preferences: LauncherPreferencesStore,
 		announcementService: LauncherAnnouncementService = LauncherAnnouncementService(),
@@ -265,6 +283,12 @@ package final class LauncherViewModel {
 			log: launcherLog
 		)
 		self.reminders = reminders
+		downloadNotifier = DownloadFinishedNotifier(
+			scheduler: notificationScheduler,
+			settings: settings,
+			isLauncherFrontmost: { NSApp.isActive && NSApp.keyWindow != nil },
+			log: launcherLog
+		)
 		screenshots = GameScreenshotController(
 			lifecycle: lifecycle,
 			settings: settings,

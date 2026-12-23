@@ -1,0 +1,387 @@
+@layer components {
+	/* --- Documentation shell: the launcher's Settings rail. ------------ */
+
+	.docs-shell {
+		display: grid;
+		grid-template-columns: 15rem minmax(0, 1fr);
+		min-height: calc(100vh - var(--spacing-topbar));
+	}
+
+	.docs-shell.no-rail {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* The aside spans the full documentation row, so its hairline and
+	   surface reach the footer. The inner wrapper is what sticks and scrolls. */
+	.docs-rail {
+		view-transition-name: docs-rail;
+		position: relative;
+		align-self: stretch;
+		overflow: visible;
+		border-right: 1px solid var(--color-hairline);
+		background: rgb(0 0 0 / 0.35);
+	}
+
+	.rail-sticky {
+		position: sticky;
+		top: var(--spacing-topbar);
+		display: flex;
+		max-height: calc(100dvh - var(--spacing-topbar));
+		flex-direction: column;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding: 1.5rem 0.75rem 2rem;
+	}
+
+	.docs-rail-heading {
+		margin: 0 0.75rem 0.75rem;
+		color: var(--color-ink-3);
+		font-size: 0.66rem;
+		font-weight: 500;
+		letter-spacing: 0.04em;
+	}
+
+	.docs-rail a {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 2.25rem;
+		padding: 0 0.75rem;
+		border-radius: var(--radius-group);
+		color: var(--color-ink-2);
+		font-size: 0.88rem;
+		text-decoration: none;
+	}
+
+	.docs-rail svg {
+		flex: none;
+		color: var(--color-ink-3);
+	}
+
+	.docs-rail a:hover {
+		color: var(--color-ink);
+		background: var(--color-control);
+	}
+
+	.docs-rail a:hover svg {
+		color: var(--color-ink-2);
+	}
+
+	.docs-rail a[aria-current='page'],
+	.docs-rail a[aria-current='location'] {
+		color: var(--color-accent-ink);
+		background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+	}
+
+	.docs-rail a[aria-current='page'] svg,
+	.docs-rail a[aria-current='location'] svg {
+		color: var(--color-accent-ink);
+	}
+
+	.rail-child {
+		font-size: 0.82rem;
+	}
+
+	/* `.docs-rail a` (0,1,1) would otherwise win over the child modifier.
+	   The group hairline and the 2px tick mirror the launcher's nested
+	   Settings rows. */
+	.docs-rail a.rail-child {
+		position: relative;
+		margin-left: 0.9rem;
+		border-left: 1px solid var(--color-hairline);
+		border-radius: 0 var(--radius-group) var(--radius-group) 0;
+		padding-left: 1.4rem;
+	}
+
+	.docs-rail a.rail-child[aria-current='page'],
+	.docs-rail a.rail-child[aria-current='location'] {
+		background: transparent;
+	}
+
+	.docs-rail a.rail-child[aria-current='page']::before,
+	.docs-rail a.rail-child[aria-current='location']::before {
+		position: absolute;
+		top: 0.7rem;
+		bottom: 0.7rem;
+		left: -1px;
+		width: 2px;
+		border-radius: 999px;
+		background: var(--color-accent);
+		content: '';
+	}
+
+	.rail-current-mark {
+		margin-left: auto;
+	}
+
+	.docs-main {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+		background: transparent;
+		padding: clamp(1.5rem, 4vw, 3rem) var(--spacing-gutter) 3rem;
+	}
+
+	/* Without the rail, match the rail pages' content width and center it,
+	   so the copy and the TOC do not drift apart on wide screens. */
+	.docs-shell.no-rail .docs-main {
+		width: 100%;
+		max-width: 75rem;
+		margin-inline: auto;
+	}
+
+	.docs-main > :last-child {
+		margin-bottom: 0;
+	}
+
+	@variant nav {
+		/* Start the footer at the documentation column, after the rail. */
+		.site-footer.with-rail {
+			padding-inline-start: calc(15rem + var(--spacing-gutter));
+		}
+	}
+
+	@variant max-nav {
+		.docs-shell,
+		.docs-shell.no-rail {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.docs-rail {
+			display: none;
+		}
+	}
+
+	/* --- Documentation page header. -------------------------------------- */
+
+	.content-header {
+		@apply mb-8;
+	}
+
+	/* --- Documentation content: prose cap and the TOC aside. ------------ */
+
+	.content-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: 'copy';
+	}
+
+	.content-layout.with-toc {
+		grid-template-columns: minmax(0, 1fr) 15rem;
+		grid-template-areas: 'copy toc';
+		gap: 0 2.5rem;
+	}
+
+	/* Grid areas, not DOM order: the aside precedes the article in the
+	   markup for keyboard order, but the content owns the wide column. */
+	.content-copy {
+		grid-area: copy;
+		min-width: 0;
+	}
+
+	.content-toc {
+		grid-area: toc;
+		align-self: start;
+		position: sticky;
+		top: calc(var(--spacing-topbar) + 1.5rem);
+		display: flex;
+		max-height: calc(100dvh - var(--spacing-topbar) - 3rem);
+		flex-direction: column;
+		overflow: hidden;
+	}
+
+	.toc-label {
+		@apply mb-2 text-[0.66rem] tracking-[0.04em] text-ink-3;
+	}
+
+	.content-toc nav {
+		position: relative;
+		display: grid;
+		min-height: 0;
+		border-left: 1px solid var(--color-hairline);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	@variant max-wide {
+		.content-layout.with-toc {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas:
+				'toc'
+				'copy';
+			gap: 0;
+		}
+
+		/* Below the wide breakpoint the list moves above the article and
+		   becomes a panel, matching the launcher's grouped settings card.
+		   It scrolls so a long page does not push its own content off screen. */
+		.content-toc {
+			position: static;
+			display: block;
+			max-height: 16rem;
+			margin-bottom: 2rem;
+			border: 1px solid var(--color-hairline);
+			border-radius: var(--radius-panel);
+			background: var(--color-group);
+			padding: 1rem 1.25rem;
+			overflow-y: auto;
+		}
+
+		.content-toc nav {
+			overflow: visible;
+		}
+	}
+
+	.toc-indicator {
+		position: absolute;
+		top: 0;
+		left: -1px;
+		width: 2px;
+		border-radius: 999px;
+		background: var(--color-accent);
+		opacity: 0;
+		pointer-events: none;
+		transition:
+			transform 180ms var(--ease-state),
+			height 180ms var(--ease-state),
+			opacity 120ms linear;
+	}
+
+	.toc-indicator.visible {
+		opacity: 1;
+	}
+
+	.content-toc a {
+		@apply py-[0.35rem] pr-0 pl-3 text-[0.78rem] leading-[1.35] text-ink-2 no-underline;
+	}
+
+	.content-toc a:hover {
+		color: var(--color-ink);
+	}
+
+	.content-toc a[aria-current='location'] {
+		color: var(--color-accent-ink);
+	}
+
+	.content-toc a.toc-nested {
+		padding-left: 1.5rem;
+	}
+
+	/* --- Directory pages and neighbors. --------------------------------- */
+
+	.content-copy .empty-directory-note {
+		color: var(--color-ink-3);
+	}
+
+	.content-copy .directory-children {
+		margin-top: 2rem;
+	}
+
+	.row-list {
+		display: grid;
+	}
+
+	.row-list a {
+		display: flex;
+		min-height: var(--spacing-touch);
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.75rem 0;
+		color: var(--color-ink);
+		text-decoration: none;
+	}
+
+	.row-list a + a {
+		border-top: 1px solid var(--color-divider);
+	}
+
+	.row-list strong,
+	.row-list small {
+		display: block;
+	}
+
+	.row-list strong {
+		font-size: 0.95rem;
+		font-weight: 500;
+	}
+
+	.row-list small {
+		margin-top: 0.15rem;
+		color: var(--color-ink-3);
+		font-size: 0.8rem;
+		line-height: 1.45;
+	}
+
+	.row-list a:hover strong {
+		color: var(--color-accent-ink);
+	}
+
+	/* The chevron leans toward its destination on hover; surfaces never
+	   scale. */
+	.row-list a :is(svg) {
+		flex: none;
+		transition: translate var(--motion-fast) var(--ease-state);
+	}
+
+	.row-list a:hover :is(svg) {
+		translate: 0.125rem 0;
+	}
+
+	.page-neighbors {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+		max-width: 76ch;
+		margin: 3rem 0 0;
+		padding-bottom: 1rem;
+	}
+
+	.page-neighbors a {
+		display: grid;
+		gap: 0.25rem;
+		border: 1px solid var(--color-hairline);
+		border-radius: var(--radius-panel);
+		background: var(--color-group);
+		padding: 1rem 1.25rem;
+		color: var(--color-ink);
+		text-decoration: none;
+		transition: border-color var(--motion-fast) ease;
+	}
+
+	.page-neighbors a:hover,
+	.page-neighbors a:focus-visible {
+		border-color: var(--color-accent-stroke);
+	}
+
+	.page-neighbors a:hover strong {
+		color: var(--color-accent-ink);
+	}
+
+	.page-neighbors small {
+		color: var(--color-ink-3);
+		font-size: 0.66rem;
+	}
+
+	.page-neighbors strong {
+		font-weight: 500;
+	}
+
+	.page-neighbors .next-page {
+		text-align: right;
+	}
+
+	@media (max-width: 760px) {
+		.page-neighbors {
+			grid-template-columns: 1fr;
+		}
+
+		.page-neighbors > span {
+			display: none;
+		}
+
+		.page-neighbors .next-page {
+			text-align: left;
+		}
+	}
+}

@@ -25,13 +25,13 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 - Every disabled control shows its reason in the same panel, phrased as something the user can do ("Quit the game to change these settings."). One activity-to-reason mapping supplies the text.
 - A saved choice that became unavailable stays selectable as `<Name> (unavailable)`.
 - Show a failure inline under the step or row that failed. It states what happened, what to do, and the **Support code**. A blocking failure also shows **Needs attention** and **Show Details** in the control bar, without repeating the error text.
-- When saved data cannot be migrated, show a blocking startup notice with only the actions that resolve it. No ordinary dismissal.
+- When the saved data layout cannot be read, show a blocking startup failure with **Retry** and the help actions.
 
 ## Controls
 
 - Danger (red) is only for actions that lose data or sign the user out. They use the danger tone, `role: .destructive`, an ellipsis, and a confirmation titled `<Verb> <object>?` with Cancel as the default.
 - A risky but reversible change uses the warning tone and a confirmation. A recoverable action, such as clearing a cache, stays neutral.
-- Every destructive action sits in its page's **Danger zone**, last on the page.
+- Every destructive action sits in its page's **Danger zone**, last on the page. So does every runtime-level override that can break launching, such as **Runtime choice**, although it destroys nothing.
 - A row has at most two buttons. Move further choices into a menu.
 - Switch for on or off, segmented control for up to three short options, menu for the rest.
 - Hide a dependent setting while its parent is off. Disable it with a reason when something outside it blocks it.
@@ -46,7 +46,9 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 - Every choice applies at once, with the same actions as Settings.
 - **Back** never cancels work.
 - A rerun after a release explains why it is required, reuses current choices, and hides Skip Setup until the user finishes.
-- Ask macOS for notification permission only when the user picks a reminder.
+- Ask macOS for notification permission only when the user turns on a reminder or the **Download finished** notification.
+- The Install step shows the required size and the free space, and turns the line into a warning when the drive is too small.
+- Every download surface (Home, Settings, setup rail) words speed, remaining time, and stalls through `DownloadProgressFormatting`. The estimate hides while the rate is unknown or stalled.
 - Verify Intel execution in the Install step, and never present Legacy Game Test Mode as a stable-OS step.
 - Failures of setup-started work show inline while setup is visible. Home shows a pending failure when setup closes.
 - Route launcher, compatibility, and embedded-browser reports to the GitHub form, and account, payment, and game-service issues to the [publisher support routing table](../help/ak/README.md#publisher-support-routing).
@@ -80,6 +82,12 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 - The primary action shows at most one ambient effect: a still halo with one arrival pulse, only for an enabled Play.
 - Use the `.replace` symbol effect, never `.magic`. Determinate progress stays linear.
 - `ContinuousMotion` drives all continuous decorative motion. Add no other timer or animation loop. `DecorativeMotionVisibility` closes its gate when the app is inactive or hidden, the window is not visible, the game runs, or Low Power Mode is on. Reduce Motion also freezes the loops.
+
+## App shell
+
+- The **Game** menu holds **Play**, **Stop Game**, and **Take Screenshot**. Each item calls the action that the Home and Dock controls use, and it is disabled when the action does not apply.
+- A user-initiated quit while the game runs asks **Quit** or **Cancel** in an alert, because quitting stops the game. Logout, restart, shutdown, and Sparkle update quits never ask.
+- Game download progress appears as a whole-percent Dock badge and in the menu bar status line. The badge changes once per percent and clears when the download ends.
 
 ## Accessibility and input
 

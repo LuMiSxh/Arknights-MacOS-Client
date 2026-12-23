@@ -84,6 +84,7 @@ package struct LauncherPreferencesStore {
 			case updateChannel
 			case afterLaunchBehavior
 			case skipsLauncherOnStartup
+			case notifiesWhenDownloadFinishes
 		}
 
 		package static let automaticLauncherUpdates = ScalarKey(
@@ -127,6 +128,8 @@ package struct LauncherPreferencesStore {
 			Name.screenshotNotifies.rawValue, default: true)
 		package static let skipsLauncherOnStartup = ScalarKey(
 			Name.skipsLauncherOnStartup.rawValue, default: false)
+		package static let notifiesWhenDownloadFinishes = ScalarKey(
+			Name.notifiesWhenDownloadFinishes.rawValue, default: false)
 		static let screenshotShortcut = Name.screenshotShortcut.rawValue
 		// The app is not sandboxed, so a plain path is enough and no bookmark is needed.
 		static let screenshotDirectory = Name.screenshotDirectory.rawValue
@@ -166,7 +169,7 @@ package struct LauncherPreferencesStore {
 				launcherMusicURL, showsPlayingMusic, showsDiscordPresence, launcherMusicVolume,
 				launcherMusicMuted, usesDynamicTheme,
 				usesHardwareCursor, dismissedInGameResolutionNote, batterySaverEnabled,
-				screenshotNotifies, skipsLauncherOnStartup,
+				screenshotNotifies, skipsLauncherOnStartup, notifiesWhenDownloadFinishes,
 				debugLoggingEnabled,
 				RawKey(screenshotShortcut, resettable: true),
 				RawKey(screenshotDirectory, resettable: true),
@@ -262,22 +265,6 @@ package struct LauncherPreferencesStore {
 				}
 				return (region, URL(filePath: path, directoryHint: .isDirectory))
 			})
-	}
-
-	package func updateInstallDirectories(
-		_ updates: [GameRegion: URL],
-		replacing expected: [GameRegion: URL]
-	) {
-		let current = persistedInstallDirectories()
-		for (region, directory) in updates {
-			guard
-				let expectedDirectory = expected[region],
-				let currentDirectory = current[region],
-				currentDirectory.standardizedFileURL.path
-					== expectedDirectory.standardizedFileURL.path
-			else { continue }
-			setInstallDirectory(directory, for: region)
-		}
 	}
 
 	package func setInstallDirectory(_ url: URL, for region: GameRegion) {

@@ -2,21 +2,12 @@
 
 import AppKit
 import ArknightsCore
-import SwiftUI
 
 // The accent color taken from artwork; neutrals stay graphite and never take its hue.
-struct ExtractedAccent: Sendable {
-	let hue: Double
-	let saturation: Double
-	let brightness: Double
-	let accentColor: Color
-
-	init(hue: Double, saturation: Double, brightness: Double) {
-		self.hue = hue
-		self.saturation = saturation
-		self.brightness = brightness
-		accentColor = Color(hue: hue, saturation: saturation, brightness: brightness)
-	}
+package struct ExtractedAccent: Sendable {
+	package let hue: Double
+	package let saturation: Double
+	package let brightness: Double
 }
 
 // The thumbnail is drawn on the main actor because AppKit drawing is not thread-safe.

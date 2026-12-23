@@ -19,28 +19,27 @@
 
 ## Get started
 
-1. Use an Apple silicon Mac (M-series, or the A18 Pro in MacBook Neo) with macOS 15 or later, and free space for the game. The x86_64 runtime needs Rosetta 2 (the setup assistant can install it). The ARM64 runtime needs macOS 27 or later. See the [requirements](https://lumisxh.github.io/Arknights-MacOS-Client/installation/#requirements) and [game runtime](https://lumisxh.github.io/Arknights-MacOS-Client/help/runtime/).
+1. Check the [requirements](https://lumisxh.github.io/Arknights-MacOS-Client/installation/#requirements). You need an Apple silicon Mac with macOS 15 or later and free space for the game.
 2. Download **Arknights.Client.dmg** from the [latest release](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/latest). Drag the app to **Applications**.
-3. Open the app. Releases are not notarized, so macOS can block it. The [installation guide](https://lumisxh.github.io/Arknights-MacOS-Client/installation/) shows how to allow it.
+3. Open the app. Releases are not notarized, so macOS can block it. The [installation guide](https://lumisxh.github.io/Arknights-MacOS-Client/installation/#if-macos-blocks-the-app) shows how to allow it.
 4. Choose your server. The setup assistant downloads the official game files.
 
-Global, Japan, Korea, Taiwan, China, and China (Bilibili) are supported by default.
+You can play the Global, Japan, Korea, Taiwan, China, and China (Bilibili) servers.
 
 > [!NOTE]
-> Arknights Client is an unofficial community project. It is not affiliated with Gryphline, Hypergryph, Yostar, or Bilibili. Release builds do not include game files or downloaded artwork.
+> Arknights Client is an unofficial community project. It is not affiliated with Gryphline, Hypergryph, Yostar, or Bilibili. Release builds include no game files or downloaded artwork.
 >
 > This project uses AI coding assistants. Read [AI assistance](https://lumisxh.github.io/Arknights-MacOS-Client/ai-assistance/).
 
 ## Features
 
-- Install, resume, update, repair, and remove the PC game for each server. Each server uses its own game directory.
-- Windowed, borderless, or fullscreen play, including native fullscreen beyond 4K, with Retina, MetalFX, or Standard rendering.
+- Install, resume, update, repair, and remove the PC game for each server. Each server keeps its own game files.
+- Windowed, borderless, or fullscreen play, with Retina, MetalFX, or Standard rendering.
 - Official sign-in for each server.
-- Resumable setup assistant. The game downloads in the background.
-- Custom artwork, preset gallery, dynamic theme colors, and custom launcher and game icons.
-- Dock menu, optional game-version, server-time, and daily-reset indicators, and optional YouTube background music.
-- Pinned Wine and DXMT runtime, tested as one unit.
-- Automatic browser, window, input, and Command-Q integrations.
+- A setup assistant that downloads the game in the background.
+- Custom artwork, a preset gallery, dynamic theme colors, and custom launcher and game icons.
+- A Dock menu, optional game-version, server-time, and daily-reset indicators, and optional YouTube background music.
+- Screenshots, Discord presence, and a daily reset reminder.
 - Separate launcher and game update checks, cache clearing, and logs.
 
 ## Support

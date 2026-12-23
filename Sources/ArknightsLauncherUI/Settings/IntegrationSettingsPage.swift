@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
-import ArknightsGameRuntime
+import ArknightsDesignSystem
+import ArknightsLauncherServices
 import SwiftUI
 
 private let timingOptions: [(value: ResetReminderTiming, title: String)] = [
@@ -16,6 +17,7 @@ private let timingOptions: [(value: ResetReminderTiming, title: String)] = [
 struct IntegrationSettingsPage<ReminderGameRows: View>: View {
 	@Bindable var settings: LauncherPreferencesController
 	let reminders: ResetReminderController
+	let downloadNotifier: DownloadFinishedNotifier
 	let screenshots: GameScreenshotController
 	@ViewBuilder let reminderGameRows: ReminderGameRows
 
@@ -38,7 +40,18 @@ struct IntegrationSettingsPage<ReminderGameRows: View>: View {
 				if settings.resetReminderTiming != .off {
 					reminderGameRows
 				}
-				if reminders.isAccessDenied {
+				SettingsHairline()
+				SettingsActionRow(
+					title: "Download finished",
+					detail:
+						"Shows a notification when a game download completes while the launcher is in the background."
+				) {
+					SettingsToggle(
+						"Download finished",
+						isOn: $settings.notifiesWhenDownloadFinishes
+					)
+				}
+				if reminders.isAccessDenied || downloadNotifier.isAccessDenied {
 					SettingsHairline()
 					SettingsStatusRow(
 						label: "Notifications are off for Arknights Client",

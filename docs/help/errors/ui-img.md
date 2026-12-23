@@ -1,7 +1,7 @@
 ---
 title: "UI-IMG: Artwork image not usable"
 description: "The image or video cannot be used as launcher artwork."
-order: 26
+order: 27
 audience: users
 code: UI-IMG
 domain: customization

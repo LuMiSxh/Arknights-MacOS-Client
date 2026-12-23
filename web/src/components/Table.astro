@@ -1,0 +1,18 @@
+---
+interface Props {
+	caption?: string;
+	/** Hooks page-specific column rules onto the frame. */
+	class?: string;
+}
+
+const { caption, class: className } = Astro.props;
+---
+
+<!-- `.table-frame` lives in components.css because rendered Markdown tables
+     share it. -->
+<div class:list={['table-frame', className]}>
+	<table>
+		{caption && <caption>{caption}</caption>}
+		<slot />
+	</table>
+</div>

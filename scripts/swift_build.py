@@ -103,13 +103,16 @@ def main(
         typer.Option("--show-bin-path", help="Print the built binary directory."),
     ] = False,
 ) -> None:
-    result = run_swift_build(
-        load_project_configuration(),
-        configuration,
-        show_bin_path=show_bin_path,
-        capture=show_bin_path,
-    )
+    project_configuration = load_project_configuration()
+    run_swift_build(project_configuration, configuration)
     if show_bin_path:
+        # SwiftPM prints the path without building, so the build above must run first.
+        result = run_swift_build(
+            project_configuration,
+            configuration,
+            show_bin_path=True,
+            capture=True,
+        )
         print(result.stdout.strip())
 
 

@@ -10,7 +10,9 @@ export const redirects: ReadonlyMap<SiteRoute, SiteRoute> = new Map([
 	[
 		'/development/wallpaper-tagging/',
 		'/development/architecture/communication-and-boundaries/'
-	]
+	],
+	['/blog/', '/changelog/'],
+	['/blog/survey-results/', '/changelog/']
 ]);
 
 export function validateRedirects(byRoute: ReadonlyMap<string, ContentNode>) {

@@ -3,6 +3,7 @@
 import ArknightsCore
 import ArknightsGameInstallation
 import ArknightsGameRuntime
+import ArknightsLauncherServices
 import Foundation
 import Observation
 

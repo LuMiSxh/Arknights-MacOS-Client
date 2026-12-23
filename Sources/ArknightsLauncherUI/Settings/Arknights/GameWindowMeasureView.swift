@@ -3,6 +3,7 @@
 import AppKit
 import ArknightsCore
 import ArknightsCustomization
+import ArknightsDesignSystem
 import SwiftUI
 
 /// A resizable window that shows its content size. "Use This Size" stores that size as the

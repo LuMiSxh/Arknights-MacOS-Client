@@ -46,12 +46,12 @@ jobs:
           fi
 
       - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           prune-cache: true
@@ -75,12 +75,26 @@ jobs:
             exit 1
           fi
 
+      - name: Restore Sparkle artifacts
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ${{ github.workspace }}/.build/artifacts/sparkle
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-${{ runner.arch }}-sparkle-tools-${{ hashFiles('Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-sparkle-tools-
+
       - name: Resolve Sparkle tools
         run: |
           set -euo pipefail
-          xcrun swift package resolve
           sign_update="$(find "$GITHUB_WORKSPACE/.build/artifacts/sparkle" \
-            -type f -path '*/Sparkle/bin/sign_update' -perm -111 -print -quit)"
+            -type f -path '*/Sparkle/bin/sign_update' -perm -111 -print -quit 2>/dev/null || true)"
+          if [[ -z "$sign_update" ]]; then
+            xcrun swift package resolve
+            sign_update="$(find "$GITHUB_WORKSPACE/.build/artifacts/sparkle" \
+              -type f -path '*/Sparkle/bin/sign_update' -perm -111 -print -quit)"
+          fi
           if [[ -z "$sign_update" ]]; then
             echo "Sparkle sign_update tool not found." >&2
             exit 1

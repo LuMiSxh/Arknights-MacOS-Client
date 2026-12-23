@@ -275,7 +275,7 @@
         "Legacy Game Test Mode turned off translation on a macOS 27 beta."
       ],
       "steps": [
-        "On macOS 28 or later, choose **ARM64 (Apple Silicon)** in **Settings → Runtime**. See [Game runtime](../runtime.md#macos-support).",
+        "On macOS 28 or later, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**. See [Game runtime](../runtime.md#macos-support).",
         "On a macOS 27 beta, turn off Legacy Game Test Mode. Then restart the Mac. See [Game runtime](../runtime.md#legacy-game-test-mode-on-macos-27-beta).",
         "Install pending macOS updates and launcher updates."
       ],
@@ -370,7 +370,7 @@
       "steps": [
         "Quit other Wine apps.",
         "Choose **Settings → Help → Troubleshooting → Rebuild…**, then start the game. This sets up the game environment again and deletes no files.",
-        "As a last resort, choose **Delete Environment…**, which keeps your game files but signs you out. See [What cleanup removes](../storage.md#what-cleanup-removes)."
+        "As a last resort, choose **Delete Environment…** in **Settings → Help → Danger zone**. This keeps your game files and signs you out. See [What cleanup removes](../storage.md#what-cleanup-removes)."
       ],
       "report": "In the report, say whether another Wine process was open and which recovery step failed.",
       "legacy": ["SEPIA"]
@@ -392,7 +392,7 @@
       ],
       "steps": [
         "Quit Arknights and any official updater.",
-        "Do not delete or rename these items: the .original.helper backups, the .arknights-client-bilibili folder, the bridge files, and the launcher's temporary files.",
+        "Do not delete or rename the files the launcher added to the game folder.",
         "If the code returns after Repair, restart the Mac. Then choose **Repair** in **Settings → Installation** again."
       ],
       "report": "In the report, say whether the second Repair failed. Attach no helper binaries.",
@@ -451,7 +451,7 @@
       ],
       "steps": [
         "Close overlays and tools that change game processes.",
-        "If the code returns, see [The game will not start](../troubleshooting.md#the-game-will-not-start)."
+        "If the code returns, see [The game does not start](../troubleshooting.md#the-game-does-not-start)."
       ],
       "report": "In the report, say whether a window appeared and what happened before the exit.",
       "legacy": ["CRUX"]
@@ -560,6 +560,29 @@
         "If a gallery image still fails, check for a launcher update, then try again."
       ],
       "report": "In the report, say whether the file came from the gallery or from a file you chose. Do not attach the file unless a maintainer asks for it.",
+      "legacy": []
+    },
+    {
+      "code": "UI-BND",
+      "swiftName": "bundledResourceDamaged",
+      "domain": "customization",
+      "title": "Launcher file missing or damaged",
+      "status": "active",
+      "summary": "The launcher cannot read one of its own files.",
+      "action": "Replace the launcher with a complete copy from the release DMG.",
+      "allowsRetry": false,
+      "allowsRepair": false,
+      "causes": [
+        "The launcher app was copied without all of its files.",
+        "A file inside the app was changed or damaged.",
+        "A source build has no copy of the file."
+      ],
+      "steps": [
+        "Quit Arknights Client.",
+        "Download the latest complete DMG from the project release page.",
+        "Replace the launcher in Applications with that copy, then open it."
+      ],
+      "report": "In the report, say whether the app came from a release DMG or a local build.",
       "legacy": []
     }
   ]

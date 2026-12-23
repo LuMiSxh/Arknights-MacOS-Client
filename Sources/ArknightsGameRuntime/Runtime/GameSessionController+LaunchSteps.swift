@@ -323,7 +323,7 @@ extension GameSessionController {
 			synchronizationMode: request.options.synchronizationMode,
 			frameRateLimit: request.frameRateCap,
 			runtimeEnvironmentOverrides: prepared.environment,
-			clientVariant: request.region.clientVariant,
+			profile: .profile(for: request.region),
 			sessionID: request.id,
 			server: request.region,
 			gameIconURL: customGameIconURL(),

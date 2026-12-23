@@ -73,6 +73,7 @@ extension InstallationController {
 				log.info(
 					.install, "completed",
 					["files": result.downloadedFiles, "bytes": result.downloadedBytes])
+				if result.downloadedBytes > 0 { onDownloadFinished?(requestedRegion) }
 				if launchAfterCompletion { onLaunchRequested?() }
 			} catch is CancellationError {
 				await updateInstalledState().value

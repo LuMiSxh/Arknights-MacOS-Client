@@ -49,6 +49,16 @@ package struct RuntimeInstallProgress: Equatable, Sendable {
 		self.transferRateBytesPerSecond = transferRateBytesPerSecond
 		self.isTransferStalled = isTransferStalled
 	}
+
+	/// The speed and remaining time, or the stall text, while the archive downloads.
+	package var transferStatus: String? {
+		guard phase == .downloading else { return nil }
+		return DownloadProgressFormatting.transferStatus(
+			bytesPerSecond: transferRateBytesPerSecond,
+			isStalled: isTransferStalled,
+			remainingBytes: totalBytes - downloadedBytes
+		)
+	}
 }
 
 /// The runtime that `install(pin:progress:)` produced.

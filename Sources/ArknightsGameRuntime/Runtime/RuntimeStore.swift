@@ -4,7 +4,7 @@ import ArknightsCore
 import ArknightsInfrastructure
 import Foundation
 
-package enum RuntimeStoreError: Error, Equatable, Sendable {
+enum RuntimeStoreError: Error, Equatable, Sendable {
 	case cannotRemoveSelectedLane(RuntimeLane)
 	case laneNotAllowed(RuntimeLane)
 }
@@ -32,7 +32,7 @@ package struct RuntimeStore: Sendable {
 
 	/// The version directory that holds the lane's installed `RUNTIME.json`.
 	package func installedVersion(for lane: RuntimeLane) -> String? {
-		paths.installedRuntimeVersion(for: lane)
+		selectionStore.installedVersion(for: lane)
 	}
 
 	/// Sets the lane override, or clears it with nil so the launcher chooses the lane again.

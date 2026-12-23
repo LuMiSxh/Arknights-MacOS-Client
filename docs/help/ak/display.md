@@ -6,40 +6,50 @@ order: 42
 
 # Display and performance
 
+Change how the game looks and how hard it works your Mac. All settings apply at the next launch.
+
 ## Display
 
-Change these settings in **Settings → Game → Display**. They apply at the next launch.
+Open **Settings → Game → Display**.
 
-**Game display** chooses the display the game opens on. The row appears when more than one display is connected. **Primary display** follows the display with the menu bar, and the game opens there if the chosen display is disconnected.
+- **Game display** chooses the display the game opens on. The row appears when more than one display is connected. **Primary display** follows the display with the menu bar. The game also opens there when your chosen display is disconnected.
+- **Display mode** chooses **Fullscreen**, **Windowed**, or **Borderless window**.
+- **Window size** uses the "Looks like" sizes of **System Settings → Displays**. **Fill screen** fills the usable screen area and keeps the title bar visible. **Compact** picks a smaller 16:9 window. The menu also lists exact sizes and **Custom…**.
+- **Resolution** sets the fullscreen resolution. **Native** matches the display pixel for pixel, with the menu bar. Lower resolutions scale to fill the screen and look grainy on larger or differently shaped displays.
+- **Cursor** chooses **macOS** or **Game**. **macOS** shows the macOS cursor, which follows the mouse without delay. It needs runtime support.
 
 **Rendering** sets how the game reaches a Retina display. It has no effect on other displays.
 
-| Choice       | Behavior                                                                                                                                         |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Retina**   | Draws every display pixel. Sharpest. Needs the most GPU time.                                                                                    |
-| **MetalFX**  | Draws one pixel per macOS point. The runtime upscales each frame 2× with MetalFX spatial scaling. Softer text. A runtime without MetalFX uses Standard. |
-| **Standard** | Draws one pixel per macOS point. macOS stretches the window. Blurry on Retina displays.                                                          |
+| Choice       | Behavior                                                                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| **Retina**   | Draws every display pixel. Sharpest. Needs the most GPU time.                                                              |
+| **MetalFX**  | Draws one pixel per macOS point, then upscales each frame 2×. Softer text. A runtime without MetalFX uses **Standard**.    |
+| **Standard** | Draws one pixel per macOS point. macOS stretches the window. Blurry on Retina displays. Uses the least GPU time.           |
 
-**Window size** uses the "Looks like" sizes of **System Settings → Displays**. **Fill screen** fills the usable screen area with the title bar visible. **Compact** picks a smaller 16:9 window. The menu also lists exact sizes.
+### Let the launcher set the game resolution
 
-**Resolution** sets the fullscreen resolution. **Native** matches the display pixel for pixel, with the menu bar. Setup picks it, and it follows display changes. The list also holds the sizes of the official client and sizes between 4K and native.
+**Override in-game display settings** is on by default. Keep it on. The launcher then converts the window size into the game resolution, so the picture stays sharp.
 
-Lower resolutions scale to fill the screen. They look grainy on larger or differently shaped displays. Sizes larger than the display are hidden.
-
-**Cursor** set to **macOS** shows the macOS cursor instead of the PRTS cursor. The cursor then follows the mouse without delay. It needs runtime support. The launcher sends this choice to the runtime at every launch.
-
-**Override in-game display settings** is on by default. Keep it on: the launcher converts the window size into the game resolution, so the picture stays sharp. When it is off, the display settings of Arknights decide. They count drawn pixels. Example: with Retina rendering on a 2× display, 2560×1440 opens a 1280×720 window.
+When it is off, the display settings of Arknights decide. They count drawn pixels. With **Retina** rendering on a 2× display, a 2560×1440 game resolution opens a 1280×720 window.
 
 ## Performance
 
-**Frame rate limit** in **Settings → Game → Performance** caps the frames per second the game draws. Choose **30 FPS**, **60 FPS**, or **120 FPS**.
+Open **Settings → Game → Performance**.
 
-Set the in-game frame rate to 120 FPS. The launcher can only lower the frame rate, so a lower in-game setting caps the game below your choice.
+- **Frame rate limit** caps the frames per second the game draws: **30 FPS**, **60 FPS**, or **120 FPS**. Set the in-game frame rate to 120 FPS. The launcher can only lower the frame rate.
+- **Game Mode** asks macOS to prioritize the game. It needs the full Xcode app from the App Store. Without Xcode, the setting is unavailable.
+- **Metal Performance HUD** shows the frame rate and GPU load in the game.
 
-**Frame rate limit**, **Game Mode**, and **Metal Performance HUD** apply only when **Override in-game display settings** is on. **Game Mode** is optional and needs the full Xcode app. Without Xcode, the setting is greyed out.
+These settings apply only while **Override in-game display settings** is on.
 
-## Battery Saver
+## Save battery
 
-Turn on **Battery Saver mode** in **Settings → Game → Battery Saver**. It turns off **Game Mode** and uses the lower of **Battery Saver frame rate limit** (**30 FPS** or **60 FPS**) and **Frame rate limit**. If **Override in-game display settings** is off, only **Battery Saver frame rate limit** applies.
+Turn on **Battery Saver mode** in **Settings → Game → Battery Saver**. It does this:
 
-If **Override in-game display settings** is on, it also changes **Rendering** from **Retina** to **MetalFX** or **Standard**. Changes apply at the next launch.
+- Turns off **Game Mode**.
+- Caps the frame rate at **Battery Saver frame rate limit** (**30 FPS** or **60 FPS**) or **Frame rate limit**, whichever is lower.
+- Changes **Rendering** from **Retina** to **MetalFX** or **Standard**. This applies only while **Override in-game display settings** is on.
+
+If **Override in-game display settings** is off, only **Battery Saver frame rate limit** applies.
+
+For measurements and what else affects load, see [Performance](../../performance.md).

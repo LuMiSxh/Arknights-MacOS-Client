@@ -4,7 +4,6 @@ import AppKit
 import ArknightsCore
 import Foundation
 import Observation
-import SwiftUI
 
 @MainActor
 @Observable
@@ -30,7 +29,7 @@ package final class CustomizationController {
 	package private(set) var heroBackground: HeroBackground? {
 		didSet {
 			updateThemeColor()
-			updateArtworkColorScheme()
+			updateArtworkTone()
 		}
 	}
 	package var heroArtwork: NSImage? { heroBackground?.still }
@@ -41,9 +40,10 @@ package final class CustomizationController {
 	// Flips once `restoreInitialArtwork(for:)` finishes, so the launcher window can stay
 	// hidden until it has real wallpaper/logo to show instead of a placeholder.
 	package var dynamicThemeHue: Double?
-	package var accentColor: Color = LauncherVisuals.cyan
-	// Tone that the artwork's bottom band calls for. Read it through `homeColorScheme(for:)`.
-	var artworkColorScheme: ColorScheme = .dark
+	// Nil means no artwork accent exists, so the UI uses its fallback accent.
+	package internal(set) var accent: ExtractedAccent?
+	// Tone that the artwork's bottom band calls for.
+	package internal(set) var artworkTone: HomeTone = .dark
 
 	package private(set) var activeThemeCacheKey: String?
 	// Increments only when the persisted custom artwork changes. Branding refreshes use this

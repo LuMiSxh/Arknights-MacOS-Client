@@ -6,7 +6,7 @@ order: 60
 
 # Contact
 
-Use the contact form for private messages. Use GitHub issues for public bugs.
+Use the contact form for private messages. Use GitHub issues for bugs.
 
 ```contact
 title: Send a private message
@@ -17,24 +17,22 @@ text: Only the developer reads your message. Use the form for private messages, 
 
 Use the form for:
 
-- A private message that you do not want to post in public.
+- A private message.
 - An offer to test an upcoming feature or update.
 - Feedback that you do not want to share in public.
 
-## When to report a problem
+## Report a problem
 
-Report public bugs in GitHub issues. Everyone can read a public issue.
+Report bugs in a public GitHub issue. Never put personal data or contact details in it.
 
-- To report a problem from the app, choose **Help → Report a Problem…**. It opens a prefilled GitHub issue. On the website, the **Report an issue** footer link opens the public GitHub issue list. It does not prefill an issue.
-- To report a problem in another way, open an [issue on GitHub](https://github.com/LuMiSxh/Arknights-MacOS-Client/issues).
-
-Do not put personal data or contact details in a public issue.
+- To report from the app, choose **Help → Report a Problem…**. The app opens a prefilled GitHub issue.
+- To report in another way, open an [issue on GitHub](https://github.com/LuMiSxh/Arknights-MacOS-Client/issues). The **Report an issue** link in the website footer opens the issue list without a prefilled issue.
 
 ## What the form asks
 
 The form asks for:
 
-- A topic. Choose the topic that fits your message.
+- A topic.
 - Your message.
 - Optional test device details: server, chip, Mac type, macOS version, whether you used Canary before, and when you are available.
 - A contact handle: your Discord name or your email address.
@@ -42,4 +40,4 @@ The form asks for:
 
 ## Your data
 
-The form runs on Tally Forms. The [privacy notice](/privacy/) explains the data that the form collects. It also explains how long the developer keeps the data and how to request deletion.
+The form runs on Tally Forms. The [privacy notice](/privacy/) explains what the form collects, how long the developer keeps it, and how to request deletion.

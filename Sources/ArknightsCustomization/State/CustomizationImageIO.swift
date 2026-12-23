@@ -14,12 +14,14 @@ private struct IconFileIdentity: Sendable, Equatable {
 	let modificationDate: Date?
 }
 
-struct IconPublicationSnapshotError: LauncherDiagnosticError {
+struct IconPublicationSnapshotError: LauncherDiagnosticError, SupportCodeProviding {
 	let diagnosticDescription: String
 
 	var errorDescription: String? {
 		"Icon files changed while an update was being prepared. Try again."
 	}
+
+	var supportCode: SupportCode? { .appIconFailed }
 }
 
 struct IconRollbackFailure: LauncherDiagnosticError, SupportCodeProviding {

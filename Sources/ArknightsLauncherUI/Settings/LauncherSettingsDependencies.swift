@@ -3,6 +3,7 @@
 import ArknightsCore
 import ArknightsCustomization
 import ArknightsGameRuntime
+import ArknightsLauncherServices
 
 /// Every controller and action the settings sheet reads. The composition root builds it once.
 /// Shell pages read the shell members; the game's own pages and slots read `arknights`.
@@ -18,6 +19,7 @@ struct LauncherSettingsDependencies {
 	let intelTranslation: IntelTranslationController
 	let lifecycle: LauncherLifecycleStore
 	let reminders: ResetReminderController
+	let downloadNotifier: DownloadFinishedNotifier
 	let screenshots: GameScreenshotController
 	let storageOverview: StorageOverviewController
 	let presetCatalog: PresetCatalogService
@@ -39,6 +41,7 @@ extension LauncherViewModel {
 			intelTranslation: intelTranslation,
 			lifecycle: lifecycle,
 			reminders: reminders,
+			downloadNotifier: downloadNotifier,
 			screenshots: screenshots,
 			storageOverview: storageOverview,
 			presetCatalog: presetCatalog,

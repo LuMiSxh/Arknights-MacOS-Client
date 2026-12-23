@@ -29,6 +29,7 @@ package enum SupportCode: String, CaseIterable, Codable, Sendable {
 	case screenCaptureWindowMissing = "GM-SCW"
 	case gameWindowTimeout = "GM-WIN"
 	case updateFailed = "UP-ERR"
+	case bundledResourceDamaged = "UI-BND"
 	case appIconFailed = "UI-ICN"
 	case artworkImageInvalid = "UI-IMG"
 
@@ -83,6 +84,8 @@ package enum SupportCode: String, CaseIterable, Codable, Sendable {
 			true
 		case .updateFailed:
 			true
+		case .bundledResourceDamaged:
+			false
 		case .appIconFailed:
 			true
 		case .artworkImageInvalid:
@@ -140,6 +143,8 @@ package enum SupportCode: String, CaseIterable, Codable, Sendable {
 		case .gameWindowTimeout:
 			true
 		case .updateFailed:
+			false
+		case .bundledResourceDamaged:
 			false
 		case .appIconFailed:
 			false

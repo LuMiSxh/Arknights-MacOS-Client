@@ -31,6 +31,17 @@ package final class RuntimeSelectionStore: Sendable {
 		try files.read(RuntimeSelection.self, at: fileURL) ?? RuntimeSelection()
 	}
 
+	/// The lane's installed version, or nil when none is installed or the document is unreadable.
+	package func installedVersion(for lane: RuntimeLane) -> String? {
+		do {
+			return try load().installedVersion(for: lane)
+		} catch {
+			log?.warning(
+				.storage, "runtime-document-unreadable", ["path": fileURL], error: error)
+			return nil
+		}
+	}
+
 	/// Writes the document with the effective lane under `access` recorded for older builds.
 	package func save(_ selection: RuntimeSelection, access: RuntimeAccess = RuntimeAccess()) throws
 	{

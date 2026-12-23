@@ -4,7 +4,8 @@ import ArknightsCore
 import Foundation
 
 extension WineRuntime {
-	func applyBilibiliFontConfiguration(
+	func applyRegistryStep(
+		_ step: PublisherRuntimeProfile.RegistryStep,
 		prefixDirectory: URL,
 		environment: [String: String],
 		logHandle: FileHandle,
@@ -12,37 +13,15 @@ extension WineRuntime {
 		log: LauncherLog? = nil
 	) async throws {
 		try await applyRegistryEntries(
-			Self.bilibiliFontRegistryEntries(),
-			description: "Chinese font fallbacks",
+			step.entries,
+			description: step.description,
 			prefixDirectory: prefixDirectory,
 			environment: environment,
 			logHandle: logHandle,
 			spawnGate: spawnGate,
 			log: log
 		)
-		try logHandle.write(
-			contentsOf: Data(
-				"Arknights Client: configured Bilibili Chinese font fallbacks.\n".utf8
-			)
-		)
-	}
-
-	static func bilibiliFontRegistryEntries() -> [WineRegistryEntry] {
-		let gdiKey = "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\FontSubstitutes"
-		let directWriteKey = "HKCU\\Software\\Wine\\Fonts\\Replacements"
-		let gdiSubstitutions = ["Microsoft YaHei", "Microsoft YaHei UI", "SimSun"].map {
-			WineRegistryEntry(key: gdiKey, name: $0, kind: .string("Hiragino Sans GB W3"))
-		}
-		let directWriteReplacements = [
-			("Microsoft YaHei", "Hiragino Sans GB W3"),
-			("MicrosoftYaHei-Bold", "Hiragino Sans GB W6"),
-			("PingFangSC-Regular", "Hiragino Sans GB W3"),
-			("Noto Sans CJK SC", "Hiragino Sans GB W3"),
-			("Noto Sans CJK JP", "Hiragino Sans GB W3"),
-		].map { name, replacement in
-			WineRegistryEntry(key: directWriteKey, name: name, kind: .string(replacement))
-		}
-		return gdiSubstitutions + directWriteReplacements
+		try logHandle.write(contentsOf: Data("Arknights Client: \(step.completionNote)\n".utf8))
 	}
 
 	func applyDisplayConfiguration(
@@ -143,16 +122,6 @@ extension WineRuntime {
 		let hasSystemRegistry = fileManager.fileExists(atPath: systemRegistry.path)
 		let store = RuntimeMigrationStore(fileManager: fileManager)
 		let persistedState = try store.load(from: prefixDirectory)
-		let installedState: RuntimeMigrationState?
-		if let persistedState {
-			installedState = persistedState
-		} else {
-			installedState = try store.loadLegacy(
-				from: prefixDirectory,
-				expectedRevision: revision,
-				hasSystemRegistry: hasSystemRegistry
-			)
-		}
 		let runtimeRoot = executableURL.deletingLastPathComponent().deletingLastPathComponent()
 		let dxmtPayload = runtimeRoot.appending(
 			path: dxmtPayloadDirectory, directoryHint: .isDirectory)
@@ -174,7 +143,7 @@ extension WineRuntime {
 		}
 		let plan = RuntimeMigrationPlan(
 			expectedRevision: revision,
-			installedState: installedState,
+			installedState: persistedState,
 			hasSystemRegistry: hasSystemRegistry,
 			invalidatedMigrations: invalidatedMigrations
 		)
@@ -269,8 +238,6 @@ extension WineRuntime {
 				}
 			case .shareRuntimeLibraries:
 				try await shareRuntimeLibraries(prefixDirectory: prefixDirectory, log: log)
-			case .removeLegacy32BitLibraries:
-				try await removeLegacy32BitLibraries(prefixDirectory: prefixDirectory, log: log)
 			}
 			plan.complete(migration)
 			try store.save(plan.state, to: prefixDirectory)
@@ -290,7 +257,6 @@ extension WineRuntime {
 		} else {
 			log?.info(.prefix, "migration-completed", ["steps": plan.pending.count])
 		}
-		try store.removeLegacyMarkers(from: prefixDirectory)
 		try configurator.configure(
 			prefixDirectory: prefixDirectory,
 			gameDirectory: gameDirectory,
@@ -309,17 +275,6 @@ extension WineRuntime {
 	) async -> WinePrefixLibraryDeduplicator.Report {
 		WinePrefixLibraryDeduplicator(excludingNames: Set(libraries))
 			.deduplicate(prefixDirectory: prefixDirectory, runtimeRoot: runtimeRoot, lane: lane)
-	}
-
-	@concurrent
-	private static func cleanLegacyLibraries(
-		prefixDirectory: URL,
-		runtimeRoot: URL,
-		libraries: [String],
-		lane: RuntimeLane
-	) async -> WinePrefixLegacyLibraryCleaner.Report {
-		WinePrefixLegacyLibraryCleaner(launcherInstalledNames: Set(libraries))
-			.clean(prefixDirectory: prefixDirectory, runtimeRoot: runtimeRoot, lane: lane)
 	}
 
 	// Clones are APFS-only and best effort: any failure keeps Wine's copies and never blocks launch.
@@ -343,30 +298,6 @@ extension WineRuntime {
 		log?.info(
 			.prefix, "library-share",
 			["cloned": report.clonedCount, "bytes": report.clonedBytes])
-	}
-
-	// Best effort: failures are logged and never block launch, but cancellation leaves the step pending.
-	private func removeLegacy32BitLibraries(prefixDirectory: URL, log: LauncherLog?) async throws {
-		let runtimeRoot = executableURL.deletingLastPathComponent().deletingLastPathComponent()
-		let report = await Self.cleanLegacyLibraries(
-			prefixDirectory: prefixDirectory,
-			runtimeRoot: runtimeRoot,
-			libraries: dxmtPayloadLibraries,
-			lane: lane ?? .x86
-		)
-		try Task.checkCancellation()
-		if report.skipped {
-			log?.info(
-				.prefix, "legacy-library-cleanup-skipped",
-				["reason": "i386-windows-present"])
-			return
-		}
-		for failure in report.failures {
-			log?.warning(.prefix, "legacy-library-cleanup-failed", ["path": failure])
-		}
-		log?.info(
-			.prefix, "legacy-library-cleanup",
-			["removed": report.removedCount, "bytes": report.removedBytes])
 	}
 
 	private func initializePrefix(

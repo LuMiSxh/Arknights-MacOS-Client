@@ -1,0 +1,537 @@
+@layer components {
+	/* --- Glass and panels. ------------------------------------------- */
+
+	.glass {
+		border: 1px solid var(--color-stroke);
+		background:
+			linear-gradient(rgb(255 255 255 / 0.04), rgb(255 255 255 / 0)),
+			rgb(20 20 28 / 0.72);
+		-webkit-backdrop-filter: blur(24px) saturate(1.2);
+		backdrop-filter: blur(24px) saturate(1.2);
+		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+	}
+
+	@supports not (backdrop-filter: blur(1px)) {
+		.glass {
+			background: var(--color-sheet);
+		}
+	}
+
+	@media (prefers-reduced-transparency: reduce) {
+		.glass {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+			background: var(--color-sheet);
+		}
+	}
+
+	.panel {
+		border: 1px solid var(--color-hairline);
+		border-radius: var(--radius-panel);
+		background: var(--color-group);
+		padding: 1.25rem 1.5rem;
+	}
+
+	.panel-title {
+		margin: 0 0 0.5rem;
+		color: var(--color-ink);
+		font-size: 1rem;
+		font-weight: 500;
+		text-align: left;
+	}
+
+	.ext {
+		opacity: 0.7;
+	}
+
+	/* --- Top bar and the native-disclosure menu. ----------------------- */
+
+	.top-bar {
+		/* Stays in place across page swaps. */
+		view-transition-name: top-bar;
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		height: var(--spacing-topbar);
+		border-bottom: 1px solid var(--color-hairline);
+		background:
+			linear-gradient(rgb(255 255 255 / 0.03), rgb(255 255 255 / 0)),
+			rgb(20 20 28 / 0.85);
+		-webkit-backdrop-filter: blur(20px) saturate(1.4);
+		backdrop-filter: blur(20px) saturate(1.4);
+		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+	}
+
+	.top-bar-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		height: 100%;
+		padding-inline: var(--spacing-gutter);
+	}
+
+	.mark {
+		display: flex;
+		min-width: 0;
+		align-items: center;
+		gap: 0.6rem;
+		color: var(--color-ink);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.mark-text {
+		min-width: 0;
+		white-space: nowrap;
+	}
+
+	.mark-icon {
+		flex: none;
+		width: 1.75rem;
+		height: 1.75rem;
+		border: 1px solid var(--color-stroke);
+		border-radius: 7px;
+		background: var(--color-control);
+	}
+
+	.mark small {
+		display: block;
+		color: var(--color-ink-3);
+		font-size: 0.68rem;
+		font-weight: 400;
+		line-height: 1.1;
+	}
+
+	.top-nav {
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+	}
+
+	.top-nav a {
+		display: inline-flex;
+		align-items: center;
+		height: var(--spacing-topbar);
+		border-bottom: 2px solid transparent;
+		white-space: nowrap;
+		color: var(--color-ink-2);
+		font-size: 0.9rem;
+		text-decoration: none;
+		transition:
+			color var(--motion-fast) ease,
+			border-color var(--motion-fast) ease;
+	}
+
+	.top-nav a:hover {
+		color: var(--color-ink);
+	}
+
+	/* Sub-routes mark the section with location; exact pages use page. Both
+	   get the accent bottom segment the launcher uses for an active row. */
+	.top-nav a[aria-current] {
+		border-bottom-color: var(--color-accent);
+		color: var(--color-ink);
+	}
+
+	.top-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.top-search {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		min-height: 2.25rem;
+		border: 1px solid var(--color-stroke);
+		border-radius: 999px;
+		background: var(--color-control);
+		padding: 0 0.75rem;
+		color: var(--color-ink-2);
+		cursor: pointer;
+		font: inherit;
+		font-size: 0.82rem;
+	}
+
+	.top-search:hover {
+		background: var(--color-control-hover);
+		color: var(--color-ink);
+	}
+
+	.top-search svg {
+		color: var(--color-ink-3);
+	}
+
+	.kbd {
+		border: 1px solid var(--color-hairline);
+		border-radius: 5px;
+		background: var(--color-sheet);
+		padding: 0.05rem 0.3rem;
+		color: var(--color-ink-3);
+		font-family: var(--font-mono);
+		font-size: 0.65rem;
+		line-height: 1.3;
+	}
+
+	.top-icon {
+		display: grid;
+		place-items: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border: 1px solid var(--color-stroke);
+		border-radius: 999px;
+		background: var(--color-control);
+		color: var(--color-ink-2);
+	}
+
+	.top-icon:hover {
+		background: var(--color-control-hover);
+		color: var(--color-ink);
+	}
+
+	/* The mobile menu is a native disclosure element. A closed <details>
+	   hides its content with native semantics that CSS cannot override, so
+	   the nav renders twice from one source array: the desktop nav as a
+	   direct child of the bar, and the disclosure nav inside <details>,
+	   which only exists below the nav breakpoint. */
+	.menu {
+		display: none;
+	}
+
+	.menu summary {
+		list-style: none;
+	}
+
+	.menu summary::-webkit-details-marker {
+		display: none;
+	}
+
+	@media (max-width: 1150px) {
+		.top-nav {
+			gap: 1rem;
+		}
+
+		.top-search-label,
+		.mark small {
+			display: none;
+		}
+	}
+
+	@media (max-width: 1050px) {
+		.top-nav {
+			gap: 0.75rem;
+		}
+	}
+
+	@variant max-nav {
+		/* The bar fits the mark, Download, and the menu toggle; GitHub stays
+		   in the footer, and the disclosure floats over the page instead of
+		   pushing a full-width sheet down. */
+		.github-link,
+		.top-search {
+			display: none;
+		}
+
+		.top-bar-inner {
+			gap: 0.5rem;
+		}
+
+		.top-bar-inner > .top-nav {
+			display: none;
+		}
+
+		.mark {
+			min-width: 0;
+		}
+
+		.mark-text {
+			display: none;
+		}
+
+		.mark small {
+			display: none;
+		}
+
+		.top-actions {
+			margin-left: auto;
+			gap: 0.5rem;
+		}
+
+		.menu {
+			display: block;
+		}
+
+		.menu summary {
+			display: inline-flex;
+			justify-content: center;
+			width: var(--spacing-touch);
+			min-height: 2.25rem;
+			padding: 0;
+		}
+
+		.menu .top-nav {
+			position: absolute;
+			top: calc(var(--spacing-topbar) + 0.5rem);
+			right: var(--spacing-gutter);
+			left: auto;
+			display: none;
+			width: min(18rem, calc(100vw - 2 * var(--spacing-gutter)));
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0;
+			border: 1px solid var(--color-stroke);
+			border-radius: var(--radius-panel);
+			/* Opaque: the hero's glass pill bled through a translucent sheet. */
+			background:
+				linear-gradient(rgb(255 255 255 / 0.04), rgb(255 255 255 / 0)),
+				var(--color-sheet-solid);
+			box-shadow:
+				inset 0 1px 0 rgb(255 255 255 / 0.1),
+				0 12px 32px rgb(0 0 0 / 0.45);
+			padding: 0.4rem;
+		}
+
+		.menu[open] .top-nav {
+			display: flex;
+			transition:
+				opacity var(--motion-base) var(--ease-enter),
+				translate var(--motion-base) var(--ease-enter);
+		}
+
+		@starting-style {
+			.menu[open] .top-nav {
+				opacity: 0;
+				translate: 0 -0.35rem;
+			}
+		}
+
+		.menu .top-nav a,
+		.menu .top-nav button {
+			display: flex;
+			width: 100%;
+			height: auto;
+			align-items: center;
+			gap: 0.55rem;
+			border: 0;
+			border-radius: var(--radius-control);
+			background: transparent;
+			padding: 0.7rem 0.8rem;
+			color: var(--color-ink-2);
+			cursor: pointer;
+			font: inherit;
+			font-size: 0.95rem;
+			text-align: left;
+			text-decoration: none;
+		}
+
+		.menu .top-nav a:hover,
+		.menu .top-nav button:hover {
+			background: var(--color-control);
+			color: var(--color-ink);
+		}
+
+		.menu .top-nav a[aria-current] {
+			color: var(--color-accent-ink);
+		}
+
+		.menu .top-nav .kbd {
+			margin-left: auto;
+		}
+
+		/* Touch devices have no keyboard shortcut to show. */
+		@media (pointer: coarse) {
+			.menu .top-nav .kbd {
+				display: none;
+			}
+		}
+	}
+
+	/* --- Sections. ------------------------------------------------------- */
+
+	.section {
+		padding: 4.5rem var(--spacing-gutter);
+	}
+
+	.section + .section {
+		border-top: 1px solid var(--color-divider);
+	}
+
+	/* --- Tables. The frame owns the radius and the horizontal scroll, so
+	   cells draw only row dividers and the corners stay clean. ----------- */
+
+	.table-frame {
+		max-width: 100%;
+		overflow-x: auto;
+		border: 1px solid var(--color-hairline);
+		border-radius: var(--radius-group);
+		background: var(--color-group);
+	}
+
+	.table-frame table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.table-frame caption {
+		caption-side: top;
+		border-bottom: 1px solid var(--color-divider);
+		padding: 0.65rem 1rem;
+		text-align: left;
+		color: var(--color-ink-2);
+		font-size: 0.82rem;
+		font-weight: 500;
+	}
+
+	.table-frame th,
+	.table-frame td {
+		border-top: 1px solid var(--color-divider);
+		padding: 0.6rem 1rem;
+		text-align: left;
+		vertical-align: top;
+	}
+
+	.table-frame tr:first-child > * {
+		border-top: 0;
+	}
+
+	.table-frame thead th {
+		border-bottom: 1px solid var(--color-hairline);
+		background: var(--color-control);
+		color: var(--color-ink-2);
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0.03em;
+	}
+
+	.table-frame tbody tr > :first-child {
+		color: var(--color-ink-2);
+	}
+
+	/* --- Runtime strip. ------------------------------------------------------------ */
+
+	.runtime-strip {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1px;
+		overflow: hidden;
+		border: 1px solid var(--color-hairline);
+		border-radius: var(--radius-group);
+		background: var(--color-divider);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.runtime-strip a {
+		display: grid;
+		gap: 0.3rem;
+		background: var(--color-group);
+		padding: 1rem 1.25rem;
+		text-decoration: none;
+		transition: background-color var(--motion-fast) ease;
+	}
+
+	.runtime-strip a:hover {
+		background: var(--color-group-hover);
+	}
+
+	.runtime-strip strong {
+		font-size: 0.95rem;
+		font-weight: 500;
+	}
+
+	.runtime-strip span {
+		color: var(--color-ink-3);
+		font-size: 0.72rem;
+	}
+
+	.runtime-strip .is-recommended strong::after {
+		content: ' · recommended';
+		color: var(--color-accent-ink);
+		font-size: 0.78rem;
+		font-weight: 400;
+	}
+
+	/* --- Footer. --------------------------------------------------------------------------------- */
+
+	.site-footer {
+		border-top: 1px solid var(--color-hairline);
+		background: var(--color-bg);
+		padding: 3rem var(--spacing-gutter) 2rem;
+		color: var(--color-ink-3);
+		font-size: 0.8rem;
+	}
+
+	.footer-inner {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+		gap: 2rem 4rem;
+	}
+
+	.footer-inner h2 {
+		margin: 0 0 0.5rem;
+		color: var(--color-ink-2);
+		font-size: 0.85rem;
+		font-weight: 500;
+	}
+
+	.footer-inner ul {
+		display: grid;
+		gap: 0.3rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.footer-inner a {
+		color: var(--color-ink-3);
+		text-decoration: none;
+	}
+
+	.footer-inner a:hover {
+		color: var(--color-ink);
+	}
+
+	.footer-about p {
+		max-width: 48ch;
+		margin: 0;
+	}
+
+	.footer-about a {
+		color: var(--color-ink-2);
+	}
+
+	.footer-credit {
+		margin: 0.4rem 0 0;
+		opacity: 0.8;
+		font-size: 0.72rem;
+	}
+
+	.footer-legal {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 0.5rem;
+		margin: 2.5rem 0 0;
+		opacity: 0.8;
+		font-size: 0.72rem;
+	}
+
+	.footer-legal a {
+		color: var(--color-ink-3);
+	}
+
+	@variant max-nav {
+		.footer-inner {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.runtime-strip {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+}

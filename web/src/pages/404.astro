@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import PageHeading from '../components/PageHeading.astro';
+import { withBase } from '$lib/urls.js';
+---
+
+<BaseLayout
+	title="Page not found · Arknights Client"
+	description="The page may have moved, or the link may be stale."
+	path="/404.html"
+	robots="noindex"
+>
+	<section class="not-found">
+		<PageHeading
+			class="mb-6 w-full"
+			eyebrow="Error 404"
+			title="Page not found"
+			lead="The page may have moved, or the link may be stale."
+		/>
+		<div class="flex flex-wrap gap-3">
+			<Button href={withBase('/')} variant="quiet">
+				Back to the home page
+			</Button>
+			<Button href={withBase('/help/')} variant="quiet">
+				Help
+			</Button>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.not-found {
+		display: grid;
+		align-content: center;
+		justify-items: start;
+		max-width: 42rem;
+		min-height: calc(100vh - var(--spacing-topbar));
+		margin-inline: auto;
+		padding: 4rem var(--spacing-gutter);
+	}
+</style>

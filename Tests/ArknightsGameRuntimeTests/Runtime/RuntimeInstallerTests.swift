@@ -216,6 +216,10 @@ struct RuntimeInstallerTests {
 			try await installer.install(pin: pin) { _ in }
 		}
 		#expect(FileManager.default.fileExists(atPath: oldVersion.path))
-		#expect(paths.installedRuntimeVersion(for: .x86) == nil)
+		#expect(
+			RuntimeStore(
+				paths: paths,
+				selectionStore: RuntimeSelectionStore(fileURL: paths.runtimeSelectionFile)
+			).installedVersion(for: .x86) == nil)
 	}
 }

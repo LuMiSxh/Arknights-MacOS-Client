@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsDesignSystem
 import SwiftUI
 
 /// A stored size is custom when it matches neither a preset nor a screen-relative choice.

@@ -51,6 +51,22 @@ extension InstallationController {
 		}
 	}
 
+	/// Free space on the volume that holds the install folder, or `nil` when it cannot be read.
+	package func freeSpace() async -> Int64? {
+		let directory = installDirectory
+		do {
+			return try await Self.availableCapacity(at: directory)
+		} catch {
+			log.warning(.install, "free-space-unavailable", ["path": directory], error: error)
+			return nil
+		}
+	}
+
+	@concurrent
+	private static func availableCapacity(at url: URL) async throws -> Int64 {
+		try GameInstaller.availableCapacityBytes(at: url)
+	}
+
 	package func revealInstallDirectory() {
 		NSWorkspace.shared.activateFileViewerSelecting([installDirectory])
 	}
