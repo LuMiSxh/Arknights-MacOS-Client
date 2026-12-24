@@ -97,7 +97,7 @@ package final class GameScreenshotController {
 				actions: [
 					NotificationAction(
 						identifier: AppConstants.Screenshots.showInFinderAction,
-						title: "Show in Finder")
+						title: String(localized: "Show in Finder"))
 				])
 		])
 		activityObserver = lifecycle.observeActivityChanges { [weak self] in self?.syncHotKey() }
@@ -156,7 +156,7 @@ package final class GameScreenshotController {
 			playSound()
 			if settings.screenshotNotifies {
 				await post(
-					title: "Screenshot saved", body: url.lastPathComponent,
+					title: String(localized: "Screenshot saved"), body: url.lastPathComponent,
 					category: AppConstants.Screenshots.notificationCategory,
 					userInfo: [AppConstants.Screenshots.pathUserInfoKey: url.path])
 			}
@@ -177,7 +177,8 @@ package final class GameScreenshotController {
 		if case .permissionDenied = failure { denyPermission() }
 		log?.error(.app, "screenshot-failed", error: failure)
 		await post(
-			title: "Screenshot failed", body: failure.errorDescription ?? "", category: nil,
+			title: String(localized: "Screenshot failed"), body: failure.errorDescription ?? "",
+			category: nil,
 			userInfo: [:])
 	}
 

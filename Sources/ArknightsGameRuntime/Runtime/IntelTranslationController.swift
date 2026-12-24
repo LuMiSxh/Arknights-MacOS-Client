@@ -138,7 +138,10 @@ package final class IntelTranslationController {
 				["result": result.status, "output": output])
 			guard result.status == 0 else {
 				let message =
-					"Apple’s installer exited with status \(String(result.status)). Use the Terminal command below or check the launcher log for details."
+					String(
+						localized:
+							"Apple’s installer exited with status \(String(result.status)). Use the Terminal command below or check the launcher log for details."
+					)
 				lifecycle.state.readiness.rosettaInstallation = .failed(message)
 				presentRosettaFailure(
 					message: message,
@@ -156,7 +159,10 @@ package final class IntelTranslationController {
 		} catch {
 			clearInstallation(ownedBy: operationID)
 			let message =
-				"Apple’s Rosetta installer could not start. Use the Terminal command below or check the launcher log for details."
+				String(
+					localized:
+						"Apple’s Rosetta installer could not start. Use the Terminal command below or check the launcher log for details."
+				)
 			lifecycle.state.readiness.rosettaInstallation = .failed(message)
 			log.error(.runtime, "rosetta-install-failed", error: error)
 			presentRosettaFailure(
@@ -285,7 +291,9 @@ package final class IntelTranslationController {
 			: nil
 		lifecycle.presentFailure(
 			message: error.errorDescription
-				?? "The operation could not be completed because of an unexpected error.",
+				?? String(
+					localized:
+						"The operation could not be completed because of an unexpected error."),
 			id: existingID ?? UUID(),
 			code: isRosettaMissing ? .rosettaMissing : .intelTranslationBlocked,
 			context: SupportContext(operation: .intelTranslationPreflight, region: nil),

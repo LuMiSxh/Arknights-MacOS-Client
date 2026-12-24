@@ -8,8 +8,8 @@ import UniformTypeIdentifiers
 extension CustomizationController {
 	package func chooseCustomArtwork() {
 		let panel = NSOpenPanel()
-		panel.title = "Choose launcher artwork"
-		panel.prompt = "Choose"
+		panel.title = String(localized: "Choose launcher artwork")
+		panel.prompt = String(localized: "Choose")
 		panel.allowedContentTypes = [.image] + CustomizationVideoIO.contentTypes
 		panel.canChooseDirectories = false
 		panel.canChooseFiles = true

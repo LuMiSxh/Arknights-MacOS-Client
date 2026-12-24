@@ -41,12 +41,16 @@ struct VersionHUDPill: View {
 				)
 		} detail: {
 			HStack(spacing: LauncherTokens.Spacing.content) {
-				Label(updateStatus, systemImage: updateStatusIcon)
-					.font(.caption)
-					.foregroundStyle(
-						installation.isGameUpdateAvailable ? theme.accentInk : theme.textSecondary
-					)
-					.fixedSize(horizontal: false, vertical: true)
+				Label {
+					Text(updateStatus)
+				} icon: {
+					Image(systemName: updateStatusIcon)
+				}
+				.font(.caption)
+				.foregroundStyle(
+					installation.isGameUpdateAvailable ? theme.accentInk : theme.textSecondary
+				)
+				.fixedSize(horizontal: false, vertical: true)
 				Spacer()
 				CapsuleActionButton(
 					title: "Check Now",
@@ -71,7 +75,7 @@ struct VersionHUDPill: View {
 		installation.gameVersionText ?? "—"
 	}
 
-	private var updateStatus: String {
+	private var updateStatus: LocalizedStringResource {
 		if lifecycle.state.refresh.isChecking { return "Checking…" }
 		if installation.isGameUpdateAvailable,
 			let latest = installation.configuration?.gameLatestVersion

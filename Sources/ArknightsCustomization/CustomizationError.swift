@@ -18,25 +18,41 @@ package enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendab
 	package var errorDescription: String? {
 		switch self {
 		case .invalidRemoteAsset:
-			"The requested content uses an unsupported download address. Check for a launcher update and try again."
+			String(
+				localized:
+					"The requested content uses an unsupported download address. Check for a launcher update and try again."
+			)
 		case .invalidPresetImage:
-			"This gallery image cannot be used as launcher artwork. Choose another image."
+			String(
+				localized:
+					"This gallery image cannot be used as launcher artwork. Choose another image.")
 		case .invalidCustomImage:
-			"This image cannot be used as launcher artwork. \(Self.artworkRequirements)"
+			String(
+				localized:
+					"This image cannot be used as launcher artwork. \(Self.artworkRequirements)")
 		case .invalidCustomVideo:
-			"This video cannot be used as launcher artwork. \(Self.videoRequirements)"
+			String(
+				localized:
+					"This video cannot be used as launcher artwork. \(Self.videoRequirements)")
 		case .emptyPresetImage:
-			"The gallery returned an empty image. Try again in a few minutes."
+			String(localized: "The gallery returned an empty image. Try again in a few minutes.")
 		case .bundledResourceDamaged:
-			"The launcher is missing a file that it needs. Replace it with a complete copy from the release DMG."
+			String(
+				localized:
+					"The launcher is missing a file that it needs. Replace it with a complete copy from the release DMG."
+			)
 		case .cannotEncodeAppIcon:
-			"The selected image could not be converted into an app icon."
+			String(localized: "The selected image could not be converted into an app icon.")
 		case .cannotSetAppIcon:
-			"macOS refused to update the app icon."
+			String(localized: "macOS refused to update the app icon.")
 		case .presetServiceFailed:
-			"The gallery service returned an error. The service may be down. Try again in a few minutes."
+			String(
+				localized:
+					"The gallery service returned an error. The service may be down. Try again in a few minutes."
+			)
 		case .presetNetworkFailed:
-			"The gallery could not be reached. Check your connection and try again."
+			String(
+				localized: "The gallery could not be reached. Check your connection and try again.")
 		}
 	}
 
@@ -55,15 +71,20 @@ package enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendab
 			"The preset service returned HTTP status \(status)."
 		case .presetNetworkFailed(let detail):
 			"The preset service could not be reached: \(detail)"
-		case .cannotEncodeAppIcon, .cannotSetAppIcon:
-			errorDescription ?? "The operation could not be completed."
+		case .cannotEncodeAppIcon:
+			"The selected image could not be converted into an app icon."
+		case .cannotSetAppIcon:
+			"macOS refused to update the app icon."
 		}
 	}
 
 	/// The limits in `invalidCustomVideo`, read from the value that the size check enforces.
 	private static var videoRequirements: String {
 		let megabytes = AppConstants.Artwork.videoMaximumBytes / (1_024 * 1_024)
-		return "Use an H.264 or HEVC video in an MP4 or MOV file, \(megabytes) MB or smaller."
+		return String(
+			localized:
+				"Use an H.264 or HEVC video in an MP4 or MOV file, \(String(megabytes)) MB or smaller."
+		)
 	}
 
 	/// The limits in `invalidCustomImage`, read from the values that the validator enforces.
@@ -72,8 +93,10 @@ package enum CustomizationError: LocalizedError, LauncherDiagnosticError, Sendab
 			.number.locale(Locale(identifier: "en_US")))
 		let megabytes = AppConstants.Artwork.launcherMaximumBytes / (1_024 * 1_024)
 		let megapixels = AppConstants.Artwork.maximumPixels / 1_000_000
-		return
-			"Use a single still image, such as a PNG or JPEG, \(megabytes) MB or smaller, up to \(side) pixels on each side and \(megapixels) million pixels in total."
+		return String(
+			localized:
+				"Use a single still image, such as a PNG or JPEG, \(String(megabytes)) MB or smaller, up to \(side) pixels on each side and \(String(megapixels)) million pixels in total."
+		)
 	}
 }
 

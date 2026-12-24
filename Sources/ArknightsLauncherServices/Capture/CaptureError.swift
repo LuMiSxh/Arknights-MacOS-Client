@@ -13,19 +13,29 @@ enum CaptureError: LocalizedError, LauncherDiagnosticError, SupportCodeProviding
 	package var errorDescription: String? {
 		switch self {
 		case .permissionDenied:
-			"Screen Recording is off for Arknights Client. Allow it in System Settings."
+			String(
+				localized:
+					"Screen Recording is off for Arknights Client. Allow it in System Settings.")
 		case .noGameWindow:
-			"The launcher found no game window to capture. Show the game window and try again."
+			String(
+				localized:
+					"The launcher found no game window to capture. Show the game window and try again."
+			)
 		case .captureFailed:
-			"macOS could not capture the game window."
+			String(localized: "macOS could not capture the game window.")
 		case .saveFailed:
-			"The launcher could not save the screenshot. Check the screenshot folder."
+			String(
+				localized:
+					"The launcher could not save the screenshot. Check the screenshot folder.")
 		}
 	}
 
 	package var diagnosticDescription: String {
 		switch self {
-		case .permissionDenied, .noGameWindow: errorDescription ?? "Screenshot failed."
+		case .permissionDenied:
+			"Screen Recording is off for Arknights Client. Allow it in System Settings."
+		case .noGameWindow:
+			"The launcher found no game window to capture. Show the game window and try again."
 		case .captureFailed(let detail): "Screen capture failed: \(detail)"
 		case .saveFailed(let detail): "The screenshot could not be saved: \(detail)"
 		}

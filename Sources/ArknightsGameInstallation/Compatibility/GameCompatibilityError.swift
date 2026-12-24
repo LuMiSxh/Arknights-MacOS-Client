@@ -11,7 +11,10 @@ package enum GameCompatibilityError: LocalizedError, LauncherDiagnosticError, Se
 	case setupFailed(String)
 
 	package var errorDescription: String? {
-		"Game-file compatibility setup could not be completed. Repair the game files and try again."
+		String(
+			localized:
+				"Game-file compatibility setup could not be completed. Repair the game files and try again."
+		)
 	}
 
 	package var diagnosticDescription: String {

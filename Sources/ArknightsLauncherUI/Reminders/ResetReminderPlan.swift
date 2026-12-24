@@ -66,11 +66,11 @@ enum ResetReminderPlan {
 	// a stale time, and the ID diff would not replace it.
 	private static func body(timing: ResetReminderTiming) -> String {
 		switch timing {
-		case .off, .atReset: "The daily reset is here."
-		case .minutes15: "Daily reset in 15 minutes (04:00 server time)."
-		case .minutes30: "Daily reset in 30 minutes (04:00 server time)."
-		case .minutes60: "Daily reset in 1 hour (04:00 server time)."
-		case .minutes120: "Daily reset in 2 hours (04:00 server time)."
+		case .off, .atReset: String(localized: "The daily reset is here.")
+		case .minutes15: String(localized: "Daily reset in 15 minutes (04:00 server time).")
+		case .minutes30: String(localized: "Daily reset in 30 minutes (04:00 server time).")
+		case .minutes60: String(localized: "Daily reset in 1 hour (04:00 server time).")
+		case .minutes120: String(localized: "Daily reset in 2 hours (04:00 server time).")
 		}
 	}
 

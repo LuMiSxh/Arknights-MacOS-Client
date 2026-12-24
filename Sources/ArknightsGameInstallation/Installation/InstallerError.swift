@@ -24,27 +24,58 @@ package enum InstallerError: LocalizedError, LauncherDiagnosticError, Sendable {
 	package var errorDescription: String? {
 		switch self {
 		case .invalidManifestPath, .duplicateManifestPath, .conflictingManifestPaths:
-			"The game's file list contains unsafe or conflicting paths. Installation was stopped. The publisher may be updating the game. Check the official announcements and try again in a few minutes."
+			String(
+				localized:
+					"The game's file list contains unsafe or conflicting paths. Installation was stopped. The publisher may be updating the game. Check the official announcements and try again in a few minutes."
+			)
 		case .symbolicLinkInInstallPath:
-			"The install folder contains a symbolic link. Choose a regular folder and try again."
+			String(
+				localized:
+					"The install folder contains a symbolic link. Choose a regular folder and try again."
+			)
 		case .invalidRemoteAsset:
-			"The requested content uses an unsupported download address. Check for a launcher update and try again."
+			String(
+				localized:
+					"The requested content uses an unsupported download address. Check for a launcher update and try again."
+			)
 		case .invalidDownloadResponse:
-			"A game file could not be downloaded. Check your connection and try again."
+			String(
+				localized:
+					"A game file could not be downloaded. Check your connection and try again.")
 		case .downloadedSizeMismatch, .checksumMismatch:
-			"A downloaded file was damaged or incomplete. Check your connection and try again. The launcher downloads the file again."
+			String(
+				localized:
+					"A downloaded file was damaged or incomplete. Check your connection and try again. The launcher downloads the file again."
+			)
 		case .cannotCreateFile:
-			"The launcher could not create a file. Check folder permissions and free disk space, then try again."
+			String(
+				localized:
+					"The launcher could not create a file. Check folder permissions and free disk space, then try again."
+			)
 		case .unsafeInstallerTemporaryFile:
-			"The launcher could not safely write to the install folder. Choose another folder and try again."
+			String(
+				localized:
+					"The launcher could not safely write to the install folder. Choose another folder and try again."
+			)
 		case .installDirectoryInUse:
-			"Another launcher process is changing this install folder. Wait for it to finish and try again."
+			String(
+				localized:
+					"Another launcher process is changing this install folder. Wait for it to finish and try again."
+			)
 		case .installedFilesUnknown:
-			"The launcher could not tell which files it installed, so it left the folder in place. Delete the game files from the folder yourself."
+			String(
+				localized:
+					"The launcher could not tell which files it installed, so it left the folder in place. Delete the game files from the folder yourself."
+			)
 		case .missingConfiguration:
-			"Game information has not loaded yet. Refresh the launcher and try again."
+			String(
+				localized:
+					"Game information has not loaded yet. Refresh the launcher and try again.")
 		case .insufficientDiskSpace(let required, let available):
-			"Arknights needs about \(DownloadProgressFormatting.byteCount(required)) free, but only \(DownloadProgressFormatting.byteCount(available)) is available. Free up space and try again."
+			String(
+				localized:
+					"Arknights needs about \(DownloadProgressFormatting.byteCount(required)) free, but only \(DownloadProgressFormatting.byteCount(available)) is available. Free up space and try again."
+			)
 		}
 	}
 
@@ -72,8 +103,8 @@ package enum InstallerError: LocalizedError, LauncherDiagnosticError, Sendable {
 		case .installedFilesUnknown(let url):
 			"No installed-file list was found, so uninstall left the folder in place: \(url.path)"
 		case .missingConfiguration: "The current game configuration has not been loaded yet."
-		case .insufficientDiskSpace:
-			errorDescription ?? "The operation could not be completed."
+		case .insufficientDiskSpace(let required, let available):
+			"Arknights needs about \(DownloadProgressFormatting.byteCount(required)) free, but only \(DownloadProgressFormatting.byteCount(available)) is available. Free up space and try again."
 		}
 	}
 }

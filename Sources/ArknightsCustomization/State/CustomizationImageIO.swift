@@ -18,7 +18,7 @@ struct IconPublicationSnapshotError: LauncherDiagnosticError, SupportCodeProvidi
 	let diagnosticDescription: String
 
 	var errorDescription: String? {
-		"Icon files changed while an update was being prepared. Try again."
+		String(localized: "Icon files changed while an update was being prepared. Try again.")
 	}
 
 	var supportCode: SupportCode? { .appIconFailed }
@@ -29,7 +29,9 @@ struct IconRollbackFailure: LauncherDiagnosticError, SupportCodeProviding {
 	let rollbackErrors: [any Error]
 
 	var errorDescription: String? {
-		"The icon update failed, and the previous icons could not be fully restored."
+		String(
+			localized: "The icon update failed, and the previous icons could not be fully restored."
+		)
 	}
 
 	var supportCode: SupportCode? { .appIconFailed }

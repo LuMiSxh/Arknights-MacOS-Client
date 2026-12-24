@@ -154,22 +154,25 @@ struct LauncherPrimaryActionPresentation {
 
 	var help: String {
 		switch kind {
-		case .stop: return "Stop Arknights"
-		case .pause: return "Pause the download. You can resume it later."
+		case .stop: return String(localized: "Stop Arknights")
+		case .pause: return String(localized: "Pause the download. You can resume it later.")
 		case .install:
 			if hasPartialDownload {
-				return "Resume the download"
+				return String(localized: "Resume the download")
 			}
-			return "Download and verify the official \(regionDisplayName) PC files"
-		case .update: return "Download the changed game files"
+			return String(
+				localized: "Download and verify the official \(regionDisplayName) PC files")
+		case .update: return String(localized: "Download the changed game files")
 		case .runtime:
 			switch runtimeState {
 			case .outdated:
-				return "Download the runtime update this launcher release requires."
+				return String(
+					localized: "Download the runtime update this launcher release requires.")
 			case .notInstalled, .current:
-				return "Download the runtime for this Mac. Arknights needs it to start."
+				return String(
+					localized: "Download the runtime for this Mac. Arknights needs it to start.")
 			}
-		case .play: return intelTranslationDetail ?? "Start Arknights"
+		case .play: return intelTranslationDetail ?? String(localized: "Start Arknights")
 		}
 	}
 

@@ -8,7 +8,7 @@ import SwiftUI
 
 struct LauncherUpdateView: View {
 	@Environment(\.launcherTheme) private var theme
-	private static let installingTitle = "Finishing update…"
+	private static let installingTitle: LocalizedStringResource = "Finishing update…"
 
 	let driver: LauncherUpdateUserDriver
 
@@ -143,10 +143,18 @@ struct LauncherUpdateView: View {
 			Text(
 				driver.message
 					?? (driver.gameIsRunning
-						? "Close the game to finish the launcher update. Installation continues automatically afterward."
+						? String(
+							localized:
+								"Close the game to finish the launcher update. Installation continues automatically afterward."
+						)
 						: driver.terminationBlocked
-							? "The launcher is waiting for its current activity to finish."
-							: "The launcher will close and reopen automatically to finish the update.")
+							? String(
+								localized:
+									"The launcher is waiting for its current activity to finish.")
+							: String(
+								localized:
+									"The launcher will close and reopen automatically to finish the update."
+							))
 			)
 			.foregroundStyle(theme.textSecondary)
 		}
@@ -257,7 +265,7 @@ struct LauncherUpdateView: View {
 		}
 	}
 
-	private var statusText: String {
+	private var statusText: LocalizedStringResource {
 		switch driver.phase {
 		case .hidden: ""
 		case .checking: "Checking for updates…"
@@ -272,7 +280,7 @@ struct LauncherUpdateView: View {
 		}
 	}
 
-	private var availableStatusText: String {
+	private var availableStatusText: LocalizedStringResource {
 		switch driver.updateStage {
 		case .downloaded: "Update is ready."
 		case .installing: Self.installingTitle

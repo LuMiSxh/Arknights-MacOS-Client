@@ -97,7 +97,7 @@ private struct TransferCaption: View {
 }
 
 private struct PausedDownload: View {
-	let title: String
+	let title: LocalizedStringResource
 	let resume: () -> Void
 	@Environment(\.launcherTheme) private var theme
 

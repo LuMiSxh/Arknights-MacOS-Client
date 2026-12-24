@@ -72,7 +72,7 @@ package enum DevDataImportError: Error, LocalizedError, Sendable {
 	package var errorDescription: String? {
 		switch self {
 		case .copyFailed(let item, let reason):
-			"Could not copy \(item) from Arknights Client: \(reason)"
+			String(localized: "Could not copy \(item) from Arknights Client: \(reason)")
 		}
 	}
 }
@@ -225,13 +225,13 @@ package enum DevDataImportService {
 			try copyItemIfPresent(
 				from: stablePaths.artworkDirectory,
 				to: devPaths.artworkDirectory,
-				label: "custom artwork",
+				label: String(localized: "custom artwork"),
 				fileManager: fileManager
 			)
 			try copyItemIfPresent(
 				from: stablePaths.themeCache,
 				to: devPaths.themeCache,
-				label: "theme cache",
+				label: String(localized: "theme cache"),
 				fileManager: fileManager
 			)
 		}
@@ -244,13 +244,13 @@ package enum DevDataImportService {
 			clonedRuntimes = try copyItemIfPresent(
 				from: stablePaths.runtimeRoot,
 				to: devPaths.runtimeRoot,
-				label: "runtimes",
+				label: String(localized: "runtimes"),
 				fileManager: fileManager
 			)
 			let copiedSelection = try copyItemIfPresent(
 				from: stablePaths.runtimeSelectionFile,
 				to: devPaths.runtimeSelectionFile,
-				label: "runtime selection",
+				label: String(localized: "runtime selection"),
 				fileManager: fileManager
 			)
 			clonedRuntimes = clonedRuntimes || copiedSelection
@@ -266,7 +266,7 @@ package enum DevDataImportService {
 			clonedEnvironments = try copyItemIfPresent(
 				from: stableEnvironments,
 				to: devEnvironments,
-				label: "game environments",
+				label: String(localized: "game environments"),
 				fileManager: fileManager
 			)
 		}
@@ -276,7 +276,7 @@ package enum DevDataImportService {
 			try copyItemIfPresent(
 				from: stablePaths.playtimeStatistics,
 				to: devPaths.playtimeStatistics,
-				label: "playtime statistics",
+				label: String(localized: "playtime statistics"),
 				fileManager: fileManager
 			)
 		}

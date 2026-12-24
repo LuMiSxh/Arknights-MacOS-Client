@@ -5,7 +5,7 @@ import ArknightsCustomization
 import ArknightsDesignSystem
 import SwiftUI
 
-private let applyingLabel = "Applying…"
+private let applyingLabel: LocalizedStringResource = "Applying…"
 
 private enum AvatarGridMetrics {
 	static let minimumColumnWidth: CGFloat = 120
@@ -101,7 +101,7 @@ struct PresetAvatarGrid: View {
 				.disabled(applyingItemID != nil)
 				.accessibilityLabel(avatar.name)
 				.accessibilityHint(
-					applyHint(for: avatar)
+					Text(applyHint(for: avatar))
 				)
 				.accessibilityValue(
 					isApplying ? Text(applyingLabel) : Text("")
@@ -110,7 +110,7 @@ struct PresetAvatarGrid: View {
 		}
 	}
 
-	private func applyHint(for avatar: PresetAvatar) -> String {
+	private func applyHint(for avatar: PresetAvatar) -> LocalizedStringResource {
 		"Use \(avatar.name) for both Dock icons"
 	}
 }
@@ -200,7 +200,7 @@ struct PresetWallpaperGrid: View {
 				.disabled(applyingItemID != nil)
 				.accessibilityLabel(wp.displayTitle)
 				.accessibilityHint(
-					applyHint(for: wp)
+					Text(applyHint(for: wp))
 				)
 				.accessibilityValue(
 					isApplying ? Text(applyingLabel) : Text("")
@@ -210,15 +210,15 @@ struct PresetWallpaperGrid: View {
 		}
 	}
 
-	private func applyHint(for wp: PresetWallpaper) -> String {
+	private func applyHint(for wp: PresetWallpaper) -> LocalizedStringResource {
 		"Use \(wp.displayTitle) as the launcher background"
 	}
 
 	private func hoverText(for wp: PresetWallpaper) -> String {
 		let tags = WallpaperTagCatalog.tags(for: wp.id).joined(separator: ", ")
 		return [
-			wp.author.map { "Artist: \($0)" },
-			tags.isEmpty ? nil : "Tags: \(tags)",
+			wp.author.map { String(localized: "Artist: \($0)") },
+			tags.isEmpty ? nil : String(localized: "Tags: \(tags)"),
 			wp.description,
 		]
 		.compactMap { $0 }

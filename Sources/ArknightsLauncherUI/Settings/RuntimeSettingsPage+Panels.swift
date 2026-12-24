@@ -110,7 +110,7 @@ extension RuntimeSettingsPage {
 			}
 		} else {
 			SettingsActionRow(title: "Version") {
-				valueText("Not installed")
+				valueText(String(localized: "Not installed"))
 			}
 		}
 	}

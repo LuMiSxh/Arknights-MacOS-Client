@@ -126,7 +126,7 @@ package struct MusicHUDPill: View {
 		}
 	}
 
-	private var playbackStatus: String {
+	private var playbackStatus: LocalizedStringResource {
 		if controller.isSilencedForGame { return "Paused while the game is running" }
 		if controller.isUnavailable { return "Music unavailable" }
 		if controller.isChangingTrack { return "Changing track…" }

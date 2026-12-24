@@ -55,8 +55,9 @@ final class DownloadFinishedNotifier {
 			try await scheduler.add(
 				LocalNotification(
 					identifier: "download.finished.\(region.rawValue)",
-					title: "Download finished",
-					body: "Arknights for \(region.displayName) is ready to play.",
+					title: String(localized: "Download finished"),
+					body: String(
+						localized: "Arknights for \(region.displayName) is ready to play."),
 					trigger: .immediate))
 		} catch {
 			log?.warning(

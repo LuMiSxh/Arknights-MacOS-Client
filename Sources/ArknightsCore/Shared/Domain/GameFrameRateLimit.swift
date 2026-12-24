@@ -8,9 +8,9 @@ package enum GameFrameRateLimit: String, CaseIterable, Codable, Sendable {
 
 	package var displayName: String {
 		switch self {
-		case .fps30: "30 FPS"
-		case .fps60: "60 FPS"
-		case .fps120: "120 FPS"
+		case .fps30: String(localized: "30 FPS")
+		case .fps60: String(localized: "60 FPS")
+		case .fps120: String(localized: "120 FPS")
 		}
 	}
 

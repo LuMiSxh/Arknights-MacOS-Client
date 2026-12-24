@@ -82,7 +82,7 @@ package struct PresetWallpaper: Identifiable, Codable, Sendable, Hashable {
 	}
 
 	package var displayTitle: String {
-		fallbackOrdinal.map { "Wallpaper \($0)" }
+		fallbackOrdinal.map { String(localized: "Wallpaper \(String($0))") }
 			?? title
 	}
 

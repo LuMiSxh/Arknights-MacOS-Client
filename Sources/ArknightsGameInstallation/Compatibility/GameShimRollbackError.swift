@@ -8,7 +8,10 @@ package struct GameShimRollbackError: LocalizedError, LauncherDiagnosticError, S
 	let rollbackDescriptions: [String]
 
 	package var errorDescription: String? {
-		"Game-file compatibility setup could not be completed. Repair the game files and try again."
+		String(
+			localized:
+				"Game-file compatibility setup could not be completed. Repair the game files and try again."
+		)
 	}
 
 	package var diagnosticDescription: String {

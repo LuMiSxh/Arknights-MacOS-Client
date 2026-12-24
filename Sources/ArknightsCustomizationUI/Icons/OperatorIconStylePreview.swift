@@ -51,7 +51,7 @@ struct OperatorIconStylePreview: View {
 	}
 
 	private func styleLabel(
-		_ title: String, detail: String
+		_ title: LocalizedStringResource, detail: LocalizedStringResource
 	)
 		-> some View
 	{

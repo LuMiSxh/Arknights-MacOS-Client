@@ -14,6 +14,12 @@ struct HelpSettingsPage: View {
 	let lifecycle: LauncherLifecycleStore
 	@State private var confirmation: InstallationConfirmation?
 
+	private var diagnosticsDetail: LocalizedStringResource {
+		if actions.isSavingDiagnostics { return "Wait for the diagnostics to finish saving." }
+		return
+			"Save the launcher and game logs with your display settings. Logs are redacted for your home folder and URL queries. Nothing is uploaded. Review the file before you share it."
+	}
+
 	var body: some View {
 		SettingsPage(
 			title: "Help",
@@ -36,10 +42,7 @@ struct HelpSettingsPage: View {
 
 				SettingsActionRow(
 					title: "Diagnostics",
-					detail:
-						actions.isSavingDiagnostics
-						? "Wait for the diagnostics to finish saving."
-						: "Save the launcher and game logs with your display settings. Logs are redacted for your home folder and URL queries. Nothing is uploaded. Review the file before you share it."
+					detail: diagnosticsDetail
 				) {
 					CapsuleActionButton(
 						title: "Save…", systemImage: "square.and.arrow.down",

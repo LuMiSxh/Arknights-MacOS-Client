@@ -32,7 +32,7 @@ struct ScreenshotsSettingsPanel: View {
 					GlassMenuPicker(
 						selection: $settings.screenshotShortcut,
 						options: shortcutOptions,
-						listTitle: { $0 == .standard ? "⌃⌥S (Default)" : nil },
+						listTitle: { $0 == .standard ? String(localized: "⌃⌥S (Default)") : nil },
 						trailingMenuItems: {
 							Divider()
 							Button("Record Shortcut…") { isRecordingShortcut = true }
@@ -101,7 +101,7 @@ struct ScreenshotsSettingsPanel: View {
 
 	private var folderTitle: String {
 		settings.screenshotDirectory?.lastPathComponent
-			?? "Pictures/\(AppConstants.Screenshots.defaultFolderName)"
+			?? String(localized: "Pictures/\(AppConstants.Screenshots.defaultFolderName)")
 	}
 
 	private func chooseFolder() {
@@ -110,7 +110,7 @@ struct ScreenshotsSettingsPanel: View {
 		panel.canChooseFiles = false
 		panel.canCreateDirectories = true
 		panel.allowsMultipleSelection = false
-		panel.prompt = "Choose"
+		panel.prompt = String(localized: "Choose")
 		panel.begin { response in
 			guard response == .OK, let url = panel.url else { return }
 			Task { @MainActor in settings.screenshotDirectory = url }

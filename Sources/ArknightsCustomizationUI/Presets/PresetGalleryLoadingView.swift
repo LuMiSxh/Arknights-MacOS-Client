@@ -5,7 +5,7 @@ import ArknightsDesignSystem
 import SwiftUI
 
 struct PresetGalleryLoadingView: View {
-	let text: String
+	let text: LocalizedStringResource
 	@Environment(\.launcherTheme) private var theme
 
 	var body: some View {

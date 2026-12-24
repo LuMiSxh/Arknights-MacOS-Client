@@ -10,8 +10,8 @@ package enum RuntimeLane: String, CaseIterable, Codable, Hashable, Sendable {
 
 	package var label: String {
 		switch self {
-		case .x86: "x86_64 via Rosetta"
-		case .arm: "ARM64 native"
+		case .x86: String(localized: "x86_64 via Rosetta")
+		case .arm: String(localized: "ARM64 native")
 		}
 	}
 }

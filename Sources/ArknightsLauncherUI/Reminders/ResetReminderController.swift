@@ -71,7 +71,7 @@ final class ResetReminderController {
 				actions: [
 					NotificationAction(
 						identifier: AppConstants.Reminders.playAction,
-						title: "Play")
+						title: String(localized: "Play"))
 				])
 		])
 		observe(.NSSystemTimeZoneDidChange)

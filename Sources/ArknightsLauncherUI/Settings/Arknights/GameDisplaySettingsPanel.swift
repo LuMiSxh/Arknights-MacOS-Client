@@ -224,9 +224,11 @@ struct GameDisplaySettingsPanel: View {
 				.foregroundStyle(theme.textSecondary)
 				.accessibilityHidden(true)
 			Text(
-				"Resolutions inside Arknights count the pixels the game draws. With Retina rendering, "
-					+ "choose \(options.windowSize.scaled(by: plan.gamePixelsPerPoint).displayName) in the game for a "
-					+ "\(options.windowSize.displayName) window."
+				"""
+				Resolutions inside Arknights count the pixels the game draws. With Retina rendering, \
+				choose \(options.windowSize.scaled(by: plan.gamePixelsPerPoint).displayName) in the game for a \
+				\(options.windowSize.displayName) window.
+				"""
 			)
 			.font(.caption)
 			.foregroundStyle(theme.textSecondary)

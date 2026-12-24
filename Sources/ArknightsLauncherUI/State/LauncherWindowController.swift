@@ -215,19 +215,19 @@ package final class LauncherWindowController {
 	package func menuBarStatusText(region: GameRegion) -> String {
 		if isHeadlessStartupInProgress {
 			if lifecycle.state.refresh.isChecking {
-				return "Checking for updates…"
+				return String(localized: "Checking for updates…")
 			}
-			return "Starting Arknights…"
+			return String(localized: "Starting Arknights…")
 		}
 		switch lifecycle.activity {
 		case .preparingGame:
-			return "Preparing \(region.displayName)…"
+			return String(localized: "Preparing \(region.displayName)…")
 		case .launchingGame:
-			return "Starting \(region.displayName)…"
+			return String(localized: "Starting \(region.displayName)…")
 		case .runningGame:
-			return "Playing \(region.displayName)"
+			return String(localized: "Playing \(region.displayName)")
 		case .stoppingGame:
-			return "Stopping \(region.displayName)…"
+			return String(localized: "Stopping \(region.displayName)…")
 		case .idle, .maintaining, .installing:
 			return "Arknights Client"
 		}

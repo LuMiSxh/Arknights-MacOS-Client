@@ -51,11 +51,11 @@ struct WallpaperCategoryFilter: View {
 
 	private func title(for category: WallpaperCategory?) -> String {
 		switch category {
-		case nil: "All Types"
-		case .story: "Story"
-		case .commemorative: "Commemorative"
-		case .celebration: "Celebration"
-		case .holiday: "Holiday"
+		case nil: String(localized: "All Types")
+		case .story: String(localized: "Story")
+		case .commemorative: String(localized: "Commemorative")
+		case .celebration: String(localized: "Celebration")
+		case .holiday: String(localized: "Holiday")
 		}
 	}
 }

@@ -88,7 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			let installedRegions = model.arknights.installation.installedRegions
 			for region in installedRegions {
 				let item = NSMenuItem(
-					title: "Play \(region.displayName)",
+					title: String(localized: "Play \(region.displayName)"),
 					action: #selector(playRegion(_:)),
 					keyEquivalent: ""
 				)
@@ -103,7 +103,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		}
 
 		let screenshotItem = NSMenuItem(
-			title: "Take Screenshot",
+			title: String(localized: "Take Screenshot"),
 			action: #selector(takeScreenshot),
 			keyEquivalent: ""
 		)
@@ -113,7 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		menu.addItem(.separator())
 
 		let settingsItem = NSMenuItem(
-			title: "Settings…",
+			title: String(localized: "Settings…"),
 			action: #selector(showSettings),
 			keyEquivalent: ","
 		)
@@ -122,7 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		settingsItem.isEnabled = model != nil
 		menu.addItem(settingsItem)
 		let reportItem = NSMenuItem(
-			title: "Report a Problem…",
+			title: String(localized: "Report a Problem…"),
 			action: #selector(reportProblem),
 			keyEquivalent: ""
 		)

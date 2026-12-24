@@ -9,7 +9,7 @@ struct ThemedTextField: View {
 	let prompt: LocalizedStringResource?
 	@Binding var text: String
 	var systemImage: String?
-	var leadingText: String?
+	var leadingText: LocalizedStringResource?
 
 	@Environment(\.launcherTheme) private var theme
 	@Environment(\.isEnabled) private var isEnabled
@@ -20,7 +20,7 @@ struct ThemedTextField: View {
 		prompt: LocalizedStringResource? = nil,
 		text: Binding<String>,
 		systemImage: String? = nil,
-		leadingText: String? = nil
+		leadingText: LocalizedStringResource? = nil
 	) {
 		self.title = title
 		self.prompt = prompt

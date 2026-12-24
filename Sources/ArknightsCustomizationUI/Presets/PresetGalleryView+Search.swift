@@ -36,7 +36,7 @@ struct PresetGallerySearchBar: View {
 				}
 			}
 
-			TextField(destination.searchPlaceholder, text: $searchText)
+			TextField(String(localized: destination.searchPlaceholder), text: $searchText)
 				.textFieldStyle(.plain)
 				.focused($isFocused)
 				.frame(height: Self.contentHeight)

@@ -84,7 +84,7 @@ package final class LauncherViewModel {
 
 	/// Short status line shown at the top of the menu bar menu while headless.
 	package var menuBarStatusText: String {
-		if let downloadPercent { return "Downloading \(downloadPercent)%" }
+		if let downloadPercent { return String(localized: "Downloading \(downloadPercent)%") }
 		let region = arknights.gameSession.activeGameRegion ?? arknights.installation.region
 		return windowController.menuBarStatusText(region: region)
 	}
