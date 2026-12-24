@@ -19,7 +19,15 @@ from typing import Annotated
 import httpx
 import typer
 from build_dmg import build_dmg
-from lib.common import PROJECT_DIR, fail, require_commands, require_file, run, run_main
+from lib.common import (
+    PROJECT_DIR,
+    ScriptError,
+    fail,
+    require_commands,
+    require_file,
+    run,
+    run_main,
+)
 from lib.console import info, make_app, stdout, success, warning
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
@@ -334,13 +342,15 @@ def cmd_publish(
                 filenames=(dmg_path.name, sidecar_name),
             )
             run(["ssh", config.ssh_host, install_cmd], capture=True)
-        except SystemExit:
-            run(
-                ["ssh", config.ssh_host, f"rm -rf {shlex.quote(staging_dir)}"],
-                capture=True,
-                check=False,
-            )
-            raise
+        finally:
+            # A failed cleanup must not replace the upload error or fail a finished publish.
+            try:
+                run(
+                    ["ssh", config.ssh_host, f"rm -rf {shlex.quote(staging_dir)}"],
+                    capture=True,
+                )
+            except ScriptError as error:
+                warning(f"could not remove {staging_dir}: {error}")
 
     download_url = f"{config.base_url}/{subpath}/{dmg_path.name}"
     if not skip_verify:

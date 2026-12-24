@@ -2,17 +2,13 @@ import assert from 'node:assert/strict';
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import sharp from 'sharp';
+import { normalizeBasePath } from '../src/lib/site.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const dist = resolve(root, 'dist');
 const basePath = normalizeBasePath(process.env.BASE_PATH ?? '');
 const siteUrl = `https://lumisxh.github.io${basePath}`;
 const shareCard = `${siteUrl}/share-card.jpg`;
-
-function normalizeBasePath(value) {
-	if (!value || value === '/') return '';
-	return `/${value.replace(/^\/+|\/+$/g, '')}`;
-}
 
 /** The route a built HTML file serves, without the base path. */
 function routeFor(path) {

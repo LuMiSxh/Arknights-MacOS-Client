@@ -71,10 +71,10 @@ The documentation website embeds these packages. They are not part of the app. T
 
 | Component | Version | License | Status | Text |
 | --- | --- | --- | --- | --- |
-| [marked](https://github.com/markedjs/marked/tree/v18.0.11) | 18.2.0 | `MIT` | Verified | [`marked.txt`](licenses/marked.txt) |
+| [marked](https://github.com/markedjs/marked/tree/v18.2.0) | 18.2.0 | `MIT` | Verified | [`marked.txt`](licenses/marked.txt) |
 | [marked-gfm-heading-id](https://github.com/markedjs/marked-gfm-heading-id/tree/v4.1.4) | 4.1.4 | `MIT` | Verified | [`marked-gfm-heading-id.txt`](licenses/marked-gfm-heading-id.txt) |
-| [mermaid](https://github.com/mermaid-js/mermaid/tree/mermaid@11.17.2) | 12.3.0 | `MIT` | Verified | [`mermaid.txt`](licenses/mermaid.txt) |
-| [yaml](https://github.com/eemeli/yaml/tree/v2.9.0) | 2.9.1 | `ISC` | Verified | [`yaml.txt`](licenses/yaml.txt) |
+| [mermaid](https://github.com/mermaid-js/mermaid/tree/mermaid@12.3.0) | 12.3.0 | `MIT` | Verified | [`mermaid.txt`](licenses/mermaid.txt) |
+| [yaml](https://github.com/eemeli/yaml/tree/v2.9.1) | 2.9.1 | `ISC` | Verified | [`yaml.txt`](licenses/yaml.txt) |
 | [svelte](https://github.com/sveltejs/svelte/tree/svelte@5.60.2) | 5.60.2 | `MIT` | Verified | [`svelte.txt`](licenses/svelte.txt) |
 | [astro](https://github.com/withastro/astro/tree/astro@7.5.0) | 7.5.0 | `MIT` | Verified | [`astro.txt`](licenses/astro.txt) |
 | [lucide-astro](https://github.com/dzeiocom/lucide-astro/tree/0.556.0) | 0.556.0 | `MIT` | Verified | [`lucide-astro.txt`](licenses/lucide-astro.txt) |

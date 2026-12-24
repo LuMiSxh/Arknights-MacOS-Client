@@ -141,6 +141,51 @@ def test_xlsx_export_and_import_round_trip_and_rejects_bad_specifiers(
         l10n.import_workbook(tmp_path, "zh-Hans", xlsx)
 
 
+def test_xlsx_import_leaves_untouched_needs_review_rows_alone(tmp_path: Path) -> None:
+    loc_dir = tmp_path / "Resources/Localization"
+    loc_dir.mkdir(parents=True)
+    catalog_path = loc_dir / "Localizable.xcstrings"
+    localization.save_xcstrings(
+        catalog_path,
+        {
+            "sourceLanguage": "en",
+            "version": "1.0",
+            "strings": {
+                key: {
+                    "localizations": {
+                        "zh-Hans": {
+                            "stringUnit": {"state": "needs_review", "value": value}
+                        }
+                    }
+                }
+                for key, value in (("Play", "开始"), ("Stop", "停"), ("Quit", "退出"))
+            },
+        },
+    )
+    xlsx = tmp_path / "zh-Hans.xlsx"
+    l10n.export_workbook(tmp_path, "zh-Hans", xlsx)
+    wb = openpyxl.load_workbook(xlsx)
+    for row in wb[l10n.UI_SHEET_NAME].iter_rows(min_row=2):
+        if row[6].value == "Stop":
+            row[4].value = "停止"
+        if row[6].value == "Quit":
+            row[0].value = "Translated"
+    wb.save(xlsx)
+
+    counts = l10n.import_workbook(tmp_path, "zh-Hans", xlsx)
+
+    assert counts["Localizable"] == 2
+    strings = localization.load_xcstrings(catalog_path)["strings"]
+    assert {
+        key: entry["localizations"]["zh-Hans"]["stringUnit"]
+        for key, entry in strings.items()
+    } == {
+        "Play": {"state": "needs_review", "value": "开始"},
+        "Stop": {"state": "translated", "value": "停止"},
+        "Quit": {"state": "translated", "value": "退出"},
+    }
+
+
 def test_stage_localized_support_articles_renders_translated_locales_only(
     tmp_path: Path,
 ) -> None:
@@ -205,6 +250,7 @@ def test_stage_localized_support_articles_renders_translated_locales_only(
     assert "<!-- recovery-start -->" in rendered
     assert "## 解决方法" in rendered
     assert "1. 检查网络连接。" in rendered
+    assert rendered.endswith("Then choose **Help → Save Diagnostics…**.\n")
 
 
 def test_tracked_string_catalogs_are_valid() -> None:

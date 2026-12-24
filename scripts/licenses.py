@@ -37,7 +37,6 @@ type Scope = Literal["app", "website", "runtime-reference", "runtime"]
 type Ecosystem = Literal["swiftpm", "npm"]
 
 VERIFIED: Status = "verified"
-UNVERIFIED: Status = "unverified"
 APP_SCOPE: Scope = "app"
 WEBSITE_SCOPE: Scope = "website"
 RUNTIME_REFERENCE_SCOPE: Scope = "runtime-reference"
@@ -304,6 +303,12 @@ def check_inventory(root: Path, components: tuple[Component, ...]) -> list[str]:
             problems.append(
                 f"web/package.json: {name} is {versions.get(name)}, the index says {entry.version}"
             )
+
+    problems.extend(
+        f"{CLIENT_INDEX}: the source link of {c.name} is not for version {c.version}"
+        for c in components
+        if c.ecosystem and not c.source.endswith(c.version)
+    )
 
     covered = {path for component in components for path in component.paths}
     configuration = load_project_configuration(root)

@@ -7,11 +7,9 @@ stderr so scripts that emit values or paths to stdout remain pipeable. Structure
 tables and summaries print to stdout through `stdout`.
 """
 
-from collections.abc import Iterable
-
 import typer
 from rich import box
-from rich.console import Console, RenderableType
+from rich.console import Console
 from rich.progress import (
     BarColumn,
     DownloadColumn,
@@ -93,16 +91,6 @@ def make_table(
     for header, justify in columns:
         table.add_column(header, justify=justify)  # type: ignore[arg-type]
     return table
-
-
-def kv_table(rows: Iterable[tuple[str, str | RenderableType]]) -> Table:
-    """Create a borderless two-column key/value grid for concise summaries."""
-    grid = Table.grid(padding=(0, 2))
-    grid.add_column(style="muted", no_wrap=True)
-    grid.add_column()
-    for key, value in rows:
-        grid.add_row(key, value)
-    return grid
 
 
 def make_download_progress() -> Progress:

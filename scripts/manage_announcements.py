@@ -31,6 +31,8 @@ SETTINGS_PAGES = frozenset(
         "about",
     }
 )
+# Mirrors the limit in `LauncherAnnouncementService`; a longer feed is rejected as a whole.
+MAXIMUM_ANNOUNCEMENTS = 20
 IN_APP_SCHEME = "arknights-client"
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}$")
 
@@ -151,6 +153,10 @@ def cmd_set(
         if not isinstance(item, dict) or item.get("id") != announcement_id
     ]
     items.insert(0, announcement)
+    if len(items) > MAXIMUM_ANNOUNCEMENTS:
+        fail(
+            f"the feed holds at most {MAXIMUM_ANNOUNCEMENTS} announcements; remove one first"
+        )
     write_feed(feed)
     success(
         f"Prepared announcement {announcement_id}; commit announcements.json to main to publish it"

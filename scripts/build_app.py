@@ -38,6 +38,8 @@ from lib.localization import (
 from lib.project_config import (
     INFO_PLIST,
     ProjectConfiguration,
+    dev_identifier,
+    dev_name,
     load_project_configuration,
 )
 from licenses import stage_bundle
@@ -130,9 +132,9 @@ def configure_info_plist(
         bundle_id = metadata.get("CFBundleIdentifier", "com.lumisxh.arknights-client")
         marketing_version = metadata.get("CFBundleShortVersionString", "0.0.0")
         now = datetime.now(UTC)
-        metadata["CFBundleDisplayName"] = f"{display_name} Dev"
-        metadata["CFBundleName"] = f"{bundle_name} Dev"
-        metadata["CFBundleIdentifier"] = f"{bundle_id}.dev"
+        metadata["CFBundleDisplayName"] = dev_name(display_name)
+        metadata["CFBundleName"] = dev_name(bundle_name)
+        metadata["CFBundleIdentifier"] = dev_identifier(bundle_id)
         metadata["CFBundleShortVersionString"] = (
             f"{marketing_version}-dev.{commit}"
             if commit
