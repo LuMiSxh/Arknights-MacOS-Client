@@ -13,7 +13,7 @@ Each release is an Apple Silicon DMG with the launcher and its licenses. It cont
 Run `just dmg` for a local DMG. The build needs no runtime.
 
 > [!IMPORTANT]
-> Merge the release branch, update local `main`, and run `just release X.Y.Z` from clean, pushed `main`, or start **Draft release** on `main`. The workflow rejects other branches, malformed versions, and existing tags or releases.
+> Merge the release branch, update local `main`, and run `just release X.Y.Z` from clean, pushed `main` and confirm the prompt, or start **Draft release** on `main`. The workflow rejects other branches, malformed versions, and existing tags or releases.
 
 - `CHANGELOG.md` needs a non-empty `## [X.Y.Z]` section. It becomes the GitHub and Sparkle release notes.
 - `CFBundleShortVersionString` in `Resources/Info.plist` equals `X.Y.Z`.

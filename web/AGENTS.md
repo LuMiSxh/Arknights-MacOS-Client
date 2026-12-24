@@ -1,94 +1,42 @@
-# AGENTS.md — web
+# Website
 
-The project website: a static Astro 7 site with Svelte 5 islands. It builds
-`docs/` and `CHANGELOG.md`. Build, check, and content rules are in
-`docs/development/README.md#documentation-website`.
+Static Astro 7 site with Svelte 5 islands and Tailwind. It builds `docs/` and `CHANGELOG.md`. The root `AGENTS.md` also applies. Artwork, accent, content, and deployment rules are in `docs/development/README.md#documentation-website`.
 
-## Layout rules
+## Checks
 
-- Full-bleed layout. Section backgrounds span the viewport edge to edge;
-  grids, tables, and strips use the full width.
-- Prose blocks cap at about 70 characters. The launcher window mock caps at
-  1280px and centers.
-- The hero fills the viewport height below the top bar.
-- Everything stays usable at 390px: grids collapse to one column, the top
-  navigation collapses, no horizontal scrolling.
+```sh
+just check web
+cd web && BASE_PATH=/Arknights-MacOS-Client pnpm build
+```
 
-## Components and icons
+- `just ci` runs neither of them. Check a layout change at desktop width and at 390 px with `just web`.
+- Ask before you add a dependency. It needs a license entry (`docs/development/license-automation.md#add-a-dependency`). `just check scripts` verifies the entry, `just check web` does not.
+- Do not add Vitest. Content tests use `node --test` and run in `just check web`.
 
-- Styling is Tailwind-first: tokens in the `@theme` block of
-  `src/styles/theme.css` generate the utilities; pages use them inline.
-  Add to `@layer components` only a pattern repeated with child-element
-  styling utilities cannot express.
-- Components live in `src/components/`: `.astro` for static markup, `.svelte`
-  only for hydrated islands. A component used twice or more owns its markup
-  and scoped CSS; keep a class global only when rendered Markdown or another
-  file also uses it (`.panel`, `.table-frame`).
-- Icons come from the `lucide-astro` dependency: 16px, 1.5 stroke, imported
-  per icon. Do not use text glyphs or emoji as icons in the real site.
-- Every website dependency needs a record in `docs/legal/licenses/index.json`;
-  `scripts/licenses.py` checks `web/package.json` against it.
-- Search is Pagefind: the build runs `pagefind --site dist`, and the dialog
-  island calls the headless `/pagefind/` API. Do not port the old
-  client-side matcher or the `search-index.json` route.
-- No new UI dependency without a recorded decision in `PLAN.md`. Dialogs
-  use the native `<dialog>` element.
+## Layout and components
 
-### COPYWRITING & TONE RULES (ARKNIGHTS CLIENT)
+- Section backgrounds span the viewport. Grids, tables, and strips use the full width, and prose stays at about 70 characters per line.
+- Every page stays usable at 390 px: one column, collapsed navigation, no horizontal scrolling.
+- Style with Tailwind utilities from the `@theme` tokens in `src/styles/theme.css`. Add to `@layer components` only what utilities cannot express, such as styles for child elements.
+- Use `.astro` for static markup and `.svelte` only for hydrated islands. A component used twice or more owns its markup and scoped CSS. Keep a class global only when rendered Markdown or another file also uses it (`.panel`, `.table-frame`).
+- Import icons by name from `lucide-astro` with `stroke-width={1.5}`, 12 to 17 px to fit the text. Do not use text glyphs or emoji as icons.
+- Dialogs use the native `<dialog>` element.
 
-**Persona & Tone:**
-Write like an independent, pragmatic macOS open-source developer explaining a free utility to players. Use the dry, clear, no-nonsense tone of respected Mac open-source tools (like IINA, Prism Launcher, or Whisky). Be transparent about requirements and caveats.
+## Copy
 
-**1. Concrete Facts Over Marketing Hype:**
+This section also applies to new UI copy in the launcher. Use the terms in `docs/development/README.md#terms`.
 
-- State plainly what the app does, what it requires (macOS versions, runtimes, storage), and how it works.
-- Never try to "sell" the app. It is a free community launcher, not a VC-funded SaaS product.
-- Strip out vague marketing adjectives and adverbs: _seamless, effortless, blazing-fast, ultimate, powerful, intuitive, streamlined, tailored, robust, next-level, game-changing_.
+Write like the independent developer of a free Mac tool who explains it to players. Keep the dry, clear tone of IINA, Prism Launcher, or Whisky, and be open about requirements and caveats.
 
-**2. Anti-AI & Anti-SaaS Blacklist (Strict):**
-Never use these words, clichés, or structural patterns:
+- State what the app does, what it requires, and how it works. Do not sell it.
+- No marketing words: seamless, effortless, blazing-fast, ultimate, powerful, intuitive, streamlined, tailored, robust, next-level, game-changing, elevate, unleash, unlock, empower, revolutionize, supercharge, delve, foster, reimagined, immersive, gaming experience, unified hub.
+- No stock patterns: "It's not just X, it's Y", "Say goodbye to X", "Whether you're X or Y", "Ready to X?", "Take X to the next level", colon headlines ("Speed: Redefined"), three-part punchlines ("Fast. Native. Free."), slogans ("One launcher, six servers"), rhetorical questions, or emoji.
+- A heading names its section, as in a manual: "Servers and publishers", not "Choose your realm"; "Help and troubleshooting", not "Need help?". Questions are fine only as FAQ entries.
+- Translate internal terms: "the shell" is "the launcher", "the primary action" is "the Play button", a "lane" is "the runtime", and "owns its setup" is "keeps its own files and settings".
+- Do not personify the app: "The launcher starts when you open it", not "The launcher wakes up".
+- On the home and servers pages, use a technical term only when players need it to choose or install: macOS version, runtime architecture, Rosetta 2, MetalFX. Renderer names such as DXMT, runtime patches, Wine internals, and process names stay on `/performance/` and the help pages that own them.
 
-- Banned buzzwords: _elevate, unleash, unlock, empower, revolutionize, supercharge, delve, foster, reimagined, immersive, gaming experience, unified hub_.
-- Banned AI tropes:
-    - _"It's not just [X], it's [Y]"_
-    - _"Say goodbye to [X]"_
-    - _"Whether you're a [X] or a [Y]"_
-    - _"Ready to [verb]?"_ / _"Take [X] to the next level"_
-    - Colon headlines (e.g., _"One Launcher: Every Server"_ or _"Speed: Redefined"_).
-    - Three-item punchline lists (e.g., _"Fast. Native. Free."_).
-    - Rhetorical opener questions (e.g., _"Tired of clunky workarounds?"_).
-    - Emojis anywhere in headings, pills, or lists.
+Example:
 
-**3. No Internal "Spec-Speak" or UI Jargon:**
-Do not copy terminology from `design.md` or internal architecture docs directly into user-facing copy. Translate UI/code concepts into plain English for players:
-
-- Avoid _"the shell"_ → write _"the launcher"_ or _"the app"_.
-- Avoid _"the primary action"_ → write _"the Play button"_ or _"the main button"_.
-- Avoid _"owns its setup"_ → write _"keeps its own files and settings"_.
-- Avoid abstract UI personification (e.g., _"The launcher wakes up"_ → _"The launcher starts when you open it"_).
-
-**4. Style Examples (Few-Shot):**
-
-- **Bad (SaaS Slop):** "Unleash the power of Apple silicon and seamlessly elevate your Arknights experience with one unified launcher."
-- **Bad (Spec-Speak):** "Home shows the server picker, the primary action, and the artwork as one shell."
-- **Good (Target Tone):** "Pick your server on the home screen and press Play. The launcher shows the artwork behind the Play button."
-
-- **Bad (Spec-Speak):** "The shell handles updates, the runtime, and the rest."
-- **Good (Target Tone):** "Choose your server and hit Play. The launcher manages game updates and the Windows runtime in the background."
-
-**5. No Slogans, Taglines, or "Clever" Headings (Anti-Corny Rule):**
-Treat section headings (`<h2>`, `<h3>`) like headings in a technical README, manual, or macOS app preferences—never like ad copy or a pitch deck.
-
-- NO symmetric catchphrases or slogan formulas (e.g., _"One X, two Y"_, _"Less X, more Y"_, _"Built for X, ready for Y"_, _"One launcher, every server"_).
-- NO conversational hooks (e.g., _"Need help?"_, _"Ready to play?"_, _"Why Arknights Client?"_).
-- Use plain, descriptive nouns or straightforward labels that simply name what is in the section.
-    - Bad: _"One launcher, six servers"_ → Good: _"Servers"_ or _"How the launcher is structured"_
-    - Bad: _"Choose your realm"_ → Good: _"Servers and publishers"_
-    - Bad: _"Need help?"_ → Good: _"Help and troubleshooting"_ or _"Documentation"_
-
-**6. Technical Vocabulary Outside `/development/`:**
-User-facing pages speak player-level language: server, game, update channel, download size, macOS version, and "runtime" with its architecture only where the choice matters (as the runtime strip does).
-
-- Keep renderer and upscaler names (DXMT, Vulkan, MetalFX, FSR3), runtime patches, Wine internals, and process names on `/performance/` and the Arknights help pages that already own them.
-- Never introduce a technical term on the home or servers page that the launcher's own Settings does not show to players.
-- One footnote-level technology mention on the requirements section is the ceiling, matching the current site.
+- Bad: "The shell handles updates, the runtime, and the rest."
+- Good: "Choose your server and press Play. The launcher manages game updates and the Windows runtime in the background."
