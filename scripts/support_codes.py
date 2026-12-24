@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -66,6 +67,8 @@ REPORT_FORM_NOTE = (
     "The report adds the code, the launcher version, and your Mac details."
 )
 DIAGNOSTICS_NOTE = "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**."
+STEPS_HEADING = "What you can do"
+REPORT_HEADING = "Report the problem"
 LEGACY_SUMMARY = "This code was replaced by more specific codes."
 LEGACY_SINGLE_SUMMARY = "This code was replaced by a new code."
 LEGACY_ORDER = 900
@@ -227,6 +230,44 @@ def render_outputs(root: Path, catalog: Catalog) -> dict[Path, str]:
     return outputs
 
 
+@dataclass(frozen=True, slots=True)
+class RecoveryTexts:
+    """The sentences every recovery section shares, in one language."""
+
+    steps_heading: str = STEPS_HEADING
+    retry_note: str = RETRY_NOTE
+    repair_note: str = REPAIR_NOTE
+    report_heading: str = REPORT_HEADING
+    report_form_note: str = REPORT_FORM_NOTE
+    diagnostics_note: str = DIAGNOSTICS_NOTE
+
+
+def render_recovery(entry: SupportCodeEntry, texts: RecoveryTexts) -> list[str]:
+    """Return the lines from the recovery marker to the end of an article."""
+    lines = [
+        "<!-- recovery-start -->",
+        f"## {texts.steps_heading}",
+        "",
+        *(f"{index}. {item}" for index, item in enumerate(entry.steps, start=1)),
+        "",
+    ]
+    if entry.allows_retry:
+        lines += [texts.retry_note, ""]
+    if entry.allows_repair:
+        lines += [texts.repair_note, ""]
+    lines += [
+        f"## {texts.report_heading}",
+        "",
+        texts.report_form_note,
+        "",
+        entry.report,
+        "",
+        texts.diagnostics_note,
+        "",
+    ]
+    return lines
+
+
 def render_code_page(entry: SupportCodeEntry, order: int) -> str:
     lines = [
         "---",
@@ -248,25 +289,7 @@ def render_code_page(entry: SupportCodeEntry, order: int) -> str:
         "",
         *(f"- {item}" for item in entry.causes),
         "",
-        "<!-- recovery-start -->",
-        "## What you can do",
-        "",
-        *(f"{index}. {item}" for index, item in enumerate(entry.steps, start=1)),
-        "",
-    ]
-    if entry.allows_retry:
-        lines += [RETRY_NOTE, ""]
-    if entry.allows_repair:
-        lines += [REPAIR_NOTE, ""]
-    lines += [
-        "## Report the problem",
-        "",
-        REPORT_FORM_NOTE,
-        "",
-        entry.report,
-        "",
-        DIAGNOSTICS_NOTE,
-        "",
+        *render_recovery(entry, RecoveryTexts()),
     ]
     return "\n".join(lines)
 

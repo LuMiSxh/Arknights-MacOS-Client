@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: MPL-2.0
 
+import subprocess
 from pathlib import Path
 
 import httpx
 import publish_dev
 import pytest
+from lib.common import ScriptError
 
 
 def test_load_publish_config_reads_toml_and_applies_env_overrides(
@@ -124,3 +126,39 @@ def test_verify_published_url_checks_status_and_content_length() -> None:
             1234,
             transport=mismatch_transport,
         )
+
+
+def test_publish_removes_the_staged_upload_when_the_upload_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dmg = tmp_path / "Arknights.Client.Dev-1.1.0-dev.abc.dmg"
+    dmg.write_bytes(b"dmg")
+    config = publish_dev.PublishConfig(
+        ssh_host="cdn",
+        remote_dir="/srv/cdn/dev",
+        base_url="https://cdn.example.com/dev",
+    )
+    commands: list[list[str]] = []
+
+    def fake_run(
+        command: list[str], *, capture: bool = False
+    ) -> subprocess.CompletedProcess[str]:
+        commands.append(command)
+        if command[0] == "scp":
+            raise ScriptError("upload failed")
+        df = "Filesystem MB Used Available Capacity Mounted\n/dev/sda1 9 1 90000 1% /\n"
+        return subprocess.CompletedProcess(command, 0, stdout=df)
+
+    monkeypatch.setattr(publish_dev, "require_commands", lambda _: None)
+    monkeypatch.setattr(publish_dev, "load_publish_config", lambda: config)
+    monkeypatch.setattr(publish_dev.secrets, "token_hex", lambda _: "c0ffee")
+    monkeypatch.setattr(publish_dev, "run", fake_run)
+
+    with pytest.raises(ScriptError, match="upload failed"):
+        publish_dev.cmd_publish(dmg=dmg, skip_verify=True)
+
+    assert commands[-1] == [
+        "ssh",
+        "cdn",
+        "rm -rf /tmp/arknights-dev-upload.c0ffee",
+    ]

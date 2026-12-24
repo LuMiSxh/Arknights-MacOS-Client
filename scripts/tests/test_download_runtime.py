@@ -3,7 +3,7 @@
 import hashlib
 import io
 import tarfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import download_runtime
 import httpx
@@ -22,9 +22,13 @@ def layout() -> RuntimeLayout:
     return RuntimeLayout.model_validate(runtime_manifest()["lanes"]["arm"]["interface"])
 
 
+def required_paths(files: RuntimeLayout) -> tuple[PurePosixPath, ...]:
+    return (*files.executables, *files.required_regular_files)
+
+
 def create_runtime(runtime: Path) -> None:
     files = layout()
-    for relative in files.required_paths:
+    for relative in required_paths(files):
         path = runtime / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch()
@@ -158,7 +162,7 @@ def test_runtime_is_valid_checks_declared_paths_and_internal_symlinks(
     assert download_runtime.runtime_is_valid(tmp_path, files)
 
     # Removing any declared path invalidates the runtime.
-    for index, missing in enumerate(files.required_paths):
+    for index, missing in enumerate(required_paths(files)):
         copy = tmp_path / f"case-{index}"
         create_runtime(copy)
         (copy / missing).unlink()
@@ -169,7 +173,7 @@ def _archive_bytes() -> bytes:
     files = layout()
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:xz") as archive:
-        for relative in files.required_paths:
+        for relative in required_paths(files):
             if relative == files.launcher.path or relative.is_relative_to(
                 files.dxmt.payload_directory
             ):
@@ -221,3 +225,34 @@ def test_prepare_runtime_selects_the_lane_directory(
         encoding="utf-8"
     ).strip() == digest(payload)
     assert (other / "keep").read_text(encoding="utf-8") == "untouched"
+
+
+@pytest.mark.parametrize(
+    ("leftover", "expected_requests"),
+    [(b"runtime", 0), (b"damaged", 1)],
+)
+def test_download_settles_a_full_size_partial_before_resuming(
+    tmp_path: Path, leftover: bytes, expected_requests: int
+) -> None:
+    output = tmp_path / "runtime.tar.gz"
+    (tmp_path / "runtime.tar.gz.part").write_bytes(leftover)
+    ranges: list[str | None] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        ranges.append(request.headers.get("range"))
+        if "range" in request.headers:
+            return httpx.Response(416)
+        return httpx.Response(200, content=b"runtime")
+
+    download_runtime.download(
+        URL,
+        output,
+        digest(b"runtime"),
+        "fixture-agent",
+        7,
+        transport=httpx.MockTransport(handler),
+    )
+
+    assert ranges == [None] * expected_requests
+    assert output.read_bytes() == b"runtime"
+    assert not (tmp_path / "runtime.tar.gz.part").exists()

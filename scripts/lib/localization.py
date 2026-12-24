@@ -11,7 +11,10 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from support_codes import RecoveryTexts, load_catalog, render_recovery
+
 from lib.common import fail, run
+from lib.project_config import SUPPORT_CODE_CATALOG
 
 LOCALIZATION_DIRECTORY = Path("Resources/Localization")
 LOCALIZABLE_CATALOG = LOCALIZATION_DIRECTORY / "Localizable.xcstrings"
@@ -198,46 +201,6 @@ def catalog_with_pseudolocalization(catalog: dict[str, Any]) -> dict[str, Any]:
     return copied
 
 
-def discover_catalog_locales(
-    project: Path,
-    *,
-    include_pseudo: bool = False,
-) -> tuple[str, ...]:
-    """Return sorted locale codes present across compiled app catalogs, keeping English first."""
-    locales: set[str] = {"en"}
-    for rel_path in (LOCALIZABLE_CATALOG, INFO_PLIST_CATALOG):
-        catalog_path = project / rel_path
-        if not catalog_path.is_file():
-            continue
-        catalog = load_xcstrings(catalog_path)
-        for entry in catalog.get("strings", {}).values():
-            if not isinstance(entry, dict):
-                continue
-            locs = entry.get("localizations")
-            if isinstance(locs, dict):
-                for code, loc_data in locs.items():
-                    if not isinstance(loc_data, dict):
-                        continue
-                    unit = loc_data.get("stringUnit")
-                    if (isinstance(unit, dict) and unit.get("value")) or isinstance(
-                        loc_data.get("variations"), dict
-                    ):
-                        locales.add(code)
-    if include_pseudo:
-        locales.add(PSEUDO_LOCALE)
-    else:
-        locales.discard(PSEUDO_LOCALE)
-    return tuple(
-        sorted(
-            locales,
-            key=lambda code: (
-                0 if code == "en" else (2 if code == PSEUDO_LOCALE else 1),
-                code,
-            ),
-        )
-    )
-
-
 def compile_localization_catalogs(
     project: Path,
     output_directory: Path,
@@ -305,7 +268,7 @@ def stage_localized_support_articles(
 ) -> tuple[str, ...]:
     """Render localized `SupportArticles/<lang>/<code>.md` files from `SupportArticles.xcstrings`."""
     catalog_path = project / SUPPORT_ARTICLES_CATALOG
-    codes_path = project / "scripts/config/support-codes.json"
+    codes_path = project / SUPPORT_CODE_CATALOG
     if not catalog_path.is_file() or not codes_path.is_file():
         return ()
 
@@ -313,13 +276,6 @@ def stage_localized_support_articles(
     strings = catalog.get("strings", {})
     if not strings:
         return ()
-
-    raw_codes = json.loads(codes_path.read_text(encoding="utf-8"))
-    active_entries = [
-        entry
-        for entry in raw_codes.get("codes", [])
-        if isinstance(entry, dict) and entry.get("status") == "active"
-    ]
 
     def translated_value(key: str, locale: str, default: str) -> str:
         entry = strings.get(key)
@@ -353,78 +309,52 @@ def stage_localized_support_articles(
                 if isinstance(unit, dict) and unit.get("value"):
                     locales.add(code)
 
+    active_entries = load_catalog(codes_path).active
     staged_locales: list[str] = []
     for locale in sorted(locales):
         written_any = False
-        heading_steps = translated_value(
-            "support.heading.what_you_can_do", locale, "What you can do"
-        )
-        heading_report = translated_value(
-            "support.heading.report", locale, "Report the problem"
-        )
-        retry_note = translated_value(
-            "support.note.retry",
-            locale,
-            "Select **Retry** after you finish these steps. Retry repeats the failed operation. It keeps valid downloads and game files.",
-        )
-        repair_note = translated_value(
-            "support.note.repair",
-            locale,
-            "If the steps do not help, select **Repair**. Repair checks the installed game files and asks you to confirm before it changes them.",
-        )
-        report_form = translated_value(
-            "support.note.report_form",
-            locale,
-            "Choose **Help → Report a Problem…** if these steps do not solve the problem. The report adds the code, the launcher version, and your Mac details.",
-        )
-        diagnostics_note = translated_value(
-            "support.note.diagnostics",
-            locale,
-            "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**",
+        english = RecoveryTexts()
+        texts = RecoveryTexts(
+            steps_heading=translated_value(
+                "support.heading.what_you_can_do", locale, english.steps_heading
+            ),
+            retry_note=translated_value(
+                "support.note.retry", locale, english.retry_note
+            ),
+            repair_note=translated_value(
+                "support.note.repair", locale, english.repair_note
+            ),
+            report_heading=translated_value(
+                "support.heading.report", locale, english.report_heading
+            ),
+            report_form_note=translated_value(
+                "support.note.report_form", locale, english.report_form_note
+            ),
+            diagnostics_note=translated_value(
+                "support.note.diagnostics", locale, english.diagnostics_note
+            ),
         )
 
         locale_dir = support_articles_dir / locale
-        for item in active_entries:
-            code = str(item["code"])
-            steps = list(item.get("steps", []))
-            translated_steps = [
-                translated_value(f"{code}.step.{idx}", locale, step)
-                for idx, step in enumerate(steps, start=1)
-            ]
-            # Only emit a localized article once at least one step or report note is translated.
-            report_text = translated_value(
-                f"{code}.report", locale, str(item.get("report", ""))
+        for entry in active_entries:
+            translated = entry.model_copy(
+                update={
+                    "steps": tuple(
+                        translated_value(f"{entry.code}.step.{index}", locale, step)
+                        for index, step in enumerate(entry.steps, start=1)
+                    ),
+                    "report": translated_value(
+                        f"{entry.code}.report", locale, entry.report
+                    ),
+                }
             )
-            if translated_steps == steps and report_text == item.get("report", ""):
+            # Only emit a localized article once a step or the report note is translated.
+            if translated == entry:
                 continue
 
-            lines = [
-                "<!-- recovery-start -->",
-                f"## {heading_steps}",
-                "",
-                *(
-                    f"{idx}. {text}"
-                    for idx, text in enumerate(translated_steps, start=1)
-                ),
-                "",
-            ]
-            if item.get("allowsRetry"):
-                lines += [retry_note, ""]
-            if item.get("allowsRepair"):
-                lines += [repair_note, ""]
-            lines += [
-                f"## {heading_report}",
-                "",
-                report_form,
-                "",
-                report_text,
-                "",
-                diagnostics_note,
-                "",
-            ]
             locale_dir.mkdir(parents=True, exist_ok=True)
-            (locale_dir / f"{code.lower()}.md").write_text(
-                "\n".join(lines), encoding="utf-8"
+            (locale_dir / f"{entry.lower}.md").write_text(
+                "\n".join(render_recovery(translated, texts)), encoding="utf-8"
             )
             written_any = True
         if written_any:

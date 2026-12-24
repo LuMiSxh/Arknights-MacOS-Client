@@ -28,13 +28,16 @@ from lib.localization import (
     validate_catalog,
     validate_format_parity,
 )
+from lib.project_config import SUPPORT_CODE_CATALOG
 from openpyxl.styles import Alignment, Font, PatternFill
 from rich.table import Table
 from support_codes import (
     DIAGNOSTICS_NOTE,
     REPAIR_NOTE,
     REPORT_FORM_NOTE,
+    REPORT_HEADING,
     RETRY_NOTE,
+    STEPS_HEADING,
     load_catalog,
 )
 
@@ -80,12 +83,12 @@ STARTER_GLOSSARY: tuple[tuple[str, str, str], ...] = (
 SUPPORT_SHARED_STRINGS: tuple[tuple[str, str, str], ...] = (
     (
         "support.heading.what_you_can_do",
-        "What you can do",
+        STEPS_HEADING,
         "Recovery section heading in error modals",
     ),
     (
         "support.heading.report",
-        "Report the problem",
+        REPORT_HEADING,
         "Report section heading in error modals",
     ),
     ("support.note.retry", RETRY_NOTE, "Shown when the error supports Retry"),
@@ -105,7 +108,7 @@ SUPPORT_SHARED_STRINGS: tuple[tuple[str, str, str], ...] = (
 
 def sync_support_articles_catalog(project: Path) -> int:
     """Sync `Resources/Localization/SupportArticles.xcstrings` from `support-codes.json`."""
-    codes_path = project / "scripts/config/support-codes.json"
+    codes_path = project / SUPPORT_CODE_CATALOG
     catalog_path = project / SUPPORT_ARTICLES_CATALOG
     catalog = (
         load_xcstrings(catalog_path)
@@ -335,7 +338,7 @@ def export_workbook(
         ),
         (
             "Status colors",
-            "Yellow = Untranslated, Blue = English changed (Needs Review), Green = Translated.",
+            "Yellow = Untranslated, Blue = English changed (Needs Review), Green = Translated. If a blue translation still fits, change its Status to Translated.",
         ),
     ]
     for title, text in instructions:
@@ -485,6 +488,7 @@ def import_workbook(
             continue
         header = [str(cell).strip() if cell is not None else "" for cell in rows[0]]
         try:
+            status_col = header.index("Status")
             key_col = header.index("Key")
             catalog_col = header.index("Catalog")
             translation_col = next(
@@ -492,7 +496,7 @@ def import_workbook(
             )
         except ValueError, StopIteration:
             fail(
-                f"sheet {sheet_name!r} is missing required Key/Catalog/Translation columns"
+                f"sheet {sheet_name!r} is missing required Status/Key/Catalog/Translation columns"
             )
 
         for row_number, row in enumerate(rows[1:], start=2):
@@ -523,6 +527,10 @@ def import_workbook(
             )
             if parity:
                 errors.extend(f"{sheet_name} row {row_number}: {msg}" for msg in parity)
+                continue
+            status, current = _row_status(entry, locale)
+            confirmed = status == "Needs Review" and row[status_col] == "Translated"
+            if translated_text == current.strip() and not confirmed:
                 continue
             updates.append((str(catalog_name), str(key), translated_text))
 

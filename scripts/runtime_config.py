@@ -150,10 +150,6 @@ class RuntimeLayout(BaseModel):
         )
         return (*self.required_files, self.mac_driver, *dxmt_files)
 
-    @property
-    def required_paths(self) -> tuple[PurePosixPath, ...]:
-        return (*self.executables, *self.required_regular_files)
-
 
 class RuntimeDelta(BaseModel):
     model_config = _STRICT

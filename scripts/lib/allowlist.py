@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: MPL-2.0
 
-"""Parse the `path:rule:count` allowlists that the Swift lint scripts share."""
+"""Scan Swift sources and check `path:rule:count` allowlists for the lint scripts."""
 
 import re
+from collections import Counter
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 # Allowlist entries look like `path:rule:count`; the count is at least 1.
@@ -51,3 +54,64 @@ def load_allowlist(
         else:
             expected[(parsed[1], parsed[2])] = int(parsed[3])
     return expected, problems
+
+
+@dataclass(frozen=True, slots=True)
+class Violation:
+    """One line in a Swift file that a lint rule reports."""
+
+    path: str
+    line: int
+    text: str
+
+
+def scan_swift(
+    root: Path,
+    source_roots: Iterable[Path],
+    violates: Callable[[str, str], bool],
+) -> list[Violation]:
+    """Return the lines under `source_roots` that `violates` accepts, in path and line order.
+
+    `violates` receives a line and the line above it, or "" for the first line.
+    """
+    violations: list[Violation] = []
+    for source_root in source_roots:
+        for path in sorted((root / source_root).rglob("*.swift")):
+            relative = path.relative_to(root).as_posix()
+            previous = ""
+            for number, line in enumerate(
+                path.read_text(encoding="utf-8").splitlines(), start=1
+            ):
+                if violates(line, previous):
+                    violations.append(Violation(relative, number, line.strip()))
+                previous = line
+    return violations
+
+
+def check_counts(
+    allowlist: Path, rule: str, violations: Sequence[Violation]
+) -> list[str]:
+    """Return one message for each violation beyond its allowlist count, and each stale entry."""
+    expected, problems = load_allowlist(
+        allowlist,
+        rules=frozenset({rule}),
+        expected_message="{name}:{number}: expected path:{rule}:count, got {entry!r}",
+    )
+    found = Counter((violation.path, rule) for violation in violations)
+    for violation in violations:
+        if found[(violation.path, rule)] > expected.get((violation.path, rule), 0):
+            problems.append(
+                f"{violation.path}:{violation.line}: {rule}: {violation.text}"
+            )
+    for (path, _), allowed in sorted(expected.items()):
+        actual = found.get((path, rule), 0)
+        if actual == 0:
+            problems.append(
+                f"{path}:{rule}: allowlist entry matches no violation; remove it"
+            )
+        elif actual != allowed:
+            problems.append(
+                f"{path}:{rule}: allowlist allows {allowed}, found {actual}; "
+                "review and update the count"
+            )
+    return problems

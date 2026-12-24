@@ -207,6 +207,16 @@ class PackageMetadata(BaseModel):
         return versions[identity]
 
 
+def dev_name(name: str) -> str:
+    """Return the development-build form of a product name."""
+    return f"{name} Dev"
+
+
+def dev_identifier(identifier: str) -> str:
+    """Return the development-build form of a bundle identifier."""
+    return f"{identifier}.dev"
+
+
 class ProjectConfiguration(BaseModel):
     """Validated metadata and paths derived from both project declarations."""
 
@@ -222,11 +232,11 @@ class ProjectConfiguration(BaseModel):
 
     @property
     def dev_display_name(self) -> str:
-        return f"{self.product.display_name} Dev"
+        return dev_name(self.product.display_name)
 
     @property
     def dev_bundle_identifier(self) -> str:
-        return f"{self.product.bundle_identifier}.dev"
+        return dev_identifier(self.product.bundle_identifier)
 
     @property
     def dev_app_bundle_name(self) -> str:

@@ -82,6 +82,8 @@ def fetch_gallery_wallpapers() -> list[GalleryWallpaper]:
             or []
         )
         if not rows:
+            if page == 1:
+                fail(f"the gallery returned no wallpapers: {GALLERY_API_URL}")
             break
         for row in rows:
             gallery_id = row.get("id")
@@ -180,7 +182,7 @@ def _table_text(text: str) -> str:
 
 
 def pull_request_body(
-    issue_reference: str, wallpapers: Sequence[GalleryWallpaper]
+    issue_reference: str | None, wallpapers: Sequence[GalleryWallpaper]
 ) -> str:
     rows = [
         f"| `{w.id}` | {_table_text(w.title)} "
@@ -188,8 +190,7 @@ def pull_request_body(
         for w in wallpapers
     ]
     lines = [
-        f"Closes {issue_reference}",
-        "",
+        *([f"Closes {issue_reference}", ""] if issue_reference else []),
         (
             f"Adds empty tag entries for {len(wallpapers)} new wallpapers. "
             "Fill in each entry from its preview on this branch before you merge. "
@@ -295,9 +296,6 @@ def publish() -> None:
 
     today = datetime.now(UTC).date().isoformat()
     _ensure_labels_exist()
-    issue_number = _file_issue(untagged, today)
-    success(f"Filed issue #{issue_number} for {len(untagged)} new wallpapers.")
-
     branch = f"{BRANCH_PREFIX}{today}-{uuid.uuid4().hex[:8]}"
     additions: dict[str, list[str]] = {w.id: [] for w in untagged}
     run(["git", "switch", "-c", branch])
@@ -307,7 +305,8 @@ def publish() -> None:
     run(["git", "add", str(manifest_path)])
     run(["git", "commit", "-m", f"chore: add {len(untagged)} new wallpapers to tag"])
     run(["git", "push", "--set-upstream", "origin", branch])
-    run(
+    # File the issue last: an open issue makes later scans skip its wallpapers.
+    pull_request = output(
         [
             "gh",
             "pr",
@@ -319,15 +318,20 @@ def publish() -> None:
             "--title",
             f"[Wallpaper Tagging] Tag {len(untagged)} new wallpapers ({today})",
             "--body",
-            pull_request_body(f"#{issue_number}", untagged),
+            pull_request_body(None, untagged),
             "--label",
             AUTOMATED_LABEL,
             "--label",
             TAGGING_LABEL,
         ]
     )
-    run(["gh", "workflow", "run", "ci.yml", "--ref", branch])
     success(f"Opened a pull request for {len(untagged)} wallpapers.")
+
+    issue_number = _file_issue(untagged, today)
+    success(f"Filed issue #{issue_number} for {len(untagged)} new wallpapers.")
+    body = pull_request_body(f"#{issue_number}", untagged)
+    run(["gh", "pr", "edit", pull_request, "--body", body])
+    run(["gh", "workflow", "run", "ci.yml", "--ref", branch])
 
 
 app = make_app(__doc__)
@@ -339,7 +343,7 @@ def main(
         bool,
         typer.Option(
             "--publish",
-            help="File the issue and open the pull request.",
+            help="Open the pull request and file the issue.",
         ),
     ] = False,
 ) -> None:

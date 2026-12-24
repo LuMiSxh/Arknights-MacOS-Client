@@ -40,7 +40,7 @@ preview *args:
         esac
         shift || true
     done
-    "$binary_dir/$({{ uv }} scripts/project_cli.py executable-name)" --developer-preview "${extra[@]}" "${pass[@]}"
+    "$binary_dir/$({{ uv }} scripts/project_cli.py executable-name)" --developer-preview ${extra[@]+"${extra[@]}"} ${pass[@]+"${pass[@]}"}
 
 # Manage localization catalogs: extract, export LANG, import LANG FILE, status, or check.
 [group('Development')]

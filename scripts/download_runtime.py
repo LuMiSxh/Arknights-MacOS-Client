@@ -56,6 +56,19 @@ def download(
         return
 
     partial = output.with_suffix(output.suffix + ".part")
+    # A server answers 416 to a Range request past the end, so settle a full partial here.
+    if (
+        expected_size is not None
+        and partial.is_file()
+        and partial.stat().st_size >= expected_size
+    ):
+        if (
+            partial.stat().st_size == expected_size
+            and sha256(partial) == expected_sha256
+        ):
+            partial.replace(output)
+            return
+        partial.unlink()
     info("Downloading the pinned runtime")
     with make_download_progress() as progress:
         task_id = progress.add_task("Runtime archive", total=expected_size)

@@ -24,8 +24,7 @@ export function normalizeBasePath(value: string): string {
 
 /**
  * Resolve the site base path from `BASE_URL` (browser build) or `BASE_PATH`
- * (scripts). The caller supplies `base` from `$app/paths`, or `''` where the
- * app paths module is unavailable.
+ * (scripts). The caller supplies the fallback for when neither is set.
  */
 export function resolveBasePath(fallback: string): string {
 	const configured =

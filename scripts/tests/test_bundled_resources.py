@@ -87,3 +87,9 @@ def test_stage_app_resources_replaces_stale_copies(
         p.name for p in (project / "docs/help/errors").iterdir()
     )
     assert not stale.exists()
+
+
+def test_the_tracked_registry_matches_the_staged_resources(
+    configuration: ProjectConfiguration,
+) -> None:
+    assert registry_drift(configuration) == []

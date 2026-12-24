@@ -4,8 +4,6 @@ The project website: a static Astro 7 site with Svelte 5 islands. It builds
 `docs/` and `CHANGELOG.md`. Build, check, and content rules are in
 `docs/development/README.md#documentation-website`.
 
-`PLAN.md` holds the remaining work and the recorded decisions.
-
 ## Layout rules
 
 - Full-bleed layout. Section backgrounds span the viewport edge to edge;

@@ -194,7 +194,7 @@ The documentation website embeds these packages. They are not part of the app.
 
 ### marked
 
-Version 18.2.0. `MIT`. [Source](https://github.com/markedjs/marked/tree/v18.0.11).
+Version 18.2.0. `MIT`. [Source](https://github.com/markedjs/marked/tree/v18.2.0).
 
 Text: `marked.txt`
 
@@ -277,7 +277,7 @@ SOFTWARE.
 
 ### mermaid
 
-Version 12.3.0. `MIT`. [Source](https://github.com/mermaid-js/mermaid/tree/mermaid@11.17.2).
+Version 12.3.0. `MIT`. [Source](https://github.com/mermaid-js/mermaid/tree/mermaid@12.3.0).
 
 Text: `mermaid.txt`
 
@@ -307,7 +307,7 @@ SOFTWARE.
 
 ### yaml
 
-Version 2.9.1. `ISC`. [Source](https://github.com/eemeli/yaml/tree/v2.9.0).
+Version 2.9.1. `ISC`. [Source](https://github.com/eemeli/yaml/tree/v2.9.1).
 
 Text: `yaml.txt`
 

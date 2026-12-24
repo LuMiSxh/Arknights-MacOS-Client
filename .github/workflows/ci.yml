@@ -13,7 +13,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # A calling workflow (Draft release) gets a group per run, so a second release cannot cancel it.
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || (github.workflow == 'CI' && github.ref) || github.run_id }}
   cancel-in-progress: true
 
 jobs:
