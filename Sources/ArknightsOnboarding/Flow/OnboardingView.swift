@@ -106,6 +106,7 @@ package struct OnboardingView: View {
 								gamePreferences: gamePreferences,
 								customization: customization,
 								lifecycle: lifecycle,
+								isRerun: coordinator.isRerun,
 								resetArtwork: actions.resetArtwork,
 								browseArtwork: { presentedGallery = .artwork }
 							)

@@ -39,6 +39,16 @@ nonisolated struct GameDisplayAnswers: Equatable, Sendable {
 		frameRateLimit = options.frameRateLimit
 	}
 
+	@MainActor
+	static func applyRecommendation(
+		to preferences: ArknightsPreferences, on screen: GameScreenMetrics, isRerun: Bool
+	) {
+		// Stored options count as chosen, even when they equal the default again.
+		guard !isRerun, !preferences.hasSavedLaunchOptions else { return }
+		preferences.launchOptions = recommended.applied(
+			to: preferences.launchOptions, screen: screen)
+	}
+
 	// The window-size answers to offer: every preset, plus the current size when it is custom.
 	var offeredWindowSizes: [WindowSizeAnswer] {
 		let presets = GameWindowSizeChoice.allCases.map(WindowSizeAnswer.preset)

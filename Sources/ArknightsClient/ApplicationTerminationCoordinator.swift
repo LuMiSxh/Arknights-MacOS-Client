@@ -17,8 +17,7 @@ final class ApplicationTerminationCoordinator: NSObject {
 	}
 	var blockingPresentationForQuit: (() -> LauncherPresentationDestination?)?
 	var dismissPresentationForQuit: (() -> Void)?
-	private var quitSheetObserver: Any?
-	private var quitSheetDetachTask: Task<Void, Never>?
+	private let sheetWaiter = SheetDetachWaiter()
 
 	func install() {
 		patchQuitMenuItem()
@@ -122,48 +121,12 @@ final class ApplicationTerminationCoordinator: NSObject {
 				launcherUpdater?.canTerminateForUpdate == true
 			else { return }
 		}
-		guard NSApp?.windows.contains(where: { $0.attachedSheet != nil }) == true else {
-			terminateApplication()
-			return
-		}
-		// SwiftUI clears presentation state before AppKit detaches the sheet, so wait for
-		// the sheet-end event. The one-shot timeout covers the event never arriving.
-		guard quitSheetObserver == nil else { return }
-		quitSheetObserver = NotificationCenter.default.addObserver(
-			forName: NSWindow.didEndSheetNotification, object: nil, queue: .main
-		) { [weak self] _ in
-			MainActor.assumeIsolated {
-				self?.sheetDidEnd(installationID: installationID)
-			}
-		}
-		quitSheetDetachTask = Task { [weak self] in
-			do {
-				try await Task.sleep(for: AppConstants.Timeouts.quitSheetDetachTimeout)
-			} catch {
-				return
-			}
-			self?.quitAfterSheetTimeout(installationID: installationID)
+		sheetWaiter.run { [weak self] in
+			self?.terminate(installationID: installationID)
 		}
 	}
 
-	private func sheetDidEnd(installationID: UUID?) {
-		guard NSApp?.windows.contains(where: { $0.attachedSheet != nil }) != true else { return }
-		terminateOnce(installationID: installationID)
-	}
-
-	private func quitAfterSheetTimeout(installationID: UUID?) {
-		// The bounded fallback proceeds even when a sheet is still attached.
-		terminateOnce(installationID: installationID)
-	}
-
-	// The observer doubles as the arming token: the first path to reach this removes it,
-	// so the other path can no longer terminate twice.
-	private func terminateOnce(installationID: UUID?) {
-		guard let observer = quitSheetObserver else { return }
-		NotificationCenter.default.removeObserver(observer)
-		quitSheetObserver = nil
-		quitSheetDetachTask?.cancel()
-		quitSheetDetachTask = nil
+	private func terminate(installationID: UUID?) {
 		if let installationID {
 			guard launcherUpdater?.installationID == installationID,
 				launcherUpdater?.canTerminateForUpdate == true

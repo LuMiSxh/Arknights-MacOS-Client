@@ -26,6 +26,9 @@ package final class ArknightsPreferences {
 			}
 		}
 	}
+	package var hasSavedLaunchOptions: Bool {
+		store.defaults.data(forKey: Key.gameLaunchOptions) != nil
+	}
 	package var showsServerResetCountdown = Key.showsServerResetCountdown.defaultValue {
 		didSet {
 			writer.persist(

@@ -229,12 +229,6 @@ package enum DevDataImportService {
 				fileManager: fileManager
 			)
 			try copyItemIfPresent(
-				from: stablePaths.playtimeStatistics,
-				to: devPaths.playtimeStatistics,
-				label: "playtime statistics",
-				fileManager: fileManager
-			)
-			try copyItemIfPresent(
 				from: stablePaths.themeCache,
 				to: devPaths.themeCache,
 				label: "theme cache",
@@ -273,6 +267,16 @@ package enum DevDataImportService {
 				from: stableEnvironments,
 				to: devEnvironments,
 				label: "game environments",
+				fileManager: fileManager
+			)
+		}
+
+		// Last, so a failed import never leaves a replaced file for the running app to overwrite.
+		if options.copyArtworkAndPlaytime {
+			try copyItemIfPresent(
+				from: stablePaths.playtimeStatistics,
+				to: devPaths.playtimeStatistics,
+				label: "playtime statistics",
 				fileManager: fileManager
 			)
 		}

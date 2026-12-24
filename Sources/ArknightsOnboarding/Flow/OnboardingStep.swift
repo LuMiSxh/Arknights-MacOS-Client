@@ -12,12 +12,6 @@ nonisolated enum OnboardingTravelDirection: Sendable {
 	case backward
 }
 
-/// Whether the launcher shell or the game asks a step's questions.
-nonisolated enum OnboardingStepScope: Sendable {
-	case shell
-	case game
-}
-
 nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Sendable {
 	case server = 11
 	case install = 16
@@ -38,13 +32,6 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Senda
 		case .server: "globe"
 		case .install: "shippingbox"
 		case .preferences: "slider.horizontal.3"
-		}
-	}
-
-	var scope: OnboardingStepScope {
-		switch self {
-		case .server, .install: .game
-		case .preferences: .shell
 		}
 	}
 }

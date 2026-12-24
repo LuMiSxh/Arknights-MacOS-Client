@@ -22,8 +22,14 @@ package struct OnboardingProgressStore {
 	}
 
 	package var needsOnboarding: Bool {
-		defaults.integer(forKey: Key.onboardingCompletedSchemaVersion)
-			< AppConstants.Onboarding.schemaVersion
+		// A saved step means a run did not finish, which covers a voluntary rerun.
+		savedStep != nil
+			|| defaults.integer(forKey: Key.onboardingCompletedSchemaVersion)
+				< AppConstants.Onboarding.schemaVersion
+	}
+
+	var hasCompletedSetup: Bool {
+		defaults.integer(forKey: Key.onboardingCompletedSchemaVersion) > 0
 	}
 
 	// The newest required schema a returning player has not finished. First runs, which have
@@ -53,7 +59,6 @@ package struct OnboardingProgressStore {
 	}
 
 	func reset() {
-		defaults.removeObject(forKey: Key.onboardingCompletedSchemaVersion)
-		defaults.removeObject(forKey: Key.onboardingCurrentStep)
+		save(step: .server)
 	}
 }

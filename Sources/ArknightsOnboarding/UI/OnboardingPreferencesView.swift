@@ -15,6 +15,7 @@ struct OnboardingPreferencesView: View {
 	let gamePreferences: ArknightsPreferences
 	let customization: CustomizationController
 	let lifecycle: LauncherLifecycleStore
+	let isRerun: Bool
 	let resetArtwork: @MainActor () -> Void
 	let browseArtwork: @MainActor () -> Void
 
@@ -78,16 +79,20 @@ struct OnboardingPreferencesView: View {
 				selection: afterLaunchBinding
 			)
 
-			Text(
-				"\(displaySummary) Adjust updates, reminders, screenshots, Discord, and more anytime in Settings.",
-				comment:
-					"%1$@ is the formatted display summary sentence (e.g. 'Windowed, fill screen, Retina, 120 FPS limit.')."
-			)
-			.font(.callout)
-			.foregroundStyle(theme.textSecondary)
-			.fixedSize(horizontal: false, vertical: true)
-			.padding(.horizontal, LauncherTokens.Spacing.panel)
-			.onAppear(perform: applyRecommendedDisplayAnswers)
+			(gamePreferences.launchOptions.usesGameSettings
+				? Text(
+					"The game uses the display settings chosen inside Arknights. Pick an answer to change them."
+				)
+				: Text(
+					"\(displaySummary) Adjust updates, reminders, screenshots, Discord, and more anytime in Settings.",
+					comment:
+						"%1$@ is the formatted display summary sentence (e.g. 'Windowed, fill screen, Retina, 120 FPS limit.')."
+				))
+				.font(.callout)
+				.foregroundStyle(theme.textSecondary)
+				.fixedSize(horizontal: false, vertical: true)
+				.padding(.horizontal, LauncherTokens.Spacing.panel)
+				.onAppear(perform: applyRecommendedDisplayAnswers)
 		}
 	}
 
@@ -156,13 +161,8 @@ struct OnboardingPreferencesView: View {
 
 	private func applyRecommendedDisplayAnswers() {
 		guard let screen = gameScreen else { return }
-		if gamePreferences.launchOptions == .default {
-			gamePreferences.launchOptions = GameDisplayAnswers.recommended.applied(
-				to: gamePreferences.launchOptions, screen: screen)
-		} else if gamePreferences.launchOptions.usesGameSettings {
-			gamePreferences.launchOptions = displayAnswers.applied(
-				to: gamePreferences.launchOptions, screen: screen)
-		}
+		GameDisplayAnswers.applyRecommendation(
+			to: gamePreferences, on: screen, isRerun: isRerun)
 	}
 
 	private var artworkPreview: some View {

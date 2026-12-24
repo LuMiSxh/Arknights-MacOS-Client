@@ -25,11 +25,8 @@ extension LauncherViewModel {
 
 	func pendingStartupDevDataImport() -> DevDataImportSummary? {
 		guard AppBuildProfile.current.isPackagedDevelopment else { return nil }
-		let summary = DevDataImportService.inspect(
-			stablePaths: DevDataImportService.stablePaths(),
-			stableDefaults: UserDefaults(suiteName: AppPaths.stableBundleIdentifier)
-		)
 		guard
+			let summary = inspectStableDataForDevImport(),
 			DevDataImportService.shouldPromptOnLaunch(
 				buildProfile: .current,
 				devDefaults: preferences.defaults,
@@ -56,6 +53,10 @@ extension LauncherViewModel {
 			devSuiteName: nil,
 			options: options
 		)
+		if options.copyArtworkAndPlaytime {
+			// The quit before the relaunch would write the old playtime over the imported file.
+			arknights.playtimeStatistics.keepReplacedFile()
+		}
 		log.info(
 			.settings, "dev-data-imported",
 			[
@@ -72,36 +73,25 @@ extension LauncherViewModel {
 		let bundlePath = Bundle.main.bundleURL.path
 		let pid = ProcessInfo.processInfo.processIdentifier
 		// AppKit ignores `NSApp.terminate(nil)` while an attached sheet is still dismissing.
-		// Wait for all sheets to detach (with a short fallback), spawn a tiny PID waiter that
-		// reopens the bundle once this process exits, then terminate cleanly.
-		Task { @MainActor in
-			await Self.waitForSheetsToDetach()
-			Self.spawnRelaunchHelper(waitingForPID: pid, appBundlePath: bundlePath)
+		// Wait for all sheets to detach, spawn a tiny PID waiter that reopens the bundle once
+		// this process exits, then terminate cleanly.
+		Self.relaunchSheetWaiter.run { [log] in
+			// Force-end any sheet still lingering after the timeout so termination succeeds.
+			for window in NSApp?.windows ?? [] {
+				if let sheet = window.attachedSheet {
+					window.endSheet(sheet)
+				}
+			}
+			Self.spawnRelaunchHelper(waitingForPID: pid, appBundlePath: bundlePath, log: log)
 			NSApp?.terminate(nil)
 		}
 	}
 
-	private static func waitForSheetsToDetach() async {
-		guard NSApp?.windows.contains(where: { $0.attachedSheet != nil }) == true else { return }
-		let deadline = ContinuousClock.now + .milliseconds(600)
-		while NSApp?.windows.contains(where: { $0.attachedSheet != nil }) == true,
-			ContinuousClock.now < deadline
-		{
-			do {
-				try await Task.sleep(for: .milliseconds(30))
-			} catch {
-				return
-			}
-		}
-		// Force-end any sheet still lingering past the animation window so termination succeeds.
-		for window in NSApp?.windows ?? [] {
-			if let sheet = window.attachedSheet {
-				window.endSheet(sheet)
-			}
-		}
-	}
+	private static let relaunchSheetWaiter = SheetDetachWaiter()
 
-	private static func spawnRelaunchHelper(waitingForPID pid: Int32, appBundlePath: String) {
+	private static func spawnRelaunchHelper(
+		waitingForPID pid: Int32, appBundlePath: String, log: LauncherLog
+	) {
 		let process = Process()
 		process.executableURL = URL(filePath: "/bin/sh")
 		process.arguments = [
@@ -117,7 +107,7 @@ extension LauncherViewModel {
 		do {
 			try process.run()
 		} catch {
-			NSLog("ArknightsClient failed to start relaunch helper: \(error)")
+			log.error(.app, "relaunch-helper-failed", error: error)
 		}
 	}
 }

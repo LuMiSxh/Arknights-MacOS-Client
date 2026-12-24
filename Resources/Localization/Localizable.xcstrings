@@ -6175,6 +6175,17 @@
         }
       }
     },
+    "The game uses the display settings chosen inside Arknights. Pick an answer to change them." : {
+      "comment" : "Area: ArknightsOnboarding / OnboardingPreferencesView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game uses the display settings chosen inside Arknights. Pick an answer to change them."
+          }
+        }
+      }
+    },
     "The game uses the display settings chosen inside Arknights. Turn on Override in-game display settings to change these." : {
       "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
       "localizations" : {
