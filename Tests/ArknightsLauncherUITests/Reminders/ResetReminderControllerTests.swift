@@ -81,7 +81,7 @@ private final class Harness {
 	let scheduler: FakeScheduler
 	let settings: LauncherPreferencesController
 	let controller: ResetReminderController
-	var installed: [GameRegion]
+	var installed: [GameRegion]?
 	var selected: GameRegion = .global
 	private let suiteName = "ResetReminderControllerTests.\(UUID().uuidString)"
 
@@ -96,7 +96,7 @@ private final class Harness {
 		controller = ResetReminderController(
 			scheduler: scheduler,
 			settings: settings,
-			installedRegions: { box?.installed ?? [] },
+			installedRegions: { box?.installed },
 			selectedRegion: { box?.selected ?? .global },
 			now: { now }
 		)
@@ -184,6 +184,36 @@ private func fireDates(_ scheduler: FakeScheduler, region: GameRegion) -> [Date]
 		await harness.settle()
 		#expect(fireDates(harness.scheduler, region: .global).isEmpty)
 		#expect(fireDates(harness.scheduler, region: .japan).count == 7)
+	}
+
+	@Test func uninstallingTheLastServerRemovesItsRequests() async {
+		let harness = Harness(scheduler: FakeScheduler(), now: now, installed: [.global])
+		defer { harness.cleanUp() }
+		harness.settings.arknights.resetReminderRegions = [.global]
+		harness.settings.resetReminderTiming = .minutes30
+		await harness.settle()
+
+		// Still loading: the pending requests stay.
+		harness.installed = nil
+		await harness.settle()
+		#expect(harness.scheduler.pending.count == 7)
+
+		harness.installed = []
+		harness.controller.installedRegionsDidChange()
+		await harness.settle()
+		#expect(harness.scheduler.pending.isEmpty)
+	}
+
+	@Test func anEmptiedServerSelectionIsNotReplacedByTheDefault() async {
+		let harness = Harness(scheduler: FakeScheduler(), now: now)
+		defer { harness.cleanUp() }
+		harness.settings.resetReminderTiming = .minutes30
+		harness.settings.arknights.resetReminderRegions = []
+
+		harness.controller.installedRegionsDidChange()
+		await harness.settle()
+		#expect(harness.settings.arknights.resetReminderRegions == [])
+		#expect(harness.scheduler.pending.isEmpty)
 	}
 
 	@Test func planNeverExceedsTheRequestLimitAndKeepsTheSoonest() {

@@ -38,7 +38,6 @@ import ArknightsGameRuntime
 			runtimeSelection.simulate(simulatedRuntime(for: simulation.runtime))
 			arknights.gameSession.runtimeName = "Wine 11.16 + DXMT 0.80-199"
 			communication.launcherUpdateVersion = simulation.launcherUpdateVersion
-			communication.launcherUpdateStatus = simulation.launcherUpdateStatus
 			communication.isCheckingLauncherUpdates = false
 			lifecycle.state.refresh = .idle
 			lifecycle.simulateActivity(simulatedActivity(for: simulation))

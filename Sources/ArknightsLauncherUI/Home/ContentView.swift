@@ -237,7 +237,7 @@ package struct ContentView: View {
 				if isPresented {
 					presentation.request(.update)
 				} else {
-					launcherUpdateDidDismiss()
+					presentation.withdraw(.update)
 				}
 			}
 			.task { await startOnboardingIfNeeded() }
@@ -481,12 +481,13 @@ package struct ContentView: View {
 		// so promote the queued destination only after this run loop turn.
 		scheduleSheetPromotion {
 			presentation.didDismiss()
-			if presentation.current == .update { model.actions.openLauncherUpdate() }
+			// An update that waited behind a sheet may already be running.
+			if presentation.current == .update,
+				!model.communication.launcherUpdateUserDriver.isPresented
+			{
+				model.actions.openLauncherUpdate()
+			}
 		}
-	}
-	private func launcherUpdateDidDismiss() {
-		presentation.didDismiss(.update)
-		if presentation.current == .update { model.actions.openLauncherUpdate() }
 	}
 	private func presentFailure(_ failure: LauncherFailurePresentation?) {
 		if presentation.suppressesFailure(failure, isOnboardingPresented: onboarding.isPresented) {
@@ -496,9 +497,7 @@ package struct ContentView: View {
 			presentation.removeFailures()
 			return
 		}
-		let previous = presentation.current
 		presentation.request(.failure(failure))
-		if previous == .update { model.communication.launcherUpdateUserDriver.dismissFromUser() }
 	}
 	private func startOnboardingIfNeeded() async {
 		guard await model.waitForStartup(), model.canStartOnboarding else { return }

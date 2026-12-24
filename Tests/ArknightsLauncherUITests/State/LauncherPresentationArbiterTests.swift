@@ -33,3 +33,36 @@ func aSameFailureUpdateReplacesThePresentedValue() {
 
 	#expect(arbiter.current == .failure(busy))
 }
+
+private let stopFailure = LauncherPresentationDestination.failure(
+	LauncherFailurePresentation(
+		id: UUID(), message: "Failed", code: nil,
+		context: SupportContext(operation: .launcher, region: nil), actions: [.retry]))
+
+@MainActor
+@Test
+func aFailureOverAnUpdateIsShownAndThenTheUpdateReturns() {
+	var arbiter = LauncherPresentationArbiter()
+	arbiter.request(.update)
+
+	arbiter.request(stopFailure)
+	#expect(arbiter.current == stopFailure)
+
+	arbiter.dismissCurrent()
+	arbiter.didDismiss()
+	#expect(arbiter.current == .update)
+}
+
+@MainActor
+@Test
+func anUpdateRequestedBehindAFailureIsShownAfterIt() {
+	var arbiter = LauncherPresentationArbiter()
+	arbiter.request(stopFailure)
+
+	arbiter.request(.update)
+	#expect(arbiter.current == stopFailure)
+
+	arbiter.dismissCurrent()
+	arbiter.didDismiss()
+	#expect(arbiter.current == .update)
+}

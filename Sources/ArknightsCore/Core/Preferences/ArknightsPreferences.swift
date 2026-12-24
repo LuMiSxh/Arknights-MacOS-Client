@@ -43,6 +43,8 @@ package final class ArknightsPreferences {
 			}
 		}
 	}
+	/// False until a server selection was saved, even an empty one.
+	package var hasStoredResetReminderRegions: Bool { store.hasResetReminderRegions() }
 	package var usesHardwareCursor = Key.usesHardwareCursor.defaultValue {
 		didSet { writer.persist(usesHardwareCursor, from: oldValue, for: Key.usesHardwareCursor) }
 	}

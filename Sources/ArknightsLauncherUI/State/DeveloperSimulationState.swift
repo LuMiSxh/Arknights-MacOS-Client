@@ -171,14 +171,6 @@ import Foundation
 			launcherUpdate == .available ? Self.launcherUpdateVersion : nil
 		}
 
-		var launcherUpdateStatus: String {
-			switch launcherUpdate {
-			case .current: "Up to date"
-			case .available: "Version \(Self.launcherUpdateVersion) available"
-			case .failed: "Couldn’t check for updates"
-			}
-		}
-
 		/// The Game display list with the simulated display added, or nil when none is simulated.
 		func simulatedGameScreens() -> GameScreenList? {
 			guard displays == .twoDisplays else { return nil }

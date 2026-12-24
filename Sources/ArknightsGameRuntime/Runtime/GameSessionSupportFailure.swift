@@ -19,8 +19,10 @@ extension GameSessionController {
 			code: Self.supportCode(for: error),
 			context: SupportContext(operation: operation, region: region.supportRegion),
 			canRepair: installation.isInstalled && operation != .runtimeStop,
+			// A failed stop blocks too: the session stays active, so its sheet must stay reachable.
 			blocksGameLaunch: blocksGameLaunch
-				?? (operation == .launch || operation == .runtimeDiscovery)
+				?? (operation == .launch || operation == .runtimeDiscovery
+					|| operation == .runtimeStop)
 		)
 	}
 
