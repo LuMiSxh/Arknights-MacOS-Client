@@ -26,8 +26,6 @@ package struct HTTPFetchPolicy: Sendable {
 package struct HTTPFetchResult: Sendable {
 	package let data: Data
 	package let response: HTTPURLResponse
-	/// The candidate that produced this result.
-	let request: URLRequest
 }
 
 package enum HTTPFetchError: Error, Sendable {
@@ -76,7 +74,7 @@ package struct CheckedHTTPFetcher: Sendable {
 					guard policy.acceptedStatusCodes.contains(response.statusCode) else {
 						throw HTTPFetchError.unexpectedStatus(response.statusCode, request.url)
 					}
-					return HTTPFetchResult(data: data, response: response, request: request)
+					return HTTPFetchResult(data: data, response: response)
 				} catch {
 					let resolved = HTTPCancellation.resolve(error)
 					if resolved is CancellationError { throw resolved }

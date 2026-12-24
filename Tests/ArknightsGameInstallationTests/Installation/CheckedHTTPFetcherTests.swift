@@ -38,7 +38,7 @@ struct CheckedHTTPFetcherTests {
 				maximumBytes: 1_024, attemptsPerCandidate: 2, backoffStep: .milliseconds(400))
 		)
 
-		#expect(result.request.url?.host == "second.example.test")
+		#expect(result.response.url?.host == "second.example.test")
 		#expect(route.requestCount == 3)
 		let sleeps = clock.sleeps
 		#expect(sleeps.count == 1)

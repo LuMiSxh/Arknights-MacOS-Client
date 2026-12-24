@@ -8,14 +8,6 @@ package enum RuntimeLane: String, CaseIterable, Codable, Hashable, Sendable {
 	case x86
 	case arm
 
-	/// The Wine prefix directory name for this lane.
-	var prefixDirectoryName: String {
-		switch self {
-		case .x86: "Prefix"
-		case .arm: "Prefix-ARM64"
-		}
-	}
-
 	package var label: String {
 		switch self {
 		case .x86: "x86_64 via Rosetta"

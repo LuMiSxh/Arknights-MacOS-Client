@@ -56,7 +56,7 @@ package enum DiagnosticsBundle {
 	private static let copyChunkBytes = 64 * 1_024
 	private static let maximumLineBytes = 256 * 1_024
 	private static let maximumLogBytes = 32 * 1_024 * 1_024
-	private static let truncationNotice = "\n[diagnostics: log truncated]\n"
+	private static let truncationNotice = "[diagnostics: log truncated]\n"
 
 	/// Writes the archive as `baseName.zip`, or `baseName-2.zip` and so on when that name is taken.
 	///
@@ -204,7 +204,8 @@ package enum DiagnosticsBundle {
 		return bytes.endIndex
 	}
 
-	/// Copies in bounded chunks that end at line breaks, so a large log never sits in memory.
+	/// Copies in bounded chunks that end at line breaks, so a large log never sits in memory. An
+	/// oversized log keeps its end, where the crash lines are.
 	private static func copyRedacted(
 		from source: URL, to destination: URL, redaction: DiagnosticsRedaction,
 		_ fileManager: FileManager, report: @Sendable (any Error) -> Void
@@ -226,12 +227,26 @@ package enum DiagnosticsBundle {
 			try output.write(contentsOf: Data(redaction.redact(text).utf8))
 		}
 
+		let size = try input.seekToEnd()
+		var skipsPartialLine = size > UInt64(maximumLogBytes)
+		try input.seek(toOffset: skipsPartialLine ? size - UInt64(maximumLogBytes) : 0)
+		if skipsPartialLine { try output.write(contentsOf: Data(truncationNotice.utf8)) }
+
 		var pending = Data()
-		var consumed = 0
-		while let chunk = try input.read(upToCount: copyChunkBytes), !chunk.isEmpty {
+		var remaining = maximumLogBytes
+		while remaining > 0,
+			let chunk = try input.read(upToCount: min(copyChunkBytes, remaining)), !chunk.isEmpty
+		{
 			guard !chunk.contains(0) else { throw DiagnosticsBundleError.binarySource(source) }
-			consumed += chunk.count
-			pending.append(chunk)
+			remaining -= chunk.count
+			if skipsPartialLine {
+				// The cut can fall between a key and its value; redaction would miss that value.
+				guard let lineBreak = chunk.firstIndex(of: 0x0A) else { continue }
+				skipsPartialLine = false
+				pending = Data(chunk[(lineBreak + 1)...])
+			} else {
+				pending.append(chunk)
+			}
 			if let lastNewline = pending.lastIndex(of: 0x0A) {
 				try emit(pending[pending.startIndex...lastNewline])
 				pending = Data(pending[(lastNewline + 1)...])
@@ -240,11 +255,6 @@ package enum DiagnosticsBundle {
 				let cut = completeScalarEnd(of: pending)
 				try emit(pending[pending.startIndex..<cut])
 				pending = Data(pending[cut...])
-			}
-			if consumed >= maximumLogBytes {
-				try emit(pending[pending.startIndex..<completeScalarEnd(of: pending)])
-				try output.write(contentsOf: Data(truncationNotice.utf8))
-				return
 			}
 		}
 		try emit(pending)

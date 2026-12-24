@@ -50,7 +50,7 @@ package final class RuntimeSelectionStore: Sendable {
 	}
 
 	/// Runs `body` under the write lock. Use it for a read-modify-write that `update` cannot express.
-	package func withExclusiveAccess<T>(_ body: () throws -> T) rethrows -> T {
+	func withExclusiveAccess<T>(_ body: () throws -> T) rethrows -> T {
 		try writeLock.withLock { _ in try body() }
 	}
 

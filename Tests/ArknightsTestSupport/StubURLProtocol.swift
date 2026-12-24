@@ -17,6 +17,7 @@ package final class StubURLProtocol: URLProtocol, @unchecked Sendable {
 		private var storedHandler: Handler?
 		private var storedRedirectURL: URL?
 		private var storedRequestCount = 0
+		private var storedStalled: Signal?
 
 		/// - Parameter chunkSize: Splits each body into pieces of this size. `nil` sends one piece.
 		package init(chunkSize: Int? = nil) {
@@ -34,6 +35,13 @@ package final class StubURLProtocol: URLProtocol, @unchecked Sendable {
 		package var redirectURL: URL? {
 			get { lock.withLock { storedRedirectURL } }
 			set { lock.withLock { storedRedirectURL = newValue } }
+		}
+
+		/// When set, a response is never finished, like a server that stalls mid-transfer. The signal
+		/// fires once the body is sent.
+		package var stalled: Signal? {
+			get { lock.withLock { storedStalled } }
+			set { lock.withLock { storedStalled = newValue } }
 		}
 
 		package var requestCount: Int { lock.withLock { storedRequestCount } }
@@ -91,7 +99,11 @@ package final class StubURLProtocol: URLProtocol, @unchecked Sendable {
 				client?.urlProtocol(
 					self, didLoad: data.subdata(in: start..<min(start + size, data.count)))
 			}
-			client?.urlProtocolDidFinishLoading(self)
+			if let stalled = route.stalled {
+				stalled.fire()
+			} else {
+				client?.urlProtocolDidFinishLoading(self)
+			}
 		} catch {
 			client?.urlProtocol(self, didFailWithError: error)
 		}

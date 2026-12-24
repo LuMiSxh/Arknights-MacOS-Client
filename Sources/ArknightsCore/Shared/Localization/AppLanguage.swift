@@ -17,13 +17,6 @@ package enum AppLanguageOption: Equatable, Hashable, Sendable, Identifiable {
 		}
 	}
 
-	package var languageCode: String? {
-		switch self {
-		case .system: nil
-		case .language(let code): code
-		}
-	}
-
 	/// Native display name that never changes with the current UI language.
 	package var nativeDisplayName: String {
 		switch self {
@@ -153,26 +146,6 @@ package enum LauncherLocalization {
 		}
 	}
 
-	/// Resolves a specific `<languageCode>.lproj` sub-bundle with English fallback.
-	package static func localizedBundle(
-		for languageCode: String,
-		in baseBundle: Bundle = LauncherLocalization.bundle
-	) -> Bundle {
-		for candidate in languageFallbackChain(for: languageCode) {
-			if let path = baseBundle.path(forResource: candidate, ofType: "lproj"),
-				let subBundle = Bundle(path: path)
-			{
-				return subBundle
-			}
-		}
-		if let englishPath = baseBundle.path(forResource: "en", ofType: "lproj"),
-			let englishBundle = Bundle(path: englishPath)
-		{
-			return englishBundle
-		}
-		return baseBundle
-	}
-
 	/// Expands a BCP-47 tag (e.g. `zh-Hans-CN`) into progressively broader fallback candidates.
 	package static func languageFallbackChain(for tag: String) -> [String] {
 		let normalized = tag.replacingOccurrences(of: "_", with: "-")
@@ -196,18 +169,6 @@ package enum LauncherLocalization {
 		comment: StaticString? = nil
 	) -> String {
 		String(localized: key, table: table, bundle: bundle, comment: comment)
-	}
-
-	/// Builds a `LocalizedStringResource` bound to the launcher's localization bundle.
-	package static func resource(
-		_ key: String.LocalizationValue,
-		table: String? = nil,
-		bundle: Bundle = LauncherLocalization.bundle,
-		comment: StaticString? = nil
-	) -> LocalizedStringResource {
-		let description: LocalizedStringResource.BundleDescription =
-			bundle == .main ? .main : .atURL(bundle.bundleURL)
-		return LocalizedStringResource(key, table: table, bundle: description, comment: comment)
 	}
 
 	private static func hasCompiledLocalizations(in bundle: Bundle) -> Bool {
