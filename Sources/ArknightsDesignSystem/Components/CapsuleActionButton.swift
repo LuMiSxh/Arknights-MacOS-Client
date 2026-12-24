@@ -50,7 +50,6 @@ package enum CapsuleActionTone {
 
 package enum CapsuleActionPresentation {
 	case standard
-	case compact
 	case hud
 }
 
@@ -193,8 +192,7 @@ private struct CapsuleActionLabelModifier: ViewModifier {
 	@ViewBuilder
 	func body(content: Content) -> some View {
 		switch presentation {
-		// Compact shares the standard metrics so every capsule in a Settings row has one height.
-		case .standard, .compact:
+		case .standard:
 			standardSurface(content)
 		case .hud:
 			content

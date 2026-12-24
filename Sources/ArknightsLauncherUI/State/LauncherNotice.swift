@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import AppKit
-import ArknightsDesignSystem
 import Foundation
 
 struct LauncherNotice: Identifiable {

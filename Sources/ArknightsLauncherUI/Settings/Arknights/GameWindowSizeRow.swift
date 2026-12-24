@@ -46,8 +46,7 @@ struct CustomWindowSizeRow: View {
 				ThemedTextField("Height", text: $heightText, leadingText: "H")
 					.frame(width: LauncherTokens.Layout.windowSizeFieldWidth)
 				CapsuleActionButton(
-					title: "Measure With a Window…", systemImage: "ruler", tone: .neutral,
-					presentation: .compact
+					title: "Measure With a Window…", systemImage: "ruler", tone: .neutral
 				) {
 					openWindow(id: GameWindowMeasureView.sceneID)
 				}

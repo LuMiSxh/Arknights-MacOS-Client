@@ -2,7 +2,6 @@
 
 import AppKit
 import ArknightsCore
-import ArknightsDesignSystem
 import ArknightsInfrastructure
 import Foundation
 import Observation

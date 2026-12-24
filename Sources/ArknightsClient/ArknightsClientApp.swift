@@ -3,7 +3,6 @@
 import AppKit
 import ArknightsAudio
 import ArknightsCore
-import ArknightsDesignSystem
 import ArknightsLauncherUI
 import ArknightsOnboarding
 import SwiftUI

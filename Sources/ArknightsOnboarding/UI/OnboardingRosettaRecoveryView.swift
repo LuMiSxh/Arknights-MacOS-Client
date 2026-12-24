@@ -2,7 +2,6 @@
 
 import ArknightsCore
 import ArknightsDesignSystem
-import ArknightsGameRuntime
 import SwiftUI
 
 struct OnboardingRosettaRecoveryView: View {

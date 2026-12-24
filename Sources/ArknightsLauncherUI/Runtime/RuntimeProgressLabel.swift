@@ -57,7 +57,6 @@ struct RuntimePauseButton: View {
 				title: "Pause",
 				systemImage: "pause.fill",
 				tone: .neutral,
-				presentation: .compact,
 				action: pause
 			)
 		}

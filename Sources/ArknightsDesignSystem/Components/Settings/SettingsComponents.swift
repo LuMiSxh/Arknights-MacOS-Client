@@ -288,13 +288,12 @@ package struct UpdateSettingsRow: View {
 	/// A hidden "Checking…" sets the width of both labels, so the button keeps its size while busy.
 	private var checkButton: some View {
 		ZStack {
-			CapsuleActionButton(title: "Checking…", tone: .neutral, presentation: .compact) {}
+			CapsuleActionButton(title: "Checking…", tone: .neutral) {}
 				.hidden()
 				.accessibilityHidden(true)
 			CapsuleActionButton(
 				title: isChecking ? "Checking…" : "Check Now",
 				tone: .neutral,
-				presentation: .compact,
 				action: check
 			)
 			.disabled(isChecking || isDisabled)

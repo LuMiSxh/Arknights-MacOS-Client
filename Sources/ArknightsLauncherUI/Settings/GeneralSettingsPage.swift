@@ -52,7 +52,6 @@ struct GeneralSettingsPage: View {
 							title: "Relaunch to Apply",
 							systemImage: "arrow.clockwise",
 							tone: .accent,
-							presentation: .compact,
 							action: relaunchApplication
 						)
 						.disabled(!lifecycle.canBeginExclusiveActivity)
@@ -171,7 +170,7 @@ struct GeneralSettingsPage: View {
 				) {
 					CapsuleActionButton(
 						title: "Run Setup Again…", systemImage: "wand.and.stars",
-						tone: .neutral, presentation: .compact,
+						tone: .neutral,
 						action: restartOnboarding
 					)
 					.disabled(lifecycle.activity.isGameActive)
@@ -192,7 +191,7 @@ struct GeneralSettingsPage: View {
 					) {
 						CapsuleActionButton(
 							title: "Sync Data…", systemImage: "square.and.arrow.down",
-							tone: .neutral, presentation: .compact,
+							tone: .neutral,
 							action: requestDevDataImport
 						)
 						.disabled(!lifecycle.canBeginExclusiveActivity)

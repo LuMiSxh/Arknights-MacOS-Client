@@ -2,7 +2,6 @@
 
 import AVFoundation
 import AppKit
-import ArknightsDesignSystem
 import SwiftUI
 
 // Draws the custom background video. Pausing holds the current frame and resuming continues from

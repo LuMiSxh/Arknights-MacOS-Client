@@ -3,8 +3,6 @@
 import AppKit
 import ArknightsCore
 import ArknightsDesignSystem
-import ArknightsGameInstallation
-import ArknightsGameRuntime
 import SwiftUI
 
 struct HelpSettingsPage: View {
@@ -29,7 +27,7 @@ struct HelpSettingsPage: View {
 				) {
 					CapsuleActionButton(
 						title: "Report a Problem…", systemImage: "ladybug",
-						tone: .neutral, presentation: .compact,
+						tone: .neutral,
 						action: reportLauncherProblem
 					)
 				}
@@ -45,7 +43,7 @@ struct HelpSettingsPage: View {
 				) {
 					CapsuleActionButton(
 						title: "Save…", systemImage: "square.and.arrow.down",
-						tone: .neutral, presentation: .compact
+						tone: .neutral
 					) {
 						Task { await actions.saveDiagnostics() }
 					}
@@ -61,7 +59,7 @@ struct HelpSettingsPage: View {
 				) {
 					CapsuleActionButton(
 						title: "Open Guide", systemImage: "arrow.up.right.square",
-						tone: .neutral, presentation: .compact
+						tone: .neutral
 					) {
 						NSWorkspace.shared.open(SupportLinks.troubleshootingGuide)
 					}
@@ -85,7 +83,7 @@ struct HelpSettingsPage: View {
 									"Button opening publisher support: %1$@ is the publisher name (e.g. 'Contact Yostar…')."
 							),
 							systemImage: "arrow.up.right.square",
-							tone: .neutral, presentation: .compact
+							tone: .neutral
 						) {
 							NSWorkspace.shared.open(game.publisherContactURL)
 						}
@@ -101,7 +99,7 @@ struct HelpSettingsPage: View {
 				) {
 					CapsuleActionButton(
 						title: "Contact…", systemImage: "envelope",
-						tone: .neutral, presentation: .compact
+						tone: .neutral
 					) {
 						NSWorkspace.shared.open(SupportLinks.developerContact)
 					}

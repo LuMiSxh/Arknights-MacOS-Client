@@ -2,7 +2,6 @@
 
 import ArknightsCore
 import ArknightsGameInstallation
-import ArknightsGameRuntime
 import Foundation
 
 /// What the shell pages read from and trigger on the active game. Busy state, installed version,

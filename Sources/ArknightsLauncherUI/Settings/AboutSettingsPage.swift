@@ -144,14 +144,14 @@ struct AboutSettingsPage: View {
 	private var identityActions: some View {
 		HStack(spacing: LauncherTokens.Spacing.control) {
 			ExternalLinkButton(
-				title: "Show in Finder", presentation: .standard,
+				title: "Show in Finder",
 				action: revealApplication
 			)
-			ExternalLinkButton(title: "View on GitHub", presentation: .standard) {
+			ExternalLinkButton(title: "View on GitHub") {
 				NSWorkspace.shared.open(SupportLinks.sourceRepository)
 			}
 			.help("Open project repository")
-			ExternalLinkButton(title: "Donate", presentation: .standard) {
+			ExternalLinkButton(title: "Donate") {
 				NSWorkspace.shared.open(SupportLinks.donate)
 			}
 			.help("Support the project on Ko-fi")

@@ -177,7 +177,6 @@ extension RuntimeSettingsPage {
 					title: "Remove Runtime…",
 					systemImage: "trash",
 					tone: .danger,
-					presentation: .compact,
 					role: .destructive
 				) {
 					isRemoveSelectedRuntimeConfirmationPresented = true
@@ -197,7 +196,6 @@ extension RuntimeSettingsPage {
 					title: "Remove Other Runtime…",
 					systemImage: "trash",
 					tone: .danger,
-					presentation: .compact,
 					role: .destructive
 				) {
 					isRemoveRuntimeConfirmationPresented = true
@@ -229,8 +227,7 @@ extension RuntimeSettingsPage {
 				CapsuleActionButton(
 					title: "Resume",
 					systemImage: "play.fill",
-					tone: .accent,
-					presentation: .compact
+					tone: .accent
 				) {
 					Task { _ = await actions.installRuntime(lane) }
 				}
@@ -239,8 +236,7 @@ extension RuntimeSettingsPage {
 				CapsuleActionButton(
 					title: "Download",
 					systemImage: "arrow.down",
-					tone: .accent,
-					presentation: .compact
+					tone: .accent
 				) {
 					Task { _ = await actions.installRuntime(lane) }
 				}
@@ -268,8 +264,7 @@ extension RuntimeSettingsPage {
 				CapsuleActionButton(
 					title: "Update Runtime",
 					systemImage: "arrow.down",
-					tone: .accent,
-					presentation: .compact
+					tone: .accent
 				) {
 					Task { _ = await actions.installRuntime(runtimeSelection.selectedLane) }
 				}

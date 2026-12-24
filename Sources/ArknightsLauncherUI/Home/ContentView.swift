@@ -403,8 +403,7 @@ package struct ContentView: View {
 			HStack(spacing: LauncherTokens.Spacing.control) {
 				CapsuleActionButton(
 					title: "About",
-					tone: .neutral,
-					presentation: .compact
+					tone: .neutral
 				) {
 					isShowingDevBadgePopover = false
 					guard canPresentSettings else { return }
@@ -416,8 +415,7 @@ package struct ContentView: View {
 				{
 					CapsuleActionButton(
 						title: "Sync Data…",
-						tone: .neutral,
-						presentation: .compact
+						tone: .neutral
 					) {
 						isShowingDevBadgePopover = false
 						requestDevDataImport()
