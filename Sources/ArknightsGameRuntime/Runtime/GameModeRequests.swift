@@ -108,11 +108,13 @@ final class GameModeRequests: Sendable {
 	// Returns nil when it never exits, because its exit status is then unavailable.
 	private func waitForQuit(_ process: ChildProcess, log: LauncherLog) -> ChildProcess.Result? {
 		do {
-			let exit = try process.waitSynchronously(timeout: quitWait)
-			if exit.timedOut {
+			switch try process.waitSynchronously(timeout: quitWait) {
+			case .exited(let result):
+				return result
+			case .timedOut(let result):
 				log.warning(.session, "game-mode-quit-timeout")
+				return result
 			}
-			return exit.result
 		} catch {
 			log.warning(.session, "game-mode-quit-wait-failed", error: error)
 			return nil

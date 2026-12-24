@@ -19,11 +19,10 @@ package final class TaskSlot {
 	/// Cancels the running task and starts `operation` under a fresh token.
 	@discardableResult
 	package func replace(
-		priority: TaskPriority? = nil,
 		_ operation: @escaping @MainActor (Token) async -> Void
 	) -> Task<Void, Never> {
 		let token = begin()
-		let task = Task(priority: priority) { await operation(token) }
+		let task = Task { await operation(token) }
 		self.task = task
 		return task
 	}

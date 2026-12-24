@@ -77,6 +77,37 @@ struct DiagnosticsBundleTests {
 		#expect(copy == String(repeating: expected, count: 5_000))
 	}
 
+	/// An oversized log keeps its end. The first kept line starts after a line break, so a value is
+	/// never cut off from the key that marks it for redaction.
+	@Test
+	func keepsTheWholeLinesAtTheEndOfAnOversizedLog() async throws {
+		let directory = try TemporaryDirectory("DiagnosticsBundleTests")
+		defer { directory.remove() }
+		let limit = 32 * 1_024 * 1_024
+		// The last `limit` bytes start inside the token line, right behind `token=`.
+		let secretEnd = "SECRETVALUE\n"
+		let crash = "CRASH-AT-END\n"
+		let fillerBytes = limit - secretEnd.utf8.count - crash.utf8.count
+		let line = String(repeating: "x", count: 1_023) + "\n"
+		let filler =
+			String(repeating: line, count: fillerBytes / 1_024)
+			+ String(repeating: "y", count: fillerBytes % 1_024 - 1) + "\n"
+		let source = directory.url.appending(path: "unity.log")
+		try Data("FIRST-LINE\ntoken=\(secretEnd)\(filler)\(crash)".utf8).write(to: source)
+
+		let archive = try await DiagnosticsBundle.write(
+			[.init(archivePath: "unity.log", content: .redactedLog(source))],
+			readme: "", named: baseName, to: directory.url.appending(path: "out"),
+			redaction: redaction, reportCleanupFailure: { _ in })
+
+		let extracted = directory.url.appending(path: "extracted")
+		try extract(archive, into: extracted)
+		let copy = try Data(contentsOf: extracted.appending(path: "unity.log"))
+		let expected = Data("[diagnostics: log truncated]\n\(filler)\(crash)".utf8)
+		#expect(copy.count == expected.count)
+		#expect(copy == expected)
+	}
+
 	/// The user name is redacted only as a whole word, and the home path is always redacted.
 	@Test(arguments: [
 		("open /Users/lucy/x", "open /Users/lucy/x"),

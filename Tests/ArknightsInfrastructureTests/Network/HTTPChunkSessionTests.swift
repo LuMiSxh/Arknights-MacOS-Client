@@ -40,6 +40,33 @@ struct HTTPChunkSessionTests {
 		#expect(received == expected)
 	}
 
+	/// Without `Content-Length` a cut-off body looks complete, so cancellation must still throw.
+	@Test
+	func cancelledLoadNeverReturnsACutOffBody() async throws {
+		let stalled = Signal()
+		let route = StubURLProtocol.Route()
+		route.stalled = stalled
+		let url = URL(string: "https://download.test/art.png")!
+		route.handler = { _ in
+			(
+				HTTPURLResponse(
+					url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: [:])!,
+				Data(repeating: 7, count: 1_024)
+			)
+		}
+		let configuration = URLSessionConfiguration.ephemeral
+		route.configure(configuration)
+		let loader = BoundedHTTPDataLoader(
+			configuration: configuration, maximumBufferedBytes: 1 << 20)
+		let load = Task {
+			try await loader.data(for: URLRequest(url: url), maximumBytes: 1 << 20)
+		}
+		#expect(await stalled.wait(timeout: .seconds(10)))
+		load.cancel()
+
+		await #expect(throws: CancellationError.self) { try await load.value }
+	}
+
 	@Test
 	func chunkSessionRejectsAStreamRedirectOutsideItsPolicy() async throws {
 		let route = StubURLProtocol.Route()

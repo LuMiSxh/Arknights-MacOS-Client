@@ -101,6 +101,42 @@ struct DiagnosticsArchiveTests {
 		}
 	}
 
+	/// macOS writes paths below a home folder as `/Users/USER/…` and can collapse folders into
+	/// `*`. Both forms of an allowed root are collected; other apps below the same folder are not.
+	@Test
+	func crashReportsMatchTheAnonymizedHomeFolder() throws {
+		let temporary = try TemporaryDirectory("DiagnosticsArchiveTests")
+		defer { temporary.remove() }
+		let home = URL(filePath: "/Users/tester", directoryHint: .isDirectory)
+		let support = home.appending(path: "Library/Application Support/ArknightsClient")
+		let ours = "io.test.launcher"
+		let anonymized = "/Users/USER/Library/Application Support"
+		for (name, process, coalition) in [
+			("exact.ips", "\(anonymized)/ArknightsClient/Runtime/bin/wine64", "com.apple.Terminal"),
+			("collapsed.ips", "\(anonymized)/*/Runtime/bin/wine64", ours),
+			("deep.ips", "/Users/USER/*/bin/wine64", ours),
+			("other-app.ips", "\(anonymized)/OtherApp/bin/wine64", ours),
+			("other-collapsed.ips", "\(anonymized)/*/bin/wine64", "com.other.app"),
+			("other-folder.ips", "/Users/USER/Desktop/*/wine64", ours),
+			("other-name.ips", "\(anonymized)/ArknightsClientX/wine64", ours),
+		] {
+			let escaped = process.replacing("/", with: "\\/")
+			let report =
+				"{\"app_name\":\"x\"}\n{\n  \"procPath\" : \"\(escaped)\",\n"
+				+ "  \"coalitionName\" : \"\(coalition)\"\n}\n"
+			try write(report, to: temporary.url.appending(path: name), modified: Date())
+		}
+
+		let items = try DiagnosticsArchive.crashReportItems(
+			in: temporary.url, processRoots: [support], homeDirectory: home, coalitionName: ours,
+			cutoff: .distantPast)
+
+		#expect(
+			items.map(\.archivePath).sorted() == [
+				"CrashReports/collapsed.ips", "CrashReports/deep.ips", "CrashReports/exact.ips",
+			])
+	}
+
 	/// `environment.json` carries its schema number and human-formatted values.
 	@Test
 	func environmentJSONHasASchemaAndReadableValues() throws {

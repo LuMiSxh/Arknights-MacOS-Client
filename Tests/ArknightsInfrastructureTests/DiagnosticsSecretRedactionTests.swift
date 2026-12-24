@@ -29,6 +29,24 @@ struct DiagnosticsSecretRedactionTests {
 			#"{"access_token": "<redacted>", "region": "cn"}"#
 		),
 		(#"{"channel_uid":123456,"channel":1}"#, #"{"channel_uid":<redacted>,"channel":1}"#),
+		// JSON escaped into a string, once and twice.
+		(
+			#"body="{\"token\":\"abc123\",\"uid\":42}""#,
+			#"body="{\"token\":\"<redacted>\",\"uid\":<redacted>}""#
+		),
+		(
+			#"{\\\"access_token\\\": \\\"ab\\\\\\\"cd\\\", \\\"env\\\":1}"#,
+			#"{\\\"access_token\\\": \\\"<redacted>\\\", \\\"env\\\":1}"#
+		),
+		(#"{\"token\":\"cut off at the end"#, #"{\"token\":\"<redacted>"#),
+		// Quotes inside a value.
+		(#"{"token":"ab\"cd","env":1}"#, #"{"token":"<redacted>","env":1}"#),
+		(#"nickname: \"The\" Doctor#1234"#, #"nickname: \"<redacted>"#),
+		(#"Cookie: "a"; sid=abc"#, #"Cookie: "<redacted>"#),
+		(
+			#"{\"nickname\":\"The\" Doctor\",\"level\":5}"#,
+			#"{\"nickname\":\"<redacted>\",\"level\":5}"#
+		),
 		// key=value and query-like parameters.
 		("login sessionToken=Zm9vYmFy&region=cn", "login sessionToken=<redacted>&region=cn"),
 		(

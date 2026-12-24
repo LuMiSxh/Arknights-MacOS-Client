@@ -97,6 +97,8 @@ package struct BoundedHTTPDataLoader: Sendable {
 				if Task.isCancelled { throw CancellationError() }
 				throw error
 			}
+			// A cancelled stream ends like a finished one, so the body may be cut off.
+			try Task.checkCancellation()
 
 			guard let response else {
 				throw HTTPTransportError.invalidResponse(sourceURL)

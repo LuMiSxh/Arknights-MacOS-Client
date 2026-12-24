@@ -33,17 +33,6 @@ package final class ChildProcess: @unchecked Sendable {
 	package enum SynchronousExit: Sendable {
 		case exited(Result)
 		case timedOut(Result?)
-
-		// The runtime's quit waiter still reads the former stored fields.
-		package var timedOut: Bool {
-			if case .timedOut = self { true } else { false }
-		}
-		package var result: Result? {
-			switch self {
-			case .exited(let result): result
-			case .timedOut(let result): result
-			}
-		}
 	}
 
 	private typealias Continuation = CheckedContinuation<Result, any Error>

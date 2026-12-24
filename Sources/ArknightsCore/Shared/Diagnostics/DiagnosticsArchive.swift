@@ -250,15 +250,29 @@ package struct DiagnosticsArchive: Sendable {
 	static func crashReportItems(
 		in directory: URL,
 		processRoots: [URL],
+		homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
+		coalitionName: String = AppPaths.bundleIdentifier,
 		cutoff: Date,
 		fileManager: FileManager = .default
 	) throws -> [DiagnosticsBundle.Item] {
 		let roots = processRoots.map { $0.standardizedFileURL.path + "/" }
+		// macOS writes a path below any home folder as `/Users/USER/…`.
+		let home = homeDirectory.standardizedFileURL.path + "/"
+		let anonymized = roots.filter { $0.hasPrefix(home) }
+			.map { "/Users/USER/" + $0.dropFirst(home.count) }
 		return try DiagnosticsFileSelection.recentFiles(
 			in: directory, extensions: ["ips"],
 			matching: { report in
-				guard let process = Self.processPath(ofCrashReportAt: report) else { return false }
-				return roots.contains { process.hasPrefix($0) }
+				guard let header = Self.header(ofCrashReportAt: report) else { return false }
+				let process = header.processPath
+				if (roots + anonymized).contains(where: { process.hasPrefix($0) }) { return true }
+				// macOS can also collapse folders into `*`. That hides whose folder it is, so the
+				// report must additionally belong to the launcher's coalition.
+				guard header.coalitionName == coalitionName,
+					let collapsed = process.range(of: "/*/")
+				else { return false }
+				let kept = process[..<collapsed.lowerBound] + "/"
+				return anonymized.contains { $0.hasPrefix(kept) }
 			},
 			newerThan: cutoff, fileManager: fileManager
 		).map {
@@ -267,8 +281,11 @@ package struct DiagnosticsArchive: Sendable {
 		}
 	}
 
-	/// The `procPath` of a `.ips` report, read from its first few KB. A report that cannot be read is skipped.
-	private static func processPath(ofCrashReportAt report: URL) -> String? {
+	/// The process of a `.ips` report, read from its first few KB. A report that cannot be read is
+	/// skipped.
+	private static func header(
+		ofCrashReportAt report: URL
+	) -> (processPath: String, coalitionName: String?)? {
 		let head: Data
 		do {
 			// A failed read skips the close; the handle closes when it deallocates.
@@ -281,7 +298,10 @@ package struct DiagnosticsArchive: Sendable {
 			return nil
 		}
 		let text = String(decoding: head, as: UTF8.self)
-		guard let match = text.firstMatch(of: /"procPath"\s*:\s*"([^"]*)"/) else { return nil }
-		return String(match.1).replacing("\\/", with: "/")
+		guard let process = text.firstMatch(of: /"procPath"\s*:\s*"([^"]*)"/) else { return nil }
+		let coalition = text.firstMatch(of: /"coalitionName"\s*:\s*"([^"]*)"/)
+		return (
+			String(process.1).replacing("\\/", with: "/"), coalition.map { String($0.1) }
+		)
 	}
 }

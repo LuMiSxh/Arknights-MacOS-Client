@@ -7,14 +7,6 @@ package enum GamePublisher: String, CaseIterable, Codable, Sendable {
 	case hypergryph
 	case gryphline
 
-	var storageDirectoryName: String {
-		switch self {
-		case .yostar: "Yostar"
-		case .hypergryph: "Hypergryph"
-		case .gryphline: "Gryphline"
-		}
-	}
-
 	package var runtimeLogFileName: String {
 		switch self {
 		case .yostar: "arknights-yostar.log"
