@@ -25,4 +25,29 @@ struct LauncherLifecycleStoreTests {
 		lifecycle.finishLauncherUpdate()
 		#expect(lifecycle.activity == .idle)
 	}
+
+	@Test
+	func anotherFailureReplacesAFailedStopOnlyAfterTheSessionEnded() throws {
+		let storage = try TemporaryDirectory("LauncherLifecycleStoreTests")
+		defer { storage.remove() }
+		let lifecycle = makeLifecycleStore(in: storage)
+		let sessionID = UUID()
+		let lease = try #require(
+			lifecycle.begin(.stoppingGame(sessionID: sessionID, processIdentifier: 42)))
+		lifecycle.presentFailure(
+			CocoaError(.fileWriteUnknown),
+			id: sessionID,
+			code: nil,
+			context: SupportContext(operation: .runtimeStop, region: nil),
+			canRepair: false,
+			blocksGameLaunch: true
+		)
+
+		lifecycle.show(CocoaError(.fileNoSuchFile))
+		#expect(lifecycle.state.presentation.failure?.context.operation == .runtimeStop)
+
+		lifecycle.end(lease)
+		lifecycle.show(CocoaError(.fileNoSuchFile))
+		#expect(lifecycle.state.presentation.failure?.context.operation == .launcher)
+	}
 }

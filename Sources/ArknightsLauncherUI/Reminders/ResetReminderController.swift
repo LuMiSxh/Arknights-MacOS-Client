@@ -165,7 +165,7 @@ final class ResetReminderController {
 
 		// At launch the installed servers load after the first pass. Pruning then would drop every
 		// pending reminder until they load, so wait for `installedRegionsDidChange`.
-		if installedRegions() == nil { return }
+		if timing != .off, installedRegions() == nil { return }
 
 		let desired = ResetReminderPlan.notifications(
 			now: now(), timing: timing, regions: effectiveRegions())

@@ -160,6 +160,8 @@ private func fireDates(_ scheduler: FakeScheduler, region: GameRegion) -> [Date]
 		await harness.settle()
 		#expect(harness.scheduler.pending.count == 14)
 
+		// Turning off does not wait until the installed servers are loaded.
+		harness.installed = nil
 		harness.settings.resetReminderTiming = .off
 		await harness.settle()
 		#expect(harness.scheduler.pending.isEmpty)
