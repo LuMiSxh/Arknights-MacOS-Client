@@ -14,9 +14,11 @@ import Testing
 private final class UnstoppableRefresher: GameEnvironmentRefreshing {
 	private let events = Mutex<[String]>([])
 	private let stops: Bool
+	let canStop: Bool
 
-	init(laterStopsSucceed: Bool) {
+	init(laterStopsSucceed: Bool, canStop: Bool = true) {
 		stops = laterStopsSucceed
+		self.canStop = canStop
 	}
 
 	var recorded: [String] { events.withLock { $0 } }
@@ -61,7 +63,8 @@ private struct LaunchFixture {
 	let refresh: GameEnvironmentRefreshController
 	let prefix: URL
 
-	init(refresher: UnstoppableRefresher, shutdownWorks: Bool) throws {
+	/// A nil `refresher` refreshes with the installed script runtime.
+	init(refresher: UnstoppableRefresher?, shutdownWorks: Bool) throws {
 		storage = try TemporaryDirectory("PrefixShutdownRetryTests")
 		let root = storage.url
 		let paths = AppPaths(
@@ -106,11 +109,6 @@ private struct LaunchFixture {
 		let configuration = try makeRuntimeConfiguration(x86: makeRuntimeLane(version: version))
 		let compatibility = GameCompatibilityManager()
 		session.runtimeConfiguration = { configuration }
-		session.runtimeSessionControllerProvider = {
-			try GameSessionController.discoverRuntime(
-				paths: paths, lane: .x86, configuration: configuration,
-				compatibilityManager: compatibility)
-		}
 		let gameDirectory = installation.installDirectory
 		refresh = GameEnvironmentRefreshController(
 			lifecycle: lifecycle,
@@ -121,7 +119,12 @@ private struct LaunchFixture {
 			isLaunchPendingOrActive: { false },
 			unstoppedPrefixes: session.unstoppedPrefixes,
 			log: log,
-			runtime: { _ in refresher }
+			runtime: { _ in
+				if let refresher { return refresher }
+				return try GameSessionController.discoverRuntime(
+					paths: paths, lane: .x86, configuration: configuration,
+					compatibilityManager: compatibility)
+			}
 		)
 	}
 
@@ -171,19 +174,18 @@ private struct LaunchFixture {
 
 @MainActor
 struct PrefixShutdownRetryTests {
-	/// The failed launch stops its own session with `-k`, `-k`, `-w`. A retry of an earlier
-	/// shutdown adds `-k`, `-w` in front of it.
+	/// The failed launch stops its own session with `-k`, `-k`, `-w`.
 	@Test(
 		.timeLimit(.minutes(1)),
 		arguments: [
-			(true, ["-k", "-w", "-k", "-k", "-w"]),
-			(false, ["-k", "-k", "-w"]),
+			(true, ["refresh", "stop"]),
+			(false, []),
 		])
 	func theNextLaunchStopsOnlyAPrefixWhoseShutdownFailed(
 		shutdownFailed: Bool, expected: [String]
 	) async throws {
-		let fixture = try LaunchFixture(
-			refresher: UnstoppableRefresher(laterStopsSucceed: true), shutdownWorks: true)
+		let refresher = UnstoppableRefresher(laterStopsSucceed: true)
+		let fixture = try LaunchFixture(refresher: refresher, shutdownWorks: true)
 		defer { fixture.storage.remove() }
 		if shutdownFailed { await fixture.refreshOnce() }
 
@@ -193,23 +195,35 @@ struct PrefixShutdownRetryTests {
 				&& fixture.lifecycle.activity == .idle
 		}
 
-		#expect(try fixture.wineserverCalls == expected)
+		#expect(refresher.recorded == expected)
+		#expect(try fixture.wineserverCalls == ["-k", "-k", "-w"])
 		#expect(!fixture.session.unstoppedPrefixes.contains(fixture.prefix))
 	}
 
 	@Test(.timeLimit(.minutes(1)))
 	func aFailingRetryEndsTheLaunchWithTheShutdownError() async throws {
-		let fixture = try LaunchFixture(
-			refresher: UnstoppableRefresher(laterStopsSucceed: true), shutdownWorks: false)
+		let refresher = UnstoppableRefresher(laterStopsSucceed: false)
+		let fixture = try LaunchFixture(refresher: refresher, shutdownWorks: true)
 		defer { fixture.storage.remove() }
 		await fixture.refreshOnce()
 
 		fixture.session.launch()
 		await waitForCondition { fixture.lifecycle.state.presentation.failure != nil }
 
-		#expect(try fixture.wineserverCalls == ["-k", "-w"])
+		#expect(refresher.recorded == ["refresh", "stop"])
+		#expect(try fixture.wineserverCalls == [])
 		#expect(fixture.lifecycle.activity == .idle)
 		#expect(fixture.lifecycle.state.presentation.failure?.code == .runtimeSetupFailed)
+		#expect(fixture.session.unstoppedPrefixes.contains(fixture.prefix))
+	}
+
+	@Test(.timeLimit(.minutes(1)))
+	func aFailedShutdownIsRememberedEvenWhenTheMigrationFailedToo() async throws {
+		let fixture = try LaunchFixture(refresher: nil, shutdownWorks: false)
+		defer { fixture.storage.remove() }
+
+		await fixture.refreshOnce()
+
 		#expect(fixture.session.unstoppedPrefixes.contains(fixture.prefix))
 	}
 
@@ -248,18 +262,27 @@ struct PrefixShutdownRetryTests {
 			])
 	}
 
-	@Test(.timeLimit(.minutes(1)), arguments: [true, false])
-	func deletingAnUnstoppedPrefixStopsItFirst(shutdownWorks: Bool) async throws {
-		let fixture = try LaunchFixture(
-			refresher: UnstoppableRefresher(laterStopsSucceed: true),
-			shutdownWorks: shutdownWorks)
+	@Test(
+		.timeLimit(.minutes(1)),
+		arguments: [
+			(true, true, ["refresh", "stop"], false),
+			(false, true, ["refresh", "stop"], true),
+			// The remembered runtime was removed, so deletion no longer waits for a shutdown.
+			(false, false, ["refresh"], false),
+		])
+	func deletingAnUnstoppedPrefixStopsItFirst(
+		stopsAgain: Bool, runtimeRemains: Bool, expected: [String], folderRemains: Bool
+	) async throws {
+		let refresher = UnstoppableRefresher(
+			laterStopsSucceed: stopsAgain, canStop: runtimeRemains)
+		let fixture = try LaunchFixture(refresher: refresher, shutdownWorks: true)
 		defer { fixture.storage.remove() }
 		await fixture.refreshOnce()
 
 		fixture.session.deleteWinePrefix()
 		await waitForCondition { fixture.lifecycle.activity == .idle }
 
-		#expect(try fixture.wineserverCalls == ["-k", "-w"])
-		#expect(FileManager.default.fileExists(atPath: fixture.prefix.path) == !shutdownWorks)
+		#expect(refresher.recorded == expected)
+		#expect(FileManager.default.fileExists(atPath: fixture.prefix.path) == folderRemains)
 	}
 }

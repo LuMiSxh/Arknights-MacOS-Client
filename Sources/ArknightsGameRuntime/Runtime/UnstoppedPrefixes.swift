@@ -28,15 +28,23 @@ package final class UnstoppedPrefixes {
 	}
 
 	/// Tries the shutdown of a remembered folder again and does nothing for any other folder. The
-	/// shutdown completes also when the caller cancels.
-	func retryShutdown(
-		of prefix: URL,
-		stop: @escaping @Sendable () async throws -> Void
-	) async throws {
-		guard contains(prefix) else { return }
+	/// shutdown completes also when the caller cancels. A folder whose runtime was removed is
+	/// forgotten, because nothing can stop it from here.
+	func retryShutdown(of prefix: URL) async throws {
+		guard let runtime = runtimes[prefix] else { return }
+		guard runtime.canStop else {
+			log.warning(
+				.runtime, "environment-shutdown-unavailable",
+				["environment": prefix.lastPathComponent])
+			forget(prefix)
+			return
+		}
 		do {
 			// An unstructured task does not inherit cancellation, so `wineserver -k` and `-w` still run.
-			try await Task { try await stop() }.value
+			// No spawn gate: stopping through a launch's gate would seal it against that launch.
+			try await Task {
+				try await runtime.stop(prefixDirectory: prefix, spawnGate: nil)
+			}.value
 		} catch {
 			logFailure(error, prefix: prefix)
 			throw error

@@ -233,13 +233,8 @@ extension GameSessionController {
 	// A failure ends the session here: nothing was spawned, so there is nothing else to clean up.
 	private func stopUnstoppedPrefix(_ context: LaunchContext) async throws -> Bool {
 		let id = context.request.id
-		let runtime = context.runtime
-		let prefixDirectory = context.request.prefixDirectory
 		do {
-			// No spawn gate: stopping through the session's gate would seal it against this launch.
-			try await unstoppedPrefixes.retryShutdown(of: prefixDirectory) {
-				try await runtime.stop(prefixDirectory: prefixDirectory, spawnGate: nil)
-			}
+			try await unstoppedPrefixes.retryShutdown(of: context.request.prefixDirectory)
 		} catch {
 			// A cancelled launch ends like any other, whatever the shutdown did.
 			try Task.checkCancellation()

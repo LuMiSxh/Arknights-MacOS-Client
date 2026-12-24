@@ -16,6 +16,8 @@ protocol GameEnvironmentRefreshing: Sendable {
 	) async throws -> Bool
 	func stop(prefixDirectory: URL, spawnGate: WineProcessSpawnGate?) async throws
 	func stopSynchronously(prefixDirectory: URL, log: LauncherLog?)
+	/// False once the runtime's files are gone, so it can no longer stop a prefix.
+	var canStop: Bool { get }
 }
 
 extension WineRuntime: GameEnvironmentRefreshing {}
@@ -134,7 +136,7 @@ package final class GameEnvironmentRefreshController {
 		isTerminating = true
 		running?.task.cancel()
 		unstoppedPrefixes.stopAllSynchronously()
-		if let activePrefix {
+		if let activePrefix, !unstoppedPrefixes.contains(activePrefix.directory) {
 			activePrefix.runtime.stopSynchronously(
 				prefixDirectory: activePrefix.directory, log: log)
 		}
@@ -227,9 +229,7 @@ package final class GameEnvironmentRefreshController {
 		defer { activePrefix = nil }
 		let directory = target.prefixDirectory
 		do {
-			try await unstoppedPrefixes.retryShutdown(of: directory) {
-				try await runtime.stop(prefixDirectory: directory, spawnGate: nil)
-			}
+			try await unstoppedPrefixes.retryShutdown(of: directory)
 		} catch {
 			return .stillRunning
 		}

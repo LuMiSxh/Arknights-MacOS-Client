@@ -72,6 +72,8 @@ private final class RefresherSpy: GameEnvironmentRefreshing {
 	func stop(prefixDirectory: URL, spawnGate: WineProcessSpawnGate?) async throws {}
 
 	func stopSynchronously(prefixDirectory: URL, log: LauncherLog?) {}
+
+	var canStop: Bool { true }
 }
 
 @MainActor
