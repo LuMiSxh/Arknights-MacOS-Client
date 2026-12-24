@@ -147,105 +147,66 @@ package struct SettingsPanel<Content: View>: View {
 	private let title: Text
 
 	var tone: SettingsPanelTone = .neutral
-	var isExpanded: Binding<Bool>?
 	@ViewBuilder package let content: Content
 
 	package init(
 		title: LocalizedStringResource,
 		tone: SettingsPanelTone = .neutral,
-		isExpanded: Binding<Bool>? = nil,
 		@ViewBuilder content: () -> Content
 	) {
 		self.title = Text(title)
 
 		self.tone = tone
-		self.isExpanded = isExpanded
 		self.content = content()
 	}
 
 	package init(
 		verbatimTitle: String,
 		tone: SettingsPanelTone = .neutral,
-		isExpanded: Binding<Bool>? = nil,
 		@ViewBuilder content: () -> Content
 	) {
 		self.title = Text(verbatim: verbatimTitle)
 
 		self.tone = tone
-		self.isExpanded = isExpanded
 		self.content = content()
 	}
 
 	@Environment(\.launcherTheme) private var theme
-	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
 	package var body: some View {
 		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.control) {
 			header
-			if isExpanded?.wrappedValue ?? true {
-				VStack(spacing: 0) {
-					Group(subviews: content) { subviews in
-						// Explicit hairlines are dropped here: the panel draws the one divider between rows.
-						let rows = subviews.filter { !$0.containerValues.settingsRule }
-						ForEach(rows.indices, id: \.self) { index in
-							if index > 0 {
-								Rectangle().fill(theme.rowDivider)
-									.frame(height: 1)
-									.padding(.horizontal, LauncherTokens.Spacing.content)
-							}
-							rows[index]
-								.frame(maxWidth: .infinity, alignment: .leading)
+			VStack(spacing: 0) {
+				Group(subviews: content) { subviews in
+					// Explicit hairlines are dropped here: the panel draws the one divider between rows.
+					let rows = subviews.filter { !$0.containerValues.settingsRule }
+					ForEach(rows.indices, id: \.self) { index in
+						if index > 0 {
+							Rectangle().fill(theme.rowDivider)
+								.frame(height: 1)
 								.padding(.horizontal, LauncherTokens.Spacing.content)
-								.padding(
-									.vertical, LauncherTokens.ControlPadding.settingsRowVertical)
 						}
+						rows[index]
+							.frame(maxWidth: .infinity, alignment: .leading)
+							.padding(.horizontal, LauncherTokens.Spacing.content)
+							.padding(
+								.vertical, LauncherTokens.ControlPadding.settingsRowVertical)
 					}
 				}
-				.environment(\.settingsPanelRows, true)
-				.launcherSurface(.group)
 			}
+			.environment(\.settingsPanelRows, true)
+			.launcherSurface(.group)
 		}
 		.frame(maxWidth: .infinity, alignment: .leading)
 	}
 
 	@ViewBuilder
 	private var header: some View {
-		let label =
-			title
+		title
 			.font(LauncherTokens.Typography.sectionLabel)
 			.foregroundStyle(tone == .neutral ? theme.textSecondary : tone.color(in: theme))
 			.padding(.leading, LauncherTokens.Spacing.content)
-		if let isExpanded {
-			Button {
-				withAnimation(LauncherMotion.animation(.state, reduceMotion: reduceMotion)) {
-					isExpanded.wrappedValue.toggle()
-				}
-			} label: {
-				HStack {
-					label
-					Spacer(minLength: 0)
-					Image(systemName: "chevron.right")
-						.font(.caption.weight(.medium))
-						.foregroundStyle(theme.textSecondary)
-						.rotationEffect(.degrees(isExpanded.wrappedValue ? 90 : 0))
-						.accessibilityHidden(true)
-				}
-				.padding(.trailing, LauncherTokens.Spacing.content)
-				.padding(.top, LauncherTokens.Spacing.section)
-				.contentShape(.rect)
-			}
-			.buttonStyle(.plain)
-			.keyboardFocusIndicator(
-				in: RoundedRectangle(cornerRadius: LauncherTokens.Radius.control)
-			)
-			.accessibilityValue(
-				isExpanded.wrappedValue
-					? Text("Expanded")
-					: Text("Collapsed")
-			)
-		} else {
-			label.padding(.top, LauncherTokens.Spacing.section)
-		}
+			.padding(.top, LauncherTokens.Spacing.section)
 	}
 }
 
@@ -346,7 +307,6 @@ package struct SettingsActionRow<Actions: View>: View {
 	let detail: LocalizedStringResource?
 	let verbatimDetail: String?
 	var help: LocalizedStringResource?
-	var badge: LocalizedStringResource?
 	var secondaryDetail: LocalizedStringResource?
 	@ViewBuilder package let actions: Actions
 	@Environment(\.settingsPanelRows) private var isInSettingsPanel
@@ -357,7 +317,6 @@ package struct SettingsActionRow<Actions: View>: View {
 		detail: LocalizedStringResource? = nil,
 		verbatimDetail: String? = nil,
 		help: LocalizedStringResource? = nil,
-		badge: LocalizedStringResource? = nil,
 		secondaryDetail: LocalizedStringResource? = nil,
 		@ViewBuilder actions: () -> Actions
 	) {
@@ -365,7 +324,6 @@ package struct SettingsActionRow<Actions: View>: View {
 		self.detail = detail
 		self.verbatimDetail = verbatimDetail
 		self.help = help
-		self.badge = badge
 		self.secondaryDetail = secondaryDetail
 		self.actions = actions()
 	}
@@ -375,7 +333,6 @@ package struct SettingsActionRow<Actions: View>: View {
 		detail: LocalizedStringResource? = nil,
 		verbatimDetail: String? = nil,
 		help: LocalizedStringResource? = nil,
-		badge: LocalizedStringResource? = nil,
 		secondaryDetail: LocalizedStringResource? = nil,
 		@ViewBuilder actions: () -> Actions
 	) {
@@ -383,7 +340,6 @@ package struct SettingsActionRow<Actions: View>: View {
 		self.detail = detail
 		self.verbatimDetail = verbatimDetail
 		self.help = help
-		self.badge = badge
 		self.secondaryDetail = secondaryDetail
 		self.actions = actions()
 	}
@@ -420,18 +376,8 @@ package struct SettingsActionRow<Actions: View>: View {
 	@ViewBuilder
 	private var label: some View {
 		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
-			HStack(spacing: LauncherTokens.Spacing.control) {
-				titleText
-					.foregroundStyle(theme.textPrimary)
-				if let badge {
-					Text(badge)
-						.font(.caption2.weight(.medium))
-						.foregroundStyle(theme.textSecondary)
-						.padding(.horizontal, LauncherTokens.Spacing.control)
-						.padding(.vertical, LauncherTokens.Spacing.compact)
-						.background(Capsule().fill(theme.controlFill))
-				}
-			}
+			titleText
+				.foregroundStyle(theme.textPrimary)
 			if let detail {
 				Text(detail)
 					.font(.caption)

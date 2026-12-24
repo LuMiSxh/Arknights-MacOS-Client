@@ -9,7 +9,6 @@ import SwiftUI
 package struct ContinuousMotion<Content: View>: View {
 	let cycle: TimeInterval
 	let framesPerSecond: Double
-	let reducedMotionPhase: Double?
 	package let content: (Double) -> Content
 
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -19,16 +18,13 @@ package struct ContinuousMotion<Content: View>: View {
 	/// - Parameters:
 	///   - cycle: Seconds for one full loop.
 	///   - framesPerSecond: Upper bound for timeline updates.
-	///   - reducedMotionPhase: Fixed phase shown under Reduce Motion. `nil` keeps the paused phase.
 	package init(
 		cycle: TimeInterval,
 		framesPerSecond: Double,
-		reducedMotionPhase: Double? = nil,
 		@ViewBuilder content: @escaping (Double) -> Content
 	) {
 		self.cycle = cycle
 		self.framesPerSecond = framesPerSecond
-		self.reducedMotionPhase = reducedMotionPhase
 		self.content = content
 	}
 
@@ -41,12 +37,7 @@ package struct ContinuousMotion<Content: View>: View {
 					content(motionClock.phase(at: context.date, cycleDuration: cycle))
 				}
 			} else {
-				content(
-					Self.pausedPhase(
-						reduceMotion: reduceMotion,
-						reducedMotionPhase: reducedMotionPhase,
-						clockPhase: motionClock.pausedPhase
-					))
+				content(motionClock.pausedPhase)
 			}
 		}
 		.onAppear {
@@ -65,13 +56,5 @@ package struct ContinuousMotion<Content: View>: View {
 
 	static func isAnimating(decorativeMotionEnabled: Bool, reduceMotion: Bool) -> Bool {
 		decorativeMotionEnabled && !reduceMotion
-	}
-
-	static func pausedPhase(
-		reduceMotion: Bool,
-		reducedMotionPhase: Double?,
-		clockPhase: Double
-	) -> Double {
-		reduceMotion ? (reducedMotionPhase ?? clockPhase) : clockPhase
 	}
 }

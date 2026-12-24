@@ -33,6 +33,9 @@ package final class CustomizationController {
 		}
 	}
 	package var heroArtwork: NSImage? { heroBackground?.still }
+	/// Shown while no hero background is set, and decoded only then.
+	@ObservationIgnored package private(set) lazy var fallbackArtwork =
+		AppIconRenderer.bundledImage(.fallbackArtwork, log: log)
 	package var officialLogo: NSImage?
 	package private(set) var hasCustomAppIcon = false
 	package private(set) var hasCompletedInitialArtworkLoad = false

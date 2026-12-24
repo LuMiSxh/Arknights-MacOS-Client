@@ -50,7 +50,6 @@ package enum LauncherMotion {
 		case dismiss
 		case crossfade
 		case select
-		case page
 		case progress
 		case backdrop
 		case disclosure
@@ -66,7 +65,6 @@ package enum LauncherMotion {
 			case .dismiss: Role.dismiss.animation()
 			case .crossfade: Role.state.animation()
 			case .select: Role.select.animation(hops: 1)
-			case .page: Role.present.animation()
 			case .progress: Role.state.animation()
 			case .backdrop: Role.present.animation()
 			case .disclosure: Role.morph.animation()
@@ -77,6 +75,8 @@ package enum LauncherMotion {
 	package enum Cycle {
 		/// Period in seconds of the halo pulse and the indeterminate pulse.
 		static let pulse: TimeInterval = 3.2
+		/// Period in seconds of the skeleton placeholder pulse.
+		static let skeletonPulse: TimeInterval = 1.8
 		/// Progress sweep phase durations in seconds: fade in, travel, fade out, then pause.
 		static let progressSweepFadeIn = 0.12
 		static let progressSweepTravel = 1.40

@@ -12,7 +12,6 @@ package struct ContentView: View {
 	let model: LauncherViewModel
 	let musicController: BackgroundMusicController
 	let onboarding: OnboardingCoordinator
-	let registerOpenSettings: (@escaping () -> Void) -> Void
 	let registerQuitPresentationQuery: (@escaping () -> LauncherPresentationDestination?) -> Void
 	let registerQuitDismissal: (@escaping () -> Void) -> Void
 	/// Runs a queued sheet promotion after the current run loop turn. SwiftUI must finish
@@ -37,7 +36,6 @@ package struct ContentView: View {
 		model: LauncherViewModel,
 		musicController: BackgroundMusicController,
 		onboarding: OnboardingCoordinator,
-		registerOpenSettings: @escaping (@escaping () -> Void) -> Void,
 		registerQuitPresentationQuery:
 			@escaping (@escaping () -> LauncherPresentationDestination?) -> Void,
 		registerQuitDismissal: @escaping (@escaping () -> Void) -> Void,
@@ -49,7 +47,6 @@ package struct ContentView: View {
 		self.model = model
 		self.musicController = musicController
 		self.onboarding = onboarding
-		self.registerOpenSettings = registerOpenSettings
 		self.registerQuitPresentationQuery = registerQuitPresentationQuery
 		self.registerQuitDismissal = registerQuitDismissal
 		self.scheduleSheetPromotion = scheduleSheetPromotion
@@ -59,12 +56,9 @@ package struct ContentView: View {
 	private var presentedContent: some View {
 		ZStack {
 			BackgroundMusicView(settings: model.settings, controller: musicController)
-			LauncherArtworkView(
-				background: model.customization.heroBackground,
-				themeCacheKey: model.customization.activeThemeCacheKey
-			)
-			.ignoresSafeArea(.container, edges: .top)
-			.environment(\.decorativeMotionEnabled, homeLayerMotionEnabled)
+			LauncherArtworkView(customization: model.customization)
+				.ignoresSafeArea(.container, edges: .top)
+				.environment(\.decorativeMotionEnabled, homeLayerMotionEnabled)
 			LauncherReadabilityField(showsBranding: model.settings.showsBranding)
 				.environment(\.colorScheme, brandingColorScheme)
 				.ignoresSafeArea(.container, edges: .top)
@@ -185,7 +179,6 @@ package struct ContentView: View {
 			.installDirectoryConfirmation(model.arknights.installation)
 			.onAppear {
 				StartupTimeline.shared.mark("window appeared")
-				registerOpenSettings(requestSettings)
 				registerQuitPresentationQuery {
 					presentation.blockingDestination(
 						hasPendingPopup: model.communication.popup != nil)

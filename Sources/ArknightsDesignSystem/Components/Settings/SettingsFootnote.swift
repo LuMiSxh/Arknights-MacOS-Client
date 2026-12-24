@@ -11,10 +11,6 @@ package struct SettingsFootnote: View {
 		content = Text(text)
 	}
 
-	package init(verbatim text: String) {
-		content = Text(verbatim: text)
-	}
-
 	package var body: some View {
 		content
 			.font(.caption)
