@@ -28,6 +28,24 @@ struct BackgroundMusicGameSilencingTests {
 	}
 
 	@Test
+	func aMusicURLChangedDuringTheGameIsLoadedAfterTheGameExits() async throws {
+		let fixture = try MusicFixture()
+		defer { fixture.remove() }
+		let controller = fixture.controller
+		controller.settings.playsLauncherMusic = true
+		controller.currentSource = .video(id: "test")
+
+		controller.gameActivityDidChange(to: .testRunningGame())
+		await waitForCondition { fixture.fake.count("pause") == 1 }
+		controller.settings.launcherMusicURL = "https://www.youtube.com/watch?v=replacement"
+		controller.gameActivityDidChange(to: .idle)
+		await waitForCondition { fixture.fake.count("load") == 1 }
+
+		#expect(controller.currentSource == .video(id: "replacement"))
+		#expect(fixture.fake.count("load") == 1)
+	}
+
+	@Test
 	func launchStoppedBeforeTheGameWindowAppearsNeverTouchesTheMusic() async throws {
 		let fixture = try MusicFixture()
 		defer { fixture.remove() }

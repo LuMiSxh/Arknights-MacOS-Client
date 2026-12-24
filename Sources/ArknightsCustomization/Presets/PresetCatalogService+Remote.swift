@@ -78,9 +78,9 @@ extension PresetCatalogService {
 	@discardableResult
 	func refreshWallpapersFromRemote() async -> [PresetWallpaper] {
 		let epoch = cacheEpoch
+		var wallpapers: [PresetWallpaper] = []
+		var loadedEveryPage = true
 		do {
-			var wallpapers: [PresetWallpaper] = []
-
 			for page in 1...AppConstants.Presets.wallpaperPageLimit {
 				guard
 					let pageURL = PresetRemoteSources.wallpaperGalleryPage(
@@ -98,7 +98,13 @@ extension PresetCatalogService {
 					maximumBytes: AppConstants.Presets.wallpaperCatalogMaximumBytes
 				)
 				guard cacheEpoch == epoch else { return [] }
-				guard response.statusCode == 200 else { break }
+				guard response.statusCode == 200 else {
+					loadedEveryPage = false
+					log.warning(
+						.customization, "wallpapers-page-failed",
+						["page": page, "httpStatus": response.statusCode])
+					break
+				}
 
 				let responseObject = try JSONDecoder().decode(
 					YostarGalleryResponse.self, from: data)
@@ -118,25 +124,25 @@ extension PresetCatalogService {
 				if rows.count < AppConstants.Presets.wallpaperPageSize { break }
 			}
 
-			guard !wallpapers.isEmpty else { return [] }
-			guard cacheEpoch == epoch else { return [] }
-			memoryCachedWallpapers = wallpapers
-			await writeJSONCache(
-				wallpapers,
-				to: cachedWallpapersFile,
-				maximumBytes: AppConstants.Presets.wallpaperCatalogMaximumBytes,
-				epoch: epoch
-			)
-			guard cacheEpoch == epoch else { return [] }
-			log.info(
-				.customization, "wallpapers-loaded",
-				["source": "yostar", "count": wallpapers.count])
-			return wallpapers
 		} catch {
-			guard cacheEpoch == epoch else { return [] }
+			loadedEveryPage = false
 			log.warning(.customization, "wallpapers-fetch-failed", error: error)
-			return []
 		}
+		guard cacheEpoch == epoch else { return [] }
+		// A partial list is shown, but it must not replace a cached full gallery.
+		guard loadedEveryPage, !wallpapers.isEmpty else { return wallpapers }
+		memoryCachedWallpapers = wallpapers
+		await writeJSONCache(
+			wallpapers,
+			to: cachedWallpapersFile,
+			maximumBytes: AppConstants.Presets.wallpaperCatalogMaximumBytes,
+			epoch: epoch
+		)
+		guard cacheEpoch == epoch else { return [] }
+		log.info(
+			.customization, "wallpapers-loaded",
+			["source": "yostar", "count": wallpapers.count])
+		return wallpapers
 	}
 
 	static func wallpaper(

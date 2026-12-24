@@ -52,7 +52,7 @@ struct CustomizationIconTransactionTests {
 		fixture.controller.setHasCustomGameIcon(true)
 
 		if passive {
-			await fixture.controller.refreshOperatorPresetIconsForTheme(hue: 0.7)
+			await fixture.controller.startOperatorPresetIconRefresh(hue: 0.7).value
 		} else {
 			await fixture.controller.applyPresetAvatar(
 				data: try #require(solidImage(.systemGreen).tiffRepresentation)

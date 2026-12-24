@@ -27,8 +27,8 @@ enum AppIconRenderer {
 		} ?? image
 	}
 
-	static func tintedDefaultIcon(for targetHue: Double) -> NSImage? {
-		guard let baseIcon = bundledImage(.appIconTintSource),
+	static func tintedDefaultIcon(for targetHue: Double, log: LauncherLog) -> NSImage? {
+		guard let baseIcon = bundledImage(.appIconTintSource, log: log),
 			let tiffData = baseIcon.tiffRepresentation,
 			let ciImage = CIImage(data: tiffData)
 		else { return nil }
@@ -51,7 +51,7 @@ enum AppIconRenderer {
 	}
 
 	// The 1024-pixel render produced by `just icon`; the compiled ICNS tops out at 256 pixels.
-	static func bundledImage(_ resource: BundledResource) -> NSImage? {
+	static func bundledImage(_ resource: BundledResource, log: LauncherLog) -> NSImage? {
 		do {
 			guard let image = NSImage(data: try resource.data()) else {
 				throw BundledResourceError.corrupt(
@@ -59,7 +59,9 @@ enum AppIconRenderer {
 			}
 			return image
 		} catch {
-			NSLog("ArknightsClient could not load \(resource.path): \(error)")
+			log.error(
+				.customization, "bundled-image-load-failed", ["resource": resource.path],
+				error: error)
 			return nil
 		}
 	}

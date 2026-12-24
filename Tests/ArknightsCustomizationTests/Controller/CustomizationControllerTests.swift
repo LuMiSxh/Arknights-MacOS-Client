@@ -56,10 +56,8 @@ struct CustomizationControllerTests {
 		await Task.yield()
 
 		#expect(try Data(contentsOf: fixture.paths.customArtwork) == secondData)
-		#expect(
-			fixture.controller.activeThemeCacheKey
-				== CustomizationController.customThemeCacheKey(for: secondData)
-		)
+		let expectedKey = try await CustomizationImageIO.prepareArtwork(secondData, source: artwork)
+		#expect(fixture.controller.activeThemeCacheKey == expectedKey)
 	}
 
 	private func passiveArtworkLoadRace() async throws {
@@ -80,10 +78,9 @@ struct CustomizationControllerTests {
 		await selection.value
 
 		#expect(try Data(contentsOf: fixture.paths.customArtwork) == selectedData)
-		#expect(
-			fixture.controller.activeThemeCacheKey
-				== CustomizationController.customThemeCacheKey(for: selectedData)
-		)
+		let expectedKey = try await CustomizationImageIO.prepareArtwork(
+			selectedData, source: fixture.paths.customArtwork)
+		#expect(fixture.controller.activeThemeCacheKey == expectedKey)
 	}
 
 	private func startupArtworkRestoreRace() async throws {
@@ -114,10 +111,9 @@ struct CustomizationControllerTests {
 		await restore.value
 
 		#expect(fixture.controller.hasPersistedCustomArtwork)
-		#expect(
-			fixture.controller.activeThemeCacheKey
-				== CustomizationController.customThemeCacheKey(for: customData)
-		)
+		let expectedKey = try await CustomizationImageIO.prepareArtwork(
+			customData, source: fixture.paths.customArtwork)
+		#expect(fixture.controller.activeThemeCacheKey == expectedKey)
 	}
 
 	private func themeExtractionRace() async throws {
@@ -155,11 +151,11 @@ struct CustomizationControllerTests {
 		await fixture.controller.applyPresetAvatar(data: avatarData)
 
 		let first = Task {
-			await fixture.controller.refreshOperatorPresetIconsForTheme(hue: 0.1)
+			await fixture.controller.startOperatorPresetIconRefresh(hue: 0.1).value
 		}
 		await loader.waitForRequestCount(1)
 		let second = Task {
-			await fixture.controller.refreshOperatorPresetIconsForTheme(hue: 0.7)
+			await fixture.controller.startOperatorPresetIconRefresh(hue: 0.7).value
 		}
 		await loader.waitForRequestCount(2)
 		await loader.resolve(1, with: avatarData)

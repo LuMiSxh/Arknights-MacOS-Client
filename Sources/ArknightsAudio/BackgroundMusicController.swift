@@ -273,7 +273,13 @@ package final class BackgroundMusicController {
 			// A launch that stops before the window appears never silenced the music.
 			let wasSilenced = isSilencedForGame
 			transition(.gameProcessEnded)
-			guard settings.playsLauncherMusic, !phase.isUserPaused else { return }
+			guard settings.playsLauncherMusic else { return }
+			// A Music URL changed during the game loads now, like a change outside a game.
+			if let currentSource, parsedYouTubeSource != currentSource {
+				setupPlayer()
+				return
+			}
+			guard !phase.isUserPaused else { return }
 			if phase == .off {
 				startIfNeeded()
 			} else if wasSilenced {

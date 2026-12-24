@@ -2,7 +2,6 @@
 
 import AppKit
 import ArknightsCore
-import CryptoKit
 import Foundation
 import UniformTypeIdentifiers
 
@@ -107,6 +106,7 @@ extension CustomizationController {
 			}
 			try commitStagedArtwork(from: stagedURL, to: destination)
 			setHasPersistedCustomArtwork(true)
+			customArtworkDidChange()
 			setHeroArtwork(image, themeCacheKey: cacheKey)
 			try removeCustomVideoFiles()
 		} catch {
@@ -124,7 +124,7 @@ extension CustomizationController {
 		do {
 			let data = try await dataLoader(artworkURL)
 			guard ownsPassiveArtworkLoad(token) else { return false }
-			let cacheKey = try await CustomizationImageIO.prepareArtwork(data, source: artworkURL)
+			let posterKey = try await CustomizationImageIO.prepareArtwork(data, source: artworkURL)
 			guard ownsPassiveArtworkLoad(token) else { return false }
 			let decoded = await CustomizationImageIO.decodeImage(data)
 			guard ownsPassiveArtworkLoad(token) else { return false }
@@ -133,10 +133,11 @@ extension CustomizationController {
 				return false
 			}
 			let image = NSImage(cgImage: decoded, size: .zero)
+			let cacheKey = try video.map { try videoThemeKey(posterKey: posterKey, video: $0) }
 			setHasPersistedCustomArtwork(true)
 			let background =
 				video.map { HeroBackground.video(url: $0, poster: image) } ?? .image(image)
-			setHeroBackground(background, themeCacheKey: cacheKey)
+			setHeroBackground(background, themeCacheKey: cacheKey ?? posterKey)
 			return true
 		} catch {
 			guard ownsPassiveArtworkLoad(token) else { return false }
@@ -231,19 +232,11 @@ extension CustomizationController {
 		return (cacheKey, image)
 	}
 
-	nonisolated static func customThemeCacheKey(for data: Data) -> String {
-		// Kept synchronous for deterministic cache-key tests; production hashes in
-		// `CustomizationImageIO.prepareArtwork` off the main actor.
-		let digest = SHA256.hash(data: data)
-		return "custom.\(digest.map { String(format: "%02x", $0) }.joined())"
-	}
-
 	func beginArtworkMutation() -> UUID {
 		let operationID = UUID()
 		artworkOperationID = operationID
 		passiveArtworkLoad.invalidate()
 		artworkMutationInFlight = true
-		customArtworkDidChange()
 		return operationID
 	}
 

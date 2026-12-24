@@ -47,6 +47,14 @@ extension CustomizationController {
 		return paths.customVideoFiles.first { FileManager.default.fileExists(atPath: $0.path) }
 	}
 
+	// Two videos can share a first frame, so the file's size and date are part of the theme key.
+	func videoThemeKey(posterKey: String, video: URL) throws -> String {
+		let attributes = try FileManager.default.attributesOfItem(atPath: video.path)
+		let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
+		let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+		return "\(posterKey).\(size).\(modified)"
+	}
+
 	func removeCustomVideoFiles() throws {
 		for url in paths.customVideoFiles + [paths.customVideoPoster] {
 			try CustomizationImageIO.removeIfPresent(url)
@@ -66,7 +74,7 @@ extension CustomizationController {
 		let stages = [posterStage, videoStage]
 		let started = ContinuousClock.now
 		do {
-			let cacheKey = try await CustomizationImageIO.prepareArtwork(
+			let posterKey = try await CustomizationImageIO.prepareArtwork(
 				poster, source: paths.customVideoPoster)
 			let decoded = await CustomizationImageIO.decodeImage(poster)
 			guard let decoded else { throw CustomizationError.invalidCustomVideo(source) }
@@ -78,13 +86,15 @@ extension CustomizationController {
 				discardVideoStages(stages)
 				return
 			}
+			let themeKey = try videoThemeKey(posterKey: posterKey, video: videoStage)
 			try CustomizationImageIO.commit(videoStage, to: videoURL)
 			try removeSupersededBackground(keeping: videoURL)
 			try CustomizationImageIO.commit(posterStage, to: paths.customVideoPoster)
 			setHasPersistedCustomArtwork(true)
+			customArtworkDidChange()
 			let applied = setHeroBackground(
 				.video(url: videoURL, poster: NSImage(cgImage: decoded, size: .zero)),
-				themeCacheKey: cacheKey)
+				themeCacheKey: themeKey)
 			log.info(
 				.customization, "video-hero-set",
 				[

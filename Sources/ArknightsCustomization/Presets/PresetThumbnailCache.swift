@@ -58,10 +58,12 @@ package final class PresetThumbnailCache: @unchecked Sendable {
 	package func renderIconPair(
 		from data: Data,
 		cacheKey: String,
-		accentHue: Double?
+		accentHue: Double?,
+		log: LauncherLog
 	) async -> RenderedIconPair? {
 		guard !Task.isCancelled,
-			let pair = await AppIconRenderer.renderPresetIcons(from: data, accentHue: accentHue)
+			let pair = await AppIconRenderer.renderPresetIcons(
+				from: data, accentHue: accentHue, log: log)
 		else { return nil }
 		let pixels = Int(AppConstants.Icon.canvasDimension * AppConstants.Icon.renderScale)
 		iconPairs.setObject(
