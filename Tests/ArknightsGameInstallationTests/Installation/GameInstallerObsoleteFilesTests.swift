@@ -174,6 +174,24 @@ struct GameInstallerObsoleteFilesTests {
 		#expect(second == nil)
 	}
 
+	@Test
+	func cleanupMigrationWaitsWhileADownloadIsUnfinished() async throws {
+		let fixture = try InstallerFixture.make(body: Data("game".utf8))
+		defer { fixture.remove() }
+		let resources = fixture.directory.appending(
+			path: GameInstallLayout.resourceDirectory, directoryHint: .isDirectory)
+		let promoted = try write(Data("new".utf8), to: resources.appending(path: "new.ab"))
+		let partial = try write(Data("ne".utf8), to: resources.appending(path: "next.ab.part"))
+		try writeState(in: fixture.directory, files: [fixture.item], cleanupVersion: nil)
+
+		let removal = try await fixture.installer.cleanObsoleteFiles(in: fixture.directory)
+
+		#expect(removal == nil)
+		#expect(try Data(contentsOf: promoted) == Data("new".utf8))
+		#expect(try Data(contentsOf: partial) == Data("ne".utf8))
+		#expect(try readState(in: fixture.directory).obsoleteFileCleanupVersion == nil)
+	}
+
 	private func write(_ data: Data, to url: URL) throws -> URL {
 		try fileManager.createDirectory(
 			at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

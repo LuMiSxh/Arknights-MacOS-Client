@@ -65,6 +65,8 @@ extension GameInstaller {
 			}
 			throw resolved
 		}
+		// A cancelled stream ends like a complete one. Its short body must not be rolled back.
+		try Task.checkCancellation()
 		try await validateCompletedTransfer(transfer, for: download)
 		return transfer.newlyDownloaded
 	}
@@ -152,7 +154,7 @@ extension GameInstaller {
 				incomingBytes, to: accumulatedBytes, limit: item.byteCount)
 		} catch {
 			try await download.discardBytes(
-				.overflow(counted: accumulatedBytes, network: transfer.newlyDownloaded))
+				.overflow(counted: accumulatedBytes))
 			throw InstallerError.downloadedSizeMismatch(
 				path: item.path,
 				expected: item.byteCount,

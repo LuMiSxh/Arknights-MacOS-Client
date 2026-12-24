@@ -58,6 +58,27 @@ struct GameInstallerVerifyTests {
 		#expect(try snapshot(of: directory) == before)
 	}
 
+	@Test
+	func verifyReportsASymbolicLinkAsAnInstallerError() async throws {
+		let fixture = try InstallerFixture.make(body: Data("game".utf8))
+		defer { fixture.remove() }
+		let outside = fixture.temporary.url.appending(path: "outside")
+		try Data("game".utf8).write(to: outside)
+		try FileManager.default.createSymbolicLink(
+			at: fixture.destination, withDestinationURL: outside)
+
+		do {
+			_ = try await fixture.installer.verify(
+				configuration: installerTestConfiguration,
+				region: .global,
+				in: fixture.directory
+			) { _ in }
+			Issue.record("Expected the symbolic link to be rejected")
+		} catch InstallerError.symbolicLinkInInstallPath(let url) {
+			#expect(url.lastPathComponent == "game.dat")
+		}
+	}
+
 	/// Every path under `directory` mapped to its bytes, or to `nil` for a folder. A write, rename,
 	/// deletion, or new `.part` file changes the snapshot.
 	private func snapshot(of directory: URL) throws -> [String: Data?] {

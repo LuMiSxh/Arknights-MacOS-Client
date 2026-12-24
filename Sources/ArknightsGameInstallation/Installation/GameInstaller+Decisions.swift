@@ -31,8 +31,9 @@ extension GameInstaller {
 		}
 	}
 
-	// Normal updates trust the previous manifest's checksum after a size check. Repair, and
-	// installs created before file metadata was recorded, hash the destination instead.
+	// Normal updates trust an unchanged manifest checksum after a size check. Repair, changed
+	// files (an interrupted update may have replaced them already), and installs created before
+	// file metadata was recorded hash the destination instead.
 	static func needsDownload(
 		_ item: ManifestFile,
 		destinationSize: Int64?,
@@ -42,10 +43,8 @@ extension GameInstaller {
 	) rethrows -> Bool {
 		guard destinationSize == item.byteCount else { return true }
 
-		if verifyAllExistingFiles || previousFile == nil {
-			return try checksum() != item.hash
-		}
+		if !verifyAllExistingFiles, previousFile?.hash == item.hash { return false }
 
-		return previousFile?.hash != item.hash
+		return !ManifestChecksum.matches(try checksum(), expected: item.hash)
 	}
 }

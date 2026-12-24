@@ -41,7 +41,6 @@ struct GameInstallerRollbackTests {
 		#expect(!FileManager.default.fileExists(atPath: fixture.destination.path))
 		let last = await recorder.updates().last
 		#expect(last?.downloadedBytes == 0)
-		#expect(last?.networkDownloadedBytes == 0)
 		#expect(last?.transferRateBytesPerSecond == nil)
 	}
 

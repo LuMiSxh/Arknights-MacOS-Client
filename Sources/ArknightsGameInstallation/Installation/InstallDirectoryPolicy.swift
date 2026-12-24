@@ -49,14 +49,17 @@ enum InstallDirectoryPolicy {
 			includingPropertiesForKeys: nil,
 			options: [.skipsHiddenFiles]
 		)
-		let hasExecutable = fileManager.fileExists(
-			atPath: folder.appending(path: "Arknights.exe").path)
-		let hasState = fileManager.fileExists(
-			atPath: folder.appending(path: AppConstants.Game.installedStateFileName).path)
 		return InstallFolderContents(
 			isEmpty: entries.isEmpty,
-			hasServerInstall: hasExecutable && hasState
+			hasServerInstall: hasServerInstall(at: folder, fileManager: fileManager)
 		)
+	}
+
+	/// Whether the folder holds the executable and the installed state of a server.
+	static func hasServerInstall(at folder: URL, fileManager: FileManager = .default) -> Bool {
+		fileManager.fileExists(atPath: folder.appending(path: "Arknights.exe").path)
+			&& fileManager.fileExists(
+				atPath: folder.appending(path: AppConstants.Game.installedStateFileName).path)
 	}
 
 	/// Returns the issue to show, or `nil` when the folder can be used as it is.

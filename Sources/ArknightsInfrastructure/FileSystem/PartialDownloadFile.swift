@@ -27,7 +27,7 @@ package enum PartialDownloadFile {
 	/// Opens `url` read-write without following a link, creating it when missing.
 	package static func open(at url: URL) throws -> (handle: FileHandle, size: Int64) {
 		let descriptor = Darwin.open(
-			url.path, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, S_IRUSR | S_IWUSR)
+			url.path, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, S_IRUSR | S_IWUSR)
 		guard descriptor >= 0 else {
 			if errno == ELOOP { throw PartialDownloadFileError.unsafeFile(url) }
 			throw POSIXError(.init(rawValue: errno) ?? .EIO)

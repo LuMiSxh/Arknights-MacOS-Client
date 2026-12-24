@@ -51,7 +51,8 @@ extension InstallerFixture {
 		source: String = "payload",
 		relativePath: String = "bin/game.dat",
 		chunkSize: Int? = 32 * 1_024,
-		protocolClass: URLProtocol.Type? = nil
+		protocolClass: URLProtocol.Type? = nil,
+		clock: any Clock<Duration> = ContinuousClock()
 	) throws -> InstallerFixture {
 		let temporary = try TemporaryDirectory("InstallerFixture")
 		let baseURL = URL(string: "https://download.yo-star.com")!
@@ -91,7 +92,8 @@ extension InstallerFixture {
 			installer: GameInstaller(
 				api: api,
 				session: URLSession(configuration: sessionConfiguration),
-				compatibilityManager: GameCompatibilityManager()
+				compatibilityManager: GameCompatibilityManager(),
+				clock: clock
 			),
 			route: route
 		)

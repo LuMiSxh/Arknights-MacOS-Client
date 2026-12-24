@@ -12,15 +12,20 @@ private func manifestFile(hash: String = "1", size: String = "10") -> ManifestFi
 
 @Test
 func needsDownloadUsesSizeAndPreviousManifestBeforeHashing() {
-	let cases: [(String, String?, Int64?, Bool, Bool, Int)] = [
-		("1", "1", nil, false, true, 0),
-		("1", "1", 9, false, true, 0),
-		("2", "1", 10, false, true, 0),
-		("1", "1", 10, false, false, 0),
-		("1", "1", 10, true, true, 1),
-		("1", nil, 10, false, false, 1),
+	let md5 = "4D15BACB8E34481CE1AECEE42687C111"
+	// Manifest hash, previous hash, size on disk, repair, hash on disk, expected, hash calls.
+	let cases: [(String, String?, Int64?, Bool, String, Bool, Int)] = [
+		("1", "1", nil, false, "1", true, 0),
+		("1", "1", 9, false, "1", true, 0),
+		("2", "1", 10, false, "1", true, 1),
+		// An interrupted update already replaced this file.
+		("2", "1", 10, false, "2", false, 1),
+		("1", "1", 10, false, "1", false, 0),
+		("1", "1", 10, true, "corrupted", true, 1),
+		("1", nil, 10, false, "1", false, 1),
+		(md5, nil, 10, true, md5.lowercased(), false, 1),
 	]
-	for (hash, previousHash, destinationSize, verify, expected, checksumCallsExpected) in cases {
+	for (hash, previousHash, destinationSize, verify, actual, expected, expectedCalls) in cases {
 		let item = manifestFile(hash: hash)
 		var checksumCalls = 0
 		let result = GameInstaller.needsDownload(
@@ -30,11 +35,11 @@ func needsDownloadUsesSizeAndPreviousManifestBeforeHashing() {
 			verifyAllExistingFiles: verify,
 			checksum: {
 				checksumCalls += 1
-				return verify ? "corrupted" : item.hash
+				return actual
 			}
 		)
-		#expect(result == expected)
-		#expect(checksumCalls == checksumCallsExpected)
+		#expect(result == expected, "\(hash) \(previousHash ?? "-") \(actual)")
+		#expect(checksumCalls == expectedCalls)
 	}
 }
 

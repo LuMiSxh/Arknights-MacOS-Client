@@ -15,6 +15,7 @@ package struct GameInstaller: Sendable {
 	let compatibilityManager: GameCompatibilityManager
 	let concurrentDownloads = AppConstants.Network.concurrentDownloads
 	let log: LauncherLog?
+	let clock: any Clock<Duration>
 	let availableCapacity: @Sendable (URL) throws -> Int64
 	// Directories of other regions' installations, resolved per operation so custom
 	// install locations are honored. `nil` disables cross-region reuse.
@@ -25,6 +26,7 @@ package struct GameInstaller: Sendable {
 		session: URLSession = .shared,
 		compatibilityManager: GameCompatibilityManager,
 		log: LauncherLog? = nil,
+		clock: any Clock<Duration> = ContinuousClock(),
 		availableCapacity: @escaping @Sendable (URL) throws -> Int64 = {
 			try GameInstaller.availableCapacityBytes(at: $0)
 		},
@@ -38,6 +40,7 @@ package struct GameInstaller: Sendable {
 		)
 		self.compatibilityManager = compatibilityManager
 		self.log = log
+		self.clock = clock
 		self.reuseSourceDirectories = reuseSourceDirectories
 	}
 
@@ -94,7 +97,6 @@ package struct GameInstaller: Sendable {
 			destination: download.destination,
 			metadataFile: download.metadataFile,
 			countedBytes: download.existingBytes + networkBytes,
-			networkBytes: networkBytes,
 			counter: download.counter,
 			progress: download.progress
 		)

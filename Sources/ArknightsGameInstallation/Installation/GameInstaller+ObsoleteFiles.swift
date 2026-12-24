@@ -55,6 +55,12 @@ extension GameInstaller {
 			log?.info(.install, "obsolete-files-migration-skipped", ["reason": "no-manifest"])
 			return nil
 		}
+		// An interrupted update has files that the recorded manifest does not list yet. Wait for a
+		// launch without an unfinished download, so the sweep cannot delete them.
+		guard
+			try !InstallationStateReader.containsPartialDownload(
+				in: installDirectory.url, fileManager: .default)
+		else { return nil }
 		let removal = ObsoleteGameFiles.remove(
 			manifestFiles: files,
 			previousFiles: nil,

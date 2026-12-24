@@ -174,7 +174,6 @@ extension GameInstaller {
 			destination: destination,
 			metadataFile: resumeMetadataFile(for: relativePath, in: stagingDirectory),
 			countedBytes: 0,
-			networkBytes: 0,
 			counter: counter,
 			progress: progress
 		)

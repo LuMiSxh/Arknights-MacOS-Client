@@ -61,6 +61,7 @@ extension GameInstaller {
 			} catch is CancellationError {
 				throw CancellationError()
 			} catch {
+				try Task.checkCancellation()
 				if attempt == maxAttempts { throw error }
 				await progress(await counter.resetRate())
 				log?.warning(
@@ -69,7 +70,7 @@ extension GameInstaller {
 					error: error
 				)
 				let delay = AppConstants.Network.retryBackoffStep * attempt
-				try await Task.sleep(for: delay, tolerance: delay / 10)
+				try await clock.sleep(for: delay, tolerance: delay / 10)
 			}
 		}
 		throw LauncherError.invalidResponse
@@ -82,7 +83,6 @@ extension GameInstaller {
 		destination: InstallerFile,
 		metadataFile: InstallerFile,
 		countedBytes: Int64,
-		networkBytes: Int64,
 		counter: ProgressCounter,
 		progress: @escaping ProgressHandler
 	) async throws {
@@ -108,10 +108,8 @@ extension GameInstaller {
 		guard ManifestChecksum.matches(checksum, expected: item.hash) else {
 			try await Self.rollBack(
 				FileHandle(fileDescriptor: partialDescriptor, closeOnDealloc: false),
-				of: item,
 				truncatingTo: 0,
 				counted: countedBytes,
-				network: networkBytes,
 				reportsProgress: true,
 				rewinds: false,
 				synchronizes: true,

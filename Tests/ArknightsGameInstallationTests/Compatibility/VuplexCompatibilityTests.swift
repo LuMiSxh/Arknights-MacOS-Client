@@ -16,7 +16,7 @@ func vuplexShimIsInstalledAndRestoredWithoutChangingTheOriginal(helperBytes: Int
 	officialData.replaceSubrange((helperBytes - marker.count)..<helperBytes, with: marker)
 	try officialData.write(to: helper)
 	let shim = root.appending(path: "shim.exe")
-	let shimData = Data("launcher-shim".utf8)
+	let shimData = VuplexCompatibility.launcherShimMarker + Data("-current".utf8)
 	try shimData.write(to: shim)
 
 	let compatibility = VuplexCompatibility(shimURL: shim)
@@ -34,7 +34,7 @@ func vuplexShimIsInstalledAndRestoredWithoutChangingTheOriginal(helperBytes: Int
 	try installedShimData().write(to: helper)
 	try officialData.write(to: original)
 	let newShim = root.appending(path: "new-shim.exe")
-	let newShimData = Data("new-launcher-shim".utf8)
+	let newShimData = VuplexCompatibility.launcherShimMarker + Data("-new".utf8)
 	try newShimData.write(to: newShim)
 	let upgrade = VuplexCompatibility(shimURL: newShim)
 	#expect(try upgrade.installIfSupported(in: root))

@@ -38,9 +38,51 @@ struct GameInstallerStreamingTests {
 		#expect(try Data(contentsOf: fixture.destination) == body)
 		#expect(result.downloadedBytes == Int64(body.count))
 		#expect(updates.first?.downloadedBytes == Int64(partialSize))
-		#expect(updates.first?.networkDownloadedBytes == 0)
 		#expect(updates.last?.downloadedBytes == Int64(body.count))
-		#expect(updates.last?.networkDownloadedBytes == Int64(body.count - partialSize))
+	}
+
+	/// A pause keeps what the transfer received, and ends as paused even on the last attempt.
+	@Test(.timeLimit(.minutes(1)), arguments: [0, 2])
+	func pauseKeepsReceivedBytesAndEndsAsCancellation(failedAttempts: Int) async throws {
+		let clock = RecordingClock(step: .seconds(1))
+		let fixture = try InstallerFixture.make(body: Data("gamedata".utf8), clock: clock)
+		defer { fixture.remove() }
+		try Data("ga".utf8).write(to: fixture.partial)
+		try await fixture.writeResumeMetadata(manifestHash: fixture.item.hash)
+		fixture.route.stalled = Signal()
+		let route = fixture.route
+		route.handler = { request in
+			guard route.requestCount > failedAttempts else {
+				// CFNetwork delivers an unfinished response only once it has a typed body.
+				let failure = makeHTTPResponse(
+					url: request.url!, status: 500,
+					headers: ["Content-Type": "application/octet-stream"])
+				return (failure, Data("busy".utf8))
+			}
+			return (
+				makeHTTPResponse(
+					url: request.url!,
+					status: 206,
+					headers: [
+						"Content-Range": "bytes 2-7/8", "Content-Length": "6",
+						"Content-Type": "application/octet-stream",
+					]
+				),
+				Data("me".utf8)
+			)
+		}
+
+		await #expect(throws: CancellationError.self) {
+			_ = try await fixture.install(progress: { update in
+				// The download task reports the two new bytes right after it wrote them.
+				if update.downloadedBytes == 4 { withUnsafeCurrentTask { $0?.cancel() } }
+			})
+		}
+
+		#expect(try Data(contentsOf: fixture.partial) == Data("game".utf8))
+		#expect(
+			clock.sleeps.map(\.duration)
+				== Array([Duration.milliseconds(400), .milliseconds(800)].prefix(failedAttempts)))
 	}
 
 	enum ResumeBlocker: CaseIterable {

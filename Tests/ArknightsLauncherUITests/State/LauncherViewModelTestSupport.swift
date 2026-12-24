@@ -171,8 +171,7 @@ actor ControllableInstaller: GameInstalling {
 		await progress?(
 			DownloadProgress(
 				downloadedBytes: 50,
-				totalBytes: 100,
-				completedFiles: 1
+				totalBytes: 100
 			))
 	}
 	func acknowledgeCancellation() {

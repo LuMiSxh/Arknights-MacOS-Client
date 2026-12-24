@@ -3,6 +3,7 @@
 import Synchronization
 
 /// A clock that returns from every sleep at once and records what was requested.
+/// A non-zero `step` also moves time forward on every read, so interval gates always admit.
 package final class RecordingClock: Clock, @unchecked Sendable {
 	package typealias Instant = TestClockInstant
 
@@ -18,9 +19,19 @@ package final class RecordingClock: Clock, @unchecked Sendable {
 
 	private let state = Mutex(State())
 
-	package init() {}
+	private let step: Duration
 
-	package var now: Instant { Instant(offset: state.withLock { $0.elapsed }) }
+	package init(step: Duration = .zero) {
+		self.step = step
+	}
+
+	package var now: Instant {
+		Instant(
+			offset: state.withLock { state in
+				state.elapsed += step
+				return state.elapsed
+			})
+	}
 	package var minimumResolution: Duration { .nanoseconds(1) }
 	package var sleeps: [Sleep] { state.withLock { $0.recorded } }
 

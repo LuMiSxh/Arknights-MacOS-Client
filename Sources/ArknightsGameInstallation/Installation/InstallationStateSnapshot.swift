@@ -66,14 +66,7 @@ enum InstallationStateReader {
 			try Task.checkCancellation()
 			if region == request.selectedRegion { return installPresence.isInstalled }
 			guard let directory = request.regionDirectories[region] else { return false }
-			return fileManager.fileExists(
-				atPath: directory.appending(path: "Arknights.exe").path
-			)
-				&& fileManager.fileExists(
-					atPath: directory.appending(
-						path: AppConstants.Game.installedStateFileName
-					).path
-				)
+			return InstallDirectoryPolicy.hasServerInstall(at: directory, fileManager: fileManager)
 		}
 
 		return InstallationStateSnapshot(
@@ -83,7 +76,7 @@ enum InstallationStateReader {
 		)
 	}
 
-	private static func containsPartialDownload(
+	static func containsPartialDownload(
 		in directory: URL,
 		fileManager: FileManager
 	) throws -> Bool {

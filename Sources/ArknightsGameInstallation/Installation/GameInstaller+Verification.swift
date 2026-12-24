@@ -55,7 +55,7 @@ extension GameInstaller {
 		}
 		let hashedFiles = candidates.filter {
 			$0.size == $0.item.byteCount
-				&& (verifyAllExistingFiles || previousFiles?[$0.item.path] == nil)
+				&& (verifyAllExistingFiles || previousFiles?[$0.item.path]?.hash != $0.item.hash)
 		}
 		let tally = VerificationTally(
 			totalBytes: try Self.totalByteCount(of: hashedFiles.map(\.item))
@@ -135,7 +135,6 @@ extension GameInstaller {
 			previousFile: previousFile,
 			verifyAllExistingFiles: verifyAllExistingFiles,
 			checksum: {
-				defer { tally.finishFile() }
 				willHash(item.path)
 				let destination = try installFile(
 					at: candidate.relativePath,
@@ -170,7 +169,6 @@ struct VerificationCandidate: Sendable {
 final class VerificationTally: Sendable {
 	private struct State {
 		var verifiedBytes: Int64 = 0
-		var verifiedFiles = 0
 		var sequence: UInt64 = 0
 	}
 
@@ -185,16 +183,11 @@ final class VerificationTally: Sendable {
 		state.withLock { $0.verifiedBytes += Int64(bytes) }
 	}
 
-	func finishFile() {
-		state.withLock { $0.verifiedFiles += 1 }
-	}
-
 	func snapshot(sequence: UInt64) -> DownloadProgress {
 		let current = state.withLock { $0 }
 		return DownloadProgress(
 			downloadedBytes: min(current.verifiedBytes, totalBytes),
 			totalBytes: totalBytes,
-			completedFiles: current.verifiedFiles,
 			isVerifying: true,
 			sequence: sequence
 		)
