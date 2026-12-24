@@ -10,6 +10,9 @@ extension PresetCatalogService {
 	func prepareWallpaperTags() async {
 		if !hasLoadedWallpaperTagCache {
 			hasLoadedWallpaperTagCache = true
+			if let error = tagStore.loadFailure {
+				log.error(.customization, "bundled-wallpaper-tags-load-failed", error: error)
+			}
 			if let data = await readBoundedCache(at: cachedWallpaperTagsFile) {
 				log.attempt(.customization, "apply-cached-wallpaper-tags") {
 					tagStore.apply(try WallpaperTagCatalog.decode(data))

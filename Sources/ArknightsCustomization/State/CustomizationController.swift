@@ -67,7 +67,6 @@ package final class CustomizationController {
 	@ObservationIgnored let homeSchemeSlot = TaskSlot()
 	@ObservationIgnored var operatorIconOperationID: UUID?
 	@ObservationIgnored let passiveIconRefresh = TaskSlot()
-	@ObservationIgnored var iconMutationGeneration: UInt64 = 0
 	@ObservationIgnored var iconMutationInFlight = false
 	@ObservationIgnored let iconRestore = TaskSlot()
 	@ObservationIgnored let officialLogoLoad = TaskSlot()
@@ -153,7 +152,10 @@ package final class CustomizationController {
 		self.accentExtractor = accentExtractor ?? WallpaperColorExtractor.extractAccent
 		self.homeLuminanceCache = HomeLuminanceCache(
 			preferences: preferences, measure: WallpaperColorExtractor.homeLuminance(from:))
-		self.dynamicIconRenderer = dynamicIconRenderer ?? AppIconRenderer.tintedDefaultIcon
+		let iconLog = self.log
+		self.dynamicIconRenderer =
+			dynamicIconRenderer
+			?? { AppIconRenderer.tintedDefaultIcon(for: $0, log: iconLog) }
 	}
 
 	package static func officialThemeCacheKey(

@@ -57,10 +57,9 @@ extension CustomizationController {
 					for: themeCacheKey
 				)
 			}
-			let resolvedAccent = extracted ?? cachedAccent
-			self.applyThemeAccent(resolvedAccent)
-			self.updateDynamicAppIcon(hue: resolvedAccent?.hue)
-			await self.startOperatorPresetIconRefresh(hue: resolvedAccent?.hue).value
+			self.applyThemeAccent(extracted)
+			self.updateDynamicAppIcon(hue: extracted?.hue)
+			await self.startOperatorPresetIconRefresh(hue: extracted?.hue).value
 			StartupTimeline.shared.mark("theme colors applied")
 		}
 	}

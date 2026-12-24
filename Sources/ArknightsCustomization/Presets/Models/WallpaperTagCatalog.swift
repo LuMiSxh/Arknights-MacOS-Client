@@ -13,12 +13,21 @@ struct WallpaperTagManifest: Decodable, Sendable {
 // repository's current manifest once the gallery downloads it, so tags for new wallpapers reach
 // players without a launcher release.
 package final class WallpaperTagStore: Sendable {
-	static let shared = WallpaperTagStore(bundled: WallpaperTagCatalog.loadBundled())
+	static let shared = {
+		do {
+			return WallpaperTagStore(bundled: try WallpaperTagCatalog.loadBundled())
+		} catch {
+			return WallpaperTagStore(bundled: [:], loadFailure: error)
+		}
+	}()
 
+	/// Why the bundled manifest is missing; the gallery service logs it.
+	let loadFailure: (any Error)?
 	private let bundled: [String: [String]]
 	private let storage: Mutex<[String: [String]]>
 
-	init(bundled: [String: [String]]) {
+	init(bundled: [String: [String]], loadFailure: (any Error)? = nil) {
+		self.loadFailure = loadFailure
 		self.bundled = bundled
 		storage = Mutex(bundled)
 	}
@@ -62,12 +71,7 @@ package enum WallpaperTagCatalog {
 		return manifest.tags
 	}
 
-	fileprivate static func loadBundled() -> [String: [String]] {
-		do {
-			return try decode(BundledResource.wallpaperTags.data())
-		} catch {
-			NSLog("ArknightsClient could not read WallpaperTags.json: \(error)")
-			return [:]
-		}
+	fileprivate static func loadBundled() throws -> [String: [String]] {
+		try decode(BundledResource.wallpaperTags.data())
 	}
 }

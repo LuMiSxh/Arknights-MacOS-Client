@@ -153,49 +153,31 @@ package struct PresetGalleryView: View {
 			let taskDestination = destination
 			let requestID = catalogRequestID
 			let requestedRevision = catalogRevision
-			do {
-				let fetchedWallpapers: [PresetWallpaper]
-				let fetchedAvatars: [PresetAvatar]
-				if destination == .artwork {
-					fetchedWallpapers = await catalog.fetchWallpapers()
-					fetchedAvatars = []
-				} else {
-					fetchedWallpapers = []
-					fetchedAvatars = await catalog.fetchAvatars()
-				}
-				try Task.checkCancellation()
-				guard
-					taskDestination == destination,
-					requestID == catalogRequestID,
-					requestedRevision == catalogRevision
-				else { return }
-
-				if destination == .artwork {
-					wallpapers = fetchedWallpapers
-				} else {
-					avatars = fetchedAvatars
-				}
-				catalogRevision &+= 1
-				catalogReady = true
-				guard destination == .operatorIcons else { return }
-				await applyRefreshedAvatars(replacing: fetchedAvatars)
-			} catch is CancellationError {
-				return
-			} catch {
-				guard
-					!Task.isCancelled,
-					taskDestination == destination,
-					requestID == catalogRequestID,
-					requestedRevision == catalogRevision
-				else { return }
-				if destination == .artwork {
-					wallpapers = []
-				} else {
-					avatars = []
-				}
-				catalogRevision &+= 1
-				catalogReady = true
+			let fetchedWallpapers: [PresetWallpaper]
+			let fetchedAvatars: [PresetAvatar]
+			if destination == .artwork {
+				fetchedWallpapers = await catalog.fetchWallpapers()
+				fetchedAvatars = []
+			} else {
+				fetchedWallpapers = []
+				fetchedAvatars = await catalog.fetchAvatars()
 			}
+			guard
+				!Task.isCancelled,
+				taskDestination == destination,
+				requestID == catalogRequestID,
+				requestedRevision == catalogRevision
+			else { return }
+
+			if destination == .artwork {
+				wallpapers = fetchedWallpapers
+			} else {
+				avatars = fetchedAvatars
+			}
+			catalogRevision &+= 1
+			catalogReady = true
+			guard destination == .operatorIcons else { return }
+			await applyRefreshedAvatars(replacing: fetchedAvatars)
 		}
 		// Fetched separately from the wallpapers above so the operator roster (needed only to
 		// identify operators among wallpaper tags for the filter's submenu) never delays the
@@ -206,22 +188,16 @@ package struct PresetGalleryView: View {
 			avatarRequestID &+= 1
 			let requestID = avatarRequestID
 			let requestedRevision = avatarRevision
-			do {
-				let fetchedAvatars = await catalog.fetchAvatars()
-				try Task.checkCancellation()
-				guard
-					taskDestination == destination,
-					requestID == avatarRequestID,
-					requestedRevision == avatarRevision
-				else { return }
-				avatars = fetchedAvatars
-				avatarRevision &+= 1
-				await applyRefreshedAvatars(replacing: fetchedAvatars)
-			} catch is CancellationError {
-				return
-			} catch {
-				return
-			}
+			let fetchedAvatars = await catalog.fetchAvatars()
+			guard
+				!Task.isCancelled,
+				taskDestination == destination,
+				requestID == avatarRequestID,
+				requestedRevision == avatarRevision
+			else { return }
+			avatars = fetchedAvatars
+			avatarRevision &+= 1
+			await applyRefreshedAvatars(replacing: fetchedAvatars)
 		}
 		.task(id: searchQuery) {
 			let query = searchQuery

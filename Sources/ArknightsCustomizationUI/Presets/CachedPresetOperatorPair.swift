@@ -63,7 +63,8 @@ struct CachedPresetOperatorPair: View {
 				let rendered = await PresetThumbnailCache.shared.renderIconPair(
 					from: data,
 					cacheKey: cacheKey,
-					accentHue: accentHue
+					accentHue: accentHue,
+					log: catalog.log
 				)
 				guard !Task.isCancelled, renderIdentifier == taskIdentifier else { return }
 				guard let rendered else {

@@ -64,6 +64,51 @@ struct PresetCatalogServiceTests {
 	}
 
 	@Test
+	func aFailedLaterPageKeepsTheCachedGalleryAndShowsTheLoadedPages() async throws {
+		let temporary = try TemporaryDirectory("PresetCatalogPartialTests")
+		defer { temporary.remove() }
+		let route = StubURLProtocol.Route(chunkSize: 4_096)
+		let service = PresetCatalogService(
+			cacheDirectory: temporary.url,
+			session: route.session,
+			log: LauncherLog(fileURL: temporary.url.appending(path: "launcher.log"))
+		)
+		route.handler = galleryHandler(firstPage: 1...1, laterStatus: 200)
+		_ = await service.refreshWallpapersFromRemote()
+		route.handler = galleryHandler(
+			firstPage: 101...(100 + AppConstants.Presets.wallpaperPageSize), laterStatus: 500)
+
+		let shown = await service.refreshWallpapersFromRemote()
+		let memory = await service.memoryCachedWallpapers
+		let disk: [PresetWallpaper]? = await service.readJSONCache(
+			from: service.cachedWallpapersFile,
+			maximumBytes: AppConstants.Presets.wallpaperCatalogMaximumBytes
+		)
+
+		#expect(shown.count == 50)
+		#expect(memory?.map(\.id) == ["wp_1"])
+		#expect(disk?.map(\.id) == ["wp_1"])
+	}
+
+	// Serves `firstPage` as page 1 and answers every later page with `laterStatus`.
+	private func galleryHandler(
+		firstPage ids: ClosedRange<Int>, laterStatus: Int
+	) -> @Sendable (URLRequest) throws -> (HTTPURLResponse, Data) {
+		{ request in
+			let rows = ids.map {
+				#"{"id":\#($0),"image1":"https://webusstatic.yo-star.com/\#($0).png"}"#
+			}
+			let isFirst = request.url!.query!.contains("index=1&")
+			return (
+				HTTPURLResponse(
+					url: request.url!, statusCode: isFirst ? 200 : laterStatus,
+					httpVersion: "HTTP/1.1", headerFields: nil)!,
+				Data(#"{"data":{"rows":[\#(rows.joined(separator: ","))]}}"#.utf8)
+			)
+		}
+	}
+
+	@Test
 	func clearingTheCacheInvalidatesAnInFlightImageDownload() async throws {
 		EpochImageURLProtocol.reset()
 		defer {

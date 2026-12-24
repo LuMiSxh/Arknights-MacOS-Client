@@ -30,7 +30,7 @@ extension PresetCatalogService {
 			throw CustomizationError.invalidRemoteAsset(url)
 		}
 		let cachedFile = cacheFileURL(for: cacheKey)
-		if let data = await cachedImageData(from: cachedFile, epoch: epoch) {
+		if let data = await cachedImageData(from: cachedFile) {
 			guard cacheEpoch == epoch else { throw CancellationError() }
 			return data
 		}
@@ -59,9 +59,7 @@ extension PresetCatalogService {
 			}
 		}
 		let finalError = lastError ?? CustomizationError.invalidPresetImage(url)
-		guard cacheEpoch == epoch else { throw CancellationError() }
 		log.error(.customization, "preset-image-load-failed", ["url": url], error: finalError)
-		guard cacheEpoch == epoch else { throw CancellationError() }
 		throw finalError
 	}
 
@@ -128,7 +126,7 @@ extension PresetCatalogService {
 		return result.data
 	}
 
-	private func cachedImageData(from url: URL, epoch: UInt64) async -> Data? {
+	private func cachedImageData(from url: URL) async -> Data? {
 		guard FileManager.default.fileExists(atPath: url.path) else { return nil }
 		do {
 			let values = try url.resourceValues(forKeys: [
@@ -145,7 +143,6 @@ extension PresetCatalogService {
 				log.warning(
 					.customization, "oversized-cache-entry-removed",
 					["path": url, "bytes": size])
-				guard cacheEpoch == epoch else { return nil }
 				return nil
 			}
 			// Only bytes that `fetchImageData` validated reach the cache, so a hit skips decoding.
@@ -167,10 +164,8 @@ extension PresetCatalogService {
 				log.warning(
 					.customization, "invalid-cache-entry-remove-failed", ["path": url],
 					error: error)
-				guard cacheEpoch == epoch else { return nil }
 			}
 			log.warning(.customization, "cache-entry-rejected", ["path": url], error: error)
-			guard cacheEpoch == epoch else { return nil }
 			return nil
 		}
 	}

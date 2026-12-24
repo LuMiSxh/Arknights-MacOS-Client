@@ -51,8 +51,12 @@ package enum CustomizationVideoIO {
 	}
 
 	private static func validate(_ url: URL) async throws {
-		let fileSize = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-		guard fileSize > 0, fileSize <= AppConstants.Artwork.videoMaximumBytes else {
+		// A link reports its own size and would be copied as a link, so only regular files pass.
+		let values = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+		let fileSize = values.fileSize ?? 0
+		guard values.isRegularFile == true, fileSize > 0,
+			fileSize <= AppConstants.Artwork.videoMaximumBytes
+		else {
 			throw CustomizationError.invalidCustomVideo(url)
 		}
 		guard let track = try await AVURLAsset(url: url).loadTracks(withMediaType: .video).first

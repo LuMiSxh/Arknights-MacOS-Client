@@ -103,10 +103,6 @@ extension CustomizationController {
 		}
 	}
 
-	func refreshOperatorPresetIconsForTheme(hue: Double?) async {
-		await startOperatorPresetIconRefresh(hue: hue).value
-	}
-
 	@discardableResult
 	func startOperatorPresetIconRefresh(hue: Double?) -> Task<Void, Never> {
 		guard !iconMutationInFlight else { return Task {} }
@@ -118,7 +114,8 @@ extension CustomizationController {
 			do {
 				let data = try await dataLoader(sourceURL)
 				guard self.ownsPassiveIconRefresh(token) else { return }
-				let rendered = await AppIconRenderer.renderPresetIcons(from: data, accentHue: hue)
+				let rendered = await AppIconRenderer.renderPresetIcons(
+					from: data, accentHue: hue, log: log)
 				guard self.ownsPassiveIconRefresh(token) else { return }
 				guard let icons = rendered else { throw CustomizationError.cannotEncodeAppIcon }
 				let encodedIcons = try await CustomizationImageIO.encodePNGs(of: icons)
@@ -200,7 +197,6 @@ extension CustomizationController {
 	}
 
 	func invalidateIconOperations() {
-		iconMutationGeneration &+= 1
 		iconMutationInFlight = false
 		iconRestore.invalidate()
 		passiveIconRefresh.invalidate()
@@ -217,13 +213,13 @@ extension CustomizationController {
 	}
 	package func applyPresetAvatar(data: Data) async {
 		let id = beginIconOperation()
-		let generation = iconMutationGeneration
 		defer { finishIconMutation(id) }
 		let source = paths.operatorPresetAvatar
 		do {
 			try await CustomizationImageIO.validateOffMainActor(data, source: source)
 			let hue = dynamicThemeHue
-			let rendered = await AppIconRenderer.renderPresetIcons(from: data, accentHue: hue)
+			let rendered = await AppIconRenderer.renderPresetIcons(
+				from: data, accentHue: hue, log: log)
 			guard operatorIconOperationID == id, let icons = rendered else {
 				throw CustomizationError.cannotEncodeAppIcon
 			}
@@ -251,10 +247,7 @@ extension CustomizationController {
 				id,
 				log
 			)
-			guard operatorIconOperationID == id,
-				iconMutationGeneration == generation,
-				!Task.isCancelled
-			else {
+			guard operatorIconOperationID == id, !Task.isCancelled else {
 				prepared.discard(log: log)
 				return
 			}
@@ -270,9 +263,7 @@ extension CustomizationController {
 			setHasCustomAppIcon(true)
 			setHasCustomGameIcon(true)
 		} catch {
-			guard operatorIconOperationID == id, iconMutationGeneration == generation else {
-				return
-			}
+			guard operatorIconOperationID == id else { return }
 			lifecycle.show(error)
 		}
 	}
@@ -332,7 +323,6 @@ extension CustomizationController {
 		operatorIconOperationID = id
 		passiveIconRefresh.invalidate()
 		iconRestore.invalidate()
-		iconMutationGeneration &+= 1
 		iconMutationInFlight = true
 		return id
 	}

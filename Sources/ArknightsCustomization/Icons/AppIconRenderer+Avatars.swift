@@ -7,11 +7,12 @@ extension AppIconRenderer {
 	@concurrent
 	static func renderPresetIcons(
 		from avatarData: Data,
-		accentHue: Double?
+		accentHue: Double?,
+		log: LauncherLog
 	) async -> RenderedIconPair? {
 		guard !Task.isCancelled, let avatarImage = NSImage(data: avatarData),
-			let launcher = createLauncherIcon(from: avatarImage, accentHue: accentHue),
-			let game = createGameIcon(from: avatarImage)
+			let launcher = createLauncherIcon(from: avatarImage, accentHue: accentHue, log: log),
+			let game = createGameIcon(from: avatarImage, log: log)
 		else { return nil }
 		return RenderedIconPair(launcher: launcher, game: game)
 	}
@@ -22,8 +23,8 @@ extension AppIconRenderer {
 		return RenderedIcon(padToAppleGrid(image: raw))
 	}
 
-	private static func createGameIcon(from avatarImage: NSImage) -> NSImage? {
-		guard let background = gameIconBackground() else { return nil }
+	private static func createGameIcon(from avatarImage: NSImage, log: LauncherLog) -> NSImage? {
+		guard let background = bundledImage(.gameIconBackground, log: log) else { return nil }
 		return renderIcon { context, squirclePath in
 			let rect = standardSquircleRect
 			drawIconShadow(path: squirclePath, context: context)
@@ -49,14 +50,6 @@ extension AppIconRenderer {
 				color: NSColor.white.withAlphaComponent(AppConstants.Icon.gameBevelOpacity)
 			)
 		}
-	}
-
-	private static func gameIconBackground() -> NSImage? {
-		bundledImage(.gameIconBackground)
-	}
-
-	private static func operatorFrame() -> NSImage? {
-		bundledImage(.operatorIconFrame)
 	}
 
 	private static func drawTintedFrame(_ frame: NSImage, in rect: NSRect, color: NSColor) {
@@ -97,9 +90,10 @@ extension AppIconRenderer {
 
 	private static func createLauncherIcon(
 		from avatarImage: NSImage,
-		accentHue: Double?
+		accentHue: Double?,
+		log: LauncherLog
 	) -> NSImage? {
-		guard let frame = operatorFrame() else { return nil }
+		guard let frame = bundledImage(.operatorIconFrame, log: log) else { return nil }
 		return renderIcon { context, squirclePath in
 			let rect = standardSquircleRect
 			let accent = iconAccentColor(
