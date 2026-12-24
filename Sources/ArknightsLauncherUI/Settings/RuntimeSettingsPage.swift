@@ -44,6 +44,7 @@ struct RuntimeSettingsPage<GamePanels: View>: View {
 		) {
 			Button(runtimeSwitchButtonTitle, role: .destructive, action: confirmRuntimeSwitch)
 			Button("Cancel", role: .cancel) { pendingRuntimeChoice = nil }
+				.keyboardShortcut(.defaultAction)
 		} message: {
 			Text(runtimeSwitchMessage)
 		}
@@ -56,6 +57,7 @@ struct RuntimeSettingsPage<GamePanels: View>: View {
 				Task { _ = await actions.removeOtherRuntime() }
 			}
 			Button("Cancel", role: .cancel) {}
+				.keyboardShortcut(.defaultAction)
 		} message: {
 			Text("Its game environment stays on disk. You can download the runtime again later.")
 		}
@@ -68,6 +70,7 @@ struct RuntimeSettingsPage<GamePanels: View>: View {
 				Task { _ = await actions.removeSelectedRuntime() }
 			}
 			Button("Cancel", role: .cancel) {}
+				.keyboardShortcut(.defaultAction)
 		} message: {
 			Text("The game environment stays. Set up the runtime again before you play.")
 		}

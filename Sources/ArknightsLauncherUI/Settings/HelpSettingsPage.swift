@@ -120,7 +120,7 @@ struct HelpSettingsPage: View {
 				}
 				if game != nil {
 					SettingsHairline()
-					InstallationDestructiveRow(
+					InstallationConfirmationRow(
 						title: "Rebuild game environment",
 						detail: InstallationConfirmation.rebuildDetail,
 						help:
@@ -139,7 +139,7 @@ struct HelpSettingsPage: View {
 					SettingsFootnote(reason)
 				}
 				if game != nil {
-					InstallationDestructiveRow(
+					InstallationConfirmationRow(
 						title: "Delete game environment",
 						detail: "Signs you out of every sign-in provider. Game files stay.",
 						help:
@@ -152,7 +152,7 @@ struct HelpSettingsPage: View {
 					)
 					SettingsHairline()
 				}
-				InstallationDestructiveRow(
+				InstallationConfirmationRow(
 					title: "Reset launcher settings",
 					detail: InstallationConfirmation.settingsResetDetail,
 					buttonTitle: "Reset All Settings…",

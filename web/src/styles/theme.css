@@ -50,7 +50,7 @@
 		transparent
 	);
 
-	/* Semantic alert tones for bundled Markdown (design.md alert rules). */
+	/* Semantic alert tones for bundled Markdown (alert rules in docs/development/README.md). */
 	--color-success: #6fd3a0;
 	--color-success-surface: #13241c;
 	--color-success-border: #2f5a45;

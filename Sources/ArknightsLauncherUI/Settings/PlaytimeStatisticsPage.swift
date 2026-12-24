@@ -115,6 +115,7 @@ package struct PlaytimeStatisticsPage: View {
 							action: controller.reset
 						)
 						Button("Cancel", role: .cancel) {}
+							.keyboardShortcut(.defaultAction)
 					} message: {
 						Text("Deletes all local totals and daily data. This cannot be undone.")
 					}
