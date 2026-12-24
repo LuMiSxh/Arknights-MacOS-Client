@@ -293,6 +293,7 @@ announcement *args:
 
 # Trigger a draft release for the required X.Y.Z version (X.Y.Z-rc.N with channel canary). Pass minimum_build above a yanked build. Requires repository write access.
 [group('Owner')]
+[confirm("Trigger the draft release workflow on GitHub? [y/N]")]
 release version minimum_build="0" channel="stable":
     #!/usr/bin/env bash
     set -euo pipefail

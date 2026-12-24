@@ -1,89 +1,95 @@
 # Agent Instructions
 
-## Scope and Commands
+Native macOS launcher for the official Arknights PC client: Swift with SwiftPM, Python tooling in `scripts/`, and an Astro website in `web/`. It targets Apple Silicon and macOS 15 or newer. All six servers in `GameRegion` are stable.
 
-- Target Apple Silicon and macOS 15+. Guard macOS-26-only Liquid Glass APIs with `AdaptiveGlass.swift` fallbacks.
-- Treat Yostar Global, Japan, and Korea PC, Gryphline Taiwan, and Hypergryph China and China (Bilibili) as stable.
-- Keep source, docs, tests, source UI copy, and commits in English; translations live in `Resources/Localization/*.xcstrings` and compile during packaging (`just l10n`). Write docs in plain technical English: one idea per sentence, about 25 words or fewer, active voice, imperative steps, UI labels in **bold** exactly as shown, and glossary terms (`docs/development/README.md#terms`). `docs/help/**` and `docs/installation.md` are strict; architecture docs may use precise technical terms.
-- Use SwiftPM as the source of truth; do not add an Xcode project.
-- Keep the static Astro site in `web/` (see `docs/development/README.md#documentation-website`); do not add Vitest.
-- Never commit game/runtime binaries, downloaded artwork, or `dist/`. Regenerate shipping icons only with `just icon`. The commissioned artwork is the only artwork exception: the website hero in `web/public/artwork/`, the launcher fallback `FallbackArtwork.jpg`, and the icon source in `Resources/AppIcon.icon`. Commit downscaled exports, never the originals.
-- Do not install, launch, download, uninstall, or alter the user's game/runtime unless explicitly requested. Run `just preview`, `just app run`, and Xcode/SwiftUI previews only with user approval.
-- `just test FILTER`: unit tests whose name matches FILTER (regex, case-sensitive).
-- `just check swift`, `just check scripts`, `just check web`: focused lint and tests for one area.
-- `just integration`: offline integration tests. `just ci`: full native CI; run it before handoff.
-- `cd web && BASE_PATH=/Arknights-MacOS-Client pnpm build`: production website build. `just --list`: all other tasks.
+Read `web/AGENTS.md` before you change `web/` or write text that users see. Some tools do not load it on their own.
+
+## Ask first
+
+- Do not install, launch, download, uninstall, or alter the user's game/runtime unless explicitly requested.
+- Run anything that opens the app or a preview only with user approval: `just preview`, `just app run`, `just dev run`, `just dmg run`, and Xcode/SwiftUI previews. The same applies to `just runtime`, which downloads a full runtime by default.
+- Commit, push, release, or publish only with explicit consent. That includes `just release`, `just dev publish`, and `just dev prune --apply`.
+- Never commit secrets, game/runtime binaries, downloaded artwork, or `dist/`. The commissioned artwork is the only artwork exception: `web/public/artwork/`, `Sources/ArknightsCore/Resources/FallbackArtwork.jpg`, and `Resources/AppIcon.icon`. Commit downscaled exports, never the originals. Regenerate shipping icons only with `just icon`.
+
+## Checks
+
+| When | Run |
+| ---- | --- |
+| While you iterate | `just test FILTER` (case-sensitive regex over unit test names) |
+| Swift changed | `just check swift` and `just check scripts` |
+| Python or workflows changed | `just check scripts` |
+| C or Objective-C shims changed | `just check shim` |
+| `web/`, `docs/`, or `CHANGELOG.md` changed | `just check web`, then `cd web && BASE_PATH=/Arknights-MacOS-Client pnpm build` |
+| Support codes or license entries changed | `just generate` |
+| Before handoff | `just ci` (scripts, shims, Swift, integration tests, release build; not the website) |
+
+`just check scripts` also lints the Swift sources for design literals, `Task.detached`, silent `try?`, and real sleeps in tests. `just format TARGET` applies the formatters, and `just --list` shows all other tasks.
 
 ## Architecture
 
-- Follow the target table in `docs/development/architecture/README.md#targets`.
-- The executable (`ArknightsClient`) holds only the app entry point, AppDelegate, menus, and scenes. `LauncherViewModel` in `ArknightsLauncherUI` is the composition root; inject narrow dependencies from it.
-- Feature work goes in its feature target. Cross-feature primitives and configuration go in `ArknightsCore`, which names no feature type and holds cross-feature lifecycle state. Feature-independent I/O goes in `ArknightsInfrastructure`.
-- Give a symbol `package` access only when another production target uses it (with an explicit `package init` when that target constructs it); keep the rest `internal`. Tests use `@testable import`; do not widen access for tests. Do not add `public`.
-- Only `ArknightsLauncherUI` links Sparkle and only `ArknightsAudio` links YouTubePlayerKit. Use `@Observable`; add a presentation or policy type only when it holds real branching.
-- Write UI copy as literals at the view. Do not add `*Strings` files. Extract a constant only when two or more sites share it.
-- Treat existing English UI copy (`Sources/`) and support articles (`scripts/config/support-codes.json`) as localization-frozen: never reword, re-punctuate, or tweak capitalization during refactors or unrelated changes, because every edit changes the `.xcstrings` key and invalidates all translations. Change existing copy only when behavior, a UI label, or a real clarity/glossary issue requires it, and run `just l10n extract` and `just l10n check` in the same change.
-- Write new UI copy in the pragmatic macOS open-source tone from `web/AGENTS.md`: concrete facts, no hype or AI tropes, no internal spec-speak (`shell`, `primary action`, `lane`), and glossary terms (`server`, `game environment`, `runtime`). Wrap terminal commands, brand/author literals, and pure layout separators in `Text(verbatim:)` or `verbatimTitle:` so they stay out of `.xcstrings`.
-- Map infrastructure errors at the owning feature boundary; each feature owns its error type. Support codes are pinned by `SupportCodeStabilityTests`; user-facing messages are copy.
-- Define persisted locations through `AppPaths`; preserve paths, keys, and formats unless a migration is explicit. Centralize application-owned keys, limits, retries, and timeouts in `Shared/Configuration/AppConstants.swift`; keep upstream literals beside their protocol.
-- Log through the structured `LauncherLog` API; follow `docs/development/logging.md`.
-- Keep production Swift under 800 lines and tests under 450. Split a type by responsibility (`Type+Download.swift`), never by line count. C/Objective-C shims and scripts are exempt.
-- Do not use `try?` for filesystem, process, or network work. Use `log.attempt(.category, "event") { try … }` for best-effort work.
-- Use `try?` only to remove an app-owned temporary file, with `// best effort:` on that line or the line above. `scripts/lib/try_lint.py` enforces this in Core, Customization, Infrastructure, Installation, LauncherServices, Presence, and Runtime.
-- Preserve MPL-2.0 SPDX headers in handwritten Swift, C, and Python.
-- Comment only non-obvious WHYs, workarounds, and security/concurrency invariants. Add DocC only to `package` APIs whose behavior the name does not state.
-- Keep developer simulation in `SimulatedLauncherActions` (`#if DEBUG`), driven by `CaseIterable` state and generic pickers. Production action bodies never branch on developer mode.
+- Follow the target table and direction rules in `docs/development/architecture/README.md#targets`. `LauncherViewModel` is the composition root; inject narrow dependencies from it. Add a presentation or policy type only when it holds real branching.
+- SwiftPM is the source of truth. Do not add an Xcode project.
+- Use `package` only for symbols that another production target needs, with an explicit `package init` when that target constructs them. Keep the rest `internal`, and do not add `public`. Do not widen access for tests; they use `@testable import`.
+- Application-owned keys, limits, retries, and timeouts go in `Sources/ArknightsCore/Shared/Configuration/AppConstants.swift`. Upstream literals stay beside their protocol.
+- Persisted locations go through `AppPaths`. Preserve paths, keys, and formats unless a migration is explicit.
+- Each feature maps infrastructure errors to its own error type at its boundary. Read `docs/development/error-recovery.md` before you change errors or support codes.
+- Log through `LauncherLog` (`docs/development/logging.md`), never `NSLog` or `print`. Never log credentials, tokens, or account IDs.
+- Do not use `try?` for filesystem, process, or network work. Use `log.attempt(.category, "event") { try … }` for best-effort work. The one exception is removing an app-owned temporary file, with `// best effort:` on that line or the line above.
+- Developer simulation stays in `SimulatedLauncherActions` (`#if DEBUG`). Production action bodies never branch on developer mode.
+- Keep production Swift files under 800 lines and test files under 450. Split by responsibility (`Type+Download.swift`), never by line count.
+- Start handwritten Swift, C, Objective-C, and Python files with the MPL-2.0 SPDX header.
+- Comment only a non-obvious why, a workaround, or a security or concurrency invariant. Add DocC only to `package` APIs whose name does not state the behavior.
+
+## Installation, launch, and prefix ownership
+
+Read `installation.md` or `launch-and-process-lifecycle.md` in `docs/development/architecture/` before you change this code.
+
 - Installation is exclusive and keeps resumable `.part` files. Validate every manifest path before writing: check it lexically, reject symlinks per component, write `.part`, hash, then rename atomically. Do not add inode-identity rechecks.
-
-## Concurrency
-
-- Set default isolation per target: `.defaultIsolation(MainActor.self)` only for UI and composition targets. Infrastructure, installation, hashing, and runtime stay nonisolated. Keep UI and AppKit state on `@MainActor`. Mark offloads `@concurrent`; do not add `Task.detached`.
-- Use `Mutex` for small synchronous leaf state and an actor for multi-step state machines. Never `await` while holding a lock.
-- Capture an identity (session ID, lease, token) before `await` and compare it after. Cancellation alone is not ownership. Hand-write identities only for leases and game sessions.
-- Guard stale async results with `TaskSlot` (cancel on replace, `owns(token)`, `invalidate()`), not epoch counters. Call `invalidate()` or end the lease before clearing or replacing state.
 - Change launcher activity only through `LauncherLifecycleStore` lease `begin`, `update`, and `end`. A stale lease must not set idle. Launch work rechecks the session ID and lease after every suspension. Keep the shared Wine prefix owned until prefix-wide shutdown completes; direct game-process exit alone never means Idle.
 - Cleanup that must outlive cancellation (rollback, prefix shutdown, wineserver wait) runs in an unstructured `Task { … }` whose `.value` is awaited. An `await` inside `defer` does not shield it. Never skip prefix shutdown on cancel. Pattern: `Sources/ArknightsGameRuntime/Runtime/GameSessionController+Monitoring.swift`.
-- Bound parallel work with a windowed task group (seed N, add one per completion) and an `AppConstants` limit. Never call `addTask` in an unbounded loop.
-- Give every `AsyncStream` an explicit buffering policy: `.bufferingNewest(1)` for progress and state, a stated bound for lossless streams. Set `onTermination` when the producer owns a resource (task, socket, observer). Call `finish()` once.
-- Prefer event sources (`terminationHandler`, `DispatchSource`, notifications) to polling. Repeating timers and testable timed logic take an injected `Clock`; tests use a manual clock and never sleep for real. A repeating timer uses `Task.sleep(for:tolerance:)` with at least 10% leeway; one-shot view delays may use `Task.sleep(for:)`.
-- Release locks deterministically with a `~Copyable` install lease (`consuming func release()`) or the scoped `withInstallLease(at:)`. Never rely on `deinit` order. Acquire and release leases explicitly in tests.
 
-## Performance and Energy
+## Concurrency and performance
 
-- Keep hot loops (MD5, CRC64, extraction) inside one target. Hash from the read buffer with raw buffer pointers; no per-block `Data` copies.
+- Only UI and composition targets default to the main actor (`Package.swift`). Infrastructure, installation, hashing, and runtime stay nonisolated. Mark offloads `@concurrent`.
+- Use `Mutex` for small synchronous leaf state and an actor for multi-step state machines.
+- Capture an identity (session ID, lease, token) before `await` and compare it after. Cancellation alone is not ownership. On the main actor, use `TaskSlot` instead of a new hand-written counter; an actor keeps its own token. Call `invalidate()` or end the lease before you clear or replace state.
+- Cancellation ends an `AsyncStream` or `AsyncThrowingStream` loop without an error. Call `try Task.checkCancellation()` after the loop before you treat the data as complete.
+- Give every stream an explicit buffering policy: `.bufferingNewest(1)` for progress and state, a stated bound for lossless streams. Set `onTermination` when the producer owns a task, socket, or observer.
+- Bound parallel work with a windowed task group and an `AppConstants` limit. Pattern: `withWindowedTaskGroup`.
+- Prefer event sources to polling. Timed logic takes an injected `Clock`, and repeating timers sleep with at least 10% tolerance.
+- Hot loops (MD5, CRC64, extraction) stay inside one target. Hash from the read buffer with raw buffer pointers, without per-block `Data` copies.
 - Only a small leaf view reads per-tick progress. Throttle high-frequency values to about 10 Hz.
-- Run continuous animation through `ContinuousMotion` only. It pauses when hidden or covered, under sheets, while the game runs, and in Low Power Mode. Use one shared clock per loop type.
 
-## UI
+## UI, copy, and localization
 
-- Follow `docs/development/design.md`. Reuse controls only when semantics, spacing, accessibility, and state match. Declare shared controls and tokens in `ArknightsDesignSystem`; keep feature-only components in their feature.
-- Get colors from `LauncherTheme` roles, read through `\.launcherTheme`. Never write a fixed cyan. `LauncherVisuals.cyan` is the fallback accent only, for when no artwork accent exists.
-- Take spacing, radius, layout, control sizes, and typography from `LauncherTokens`. `LauncherVisuals` holds colors and opacities only.
-- Keep dynamic artwork or theme accents on the primary operation, progress, selection, and interaction highlights. Do not replace them with hardcoded neutrals.
-- `LauncherMotion` is the only motion source: no raw `.easeInOut`, `.spring`, or durations in views.
-- Use `AdaptiveGlass` fallbacks for macOS 26 APIs. The primary action shows at most one ambient effect: a static halo with one arrival pulse.
+- Follow `docs/development/design.md`. Put shared controls and tokens in `ArknightsDesignSystem`, and reuse a control only when semantics, spacing, accessibility, and state match.
+- Take colors from `LauncherTheme` roles (`\.launcherTheme`), spacing, radius, sizes, and type from `LauncherTokens`, and animation from `LauncherMotion`. Never write a fixed cyan: `LauncherVisuals.cyan` is only the fallback when no artwork accent exists.
+- Keep the accent on the primary operation, progress, selection, and interaction highlights. The primary action shows at most one ambient effect: a static halo with one arrival pulse.
+- Guard macOS 26 Liquid Glass APIs with the `AdaptiveGlass.swift` fallbacks. Run continuous animation only through `ContinuousMotion`, which pauses while the window is hidden or covered, while the game runs, and in Low Power Mode.
+- Write copy as literals at the view. Do not add `*Strings` files. Extract a constant only when two or more sites share it.
+- Existing English copy in `Sources/` and `scripts/config/support-codes.json` is localization-frozen: never reword, re-punctuate, or recapitalize it during refactors or unrelated changes. Every edit changes the `.xcstrings` key and invalidates all translations. Change it only when behavior, a UI label, or a real clarity or glossary issue requires it, and run `just l10n extract` and `just l10n check` in the same change.
+- UI text that passes through a property or parameter must be a `LocalizedStringResource` or `String(localized:)`. A plain `String` literal never reaches the catalogs in `Resources/Localization/`, and `just l10n check` does not notice.
+- Wrap terminal commands, brand and author names, and layout separators in `Text(verbatim:)` or `verbatimTitle:` so they stay out of the catalogs.
+- New copy follows `web/AGENTS.md#copy`.
 
-## Testing
+## Tests
 
-- See `docs/development/testing.md`. A test earns its place only when it fails for a behavior that users depend on; test count is not quality.
-- Keep unit and integration tests offline and fixture-backed. Live contracts run only through `just live-contracts`.
-- Put shared helpers in `Tests/ArknightsTestSupport`. Give each test its own UUID temp directory, cleaned in `defer`. Use `.serialized` only as a last resort.
-- Write one test per contract, parameterized for equivalent cases, at the cheapest layer that fails. Do not repeat a contract in view-model or composition tests.
-- Do not test constants, mappings, getters, presentation, log text, user-facing strings, framework behavior, or a double's calls.
-- Prefer a type change (enum, exhaustive `switch`, restricted initializer) to a new test. Add a regression test only when users would notice the bug and no check catches it.
-- Keep at least one test for each critical contract: install exclusivity, activity lease, prefix ownership, launch cancellation, `.part` resume, manifest paths, download hosts, migrations, support codes, privacy, stale-result checks, and update safety.
+- Follow `docs/development/testing.md`: one test per contract, at the cheapest layer that fails, offline and fixture-backed. Every critical contract it lists keeps at least one test.
+- Do not repeat a contract in view-model or composition tests. Do not test constants, mappings, getters, presentation, log text, user-facing strings, framework behavior, or a double's calls.
+- Live contracts run only through `just live-contracts`.
+- Give each test its own UUID temp directory, cleaned in `defer`. Use `.serialized` only as a last resort.
 
-## CI and Workflows
+## Scripts and CI
 
-- Pin actions to explicit version tags. Give each job only the permissions it needs. Never put `${{ }}` event data inside `run:`; pass it through `env:`.
-- Release secrets live only in the `release` environment, limited to `main`, `release/*`, and `version-*`.
-- `main` requires the "Source and integration tests" check.
-- Pull requests opened by automation dispatch CI themselves (`gh workflow run ci.yml --ref`).
+- Run Python through the root project with `uv run --locked`. Reuse `scripts/lib`, and test changed behavior.
+- Define each repository path once: in the module that owns it, or in `scripts/lib/project_config.py` when two or more scripts or workflows share it. Derive product and package metadata only through `project_config`, and runtime layout through `scripts/config/runtime.json`.
+- Pin actions to version tags, and give each job only the permissions it needs. Pass `${{ }}` event data through `env:`, never inside `run:`.
+- Follow `docs/development/releases-and-updates.md` for releases. Release secrets live only in the `release` environment, limited to `main`, `release/*`, and `version-*`.
 
-## Verification and Safety
+## Docs, changelog, and commits
 
-- Run focused checks while iterating; run `just check web` and the production build for website changes, and `just ci` before handoff. Run Python through the root `pyproject.toml`/`uv.lock` with `uv run --locked`; reuse `scripts/lib` and test changed behavior.
-- Define each repository path once: in the module that owns it, or in `project_config` when two or more scripts or workflows share it. Derive product and package metadata only through `project_config`, and runtime layout through `scripts/config/runtime.json`. Scripts never hard-code source paths.
-- Same change: when a UI label, setting, menu item, or network host changes, update `docs/help`, `web/src/pages/privacy.astro`, and `CHANGELOG.md` together. Update `docs/development/design.md` only when one of its rules changes. When a doc contradicts code, the code wins; fix the doc.
-- User help uses glossary terms (server, game environment). CHANGELOG entries use exact UI labels and describe the shipped change, not intermediate builds. Record user-visible changes in `CHANGELOG.md`; follow `docs/development/releases-and-updates.md` for releases.
-- Follow existing commit style. Never mention agent or model vendors. Push only with explicit consent.
+- Write source, docs, tests, UI copy, and commits in English. Docs use plain technical English: one idea per sentence, about 25 words or fewer, active voice, imperative steps, UI labels in **bold** exactly as shown, and the terms in `docs/development/README.md#terms`. `docs/help/**` and `docs/installation.md` are strict; architecture pages may use precise technical terms.
+- When a UI label, setting, menu item, or network host changes, update `docs/help`, `web/src/pages/privacy.astro`, and `CHANGELOG.md` in the same change. Update `docs/development/design.md` only when one of its rules changes. When a doc contradicts the code, the code wins; fix the doc.
+- Record user-visible changes under `Unreleased` in `CHANGELOG.md` with exact UI labels. Describe the shipped change, not intermediate builds.
+- Name branches `<type>/<outcome>`, for example `fix/stale-update-badge`. Write commit subjects and pull request titles as `<type>: <summary>`, with a short imperative summary. The type is feat, fix, perf, refactor, test, docs, chore, or release.
+- Never mention agent or model vendors, and add no AI co-author lines.
