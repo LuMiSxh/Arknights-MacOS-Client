@@ -5,6 +5,8 @@
 #include <strsafe.h>
 #include <wchar.h>
 
+#include "../Shared/ShimCommon.h"
+
 /*
  * Arknights starts this file as Vuplex WebView.vuplex. During launch, the
  * native macOS client moves the official helper beside it under
@@ -90,17 +92,6 @@ static BOOL has_argument(int count, wchar_t **arguments, const wchar_t *expected
 	return FALSE;
 }
 
-/* The client sets this only when it launches the native ARM64 runtime. The x86_64 lane keeps
- * Chromium's own GPU and JIT paths. Keep the key in sync with
- * AppConstants.Runtime.runtimeLaneEnvironmentKey. */
-static BOOL uses_native_arm_runtime(void) {
-	wchar_t value[8];
-	DWORD length =
-	    GetEnvironmentVariableW(L"ARKNIGHTS_CLIENT_RUNTIME_LANE", value, ARRAYSIZE(value));
-
-	return length == 3 && value[0] == L'a' && value[1] == L'r' && value[2] == L'm';
-}
-
 /* Reads the scale factor WineRuntime.swift sets before launch: "2" means the Swift launcher
  * detected a Retina display with high-resolution mode enabled, so the browser should render
  * at native density too instead of blurring to match the game's logical resolution. */
@@ -110,48 +101,6 @@ static BOOL high_resolution_enabled(void) {
 	    GetEnvironmentVariableW(L"ARKNIGHTS_CLIENT_BROWSER_SCALE_FACTOR", value, ARRAYSIZE(value));
 
 	return length == 1 && value[0] == L'2';
-}
-
-/* Appends `argument` to `destination` using the same quoting rules CommandLineToArgvW
- * expects on the other end: backslashes are only doubled when they immediately precede a
- * quote (or end the argument before the closing quote), so paths with plain backslashes
- * round-trip unchanged while an embedded `"` or a trailing `\` doesn't break the split.
- * Caller must have already sized `destination` for the worst case (2x length + quotes). */
-static wchar_t *append_quoted(wchar_t *destination, const wchar_t *argument) {
-	const wchar_t *cursor = argument;
-	size_t backslashes = 0;
-
-	*destination++ = L'"';
-	while (*cursor != L'\0') {
-		if (*cursor == L'\\') {
-			backslashes++;
-			cursor++;
-			continue;
-		}
-		if (*cursor == L'"') {
-			while (backslashes > 0) {
-				backslashes--;
-				*destination++ = L'\\';
-				*destination++ = L'\\';
-			}
-			*destination++ = L'\\';
-			*destination++ = L'"';
-			cursor++;
-			continue;
-		}
-		while (backslashes > 0) {
-			backslashes--;
-			*destination++ = L'\\';
-		}
-		*destination++ = *cursor++;
-	}
-	while (backslashes > 0) {
-		backslashes--;
-		*destination++ = L'\\';
-		*destination++ = L'\\';
-	}
-	*destination++ = L'"';
-	return destination;
 }
 
 static SIZE_T missing_arguments_length(
