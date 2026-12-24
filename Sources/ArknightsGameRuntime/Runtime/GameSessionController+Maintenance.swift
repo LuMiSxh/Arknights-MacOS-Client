@@ -63,6 +63,8 @@ extension GameSessionController {
 		Task { [weak self] in
 			guard let self else { return }
 			do {
+				try await unstoppedPrefixes.retryShutdown(of: prefixDirectory)
+				guard lifecycle.update(lease, to: .maintaining(.deletingWinePrefix)) else { return }
 				try await Self.removeWinePrefix(at: prefixDirectory)
 				lifecycle.end(lease)
 				lifecycle.setStatus(.winePrefixDeleted)

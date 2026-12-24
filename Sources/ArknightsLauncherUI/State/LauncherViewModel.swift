@@ -262,6 +262,7 @@ package final class LauncherViewModel {
 			isLaunchPendingOrActive: { [weak gameSession] in
 				gameSession?.isLaunchPendingOrActive ?? false
 			},
+			unstoppedPrefixes: gameSession.unstoppedPrefixes,
 			log: launcherLog
 		)
 		runtimeSelection.isLaunchInProgress = { [weak gameSession] in

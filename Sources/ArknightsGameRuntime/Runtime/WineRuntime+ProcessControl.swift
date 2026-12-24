@@ -151,6 +151,8 @@ extension WineRuntime {
 		}
 	}
 
+	var canStop: Bool { wineserverURL != nil }
+
 	private var wineserverURL: URL? {
 		let candidate = executableURL.deletingLastPathComponent().appending(path: "wineserver")
 		return FileManager.default.isExecutableFile(atPath: candidate.path) ? candidate : nil

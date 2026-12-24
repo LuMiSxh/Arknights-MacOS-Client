@@ -69,7 +69,11 @@ private final class RefresherSpy: GameEnvironmentRefreshing {
 		return true
 	}
 
+	func stop(prefixDirectory: URL, spawnGate: WineProcessSpawnGate?) async throws {}
+
 	func stopSynchronously(prefixDirectory: URL, log: LauncherLog?) {}
+
+	var canStop: Bool { true }
 }
 
 @MainActor
@@ -110,6 +114,8 @@ private struct RefreshFixture {
 				gameRoot.appending(path: $0.serverIdentifier, directoryHint: .isDirectory)
 			},
 			isLaunchPendingOrActive: { flag.isPending },
+			unstoppedPrefixes: UnstoppedPrefixes(
+				log: LauncherLog(fileURL: root.appending(path: "refresh.log"))),
 			log: LauncherLog(fileURL: root.appending(path: "refresh.log")),
 			runtime: { _ in spy }
 		)

@@ -257,6 +257,7 @@ extension GameSessionController {
 			try await Task {
 				try await runtime.stop(prefixDirectory: prefixDirectory, spawnGate: spawnGate)
 			}.value
+			unstoppedPrefixes.forget(prefixDirectory)
 		} catch {
 			guard activeGameSessionID == sessionID else { return }
 			log.error(.session, "cleanup-failed", error: error)

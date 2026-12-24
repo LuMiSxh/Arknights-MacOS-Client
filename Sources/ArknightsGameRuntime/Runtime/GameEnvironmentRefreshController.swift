@@ -14,7 +14,10 @@ protocol GameEnvironmentRefreshing: Sendable {
 		log: LauncherLog?,
 		spawnGate: WineProcessSpawnGate
 	) async throws -> Bool
+	func stop(prefixDirectory: URL, spawnGate: WineProcessSpawnGate?) async throws
 	func stopSynchronously(prefixDirectory: URL, log: LauncherLog?)
+	/// False once the runtime's files are gone, so it can no longer stop a prefix.
+	var canStop: Bool { get }
 }
 
 extension WineRuntime: GameEnvironmentRefreshing {}
@@ -27,6 +30,9 @@ extension WineRuntime: GameEnvironmentRefreshing {}
 /// `.updatingGameEnvironments` lease. A game launch cancels it; the prefix-wide shutdown still
 /// completes before the lease ends. Migration state is saved after each step, so an interrupted
 /// prefix resumes on the next refresh or launch. It never creates a prefix.
+///
+/// A prefix whose shutdown fails still releases the lease. `UnstoppedPrefixes` remembers it, and the
+/// next operation on it stops it first.
 @MainActor
 package final class GameEnvironmentRefreshController {
 	typealias RuntimeProvider = @MainActor (RuntimeLane) throws -> any GameEnvironmentRefreshing
@@ -42,6 +48,7 @@ package final class GameEnvironmentRefreshController {
 	private let lifecycle: LauncherLifecycleStore
 	private let paths: AppPaths
 	private let log: LauncherLog
+	private let unstoppedPrefixes: UnstoppedPrefixes
 	private let lane: @MainActor () -> RuntimeLane
 	private let installedRegions: @MainActor () -> [GameRegion]
 	private let gameDirectory: @MainActor (GameRegion) -> URL
@@ -63,6 +70,7 @@ package final class GameEnvironmentRefreshController {
 		installedRegions: @escaping @MainActor () -> [GameRegion],
 		gameDirectory: @escaping @MainActor (GameRegion) -> URL,
 		isLaunchPendingOrActive: @escaping @MainActor () -> Bool,
+		unstoppedPrefixes: UnstoppedPrefixes,
 		log: LauncherLog
 	) {
 		self.init(
@@ -72,6 +80,7 @@ package final class GameEnvironmentRefreshController {
 			installedRegions: installedRegions,
 			gameDirectory: gameDirectory,
 			isLaunchPendingOrActive: isLaunchPendingOrActive,
+			unstoppedPrefixes: unstoppedPrefixes,
 			log: log,
 			runtime: { lane in
 				try GameSessionController.discoverRuntime(
@@ -87,6 +96,7 @@ package final class GameEnvironmentRefreshController {
 		installedRegions: @escaping @MainActor () -> [GameRegion],
 		gameDirectory: @escaping @MainActor (GameRegion) -> URL,
 		isLaunchPendingOrActive: @escaping @MainActor () -> Bool,
+		unstoppedPrefixes: UnstoppedPrefixes,
 		log: LauncherLog,
 		runtime: @escaping RuntimeProvider
 	) {
@@ -96,6 +106,7 @@ package final class GameEnvironmentRefreshController {
 		self.installedRegions = installedRegions
 		self.gameDirectory = gameDirectory
 		self.isLaunchPendingOrActive = isLaunchPendingOrActive
+		self.unstoppedPrefixes = unstoppedPrefixes
 		self.log = log
 		self.runtime = runtime
 		observedActivity = lifecycle.activity
@@ -124,7 +135,8 @@ package final class GameEnvironmentRefreshController {
 	package func cancelForApplicationTermination() {
 		isTerminating = true
 		running?.task.cancel()
-		if let activePrefix {
+		unstoppedPrefixes.stopAllSynchronously()
+		if let activePrefix, !unstoppedPrefixes.contains(activePrefix.directory) {
 			activePrefix.runtime.stopSynchronously(
 				prefixDirectory: activePrefix.directory, log: log)
 		}
@@ -165,7 +177,7 @@ package final class GameEnvironmentRefreshController {
 					switch outcome {
 					case .refreshed:
 						log.info(.runtime, "environment-updated", ["lane": lane.rawValue])
-					case .upToDate: break
+					case .upToDate, .stillRunning: break
 					case .cancelled: break passes
 					case .failed(let diagnostic):
 						// The next launch of that server repeats the migration and presents any error.
@@ -203,6 +215,8 @@ package final class GameEnvironmentRefreshController {
 
 	private enum Outcome {
 		case refreshed, upToDate, cancelled
+		/// An earlier shutdown failed again, so the prefix stays untouched. Already logged.
+		case stillRunning
 		case failed(String)
 	}
 
@@ -213,6 +227,13 @@ package final class GameEnvironmentRefreshController {
 	{
 		activePrefix = (runtime, target.prefixDirectory)
 		defer { activePrefix = nil }
+		let directory = target.prefixDirectory
+		do {
+			try await unstoppedPrefixes.retryShutdown(of: directory)
+		} catch {
+			return .stillRunning
+		}
+		guard !Task.isCancelled else { return .cancelled }
 		do {
 			let ran = try await runtime.refreshPrefixIfPending(
 				at: target.prefixDirectory,
@@ -222,6 +243,13 @@ package final class GameEnvironmentRefreshController {
 				spawnGate: WineProcessSpawnGate()
 			)
 			return ran ? .refreshed : .upToDate
+		} catch let failure as PrefixShutdownFailure {
+			unstoppedPrefixes.remember(directory, runtime: runtime, failure: failure.shutdown)
+			switch failure.migration {
+			case nil: return .refreshed
+			case is CancellationError: return .cancelled
+			case let error?: return .failed(launcherDiagnosticDescription(for: error))
+			}
 		} catch is CancellationError {
 			return .cancelled
 		} catch {

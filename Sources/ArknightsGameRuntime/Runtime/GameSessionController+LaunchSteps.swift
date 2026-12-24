@@ -64,6 +64,7 @@ extension GameSessionController {
 		prefixDirectory: URL,
 		lane: RuntimeLane,
 		paths: AppPaths,
+		configuration: @Sendable () throws -> RuntimeConfiguration,
 		compatibilityManager: GameCompatibilityManager
 	) async -> LaunchPreflight {
 		guard FileManager.default.fileExists(atPath: executable.path) else {
@@ -72,7 +73,8 @@ extension GameSessionController {
 		let runtime: WineRuntime
 		do {
 			runtime = try Self.discoverRuntime(
-				paths: paths, lane: lane, compatibilityManager: compatibilityManager)
+				paths: paths, lane: lane, configuration: try configuration(),
+				compatibilityManager: compatibilityManager)
 		} catch {
 			return .runtimeUnavailable(error)
 		}
@@ -96,6 +98,7 @@ extension GameSessionController {
 			prefixDirectory: request.prefixDirectory,
 			lane: request.lane,
 			paths: paths,
+			configuration: runtimeConfiguration,
 			compatibilityManager: gameCompatibilityManager
 		)
 		guard ownsPendingLaunch(request.id) else { return }
@@ -180,6 +183,7 @@ extension GameSessionController {
 	private func runLaunch(_ context: LaunchContext) async {
 		let id = context.request.id
 		do {
+			guard try await stopUnstoppedPrefix(context) else { return }
 			guard let prepared = try prepareRuntime(context) else { return }
 			guard let launch = try await spawn(context, prepared: prepared) else { return }
 			try await monitor(context, launch: launch)
@@ -223,6 +227,29 @@ extension GameSessionController {
 				)
 			)
 		}
+	}
+
+	// Stops a prefix that a background refresh left running. Returns false when the launch ended.
+	// A failure ends the session here: nothing was spawned, so there is nothing else to clean up.
+	private func stopUnstoppedPrefix(_ context: LaunchContext) async throws -> Bool {
+		let id = context.request.id
+		do {
+			try await unstoppedPrefixes.retryShutdown(of: context.request.prefixDirectory)
+		} catch {
+			// A cancelled launch ends like any other, whatever the shutdown did.
+			try Task.checkCancellation()
+			guard activeGameSessionID == id, !applicationTerminationRequested else { return false }
+			rememberTerminalFailure(
+				GameSessionTerminalFailure(
+					error: error, operation: .launch, blocksGameLaunch: true),
+				for: id
+			)
+			let hadFailure = finishGameSession(id)
+			onGameSessionEnded(GameSessionEndOutcome(hadFailure: hadFailure))
+			return false
+		}
+		try Task.checkCancellation()
+		return activeGameSessionID == id
 	}
 
 	// Returns nil when the session no longer owns the launch.
