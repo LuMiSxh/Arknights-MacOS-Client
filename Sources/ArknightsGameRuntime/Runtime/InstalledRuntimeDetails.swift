@@ -24,7 +24,7 @@ package struct InstalledRuntimeDetails: Equatable, Sendable {
 		name: String,
 		pins: RuntimePins,
 		features: RuntimeFeatures,
-		architecture: String = "Unknown"
+		architecture: String = String(localized: "Unknown")
 	) {
 		self.name = name
 		self.architecture = architecture

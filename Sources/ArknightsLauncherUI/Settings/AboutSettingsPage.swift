@@ -126,8 +126,8 @@ struct AboutSettingsPage: View {
 			.foregroundStyle(theme.textSecondary)
 			if let info = buildProfile.developmentInfo {
 				let metadata = [
-					info.commit.map { "Commit \($0)" },
-					info.buildDate.map { "Built \($0)" },
+					info.commit.map { String(localized: "Commit \($0)") },
+					info.buildDate.map { String(localized: "Built \($0)") },
 				]
 				.compactMap { $0 }
 				.joined(separator: " · ")

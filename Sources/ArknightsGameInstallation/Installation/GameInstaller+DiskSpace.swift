@@ -10,7 +10,7 @@ enum DiskCapacityError: LauncherDiagnosticError, Sendable {
 	case resourceValuesReadFailed(URL, String)
 
 	package var errorDescription: String? {
-		"Disk capacity could not be determined for the selected location."
+		String(localized: "Disk capacity could not be determined for the selected location.")
 	}
 
 	package var diagnosticDescription: String {

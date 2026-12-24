@@ -19,7 +19,7 @@ enum SettingsOperationStripPresentation {
 
 	static func accessibilityValue(status: LauncherStatus, progress: DownloadProgress?) -> String {
 		percentage(status: status, progress: progress)
-			.map { "\($0) percent" } ?? ""
+			.map { String(localized: "\($0) percent") } ?? ""
 	}
 
 	private static func label(for status: LauncherStatus) -> String? {

@@ -50,7 +50,7 @@ struct WineRuntime: Sendable {
 		executableURL: URL,
 		displayName: String,
 		revision: String,
-		runtimeArchitecture: String = "Unknown",
+		runtimeArchitecture: String = String(localized: "Unknown"),
 		lane: RuntimeLane? = nil,
 		dxmtPayloadDirectory: String = WineRuntime.defaultDXMTPayloadDirectory,
 		dxmtPayloadDestinations: [DXMTDestination] = WineRuntime.dxmtDestinations,

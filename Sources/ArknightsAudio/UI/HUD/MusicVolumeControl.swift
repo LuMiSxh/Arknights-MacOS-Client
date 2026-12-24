@@ -19,19 +19,23 @@ struct MusicVolumeControl: View {
 	var body: some View {
 		HStack(spacing: LauncherTokens.Spacing.control) {
 			Button(action: toggleMute) {
-				Label(muteButtonTitle, systemImage: speakerSymbol)
-					.labelStyle(.iconOnly)
-					.font(LauncherTokens.Typography.hudControlGlyph)
-					.adaptiveControlForeground(
-						theme.textPrimary,
-						disabledTint: theme.textTertiary,
-						isDisabled: isDisabled
-					)
-					.frame(
-						width: AppConstants.Music.secondaryControlDimension,
-						height: AppConstants.Music.secondaryControlDimension
-					)
-					.contentShape(Circle())
+				Label {
+					Text(muteButtonTitle)
+				} icon: {
+					Image(systemName: speakerSymbol)
+				}
+				.labelStyle(.iconOnly)
+				.font(LauncherTokens.Typography.hudControlGlyph)
+				.adaptiveControlForeground(
+					theme.textPrimary,
+					disabledTint: theme.textTertiary,
+					isDisabled: isDisabled
+				)
+				.frame(
+					width: AppConstants.Music.secondaryControlDimension,
+					height: AppConstants.Music.secondaryControlDimension
+				)
+				.contentShape(Circle())
 			}
 			.buttonStyle(ActionPressStyle())
 			.focused($focusedElement, equals: .speaker)
@@ -39,9 +43,9 @@ struct MusicVolumeControl: View {
 			.keyboardFocusIndicator(isFocused: focusedElement == .speaker, in: Circle())
 			.disabled(isDisabled)
 			.accessibilityValue(
-				isMuted ? "Muted" : volumeAccessibilityValue
+				Text(isMuted ? "Muted" : volumeAccessibilityValue)
 			)
-			.help(muteButtonTitle)
+			.help(Text(muteButtonTitle))
 
 			if isExpanded {
 				Slider(value: $volume, in: 0...1, step: 0.05)
@@ -54,7 +58,7 @@ struct MusicVolumeControl: View {
 						in: Capsule()
 					)
 					.accessibilityLabel("Music volume")
-					.accessibilityValue(volumeAccessibilityValue)
+					.accessibilityValue(Text(volumeAccessibilityValue))
 					.disabled(isDisabled)
 					.transition(.opacity.combined(with: .move(edge: .leading)))
 			}
@@ -84,7 +88,7 @@ struct MusicVolumeControl: View {
 		isHovering || focusedElement != nil
 	}
 
-	private var muteButtonTitle: String {
+	private var muteButtonTitle: LocalizedStringResource {
 		isMuted ? "Unmute music" : "Mute music"
 	}
 
@@ -98,7 +102,7 @@ struct MusicVolumeControl: View {
 		}
 	}
 
-	private var volumeAccessibilityValue: String {
+	private var volumeAccessibilityValue: LocalizedStringResource {
 		"\(Int(volume * 100)) percent"
 	}
 

@@ -197,8 +197,8 @@ package struct StorageOverviewPage: View {
 	}
 
 	private func sizeText(for usage: StorageUsage) -> String {
-		guard usage.exists else { return "None" }
-		guard let byteCount = usage.byteCount else { return "Unavailable" }
+		guard usage.exists else { return String(localized: "None") }
+		guard let byteCount = usage.byteCount else { return String(localized: "Unavailable") }
 		return DownloadProgressFormatting.byteCount(byteCount)
 	}
 }

@@ -6,7 +6,7 @@ import SwiftUI
 
 struct MusicPlayerControlButton: View {
 	@Environment(\.launcherTheme) private var theme
-	let title: String
+	let title: LocalizedStringResource
 	let systemImage: String
 	let accentColor: Color
 	var isProminent = false
@@ -16,33 +16,37 @@ struct MusicPlayerControlButton: View {
 	var body: some View {
 		Button(action: action) {
 			controlSurface(
-				Label(title, systemImage: systemImage)
-					.labelStyle(.iconOnly)
-					.font(
-						isProminent
-							? LauncherTokens.Typography.hudProminentGlyph
-							: LauncherTokens.Typography.hudControlGlyph
-					)
-					.adaptiveControlForeground(
-						isProminent ? theme.accentInk : theme.textPrimary,
-						disabledTint: theme.textTertiary,
-						isDisabled: isDisabled
-					)
-					.frame(
-						width: isProminent
-							? AppConstants.Music.prominentControlDimension
-							: AppConstants.Music.secondaryControlDimension,
-						height: isProminent
-							? AppConstants.Music.prominentControlDimension
-							: AppConstants.Music.secondaryControlDimension
-					)
+				Label {
+					Text(title)
+				} icon: {
+					Image(systemName: systemImage)
+				}
+				.labelStyle(.iconOnly)
+				.font(
+					isProminent
+						? LauncherTokens.Typography.hudProminentGlyph
+						: LauncherTokens.Typography.hudControlGlyph
+				)
+				.adaptiveControlForeground(
+					isProminent ? theme.accentInk : theme.textPrimary,
+					disabledTint: theme.textTertiary,
+					isDisabled: isDisabled
+				)
+				.frame(
+					width: isProminent
+						? AppConstants.Music.prominentControlDimension
+						: AppConstants.Music.secondaryControlDimension,
+					height: isProminent
+						? AppConstants.Music.prominentControlDimension
+						: AppConstants.Music.secondaryControlDimension
+				)
 			)
 			.contentShape(Circle())
 		}
 		.buttonStyle(ActionPressStyle())
 		.keyboardFocusIndicator(in: Circle())
 		.disabled(isDisabled)
-		.accessibilityLabel(title)
+		.accessibilityLabel(Text(title))
 	}
 
 	@ViewBuilder

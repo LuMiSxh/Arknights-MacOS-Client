@@ -24,10 +24,10 @@ package enum ScreenshotShortcut: Hashable, Sendable {
 	/// The shortcut as shown in menus, such as "⌃⌥S".
 	package var displayName: String {
 		switch self {
-		case .off: "Off"
+		case .off: String(localized: "Off")
 		case .standard: Self.modifierSymbols([.control, .option]) + "S"
 		case .custom(let combination, let label):
-			Self.modifierSymbols(combination.modifiers) + label
+			Self.modifierSymbols(combination.modifiers) + Self.keyName(label)
 		}
 	}
 
@@ -56,6 +56,16 @@ package enum ScreenshotShortcut: Hashable, Sendable {
 			self = .custom(
 				HotKeyCombination(keyCode: keyCode, modifiers: .init(rawValue: modifiers)),
 				label: String(parts[3]))
+		}
+	}
+
+	/// The stored label stays English; only the named keys have a translation.
+	private static func keyName(_ label: String) -> String {
+		switch label {
+		case "Space": String(localized: "Space")
+		case "Return": String(localized: "Return")
+		case "Tab": String(localized: "Tab")
+		default: label
 		}
 	}
 

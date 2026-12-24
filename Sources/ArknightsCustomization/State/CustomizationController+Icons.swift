@@ -8,14 +8,14 @@ import UniformTypeIdentifiers
 extension CustomizationController {
 	package func chooseCustomAppIcon() {
 		chooseCustomIcon(
-			title: "Choose an app icon",
+			title: String(localized: "Choose an app icon"),
 			apply: applyCustomAppIcon(from:)
 		)
 	}
 
 	package func chooseCustomGameIcon() {
 		chooseCustomIcon(
-			title: "Choose a game icon",
+			title: String(localized: "Choose a game icon"),
 			apply: applyCustomGameIcon(from:)
 		)
 	}
@@ -174,7 +174,7 @@ extension CustomizationController {
 	) {
 		let panel = NSOpenPanel()
 		panel.title = title
-		panel.prompt = "Choose"
+		panel.prompt = String(localized: "Choose")
 		panel.allowedContentTypes = [.image]
 		panel.canChooseDirectories = false
 		panel.canChooseFiles = true

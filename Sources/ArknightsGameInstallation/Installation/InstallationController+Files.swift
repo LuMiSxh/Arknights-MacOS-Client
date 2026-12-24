@@ -7,8 +7,8 @@ extension InstallationController {
 	package func chooseInstallDirectory() {
 		guard lifecycle.activity == .idle else { return }
 		let panel = NSOpenPanel()
-		panel.title = "Choose where to install Arknights"
-		panel.prompt = "Choose"
+		panel.title = String(localized: "Choose where to install Arknights")
+		panel.prompt = String(localized: "Choose")
 		panel.canChooseDirectories = true
 		panel.canChooseFiles = false
 		panel.canCreateDirectories = true
@@ -22,8 +22,8 @@ extension InstallationController {
 	package func locateExistingInstallation() {
 		guard lifecycle.activity == .idle else { return }
 		let panel = NSOpenPanel()
-		panel.title = "Choose the folder containing Arknights.exe"
-		panel.prompt = "Use Folder"
+		panel.title = String(localized: "Choose the folder containing Arknights.exe")
+		panel.prompt = String(localized: "Use Folder")
 		panel.canChooseDirectories = true
 		panel.canChooseFiles = false
 		panel.allowsMultipleSelection = false

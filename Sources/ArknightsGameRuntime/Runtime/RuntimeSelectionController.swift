@@ -40,21 +40,33 @@ enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 	package var errorDescription: String? {
 		switch self {
 		case .busy:
-			"Wait for the current operation to finish, then try again."
+			String(localized: "Wait for the current operation to finish, then try again.")
 		case .laneNotAvailable:
-			"This Mac cannot run the selected runtime."
+			String(localized: "This Mac cannot run the selected runtime.")
 		case .unavailablePin:
-			"This launcher release does not include a download for the selected runtime."
+			String(
+				localized:
+					"This launcher release does not include a download for the selected runtime.")
 		case .configurationUnavailable:
-			"The launcher cannot read its runtime information. Reinstall the launcher."
+			String(
+				localized:
+					"The launcher cannot read its runtime information. Reinstall the launcher.")
 		case .verificationFailed:
-			"The downloaded runtime did not pass verification. Download it again."
+			String(
+				localized: "The downloaded runtime did not pass verification. Download it again.")
 		case .installFailed:
-			"The runtime could not be installed. Check your connection and free disk space, then try again."
+			String(
+				localized:
+					"The runtime could not be installed. Check your connection and free disk space, then try again."
+			)
 		case .insufficientDiskSpace:
-			"The runtime needs more free disk space. Free up space, then try again."
+			String(
+				localized: "The runtime needs more free disk space. Free up space, then try again.")
 		case .removeFailed:
-			"The runtime could not be removed. Close apps that use its files, then try again."
+			String(
+				localized:
+					"The runtime could not be removed. Close apps that use its files, then try again."
+			)
 		}
 	}
 
@@ -640,7 +652,7 @@ package final class RuntimeSelectionController {
 
 	static func failure(for error: RuntimeSelectionError) -> RuntimeSelectionFailure {
 		RuntimeSelectionFailure(
-			message: error.errorDescription ?? "The runtime operation failed.",
+			message: error.errorDescription ?? String(localized: "The runtime operation failed."),
 			code: error.supportCode,
 			diagnostic: error.diagnosticDescription
 		)

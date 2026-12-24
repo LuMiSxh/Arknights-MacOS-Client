@@ -20,25 +20,54 @@ package enum GameRuntimeError: LocalizedError, LauncherDiagnosticError, Sendable
 	package var errorDescription: String? {
 		switch self {
 		case .gameNotInstalled:
-			"Arknights.exe was not found in the install folder. Install the game or locate an existing installation."
+			String(
+				localized:
+					"Arknights.exe was not found in the install folder. Install the game or locate an existing installation."
+			)
 		case .rosettaMissing:
-			"Rosetta 2 is required to run the x86_64 runtime. Choose Install Rosetta 2…, then check again."
+			String(
+				localized:
+					"Rosetta 2 is required to run the x86_64 runtime. Choose Install Rosetta 2…, then check again."
+			)
 		case .rosettaDisabledByGameTestMode:
-			"On macOS 27 beta, Legacy Game Test Mode disables the Rosetta translation required by Wine. Run \"sudo game-test-tool disable\" in Terminal, restart your Mac, then check again."
+			String(
+				localized:
+					"On macOS 27 beta, Legacy Game Test Mode disables the Rosetta translation required by Wine. Run \"sudo game-test-tool disable\" in Terminal, restart your Mac, then check again."
+			)
 		case .intelTranslationUnavailable:
-			"macOS could not start the Intel-based Wine runtime. Check that Rosetta 2 is installed and restart your Mac before trying again."
+			String(
+				localized:
+					"macOS could not start the Intel-based Wine runtime. Check that Rosetta 2 is installed and restart your Mac before trying again."
+			)
 		case .intelTranslationUnsupported:
-			"Rosetta 2 is not available on macOS 28 and later. Set Runtime choice to Automatic in the Danger zone of Settings → Runtime."
+			String(
+				localized:
+					"Rosetta 2 is not available on macOS 28 and later. Set Runtime choice to Automatic in the Danger zone of Settings → Runtime."
+			)
 		case .runtimeWindowTimeout:
-			"Arknights did not open a window within \(Self.windowTimeoutText). Check the Wine log in Settings and try again."
+			String(
+				localized:
+					"Arknights did not open a window within \(AppConstants.Timeouts.windowReadiness.components.seconds) seconds. Check the Wine log in Settings and try again."
+			)
 		case .runtimeConfiguration:
-			"The Windows runtime could not complete the operation. Check the Wine log in Settings and try again."
+			String(
+				localized:
+					"The Windows runtime could not complete the operation. Check the Wine log in Settings and try again."
+			)
 		case .gameCompatibility:
-			"Game-file compatibility setup could not be completed. Repair the game files and try again."
+			String(
+				localized:
+					"Game-file compatibility setup could not be completed. Repair the game files and try again."
+			)
 		case .runtimeExited:
-			"Arknights closed unexpectedly. Check the Wine log in Settings and try again."
+			String(
+				localized:
+					"Arknights closed unexpectedly. Check the Wine log in Settings and try again.")
 		case .launchHelperFailed:
-			"The Bilibili sign-in helper could not start. Check the Wine log in Settings and try again."
+			String(
+				localized:
+					"The Bilibili sign-in helper could not start. Check the Wine log in Settings and try again."
+			)
 		}
 	}
 
@@ -53,18 +82,21 @@ package enum GameRuntimeError: LocalizedError, LauncherDiagnosticError, Sendable
 			"The Bilibili window controller could not start: \(message)"
 		case .runtimeExited(let status, let log):
 			"The Windows runtime exited with status \(status). See \(log.path)."
-		case .rosettaMissing, .rosettaDisabledByGameTestMode,
-			.intelTranslationUnavailable, .intelTranslationUnsupported, .runtimeWindowTimeout:
-			errorDescription ?? "The operation could not be completed."
+		case .rosettaMissing:
+			"Rosetta 2 is required to run the x86_64 runtime. Choose Install Rosetta 2…, then check again."
+		case .rosettaDisabledByGameTestMode:
+			"On macOS 27 beta, Legacy Game Test Mode disables the Rosetta translation required by Wine. Run \"sudo game-test-tool disable\" in Terminal, restart your Mac, then check again."
+		case .intelTranslationUnavailable:
+			"macOS could not start the Intel-based Wine runtime. Check that Rosetta 2 is installed and restart your Mac before trying again."
+		case .intelTranslationUnsupported:
+			"Rosetta 2 is not available on macOS 28 and later. Set Runtime choice to Automatic in the Danger zone of Settings → Runtime."
+		case .runtimeWindowTimeout:
+			"Arknights did not open a window within \(AppConstants.Timeouts.windowReadiness.components.seconds) seconds. Check the Wine log in Settings and try again."
 		}
 	}
 
 	static func mappingCompatibilityFailure(_ error: any Error) -> any Error {
 		guard case GameCompatibilityError.setupFailed(let message) = error else { return error }
 		return GameRuntimeError.gameCompatibility(message)
-	}
-
-	private static var windowTimeoutText: String {
-		"\(AppConstants.Timeouts.windowReadiness.components.seconds) seconds"
 	}
 }

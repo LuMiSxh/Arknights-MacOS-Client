@@ -97,7 +97,7 @@ extension BackgroundMusicController {
 		discardPlaybackExpectation()
 		transition(.playerFailed)
 		// The HUD pill appears only with a title, and it must show that the music is unavailable.
-		if currentMusicTitle == nil { currentMusicTitle = "Launcher music" }
+		if currentMusicTitle == nil { currentMusicTitle = String(localized: "Launcher music") }
 		nowPlaying.updatePlayback(isPlaying: false)
 		fadeTask = fadeSlot.replace { [weak self] token in
 			guard let self else { return }

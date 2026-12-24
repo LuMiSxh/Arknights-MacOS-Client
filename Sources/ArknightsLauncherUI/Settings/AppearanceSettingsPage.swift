@@ -126,7 +126,7 @@ struct AppearanceSettingsPage<HomeScreenGameRows: View>: View {
 		}
 	}
 
-	private func themeTitle(_ theme: HomeTheme) -> String {
+	private func themeTitle(_ theme: HomeTheme) -> LocalizedStringResource {
 		switch theme {
 		case .automatic: "Automatic"
 		case .dark: "Dark"
@@ -134,7 +134,7 @@ struct AppearanceSettingsPage<HomeScreenGameRows: View>: View {
 		}
 	}
 
-	private func appearanceTitle(_ appearance: LauncherAppearance) -> String {
+	private func appearanceTitle(_ appearance: LauncherAppearance) -> LocalizedStringResource {
 		switch appearance {
 		case .system: "System"
 		case .light: "Light"

@@ -120,7 +120,7 @@ package final class LauncherCommunicationController {
 						id: "announcement-\(announcement.id)",
 						title: announcement.title,
 						content: .markdown(announcement.body),
-						dismissTitle: "Done",
+						dismissTitle: String(localized: "Done"),
 						actionTitle: announcement.actionTitle,
 						actionURL: announcement.actionURL
 					)
@@ -147,9 +147,9 @@ package final class LauncherCommunicationController {
 		enqueuePopup(
 			LauncherPopup(
 				id: "yostar-notice-\(formattedNotice.id.uuidString)",
-				title: "Notice",
+				title: String(localized: "Notice"),
 				content: .attributed(formattedNotice.content),
-				dismissTitle: "Done",
+				dismissTitle: String(localized: "Done"),
 				actionTitle: nil,
 				actionURL: nil
 			)

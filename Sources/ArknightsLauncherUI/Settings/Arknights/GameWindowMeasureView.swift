@@ -43,7 +43,7 @@ private struct GameWindowMeasurePanel: View {
 	}
 
 	/// Names the limit that the measured size breaks, or nil when the size can be used.
-	private var sizeLimitHint: String? {
+	private var sizeLimitHint: LocalizedStringResource? {
 		guard validSize == nil else { return nil }
 		let minimum = AppConstants.Game.customWindowMinimum
 		let isBelowMinimum =

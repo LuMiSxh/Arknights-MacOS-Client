@@ -97,9 +97,9 @@ struct OnboardingGameFilesPanel: View {
 
 	private var installationTitle: String {
 		if installation.isDownloading { return lifecycle.state.presentation.status.message }
-		if installation.isInstalled { return "Game already installed" }
-		if installation.hasPartialDownload { return "Download paused" }
-		return "Ready to install \(installation.region.displayName)"
+		if installation.isInstalled { return String(localized: "Game already installed") }
+		if installation.hasPartialDownload { return String(localized: "Download paused") }
+		return String(localized: "Ready to install \(installation.region.displayName)")
 	}
 
 	private var requiredBytes: Int64? { installation.configuration?.requiredInstallBytes }
@@ -112,18 +112,21 @@ struct OnboardingGameFilesPanel: View {
 	private var installationDetail: String? {
 		if installation.isDownloading {
 			return isVerifying
-				? "You can keep going while the game files are checked."
-				: "You can keep going while the game downloads."
+				? String(localized: "You can keep going while the game files are checked.")
+				: String(localized: "You can keep going while the game downloads.")
 		}
 		if installation.isInstalled {
 			let version =
 				installation.installedVersion ?? installation.configuration?.gameLatestVersion
 				?? "—"
 			return
-				"Arknights \(version) is ready in \(installation.installDirectory.lastPathComponent)."
+				String(
+					localized:
+						"Arknights \(version) is ready in \(installation.installDirectory.lastPathComponent)."
+				)
 		}
 		if installation.hasPartialDownload {
-			return "Setup continues from where the download stopped."
+			return String(localized: "Setup continues from where the download stopped.")
 		}
 		return nil
 	}

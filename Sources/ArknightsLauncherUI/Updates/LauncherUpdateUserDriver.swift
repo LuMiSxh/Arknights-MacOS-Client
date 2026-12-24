@@ -21,7 +21,7 @@ enum LauncherUpdatePhase: Equatable {
 @MainActor
 @Observable
 final class LauncherUpdateUserDriver: NSObject, SPUUserDriver {
-	static let errorDetail = "The update could not be completed."
+	static var errorDetail: String { String(localized: "The update could not be completed.") }
 	var phase: LauncherUpdatePhase = .hidden
 	var version: String?
 	private(set) var releaseNotes: String?
@@ -132,7 +132,7 @@ final class LauncherUpdateUserDriver: NSObject, SPUUserDriver {
 		releaseNotesFormat = downloadData.mimeType == "text/plain" ? "plain-text" : "html"
 	}
 	func showUpdateReleaseNotesFailedToDownloadWithError(_ error: Error) {
-		message = "Release notes are unavailable."
+		message = String(localized: "Release notes are unavailable.")
 	}
 	func showUpdateNotFoundWithError(_ error: Error, acknowledgement: @escaping () -> Void) {
 		resetCallbacks()

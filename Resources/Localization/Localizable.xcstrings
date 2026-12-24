@@ -46,6 +46,17 @@
         }
       }
     },
+    "%@ available" : {
+      "comment" : "Area: ArknightsLauncherUI / VersionHUDPill.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ available"
+          }
+        }
+      }
+    },
     "%@ download" : {
       "comment" : "%1$@ is the formatted download size (e.g. '120 MB download').",
       "localizations" : {
@@ -145,6 +156,17 @@
         }
       }
     },
+    "%lld percent" : {
+      "comment" : "Area: ArknightsAudio / MusicVolumeControl.swift, ArknightsLauncherUI / SettingsOperationStrip.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld percent"
+          }
+        }
+      }
+    },
     "%lld servers" : {
       "comment" : "Area: ArknightsLauncherUI / ArknightsSettingsSlots.swift",
       "localizations" : {
@@ -168,6 +190,17 @@
       },
       "shouldTranslate" : false
     },
+    "%lldh %@m" : {
+      "comment" : "Area: ArknightsLauncherUI / StatusHUDPill.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lldh %2$@m"
+          }
+        }
+      }
+    },
     "1 file is damaged or missing." : {
       "comment" : "Area: ArknightsLauncherUI / InstallationSettingsPage.swift",
       "localizations" : {
@@ -186,6 +219,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 hour before"
+          }
+        }
+      }
+    },
+    "120 FPS" : {
+      "comment" : "Area: ArknightsCore / GameFrameRateLimit.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "120 FPS"
           }
         }
       }
@@ -212,6 +256,17 @@
         }
       }
     },
+    "30 FPS" : {
+      "comment" : "Area: ArknightsCore / GameFrameRateLimit.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 FPS"
+          }
+        }
+      }
+    },
     "30 days" : {
       "comment" : "Area: ArknightsLauncherUI / PlaytimeStatisticsPage.swift",
       "localizations" : {
@@ -234,6 +289,17 @@
         }
       }
     },
+    "60 FPS" : {
+      "comment" : "Area: ArknightsCore / GameFrameRateLimit.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 FPS"
+          }
+        }
+      }
+    },
     "7 days" : {
       "comment" : "Area: ArknightsLauncherUI / PlaytimeStatisticsPage.swift",
       "localizations" : {
@@ -252,6 +318,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "< 1 min"
+          }
+        }
+      }
+    },
+    "A downloaded file was damaged or incomplete. Check your connection and try again. The launcher downloads the file again." : {
+      "comment" : "Area: ArknightsGameInstallation / InstallerError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A downloaded file was damaged or incomplete. Check your connection and try again. The launcher downloads the file again."
+          }
+        }
+      }
+    },
+    "A game file could not be downloaded. Check your connection and try again." : {
+      "comment" : "Area: ArknightsGameInstallation / InstallerError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A game file could not be downloaded. Check your connection and try again."
           }
         }
       }
@@ -285,6 +373,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ARM64 (Apple Silicon)"
+          }
+        }
+      }
+    },
+    "ARM64 native" : {
+      "comment" : "Area: ArknightsCore / RuntimeLane.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ARM64 native"
           }
         }
       }
@@ -388,6 +487,17 @@
         }
       }
     },
+    "All Types" : {
+      "comment" : "Area: ArknightsCustomizationUI / WallpaperCategoryFilter.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Types"
+          }
+        }
+      }
+    },
     "All files are intact." : {
       "comment" : "Area: ArknightsLauncherUI / InstallationSettingsPage.swift",
       "localizations" : {
@@ -421,6 +531,17 @@
         }
       }
     },
+    "An update is available." : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An update is available."
+          }
+        }
+      }
+    },
     "Announcements" : {
       "comment" : "Area: ArknightsLauncherUI / UpdatesSettingsPage.swift",
       "localizations" : {
@@ -428,6 +549,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Announcements"
+          }
+        }
+      }
+    },
+    "Another launcher process is changing this install folder. Wait for it to finish and try again." : {
+      "comment" : "Area: ArknightsGameInstallation / InstallerError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another launcher process is changing this install folder. Wait for it to finish and try again."
           }
         }
       }
@@ -509,6 +641,28 @@
         }
       }
     },
+    "Apple’s Rosetta installer could not start. Use the Terminal command below or check the launcher log for details." : {
+      "comment" : "Area: ArknightsGameRuntime / IntelTranslationController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple’s Rosetta installer could not start. Use the Terminal command below or check the launcher log for details."
+          }
+        }
+      }
+    },
+    "Apple’s installer exited with status %@. Use the Terminal command below or check the launcher log for details." : {
+      "comment" : "Area: ArknightsGameRuntime / IntelTranslationController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple’s installer exited with status %@. Use the Terminal command below or check the launcher log for details."
+          }
+        }
+      }
+    },
     "Apple’s software update tool is installing the Intel compatibility layer." : {
       "comment" : "Area: ArknightsGameRuntime / IntelTranslationController.swift",
       "localizations" : {
@@ -531,6 +685,17 @@
         }
       }
     },
+    "Applying…" : {
+      "comment" : "Area: ArknightsCustomizationUI / PresetGalleryGrids.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applying…"
+          }
+        }
+      }
+    },
     "Architecture" : {
       "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
       "localizations" : {
@@ -549,6 +714,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arknights"
+          }
+        }
+      }
+    },
+    "Arknights %@ is ready in %@." : {
+      "comment" : "Area: ArknightsOnboarding / OnboardingGameFilesPanel.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Arknights %1$@ is ready in %2$@."
           }
         }
       }
@@ -598,6 +774,28 @@
         }
       }
     },
+    "Arknights closed unexpectedly. Check the Wine log in Settings and try again." : {
+      "comment" : "Area: ArknightsGameRuntime / GameRuntimeError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights closed unexpectedly. Check the Wine log in Settings and try again."
+          }
+        }
+      }
+    },
+    "Arknights did not open a window within %lld seconds. Check the Wine log in Settings and try again." : {
+      "comment" : "Area: ArknightsGameRuntime / GameRuntimeError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights did not open a window within %lld seconds. Check the Wine log in Settings and try again."
+          }
+        }
+      }
+    },
     "Arknights files are added to this folder. Uninstalling removes only the game files." : {
       "comment" : "Area: ArknightsLauncherUI / InstallDirectoryConfirmation.swift",
       "localizations" : {
@@ -605,6 +803,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arknights files are added to this folder. Uninstalling removes only the game files."
+          }
+        }
+      }
+    },
+    "Arknights for %@ is ready to play." : {
+      "comment" : "Area: ArknightsLauncherUI / DownloadFinishedNotifier.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights for %@ is ready to play."
+          }
+        }
+      }
+    },
+    "Arknights needs about %@ free, but only %@ is available. Free up space and try again." : {
+      "comment" : "Area: ArknightsGameInstallation / InstallerError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Arknights needs about %1$@ free, but only %2$@ is available. Free up space and try again."
           }
         }
       }
@@ -620,6 +840,17 @@
         }
       }
     },
+    "Arknights.exe was not found in the install folder. Install the game or locate an existing installation." : {
+      "comment" : "Area: ArknightsGameRuntime / GameRuntimeError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights.exe was not found in the install folder. Install the game or locate an existing installation."
+          }
+        }
+      }
+    },
     "Arknights’ own resolution setting counts the pixels the game draws. With the sharpest picture, every window point holds several pixels, so an in-game resolution opens a smaller window than its number suggests." : {
       "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
       "localizations" : {
@@ -631,6 +862,17 @@
         }
       }
     },
+    "Artist: %@" : {
+      "comment" : "Area: ArknightsCustomizationUI / PresetGalleryGrids.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artist: %@"
+          }
+        }
+      }
+    },
     "Artwork" : {
       "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift, ArknightsOnboarding / OnboardingPreferencesView.swift",
       "localizations" : {
@@ -638,6 +880,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Artwork"
+          }
+        }
+      }
+    },
+    "Artwork Gallery" : {
+      "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artwork Gallery"
           }
         }
       }
@@ -961,6 +1214,17 @@
         }
       }
     },
+    "Celebration" : {
+      "comment" : "Area: ArknightsCustomizationUI / WallpaperCategoryFilter.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celebration"
+          }
+        }
+      }
+    },
     "Changelog" : {
       "comment" : "Area: ArknightsLauncherUI / BundledDocumentView.swift",
       "localizations" : {
@@ -979,6 +1243,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change…"
+          }
+        }
+      }
+    },
+    "Changing track…" : {
+      "comment" : "Area: ArknightsAudio / MusicHUDPill.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changing track…"
           }
         }
       }
@@ -1104,6 +1379,17 @@
         }
       }
     },
+    "Choose" : {
+      "comment" : "Area: ArknightsCustomization / CustomizationController+Artwork.swift, ArknightsCustomization / CustomizationController+Icons.swift, ArknightsGameInstallation / InstallationController+Files.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        }
+      }
+    },
     "Choose Folder…" : {
       "comment" : "Area: ArknightsLauncherUI / ScreenshotsSettingsPanel.swift",
       "localizations" : {
@@ -1159,6 +1445,28 @@
         }
       }
     },
+    "Choose a background for the launcher." : {
+      "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a background for the launcher."
+          }
+        }
+      }
+    },
+    "Choose a game icon" : {
+      "comment" : "Area: ArknightsCustomization / CustomizationController+Icons.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a game icon"
+          }
+        }
+      }
+    },
     "Choose a server and manage its game files" : {
       "comment" : "Area: ArknightsLauncherUI / InstallationSettingsPage.swift",
       "localizations" : {
@@ -1166,6 +1474,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a server and manage its game files"
+          }
+        }
+      }
+    },
+    "Choose an Operator" : {
+      "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an Operator"
+          }
+        }
+      }
+    },
+    "Choose an app icon" : {
+      "comment" : "Area: ArknightsCustomization / CustomizationController+Icons.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an app icon"
+          }
+        }
+      }
+    },
+    "Choose launcher artwork" : {
+      "comment" : "Area: ArknightsCustomization / CustomizationController+Artwork.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose launcher artwork"
+          }
+        }
+      }
+    },
+    "Choose one operator for both Dock icons." : {
+      "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose one operator for both Dock icons."
+          }
+        }
+      }
+    },
+    "Choose the folder containing Arknights.exe" : {
+      "comment" : "Area: ArknightsGameInstallation / InstallationController+Files.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the folder containing Arknights.exe"
+          }
+        }
+      }
+    },
+    "Choose where to install Arknights" : {
+      "comment" : "Area: ArknightsGameInstallation / InstallationController+Files.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose where to install Arknights"
           }
         }
       }
@@ -1225,6 +1599,17 @@
         }
       }
     },
+    "Close the game to finish the launcher update. Installation continues automatically afterward." : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close the game to finish the launcher update. Installation continues automatically afterward."
+          }
+        }
+      }
+    },
     "Collapsed" : {
       "comment" : "Area: ArknightsDesignSystem / SettingsComponents.swift, ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
       "localizations" : {
@@ -1243,6 +1628,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Command-Q quit"
+          }
+        }
+      }
+    },
+    "Commemorative" : {
+      "comment" : "Area: ArknightsCustomizationUI / WallpaperCategoryFilter.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commemorative"
           }
         }
       }
@@ -1434,6 +1830,28 @@
         }
       }
     },
+    "Could not copy %@ from Arknights Client: %@" : {
+      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Could not copy %1$@ from Arknights Client: %2$@"
+          }
+        }
+      }
+    },
+    "Couldn’t check for updates" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t check for updates"
+          }
+        }
+      }
+    },
     "Creates an isolated APFS copy of installed runtimes and game environments using minimal extra disk space." : {
       "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
       "localizations" : {
@@ -1522,6 +1940,50 @@
         }
       }
     },
+    "Daily reset in 1 hour (04:00 server time)." : {
+      "comment" : "Area: ArknightsLauncherUI / ResetReminderPlan.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily reset in 1 hour (04:00 server time)."
+          }
+        }
+      }
+    },
+    "Daily reset in 15 minutes (04:00 server time)." : {
+      "comment" : "Area: ArknightsLauncherUI / ResetReminderPlan.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily reset in 15 minutes (04:00 server time)."
+          }
+        }
+      }
+    },
+    "Daily reset in 2 hours (04:00 server time)." : {
+      "comment" : "Area: ArknightsLauncherUI / ResetReminderPlan.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily reset in 2 hours (04:00 server time)."
+          }
+        }
+      }
+    },
+    "Daily reset in 30 minutes (04:00 server time)." : {
+      "comment" : "Area: ArknightsLauncherUI / ResetReminderPlan.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily reset in 30 minutes (04:00 server time)."
+          }
+        }
+      }
+    },
     "Daily reset reminder" : {
       "comment" : "Area: ArknightsLauncherUI / IntegrationSettingsPage.swift",
       "localizations" : {
@@ -1540,6 +2002,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Danger zone"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
           }
         }
       }
@@ -1775,6 +2248,17 @@
         }
       }
     },
+    "Disk capacity could not be determined for the selected location." : {
+      "comment" : "Area: ArknightsGameInstallation / GameInstaller+DiskSpace.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk capacity could not be determined for the selected location."
+          }
+        }
+      }
+    },
     "Disk usage and targeted cleanup" : {
       "comment" : "Area: ArknightsLauncherUI / StorageOverviewPage.swift",
       "localizations" : {
@@ -1907,6 +2391,17 @@
         }
       }
     },
+    "Download and verify the official %@ PC files" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherPrimaryActionView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download and verify the official %@ PC files"
+          }
+        }
+      }
+    },
     "Download failed" : {
       "comment" : "Area: ArknightsOnboarding / OnboardingRailDownload.swift",
       "localizations" : {
@@ -1940,6 +2435,39 @@
         }
       }
     },
+    "Download the changed game files" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherPrimaryActionView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download the changed game files"
+          }
+        }
+      }
+    },
+    "Download the runtime for this Mac. Arknights needs it to start." : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherPrimaryActionView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download the runtime for this Mac. Arknights needs it to start."
+          }
+        }
+      }
+    },
+    "Download the runtime update this launcher release requires." : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherPrimaryActionView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download the runtime update this launcher release requires."
+          }
+        }
+      }
+    },
     "Downloaded artwork" : {
       "comment" : "Area: ArknightsLauncherUI / StorageOverviewPage.swift",
       "localizations" : {
@@ -1958,6 +2486,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Downloading"
+          }
+        }
+      }
+    },
+    "Downloading %lld%%" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherViewModel.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading %lld%%"
           }
         }
       }
@@ -2138,6 +2677,17 @@
         }
       }
     },
+    "Finishing update…" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finishing update…"
+          }
+        }
+      }
+    },
     "Fixes a timing wait that the anti-cheat module uses. Turning it off can freeze or crash the game." : {
       "comment" : "Area: ArknightsLauncherUI / RuntimePatchSettingsPanel.swift",
       "localizations" : {
@@ -2248,6 +2798,17 @@
         }
       }
     },
+    "Game already installed" : {
+      "comment" : "Area: ArknightsOnboarding / OnboardingGameFilesPanel.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game already installed"
+          }
+        }
+      }
+    },
     "Game display" : {
       "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
       "localizations" : {
@@ -2303,6 +2864,17 @@
         }
       }
     },
+    "Game information has not loaded yet. Refresh the launcher and try again." : {
+      "comment" : "Area: ArknightsGameInstallation / InstallerError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game information has not loaded yet. Refresh the launcher and try again."
+          }
+        }
+      }
+    },
     "Game installations" : {
       "comment" : "Area: ArknightsLauncherUI / StorageOverviewPage.swift",
       "localizations" : {
@@ -2332,6 +2904,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Game version"
+          }
+        }
+      }
+    },
+    "Game-file compatibility setup could not be completed. Repair the game files and try again." : {
+      "comment" : "Area: ArknightsGameInstallation / GameCompatibilityError.swift, ArknightsGameInstallation / GameShimRollbackError.swift, ArknightsGameRuntime / GameRuntimeError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Game-file compatibility setup could not be completed. Repair the game files and try again."
           }
         }
       }
@@ -2424,6 +3007,17 @@
         }
       }
     },
+    "H" : {
+      "comment" : "Area: ArknightsLauncherUI / GameWindowSizeRow.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "H"
+          }
+        }
+      }
+    },
     "Handles CPU instructions that Rosetta lacks and the anti-cheat module uses. Turning it off can crash the game." : {
       "comment" : "Area: ArknightsLauncherUI / RuntimePatchSettingsPanel.swift",
       "localizations" : {
@@ -2501,6 +3095,17 @@
         }
       }
     },
+    "Holiday" : {
+      "comment" : "Area: ArknightsCustomizationUI / WallpaperCategoryFilter.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holiday"
+          }
+        }
+      }
+    },
     "Home controls" : {
       "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
       "localizations" : {
@@ -2541,6 +3146,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How long the game has been running on this Mac"
+          }
+        }
+      }
+    },
+    "Icon files changed while an update was being prepared. Try again." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationImageIO.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icon files changed while an update was being prepared. Try again."
           }
         }
       }
@@ -3073,6 +3689,17 @@
         }
       }
     },
+    "Launcher style" : {
+      "comment" : "Area: ArknightsCustomizationUI / OperatorIconStylePreview.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launcher style"
+          }
+        }
+      }
+    },
     "Launcher update" : {
       "comment" : "Area: ArknightsOnboarding / OnboardingRegionView.swift",
       "localizations" : {
@@ -3139,6 +3766,17 @@
         }
       }
     },
+    "Light" : {
+      "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        }
+      }
+    },
     "Link installed game folders" : {
       "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
       "localizations" : {
@@ -3157,6 +3795,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading document"
+          }
+        }
+      }
+    },
+    "Loading official wallpapers…" : {
+      "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading official wallpapers…"
+          }
+        }
+      }
+    },
+    "Loading operators…" : {
+      "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading operators…"
           }
         }
       }
@@ -3480,6 +4140,17 @@
         }
       }
     },
+    "Music unavailable" : {
+      "comment" : "Area: ArknightsAudio / MusicHUDPill.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music unavailable"
+          }
+        }
+      }
+    },
     "Music volume" : {
       "comment" : "Area: ArknightsAudio / MusicVolumeControl.swift",
       "localizations" : {
@@ -3487,6 +4158,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Music volume"
+          }
+        }
+      }
+    },
+    "Mute music" : {
+      "comment" : "Area: ArknightsAudio / MusicVolumeControl.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mute music"
+          }
+        }
+      }
+    },
+    "Muted" : {
+      "comment" : "Area: ArknightsAudio / MusicVolumeControl.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muted"
           }
         }
       }
@@ -3546,6 +4239,17 @@
         }
       }
     },
+    "Next Track" : {
+      "comment" : "Area: ArknightsAudio / MusicHUDPill.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Track"
+          }
+        }
+      }
+    },
     "Next launch takes longer. Game files and logins stay." : {
       "comment" : "Area: ArknightsLauncherUI / InstallationConfirmation.swift",
       "localizations" : {
@@ -3564,6 +4268,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No completed session yet"
+          }
+        }
+      }
+    },
+    "No matching artwork" : {
+      "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching artwork"
+          }
+        }
+      }
+    },
+    "No matching operators" : {
+      "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching operators"
           }
         }
       }
@@ -3630,6 +4356,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not installed"
+          }
+        }
+      }
+    },
+    "Notice" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherCommunicationController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notice"
           }
         }
       }
@@ -3733,6 +4470,17 @@
         }
       }
     },
+    "On macOS 27 beta, Legacy Game Test Mode disables the Rosetta translation required by Wine. Run \"sudo game-test-tool disable\" in Terminal, restart your Mac, then check again." : {
+      "comment" : "Area: ArknightsGameRuntime / GameRuntimeError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On macOS 27 beta, Legacy Game Test Mode disables the Rosetta translation required by Wine. Run \"sudo game-test-tool disable\" in Terminal, restart your Mac, then check again."
+          }
+        }
+      }
+    },
     "On macOS 27 beta, Legacy Game Test Mode stops the game from running. Turn the test mode off, then restart your Mac:" : {
       "comment" : "Area: ArknightsOnboarding / OnboardingRosettaPanel.swift",
       "localizations" : {
@@ -3810,6 +4558,17 @@
         }
       }
     },
+    "Open on YouTube" : {
+      "comment" : "Area: ArknightsAudio / MusicHUDPill.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open on YouTube"
+          }
+        }
+      }
+    },
     "Open project repository" : {
       "comment" : "Area: ArknightsLauncherUI / AboutSettingsPage.swift",
       "localizations" : {
@@ -3850,6 +4609,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Operators"
+          }
+        }
+      }
+    },
+    "Original Arknights style" : {
+      "comment" : "Area: ArknightsCustomizationUI / OperatorIconStylePreview.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original Arknights style"
           }
         }
       }
@@ -3898,6 +4668,17 @@
         }
       }
     },
+    "Pause the download. You can resume it later." : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherPrimaryActionView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause the download. You can resume it later."
+          }
+        }
+      }
+    },
     "Paused" : {
       "comment" : "Area: ArknightsCore / LauncherStatus.swift",
       "localizations" : {
@@ -3905,6 +4686,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paused"
+          }
+        }
+      }
+    },
+    "Paused while the game is running" : {
+      "comment" : "Area: ArknightsAudio / MusicHUDPill.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused while the game is running"
           }
         }
       }
@@ -3997,6 +4789,17 @@
         }
       }
     },
+    "Play %@" : {
+      "comment" : "Area: ArknightsClient / AppDelegate.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play %@"
+          }
+        }
+      }
+    },
     "Play at My Own Risk" : {
       "comment" : "Area: ArknightsLauncherUI / ContentView+ACEWarning.swift",
       "localizations" : {
@@ -4015,6 +4818,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Play the game to start recording playtime."
+          }
+        }
+      }
+    },
+    "Playing" : {
+      "comment" : "Area: ArknightsAudio / MusicHUDPill.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playing"
+          }
+        }
+      }
+    },
+    "Playing %@" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherWindowController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playing %@"
           }
         }
       }
@@ -4070,6 +4895,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preferences and setup"
+          }
+        }
+      }
+    },
+    "Preparing %@…" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherWindowController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing %@…"
           }
         }
       }
@@ -4180,6 +5016,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preview launcher states safely"
+          }
+        }
+      }
+    },
+    "Previous Track" : {
+      "comment" : "Area: ArknightsAudio / MusicHUDPill.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Track"
           }
         }
       }
@@ -4356,6 +5203,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ready"
+          }
+        }
+      }
+    },
+    "Ready to install %@" : {
+      "comment" : "Area: ArknightsOnboarding / OnboardingGameFilesPanel.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to install %@"
           }
         }
       }
@@ -4877,6 +5735,17 @@
         }
       }
     },
+    "Resolutions inside Arknights count the pixels the game draws. With Retina rendering, choose %@ in the game for a %@ window." : {
+      "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Resolutions inside Arknights count the pixels the game draws. With Retina rendering, choose %1$@ in the game for a %2$@ window."
+          }
+        }
+      }
+    },
     "Restore Defaults" : {
       "comment" : "Area: ArknightsLauncherUI / RuntimePatchSettingsPanel.swift",
       "localizations" : {
@@ -4910,6 +5779,17 @@
         }
       }
     },
+    "Resume the download" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherPrimaryActionView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume the download"
+          }
+        }
+      }
+    },
     "Retry" : {
       "comment" : "Area: ArknightsLauncherUI / LauncherFailureDetailView.swift, ArknightsOnboarding / OnboardingRailDownload.swift",
       "localizations" : {
@@ -4917,6 +5797,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retry"
+          }
+        }
+      }
+    },
+    "Return" : {
+      "comment" : "Area: ArknightsCore / ScreenshotShortcut.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Return"
           }
         }
       }
@@ -4965,6 +5856,17 @@
         }
       }
     },
+    "Rosetta 2 is not available on macOS 28 and later. Set Runtime choice to Automatic in the Danger zone of Settings → Runtime." : {
+      "comment" : "Area: ArknightsGameRuntime / GameRuntimeError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosetta 2 is not available on macOS 28 and later. Set Runtime choice to Automatic in the Danger zone of Settings → Runtime."
+          }
+        }
+      }
+    },
     "Rosetta 2 is not available on macOS 28 and later. Switch to the ARM64 runtime in Settings → Runtime." : {
       "comment" : "Area: ArknightsGameRuntime / IntelTranslationController.swift",
       "localizations" : {
@@ -4972,6 +5874,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rosetta 2 is not available on macOS 28 and later. Switch to the ARM64 runtime in Settings → Runtime."
+          }
+        }
+      }
+    },
+    "Rosetta 2 is required to run the x86_64 runtime. Choose Install Rosetta 2…, then check again." : {
+      "comment" : "Area: ArknightsGameRuntime / GameRuntimeError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosetta 2 is required to run the x86_64 runtime. Choose Install Rosetta 2…, then check again."
           }
         }
       }
@@ -5064,6 +5977,17 @@
         }
       }
     },
+    "Runtime download paused" : {
+      "comment" : "Area: ArknightsOnboarding / OnboardingRailDownload.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime download paused"
+          }
+        }
+      }
+    },
     "Runtime patches" : {
       "comment" : "Area: ArknightsLauncherUI / RuntimePatchSettingsPanel.swift",
       "localizations" : {
@@ -5141,6 +6065,17 @@
         }
       }
     },
+    "Save the launcher and game logs with your display settings. Logs are redacted for your home folder and URL queries. Nothing is uploaded. Review the file before you share it." : {
+      "comment" : "Area: ArknightsLauncherUI / HelpSettingsPage.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the launcher and game logs with your display settings. Logs are redacted for your home folder and URL queries. Nothing is uploaded. Review the file before you share it."
+          }
+        }
+      }
+    },
     "Save to" : {
       "comment" : "Area: ArknightsLauncherUI / ScreenshotsSettingsPanel.swift",
       "localizations" : {
@@ -5185,6 +6120,39 @@
         }
       }
     },
+    "Screen Recording is off for Arknights Client. Allow it in System Settings." : {
+      "comment" : "Area: ArknightsLauncherServices / CaptureError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Recording is off for Arknights Client. Allow it in System Settings."
+          }
+        }
+      }
+    },
+    "Screenshot failed" : {
+      "comment" : "Area: ArknightsLauncherServices / GameScreenshotController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot failed"
+          }
+        }
+      }
+    },
+    "Screenshot saved" : {
+      "comment" : "Area: ArknightsLauncherServices / GameScreenshotController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot saved"
+          }
+        }
+      }
+    },
     "Screenshots" : {
       "comment" : "Area: ArknightsLauncherUI / ScreenshotsSettingsPanel.swift",
       "localizations" : {
@@ -5207,6 +6175,17 @@
         }
       }
     },
+    "Search artwork…" : {
+      "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search artwork…"
+          }
+        }
+      }
+    },
     "Search gallery" : {
       "comment" : "Area: ArknightsCustomizationUI / PresetGalleryView+Search.swift",
       "localizations" : {
@@ -5214,6 +6193,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Search gallery"
+          }
+        }
+      }
+    },
+    "Search operators…" : {
+      "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search operators…"
           }
         }
       }
@@ -5456,6 +6446,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Setup assistant"
+          }
+        }
+      }
+    },
+    "Setup continues from where the download stopped." : {
+      "comment" : "Area: ArknightsOnboarding / OnboardingGameFilesPanel.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup continues from where the download stopped."
           }
         }
       }
@@ -5790,6 +6791,17 @@
         }
       }
     },
+    "Space" : {
+      "comment" : "Area: ArknightsCore / ScreenshotShortcut.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Space"
+          }
+        }
+      }
+    },
     "Stable" : {
       "comment" : "Area: ArknightsLauncherUI / UpdatesSettingsPage.swift",
       "localizations" : {
@@ -5812,6 +6824,17 @@
         }
       }
     },
+    "Start Arknights" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherPrimaryActionView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Arknights"
+          }
+        }
+      }
+    },
     "Start Fresh" : {
       "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
       "localizations" : {
@@ -5830,6 +6853,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start Repair"
+          }
+        }
+      }
+    },
+    "Starting %@…" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherWindowController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting %@…"
+          }
+        }
+      }
+    },
+    "Starting Arknights…" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherWindowController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting Arknights…"
           }
         }
       }
@@ -5878,6 +6923,17 @@
         }
       }
     },
+    "Stop Arknights" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherPrimaryActionView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Arknights"
+          }
+        }
+      }
+    },
     "Stop Game" : {
       "comment" : "Area: ArknightsClient / ArknightsClientApp.swift",
       "localizations" : {
@@ -5885,6 +6941,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop Game"
+          }
+        }
+      }
+    },
+    "Stopping %@…" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherWindowController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopping %@…"
           }
         }
       }
@@ -5907,6 +6974,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Storage"
+          }
+        }
+      }
+    },
+    "Story" : {
+      "comment" : "Area: ArknightsCustomizationUI / WallpaperCategoryFilter.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Story"
           }
         }
       }
@@ -6032,6 +7110,17 @@
         }
       }
     },
+    "System" : {
+      "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        }
+      }
+    },
     "System Default" : {
       "comment" : "Area: ArknightsCore / AppLanguage.swift",
       "localizations" : {
@@ -6039,6 +7128,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System Default"
+          }
+        }
+      }
+    },
+    "Tab" : {
+      "comment" : "Area: ArknightsCore / ScreenshotShortcut.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab"
+          }
+        }
+      }
+    },
+    "Tags: %@" : {
+      "comment" : "Area: ArknightsCustomizationUI / PresetGalleryGrids.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags: %@"
           }
         }
       }
@@ -6076,6 +7187,28 @@
         }
       }
     },
+    "The Bilibili sign-in helper could not start. Check the Wine log in Settings and try again." : {
+      "comment" : "Area: ArknightsGameRuntime / GameRuntimeError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Bilibili sign-in helper could not start. Check the Wine log in Settings and try again."
+          }
+        }
+      }
+    },
+    "The Windows runtime could not complete the operation. Check the Wine log in Settings and try again." : {
+      "comment" : "Area: ArknightsGameRuntime / GameRuntimeError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Windows runtime could not complete the operation. Check the Wine log in Settings and try again."
+          }
+        }
+      }
+    },
     "The check could not finish" : {
       "comment" : "Area: ArknightsOnboarding / OnboardingRosettaPanel.swift",
       "localizations" : {
@@ -6098,6 +7231,17 @@
         }
       }
     },
+    "The daily reset is here." : {
+      "comment" : "Area: ArknightsLauncherUI / ResetReminderPlan.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The daily reset is here."
+          }
+        }
+      }
+    },
     "The diagnostics archive could not be saved. Check free disk space and the Downloads folder permissions, then try again." : {
       "comment" : "Area: ArknightsCore / LauncherError.swift",
       "localizations" : {
@@ -6105,6 +7249,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The diagnostics archive could not be saved. Check free disk space and the Downloads folder permissions, then try again."
+          }
+        }
+      }
+    },
+    "The downloaded runtime did not pass verification. Download it again." : {
+      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The downloaded runtime did not pass verification. Download it again."
+          }
+        }
+      }
+    },
+    "The gallery could not be reached. Check your connection and try again." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The gallery could not be reached. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "The gallery returned an empty image. Try again in a few minutes." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The gallery returned an empty image. Try again in a few minutes."
+          }
+        }
+      }
+    },
+    "The gallery service returned an error. The service may be down. Try again in a few minutes." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The gallery service returned an error. The service may be down. Try again in a few minutes."
           }
         }
       }
@@ -6197,6 +7385,28 @@
         }
       }
     },
+    "The game's file list contains unsafe or conflicting paths. Installation was stopped. The publisher may be updating the game. Check the official announcements and try again in a few minutes." : {
+      "comment" : "Area: ArknightsGameInstallation / InstallerError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game's file list contains unsafe or conflicting paths. Installation was stopped. The publisher may be updating the game. Check the official announcements and try again in a few minutes."
+          }
+        }
+      }
+    },
+    "The icon update failed, and the previous icons could not be fully restored." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationImageIO.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The icon update failed, and the previous icons could not be fully restored."
+          }
+        }
+      }
+    },
     "The image or video behind the launcher. You can also drop a file here." : {
       "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
       "localizations" : {
@@ -6204,6 +7414,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The image or video behind the launcher. You can also drop a file here."
+          }
+        }
+      }
+    },
+    "The install folder contains a symbolic link. Choose a regular folder and try again." : {
+      "comment" : "Area: ArknightsGameInstallation / InstallerError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The install folder contains a symbolic link. Choose a regular folder and try again."
           }
         }
       }
@@ -6219,6 +7440,17 @@
         }
       }
     },
+    "The launcher cannot read its runtime information. Reinstall the launcher." : {
+      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher cannot read its runtime information. Reinstall the launcher."
+          }
+        }
+      }
+    },
     "The launcher changed how an important setting works. Confirm your setup once so everything keeps working." : {
       "comment" : "Area: ArknightsOnboarding / OnboardingRegionView.swift",
       "localizations" : {
@@ -6226,6 +7458,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher changed how an important setting works. Confirm your setup once so everything keeps working."
+          }
+        }
+      }
+    },
+    "The launcher could not create a file. Check folder permissions and free disk space, then try again." : {
+      "comment" : "Area: ArknightsGameInstallation / InstallerError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher could not create a file. Check folder permissions and free disk space, then try again."
           }
         }
       }
@@ -6241,6 +7484,72 @@
         }
       }
     },
+    "The launcher could not safely write to the install folder. Choose another folder and try again." : {
+      "comment" : "Area: ArknightsGameInstallation / InstallerError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher could not safely write to the install folder. Choose another folder and try again."
+          }
+        }
+      }
+    },
+    "The launcher could not save the screenshot. Check the screenshot folder." : {
+      "comment" : "Area: ArknightsLauncherServices / CaptureError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher could not save the screenshot. Check the screenshot folder."
+          }
+        }
+      }
+    },
+    "The launcher could not tell which files it installed, so it left the folder in place. Delete the game files from the folder yourself." : {
+      "comment" : "Area: ArknightsGameInstallation / InstallerError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher could not tell which files it installed, so it left the folder in place. Delete the game files from the folder yourself."
+          }
+        }
+      }
+    },
+    "The launcher found no game window to capture. Show the game window and try again." : {
+      "comment" : "Area: ArknightsLauncherServices / CaptureError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher found no game window to capture. Show the game window and try again."
+          }
+        }
+      }
+    },
+    "The launcher is missing a file that it needs. Replace it with a complete copy from the release DMG." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher is missing a file that it needs. Replace it with a complete copy from the release DMG."
+          }
+        }
+      }
+    },
+    "The launcher is up to date." : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher is up to date."
+          }
+        }
+      }
+    },
     "The launcher is verifying that the x86_64 runtime can start." : {
       "comment" : "Area: ArknightsGameRuntime / IntelTranslationController.swift",
       "localizations" : {
@@ -6248,6 +7557,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher is verifying that the x86_64 runtime can start."
+          }
+        }
+      }
+    },
+    "The launcher is waiting for its current activity to finish." : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher is waiting for its current activity to finish."
           }
         }
       }
@@ -6285,6 +7605,17 @@
         }
       }
     },
+    "The launcher will close and reopen automatically to finish the update." : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The launcher will close and reopen automatically to finish the update."
+          }
+        }
+      }
+    },
     "The music, version, and status buttons, and the settings button. Automatic follows the artwork." : {
       "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
       "localizations" : {
@@ -6318,6 +7649,72 @@
         }
       }
     },
+    "The requested content uses an unsupported download address. Check for a launcher update and try again." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift, ArknightsGameInstallation / InstallerError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The requested content uses an unsupported download address. Check for a launcher update and try again."
+          }
+        }
+      }
+    },
+    "The runtime could not be installed. Check your connection and free disk space, then try again." : {
+      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The runtime could not be installed. Check your connection and free disk space, then try again."
+          }
+        }
+      }
+    },
+    "The runtime could not be removed. Close apps that use its files, then try again." : {
+      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The runtime could not be removed. Close apps that use its files, then try again."
+          }
+        }
+      }
+    },
+    "The runtime needs more free disk space. Free up space, then try again." : {
+      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The runtime needs more free disk space. Free up space, then try again."
+          }
+        }
+      }
+    },
+    "The runtime operation failed." : {
+      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The runtime operation failed."
+          }
+        }
+      }
+    },
+    "The selected image could not be converted into an app icon." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected image could not be converted into an app icon."
+          }
+        }
+      }
+    },
     "The update can be installed now." : {
       "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
       "localizations" : {
@@ -6325,6 +7722,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The update can be installed now."
+          }
+        }
+      }
+    },
+    "The update could not be completed." : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherUpdateUserDriver.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The update could not be completed."
           }
         }
       }
@@ -6358,6 +7766,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Third-Party Notices"
+          }
+        }
+      }
+    },
+    "This Mac cannot run the selected runtime." : {
+      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Mac cannot run the selected runtime."
           }
         }
       }
@@ -6406,6 +7825,28 @@
         }
       }
     },
+    "This gallery image cannot be used as launcher artwork. Choose another image." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This gallery image cannot be used as launcher artwork. Choose another image."
+          }
+        }
+      }
+    },
+    "This image cannot be used as launcher artwork. %@" : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This image cannot be used as launcher artwork. %@"
+          }
+        }
+      }
+    },
     "This launcher is an independent community project and is not affiliated with Hypergryph, its affiliates, or any third-party publisher." : {
       "comment" : "Area: ArknightsLauncherUI / AboutSettingsPage.swift",
       "localizations" : {
@@ -6413,6 +7854,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This launcher is an independent community project and is not affiliated with Hypergryph, its affiliates, or any third-party publisher."
+          }
+        }
+      }
+    },
+    "This launcher release does not include a download for the selected runtime." : {
+      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This launcher release does not include a download for the selected runtime."
           }
         }
       }
@@ -6461,6 +7913,17 @@
         }
       }
     },
+    "This video cannot be used as launcher artwork. %@" : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This video cannot be used as launcher artwork. %@"
+          }
+        }
+      }
+    },
     "Thread start fix" : {
       "comment" : "Area: ArknightsLauncherUI / RuntimePatchSettingsPanel.swift",
       "localizations" : {
@@ -6479,6 +7942,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time starts when the game window becomes visible and ends with the game process. Menus, pauses, and idle time are included."
+          }
+        }
+      }
+    },
+    "Too large" : {
+      "comment" : "Area: ArknightsLauncherUI / GameWindowMeasureView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too large"
+          }
+        }
+      }
+    },
+    "Too small" : {
+      "comment" : "Area: ArknightsLauncherUI / GameWindowMeasureView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too small"
           }
         }
       }
@@ -6582,6 +8067,17 @@
         }
       }
     },
+    "Unavailable" : {
+      "comment" : "Area: ArknightsLauncherUI / StorageOverviewPage.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable"
+          }
+        }
+      }
+    },
     "Uninstall Arknights for %@?" : {
       "comment" : "Uninstall confirmation title: %1$@ is the server name (e.g. 'Global').",
       "localizations" : {
@@ -6626,6 +8122,28 @@
         }
       }
     },
+    "Unknown" : {
+      "comment" : "Area: ArknightsGameRuntime / InstalledRuntimeDetails.swift, ArknightsGameRuntime / WineRuntime.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        }
+      }
+    },
+    "Unmute music" : {
+      "comment" : "Area: ArknightsAudio / MusicVolumeControl.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unmute music"
+          }
+        }
+      }
+    },
     "Unofficial macOS launcher" : {
       "comment" : "Area: ArknightsLauncherUI / AboutSettingsPage.swift",
       "localizations" : {
@@ -6633,6 +8151,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unofficial macOS launcher"
+          }
+        }
+      }
+    },
+    "Up to date" : {
+      "comment" : "Area: ArknightsLauncherUI / VersionHUDPill.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to date"
           }
         }
       }
@@ -6714,6 +8243,28 @@
         }
       }
     },
+    "Update installed" : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update installed"
+          }
+        }
+      }
+    },
+    "Update is ready." : {
+      "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update is ready."
+          }
+        }
+      }
+    },
     "Updated" : {
       "comment" : "Area: ArknightsCore / LauncherStatus.swift",
       "localizations" : {
@@ -6769,6 +8320,28 @@
         }
       }
     },
+    "Use %@ as the launcher background" : {
+      "comment" : "Area: ArknightsCustomizationUI / PresetGalleryGrids.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %@ as the launcher background"
+          }
+        }
+      }
+    },
+    "Use %@ for both Dock icons" : {
+      "comment" : "Area: ArknightsCustomizationUI / PresetGalleryGrids.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %@ for both Dock icons"
+          }
+        }
+      }
+    },
     "Use Default" : {
       "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
       "localizations" : {
@@ -6776,6 +8349,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use Default"
+          }
+        }
+      }
+    },
+    "Use Folder" : {
+      "comment" : "Area: ArknightsGameInstallation / InstallationController+Files.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Folder"
           }
         }
       }
@@ -6809,6 +8393,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use This Size"
+          }
+        }
+      }
+    },
+    "Use a single still image, such as a PNG or JPEG, %@ MB or smaller, up to %@ pixels on each side and %@ million pixels in total." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use a single still image, such as a PNG or JPEG, %1$@ MB or smaller, up to %2$@ pixels on each side and %3$@ million pixels in total."
+          }
+        }
+      }
+    },
+    "Use an H.264 or HEVC video in an MP4 or MOV file, %@ MB or smaller." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use an H.264 or HEVC video in an MP4 or MOV file, %@ MB or smaller."
           }
         }
       }
@@ -6978,6 +8584,17 @@
         }
       }
     },
+    "W" : {
+      "comment" : "Area: ArknightsLauncherUI / GameWindowSizeRow.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W"
+          }
+        }
+      }
+    },
     "Wait for the cache to clear." : {
       "comment" : "Area: ArknightsCore / LauncherActivity+Reason.swift",
       "localizations" : {
@@ -6985,6 +8602,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wait for the cache to clear."
+          }
+        }
+      }
+    },
+    "Wait for the current operation to finish, then try again." : {
+      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wait for the current operation to finish, then try again."
           }
         }
       }
@@ -7117,6 +8745,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waiting to check"
+          }
+        }
+      }
+    },
+    "Wallpaper %@" : {
+      "comment" : "Area: ArknightsCustomization / PresetCatalogModels.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wallpaper %@"
           }
         }
       }
@@ -7286,6 +8925,28 @@
         }
       }
     },
+    "You can keep going while the game downloads." : {
+      "comment" : "Area: ArknightsOnboarding / OnboardingGameFilesPanel.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can keep going while the game downloads."
+          }
+        }
+      }
+    },
+    "You can keep going while the game files are checked." : {
+      "comment" : "Area: ArknightsOnboarding / OnboardingGameFilesPanel.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can keep going while the game files are checked."
+          }
+        }
+      }
+    },
     "You chose this runtime in the Danger zone. Set it to Automatic to let the launcher choose." : {
       "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
       "localizations" : {
@@ -7352,6 +9013,28 @@
         }
       }
     },
+    "custom artwork" : {
+      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "custom artwork"
+          }
+        }
+      }
+    },
+    "game environments" : {
+      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "game environments"
+          }
+        }
+      }
+    },
     "macOS 28 and later cannot run the x86_64 runtime. Set Runtime choice to Automatic in the Danger zone of Settings → Runtime." : {
       "comment" : "Area: ArknightsOnboarding / OnboardingRosettaPanel.swift",
       "localizations" : {
@@ -7359,6 +9042,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS 28 and later cannot run the x86_64 runtime. Set Runtime choice to Automatic in the Danger zone of Settings → Runtime."
+          }
+        }
+      }
+    },
+    "macOS could not capture the game window." : {
+      "comment" : "Area: ArknightsLauncherServices / CaptureError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS could not capture the game window."
           }
         }
       }
@@ -7374,6 +9068,17 @@
         }
       }
     },
+    "macOS could not start the Intel-based Wine runtime. Check that Rosetta 2 is installed and restart your Mac before trying again." : {
+      "comment" : "Area: ArknightsGameRuntime / GameRuntimeError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS could not start the Intel-based Wine runtime. Check that Rosetta 2 is installed and restart your Mac before trying again."
+          }
+        }
+      }
+    },
     "macOS may ask you to confirm Screen Recording access again from time to time." : {
       "comment" : "Area: ArknightsLauncherUI / ScreenshotsSettingsPanel.swift",
       "localizations" : {
@@ -7381,6 +9086,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS may ask you to confirm Screen Recording access again from time to time."
+          }
+        }
+      }
+    },
+    "macOS refused to update the app icon." : {
+      "comment" : "Area: ArknightsCustomization / CustomizationError.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS refused to update the app icon."
           }
         }
       }
@@ -7407,6 +9123,17 @@
         }
       }
     },
+    "playtime statistics" : {
+      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "playtime statistics"
+          }
+        }
+      }
+    },
     "reset details" : {
       "comment" : "Area: ArknightsLauncherUI / StatusHUDPill.swift",
       "localizations" : {
@@ -7418,6 +9145,39 @@
         }
       }
     },
+    "runtime selection" : {
+      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "runtime selection"
+          }
+        }
+      }
+    },
+    "runtimes" : {
+      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "runtimes"
+          }
+        }
+      }
+    },
+    "theme cache" : {
+      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "theme cache"
+          }
+        }
+      }
+    },
     "version details" : {
       "comment" : "Area: ArknightsLauncherUI / VersionHUDPill.swift",
       "localizations" : {
@@ -7425,6 +9185,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "version details"
+          }
+        }
+      }
+    },
+    "x86_64 via Rosetta" : {
+      "comment" : "Area: ArknightsCore / RuntimeLane.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "x86_64 via Rosetta"
           }
         }
       }
@@ -7452,6 +9223,17 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "⌃⌥S (Default)" : {
+      "comment" : "Area: ArknightsLauncherUI / ScreenshotsSettingsPanel.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌃⌥S (Default)"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

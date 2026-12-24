@@ -5,7 +5,7 @@ import ArknightsDesignSystem
 import SwiftUI
 
 struct PresetGalleryEmptyView: View {
-	let text: String
+	let text: LocalizedStringResource
 	let systemImage: String
 
 	var body: some View {

@@ -81,7 +81,7 @@ struct StatusHUDPill: View {
 		let hours = seconds / 3600
 		let minutes = (seconds % 3600) / 60
 		let minuteText = minutes < 10 ? "0\(minutes)" : "\(minutes)"
-		return "\(hours)h \(minuteText)m"
+		return String(localized: "\(hours)h \(minuteText)m")
 	}
 
 	private func installedRegionRows(now: Date) -> some View {

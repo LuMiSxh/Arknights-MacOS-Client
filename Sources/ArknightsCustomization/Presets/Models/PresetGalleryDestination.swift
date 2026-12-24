@@ -8,14 +8,14 @@ package enum PresetGalleryDestination: String, Identifiable, Sendable {
 
 	package var id: String { rawValue }
 
-	package var title: String {
+	package var title: LocalizedStringResource {
 		switch self {
 		case .artwork: "Artwork Gallery"
 		case .operatorIcons: "Choose an Operator"
 		}
 	}
 
-	package var subtitle: String {
+	package var subtitle: LocalizedStringResource {
 		switch self {
 		case .artwork:
 			"Choose a background for the launcher."
@@ -24,21 +24,21 @@ package enum PresetGalleryDestination: String, Identifiable, Sendable {
 		}
 	}
 
-	package var searchPlaceholder: String {
+	package var searchPlaceholder: LocalizedStringResource {
 		switch self {
 		case .artwork: "Search artwork…"
 		case .operatorIcons: "Search operators…"
 		}
 	}
 
-	package var loadingText: String {
+	package var loadingText: LocalizedStringResource {
 		switch self {
 		case .artwork: "Loading official wallpapers…"
 		case .operatorIcons: "Loading operators…"
 		}
 	}
 
-	package var emptyText: String {
+	package var emptyText: LocalizedStringResource {
 		switch self {
 		case .artwork: "No matching artwork"
 		case .operatorIcons: "No matching operators"
