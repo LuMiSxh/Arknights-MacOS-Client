@@ -66,6 +66,8 @@ package final class GameSessionController {
 	package let paths: AppPaths
 	let log: LauncherLog
 	let gameCompatibilityManager: GameCompatibilityManager
+	/// Shared with the background refresh, which adds the folders it could not stop.
+	package let unstoppedPrefixes: UnstoppedPrefixes
 	let playtimeStatistics: any PlaytimeRecording
 	let graphicsDiagnosticsEnabled: Bool
 	@ObservationIgnored package var customGameIconURL: () -> URL? = { nil }
@@ -73,6 +75,10 @@ package final class GameSessionController {
 	@ObservationIgnored package var applyLoaderIcon: (URL) throws -> Void = { _ in }
 	@ObservationIgnored var runtimeSessionControllerProvider:
 		@MainActor () throws -> any WineRuntimeSessionControlling
+	/// Names the pinned runtime for the launch preflight.
+	@ObservationIgnored var runtimeConfiguration: @Sendable () throws -> RuntimeConfiguration = {
+		try RuntimeConfiguration.bundled()
+	}
 	/// Resolves the selected lane when an operation starts. Callers capture the result so one
 	/// launch never switches runtimes midway.
 	@ObservationIgnored var currentRuntimeLane: @MainActor () -> RuntimeLane
@@ -107,6 +113,7 @@ package final class GameSessionController {
 		self.paths = paths
 		self.log = log
 		self.gameCompatibilityManager = gameCompatibilityManager
+		unstoppedPrefixes = UnstoppedPrefixes(log: log)
 		let runtimePaths = paths
 		let runtimeCompatibility = gameCompatibilityManager
 		let laneProvider: @MainActor () -> RuntimeLane = runtimeLane ?? { paths.runtimeLane }

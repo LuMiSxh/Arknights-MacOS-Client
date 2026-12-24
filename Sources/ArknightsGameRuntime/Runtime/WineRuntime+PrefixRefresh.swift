@@ -4,6 +4,13 @@ import ArknightsCore
 import ArknightsGameInstallation
 import Foundation
 
+/// The prefix-wide shutdown after a migration did not complete, so Wine may still use the prefix.
+struct PrefixShutdownFailure: Error {
+	let shutdown: any Error
+	/// The error of the migration itself, or nil when it succeeded.
+	let migration: (any Error)?
+}
+
 extension WineRuntime {
 	/// Creates the directories Wine and the isolated profile need. Launch and the background
 	/// refresh share it so both prepare a prefix identically.
@@ -75,8 +82,12 @@ extension WineRuntime {
 		let shutdown = await Task {
 			try await stop(prefixDirectory: prefixDirectory, spawnGate: spawnGate)
 		}.result
+		if case .failure(let shutdownError) = shutdown {
+			var migrationError: (any Error)?
+			if case .failure(let error) = migration { migrationError = error }
+			throw PrefixShutdownFailure(shutdown: shutdownError, migration: migrationError)
+		}
 		try migration.get()
-		try shutdown.get()
 		return true
 	}
 }
