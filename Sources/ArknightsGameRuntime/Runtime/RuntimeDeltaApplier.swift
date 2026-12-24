@@ -93,7 +93,7 @@ enum RuntimeDeltaApplier {
 			defer { _ = close(descriptor) }
 			var status = stat()
 			guard fstat(descriptor, &status) == 0, Int(status.st_size) == size,
-				try hash(descriptor: descriptor) == sourceSHA256
+				try RuntimeInstaller.sha256Hex(fileDescriptor: descriptor) == sourceSHA256
 			else {
 				throw RuntimeDeltaError.sourceMismatch(name)
 			}
@@ -251,23 +251,6 @@ enum RuntimeDeltaApplier {
 	private static func sha256Hex(_ bytes: UnsafeRawBufferPointer) -> String {
 		var hasher = SHA256()
 		hasher.update(bufferPointer: bytes)
-		return hasher.finalize().hexString
-	}
-
-	private static func hash(descriptor: Int32) throws -> String {
-		let size = AppConstants.IO.checksumBufferSize
-		let buffer = UnsafeMutableRawBufferPointer.allocate(byteCount: size, alignment: 16)
-		defer { buffer.deallocate() }
-		var hasher = SHA256()
-		while true {
-			let count = Darwin.read(descriptor, buffer.baseAddress, size)
-			if count < 0 {
-				if errno == EINTR { continue }
-				throw posixError()
-			}
-			if count == 0 { break }
-			hasher.update(bufferPointer: UnsafeRawBufferPointer(rebasing: buffer[0..<count]))
-		}
 		return hasher.finalize().hexString
 	}
 

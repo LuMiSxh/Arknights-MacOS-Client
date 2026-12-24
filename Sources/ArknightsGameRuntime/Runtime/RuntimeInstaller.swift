@@ -123,8 +123,12 @@ package struct RuntimeInstaller: Sendable {
 		pin: PinnedRuntime,
 		progress: @escaping ProgressHandler
 	) async throws -> InstalledRuntime {
-		let staging = paths.runtimeStagingRoot.appending(
-			path: UUID().uuidString, directoryHint: .isDirectory)
+		let laneStaging = paths.runtimeStagingRoot.appending(
+			path: pin.lane.rawValue, directoryHint: .isDirectory)
+		bestEffort("stale-staging-cleanup") {
+			try removeStaleStaging(laneStaging: laneStaging)
+		}
+		let staging = laneStaging.appending(path: UUID().uuidString, directoryHint: .isDirectory)
 		defer {
 			// best effort: a failed install never leaves a partial staging tree behind.
 			try? FileManager.default.removeItem(at: staging)
@@ -235,12 +239,26 @@ package struct RuntimeInstaller: Sendable {
 		return PreparedRuntime(root: root, totalBytes: totalBytes)
 	}
 
-	/// Runs cleanup that must not fail an install that already succeeded.
+	/// Removes what a quit or crash left in staging. The caller holds the lane lease, so no install
+	/// owns anything in `laneStaging`. Bare UUID folders come from builds without lane folders.
+	private func removeStaleStaging(laneStaging: URL) throws {
+		let fileManager = FileManager.default
+		guard fileManager.fileExists(atPath: paths.runtimeStagingRoot.path) else { return }
+		for entry in try fileManager.contentsOfDirectory(
+			at: paths.runtimeStagingRoot, includingPropertiesForKeys: nil)
+		where entry.lastPathComponent == laneStaging.lastPathComponent
+			|| UUID(uuidString: entry.lastPathComponent) != nil
+		{
+			try fileManager.removeItem(at: entry)
+		}
+	}
+
+	/// Runs cleanup that must not fail an install.
 	func bestEffort(_ event: StaticString, _ work: () throws -> Void) {
 		if let log {
 			log.attempt(.runtime, event, work)
 		} else {
-			// best effort: cleanup must not fail an install that already succeeded.
+			// best effort: cleanup must not fail an install.
 			do {
 				try work()
 			} catch {
@@ -352,6 +370,8 @@ package struct RuntimeInstaller: Sendable {
 							}
 						}
 					}
+					// A cancelled stream ends like a complete one, so the cut-off file must not be verified.
+					try Task.checkCancellation()
 					// Chunks skipped by the throttle leave the last count stale, so report it.
 					await progress(meter.progress(total: total))
 				})

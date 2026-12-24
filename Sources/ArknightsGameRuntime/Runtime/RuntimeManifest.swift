@@ -59,13 +59,11 @@ package struct RuntimeManifest: Codable, Sendable {
 		package let wine: String?
 		package let dxmt: String?
 		package let moltenvk: String?
-		package let mesa: String?
 	}
 
 	package struct Provenance: Codable, Sendable, Equatable {
 		package let wineCommit: String?
 		package let dxmtCommit: String?
-		package let mesaCommit: String?
 	}
 
 	package let prefixRevision: Int

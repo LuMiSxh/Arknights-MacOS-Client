@@ -124,24 +124,6 @@ struct WineRuntime: Sendable {
 		fileManager: FileManager = .default,
 		compatibilityManager: GameCompatibilityManager
 	) throws -> WineRuntime {
-		let bridge = Bundle.main.resourceURL?.appending(
-			path: "Compatibility/GameIcon/GameIconBridge.dylib")
-		return try discover(
-			runtimeRoot: runtimeRoot,
-			configurationURL: configurationURL,
-			gameIconBridgeURL: bridge,
-			fileManager: fileManager,
-			compatibilityManager: compatibilityManager
-		)
-	}
-
-	private static func discover(
-		runtimeRoot: URL,
-		configurationURL: URL,
-		gameIconBridgeURL: URL?,
-		fileManager: FileManager,
-		compatibilityManager: GameCompatibilityManager
-	) throws -> WineRuntime {
 		let executable = runtimeRoot.appending(path: "bin/Arknights")
 		guard fileManager.isExecutableFile(atPath: executable.path) else {
 			throw WineRuntimeDiscoveryError.missingExecutable(executable)
@@ -211,7 +193,8 @@ struct WineRuntime: Sendable {
 			dxmtPayloadDirectory: manifest.interface.dxmt.payloadDirectory,
 			dxmtPayloadDestinations: dxmtDestinations,
 			dxmtPayloadLibraries: dxmtLibraries,
-			gameIconBridgeURL: gameIconBridgeURL,
+			gameIconBridgeURL: Bundle.main.resourceURL?.appending(
+				path: "Compatibility/GameIcon/GameIconBridge.dylib"),
 			loaderBundleURLs: manifest.architecture == .arm
 				? manifest.interface.loaderPaths.map { runtimeRoot.appending(path: $0) } : [],
 			features: manifest.interface.features,
@@ -219,9 +202,7 @@ struct WineRuntime: Sendable {
 				wineVersion: manifest.components?.wine,
 				wineCommit: manifest.provenance?.wineCommit,
 				dxmtVersion: manifest.components?.dxmt,
-				dxmtCommit: manifest.provenance?.dxmtCommit,
-				mesaVersion: manifest.components?.mesa,
-				mesaCommit: manifest.provenance?.mesaCommit
+				dxmtCommit: manifest.provenance?.dxmtCommit
 			),
 			compatibilityManager: compatibilityManager
 		)
@@ -376,7 +357,7 @@ struct WineRuntime: Sendable {
 		}
 		RuntimePerformanceLog.write(
 			stage: "display", since: launchStarted, to: logHandle, log: log)
-		environment["ARKNIGHTS_CLIENT_BROWSER_SCALE_FACTOR"] = String(
+		environment[AppConstants.Runtime.browserScaleFactorEnvironmentKey] = String(
 			displayConfiguration.browserScaleFactor
 		)
 		if displayConfiguration.metalFXUpscalingEnabled {

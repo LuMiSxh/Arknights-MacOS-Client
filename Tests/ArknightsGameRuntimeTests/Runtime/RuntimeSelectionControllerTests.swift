@@ -50,7 +50,29 @@ private func makeInstallOperation(paths: AppPaths) -> RuntimeSelectionController
 		try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
 		try Data(#"{"architecture":"\#(pin.lane.rawValue)"}"#.utf8).write(
 			to: directory.appending(path: "RUNTIME.json"))
+		try RuntimeStore(
+			paths: paths,
+			selectionStore: RuntimeSelectionStore(fileURL: paths.runtimeSelectionFile)
+		).recordInstalled(lane: pin.lane, version: pin.version)
 		return InstalledRuntime(lane: pin.lane, version: pin.version, directory: directory)
+	}
+}
+
+/// Every reading is a second later, so each chunk is past the progress throttle. Sleeps park, so
+/// the stall ticker never reports.
+private final class SteppingClock: Clock, Sendable {
+	private let elapsed = Mutex(Duration.zero)
+
+	var now: TestClockInstant {
+		elapsed.withLock {
+			$0 += .seconds(1)
+			return TestClockInstant(offset: $0)
+		}
+	}
+	var minimumResolution: Duration { .nanoseconds(1) }
+
+	func sleep(until deadline: TestClockInstant, tolerance: Duration?) async throws {
+		try await ParkedClock().sleep(until: deadline, tolerance: tolerance)
 	}
 }
 
@@ -189,6 +211,56 @@ struct RuntimeSelectionControllerTests {
 		#expect(await controller.install(lane: .x86))
 		#expect(controller.pausedLane == nil)
 		#expect(controller.isSelectedLaneInstalled)
+	}
+
+	@Test(arguments: [false, true])
+	func pausingARealDownloadMidStreamReportsAPausedDownload(isDelta: Bool) async throws {
+		let temporary = try TemporaryDirectory("RuntimeSelectionMidStreamPauseTests")
+		defer { temporary.remove() }
+		let paths = makePaths(temporary)
+		let archive = Data(repeating: 1, count: 4_096)
+		let delta = Data(repeating: 7, count: 2_048)
+		let asset = isDelta ? delta : archive
+		if isDelta { try makeInstalledRuntime(version: "0.9.0", lane: .x86, paths: paths) }
+		let route = StubURLProtocol.Route()
+		// The body ends early, so the download is still incomplete when Pause arrives.
+		route.handler = { request in
+			(makeHTTPResponse(url: request.url!, status: 200), asset.prefix(1_024))
+		}
+		let store = RuntimeSelectionStore(fileURL: paths.runtimeSelectionFile)
+		let installer = RuntimeInstaller(
+			paths: paths, selectionStore: store, access: access(macOS: 26), session: route.session,
+			clock: SteppingClock())
+		let pause = Mutex<(@Sendable () async -> Void)?>(nil)
+		let controller = makeController(
+			paths: paths,
+			storage: temporary,
+			configuration: try makeRuntimeConfiguration(
+				x86: makeRuntimeLane(
+					sha256: sha256Hex(archive),
+					sizeBytes: archive.count,
+					deltas: [
+						[
+							"from": "0.9.0", "url": "https://example.test/delta.tar.xz",
+							"sha256": sha256Hex(delta), "sizeBytes": delta.count,
+						]
+					])),
+			access: access(macOS: 26),
+			installOperation: { pin, progress in
+				try await installer.install(pin: pin) { snapshot in
+					await progress(snapshot)
+					if snapshot.downloadedBytes > 0 { await pause.withLock { $0 }?() }
+				}
+			}
+		)
+		pause.withLock { $0 = { await controller.pauseInstall() } }
+
+		#expect(await controller.install(lane: .x86) == false)
+		#expect(controller.failure == nil)
+		#expect(controller.pausedLane == .x86)
+		let part = paths.runtimeDownloadsDirectory(for: .x86)
+			.appending(path: "\(sha256Hex(asset)).part")
+		#expect(try Data(contentsOf: part) == asset.prefix(1_024))
 	}
 
 	@Test

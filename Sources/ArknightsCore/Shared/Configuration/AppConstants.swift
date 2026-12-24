@@ -47,6 +47,11 @@ package enum AppConstants {
 	package enum Runtime {
 		/// The Dock and menu-bar name of the game process.
 		package static let applicationName = "Arknights"
+		// Read by the bridge and shim that run inside Wine; keep their literals in step.
+		package static let launcherProcessIdentifierEnvironmentKey = "ARKNIGHTS_CLIENT_LAUNCHER_PID"
+		package static let gameIconPathEnvironmentKey = "ARKNIGHTS_CLIENT_GAME_ICON_PATH"
+		package static let browserScaleFactorEnvironmentKey =
+			"ARKNIGHTS_CLIENT_BROWSER_SCALE_FACTOR"
 		/// Set to `arm` only when the native ARM64 runtime launches the game.
 		package static let runtimeLaneEnvironmentKey = "ARKNIGHTS_CLIENT_RUNTIME_LANE"
 		// One key per compatibility patch gate. Every launch sends each key as "1" or "0",
@@ -72,6 +77,10 @@ package enum AppConstants {
 		/// The only persisted runtime choice. It names the lane, not a version.
 		package static let runtimeSelectionFilename = "runtime-selection.json"
 		package static let runtimeSelectionMaximumBytes = 4 * 1_024
+		/// Upper bounds for a runtime archive: the decompressed tar, a GNU long name, and a PAX header.
+		package static let archiveMaximumDecompressedBytes: Int64 = 4 * 1_024 * 1_024 * 1_024
+		package static let archiveMaximumLongValueBytes = 64 * 1_024
+		package static let archiveMaximumPaxRecordBytes = 1_024 * 1_024
 		/// Upper bound for a delta's `delta.json`.
 		package static let deltaManifestMaximumBytes = 16 * 1_024 * 1_024
 		/// Upper bound for one patched or added file; the installer holds its result in memory.

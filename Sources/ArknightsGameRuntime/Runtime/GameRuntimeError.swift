@@ -7,7 +7,6 @@ import Foundation
 /// Failures raised while preparing, starting, and monitoring the Windows runtime and game process.
 package enum GameRuntimeError: LocalizedError, LauncherDiagnosticError, Sendable {
 	case gameNotInstalled(URL)
-	case wineRuntimeMissing
 	case rosettaMissing
 	case rosettaDisabledByGameTestMode
 	case intelTranslationUnavailable
@@ -22,8 +21,6 @@ package enum GameRuntimeError: LocalizedError, LauncherDiagnosticError, Sendable
 		switch self {
 		case .gameNotInstalled:
 			"Arknights.exe was not found in the install folder. Install the game or locate an existing installation."
-		case .wineRuntimeMissing:
-			"No compatible Windows runtime found. Use a build that bundles Wine + DXMT."
 		case .rosettaMissing:
 			"Rosetta 2 is required to run the x86_64 runtime. Choose Install Rosetta 2…, then check again."
 		case .rosettaDisabledByGameTestMode:
@@ -56,7 +53,7 @@ package enum GameRuntimeError: LocalizedError, LauncherDiagnosticError, Sendable
 			"The Bilibili window controller could not start: \(message)"
 		case .runtimeExited(let status, let log):
 			"The Windows runtime exited with status \(status). See \(log.path)."
-		case .wineRuntimeMissing, .rosettaMissing, .rosettaDisabledByGameTestMode,
+		case .rosettaMissing, .rosettaDisabledByGameTestMode,
 			.intelTranslationUnavailable, .intelTranslationUnsupported, .runtimeWindowTimeout:
 			errorDescription ?? "The operation could not be completed."
 		}

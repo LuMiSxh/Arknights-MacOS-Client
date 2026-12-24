@@ -88,6 +88,33 @@ struct RuntimeInstallerTests {
 	}
 
 	@Test
+	func removesStagingFoldersThatAnInterruptedInstallLeftBehind() async throws {
+		let temporary = try TemporaryDirectory("RuntimeInstallerStaging")
+		defer { temporary.remove() }
+		let archive = runtimeArchive()
+		let route = StubURLProtocol.Route()
+		route.handler = { request in
+			(makeHTTPResponse(url: request.url!, status: 200), archive)
+		}
+		let paths = makeInstallerPaths(temporary)
+		let staging = paths.runtimeStagingRoot
+		// A folder of an earlier build, one of this lane, and one the other lane may still own.
+		let legacy = staging.appending(path: UUID().uuidString)
+		let interrupted = staging.appending(path: "x86/\(UUID().uuidString)")
+		let otherLane = staging.appending(path: "arm/\(UUID().uuidString)")
+		for folder in [legacy, interrupted, otherLane] {
+			try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		}
+
+		_ = try await makeInstaller(paths: paths, route: route)
+			.install(pin: makePin(archive: archive)) { _ in }
+
+		#expect(!FileManager.default.fileExists(atPath: legacy.path))
+		#expect(!FileManager.default.fileExists(atPath: interrupted.path))
+		#expect(FileManager.default.fileExists(atPath: otherLane.path))
+	}
+
+	@Test
 	func rejectsAnArchiveWithTheWrongHashAndDeletesThePart() async throws {
 		let temporary = try TemporaryDirectory("RuntimeInstallerHash")
 		defer { temporary.remove() }

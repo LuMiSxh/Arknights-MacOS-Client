@@ -24,16 +24,7 @@ extension GameSessionController {
 			runtimeName = nil
 			metalFXSpatialUpscalingSupported = false
 			onInstalledRuntimeChanged(nil)
-			var path: URL?
-			if case .missingRuntime(let url)? = error as? WineRuntimeDiscoveryError {
-				path = url
-			}
-			let fields: LogFields = ["lane": currentRuntimeLane().rawValue, "path": path]
-			if WineRuntimeDiscoveryError.isNotInstalled(error) {
-				log.warning(.runtime, "discovery-failed", fields, error: error)
-			} else {
-				log.error(.runtime, "discovery-failed", fields, error: error)
-			}
+			logDiscoveryFailure(error, lane: currentRuntimeLane())
 		}
 	}
 

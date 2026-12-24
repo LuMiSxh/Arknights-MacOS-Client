@@ -76,7 +76,6 @@ private let supportCodeStabilityCases: [(any LauncherDiagnosticError & Sendable,
 		),
 		.insufficientDiskSpace
 	),
-	(GameRuntimeError.wineRuntimeMissing, .bundledRuntimeDamaged),
 	(GameRuntimeError.rosettaMissing, .rosettaMissing),
 	(GameRuntimeError.rosettaDisabledByGameTestMode, .intelTranslationBlocked),
 	(GameRuntimeError.intelTranslationUnavailable, .intelTranslationBlocked),

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import ArknightsCore
 import Compression
 import Darwin
 import Foundation
@@ -55,7 +56,7 @@ extension RuntimeArchive {
 			let produced = xzBufferSize - stream.dst_size
 			if produced > 0 {
 				totalWritten += Int64(produced)
-				if totalWritten > maxDecompressedBytes {
+				if totalWritten > AppConstants.Runtime.archiveMaximumDecompressedBytes {
 					throw RuntimeArchiveError.decompressionFailed(
 						"archive exceeds maximum decompressed size")
 				}
