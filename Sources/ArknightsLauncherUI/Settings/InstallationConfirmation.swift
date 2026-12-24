@@ -5,7 +5,7 @@ import ArknightsDesignSystem
 import ArknightsGameRuntime
 import SwiftUI
 
-/// Destructive environment and settings actions that ask for confirmation first.
+/// Environment and settings actions that ask for confirmation first.
 enum InstallationConfirmation {
 	case rebuildEnvironment, resetSettings, deleteEnvironment
 	case uninstallGame(GameRegion)
@@ -47,6 +47,13 @@ enum InstallationConfirmation {
 		}
 	}
 
+	var tone: CapsuleActionTone {
+		switch self {
+		case .rebuildEnvironment: .warning
+		case .resetSettings, .deleteEnvironment, .uninstallGame: .danger
+		}
+	}
+
 	func perform(game: (any ActiveGameContext)?, actions: any LauncherSettingsActions) {
 		switch self {
 		case .rebuildEnvironment: game?.rebuildGameEnvironment()
@@ -57,8 +64,8 @@ enum InstallationConfirmation {
 	}
 }
 
-/// A danger row whose button opens the confirmation dialog for `confirming`.
-struct InstallationDestructiveRow: View {
+/// A row whose button opens the confirmation dialog for `confirming`, toned by that action.
+struct InstallationConfirmationRow: View {
 	let title: LocalizedStringResource
 	let detail: LocalizedStringResource
 	var help: LocalizedStringResource?
@@ -73,7 +80,7 @@ struct InstallationDestructiveRow: View {
 			CapsuleActionButton(
 				title: buttonTitle,
 				systemImage: systemImage,
-				tone: .danger,
+				tone: confirming.tone,
 				presentation: .compact,
 				role: .destructive
 			) {
@@ -107,6 +114,7 @@ extension View {
 				}
 			}
 			Button("Cancel", role: .cancel) {}
+				.keyboardShortcut(.defaultAction)
 		} message: {
 			Text(confirmation.wrappedValue?.message ?? "")
 		}

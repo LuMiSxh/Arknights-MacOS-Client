@@ -28,6 +28,7 @@ private struct ACEWarningConfirmationModifier: ViewModifier {
 			Button("Cancel", role: .cancel) {
 				model.actions.cancelACEWarning()
 			}
+			.keyboardShortcut(.defaultAction)
 		} message: {
 			Text(
 				"This client uses ACE Anti-Cheat. Running it on this Mac is unofficial and may cause compatibility issues or consequences for your account or the service. If you continue, you play at your own risk."

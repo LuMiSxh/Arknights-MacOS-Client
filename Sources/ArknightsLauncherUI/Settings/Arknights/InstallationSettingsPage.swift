@@ -118,7 +118,7 @@ struct InstallationSettingsPage: View {
 			}
 
 			DangerZonePanel {
-				InstallationDestructiveRow(
+				InstallationConfirmationRow(
 					title: "Uninstall game",
 					detail: LocalizedStringResource(
 						"Move the game files for \(installation.region.displayName) to the Trash.",

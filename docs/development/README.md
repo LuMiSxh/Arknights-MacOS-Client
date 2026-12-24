@@ -47,6 +47,7 @@ toc: true
 - Error code pages, the tables in `docs/help/errors/README.md`, and `docs/help/errors/registry.json` are generated from `scripts/config/support-codes.json`. Do not edit them. Each code has one page at `/help/errors/<lowercase-code>/`.
 - Use `README.md` for a directory landing page; it maps to the directory route. Do not add `index.md`.
 - Use relative Markdown links with the `.md` suffix. The build validates local targets and heading anchors, so update a fragment when you rename a heading. External links use only `https:` or `mailto:`.
+- Name the page and panel in every `docs/help` path.
 - A moved page keeps its old URL through `web/src/lib/content/loader/redirects.ts`. Add one entry for each move.
 - Use GitHub alert markers (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) in blockquotes, one per point, never nested or colour-dependent: the launcher shows them as labelled text.
 - Put diagrams in fenced `mermaid` blocks with short labels. The prose must explain the contract, because the launcher shows the block as text.

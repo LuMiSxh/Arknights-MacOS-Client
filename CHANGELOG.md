@@ -29,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Messages for game service, gallery service, and damaged download failures now say what to check and when to try again.
 - Preset gallery service failures, empty gallery images, a missing launcher artwork file, and app icon update failures now show a support code with **Open Troubleshooting**.
 - The support code **Copy** button now announces "Copied" to VoiceOver.
+- **Rebuild game environment** in **Settings → Help → Troubleshooting** now uses the warning color instead of the danger color, because it keeps game files and logins.
+- **Cancel** is now the default button in dialogs that confirm a deletion, a reset, or another risky change.
 
 ### Removed
 

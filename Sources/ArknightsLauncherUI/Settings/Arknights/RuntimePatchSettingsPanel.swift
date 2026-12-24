@@ -65,6 +65,7 @@ struct RuntimePatchSettingsPanel: View {
 				)
 			}
 			Button("Cancel", role: .cancel) {}
+				.keyboardShortcut(.defaultAction)
 		} message: { _ in
 			Text(
 				"The game may break or behave differently. To undo this, turn the patch back on here or choose Restore Defaults."
