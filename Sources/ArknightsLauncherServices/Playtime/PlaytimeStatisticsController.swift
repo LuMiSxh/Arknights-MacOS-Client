@@ -23,6 +23,7 @@ package final class PlaytimeStatisticsController: PlaytimeRecording {
 	@ObservationIgnored private var isLoaded = false
 	// Changes made before the load finishes; `applyLoaded` replays them over the persisted data.
 	@ObservationIgnored private var discardsLoaded = false
+	@ObservationIgnored private var keepsReplacedFile = false
 	@ObservationIgnored private var unloadedRecords: [(GameRegion, Date, TimeInterval)] = []
 
 	package init(
@@ -74,8 +75,14 @@ package final class PlaytimeStatisticsController: PlaytimeRecording {
 	/// Writes the final state before the process exits, which cannot wait for the asynchronous
 	/// consumer. Loads first if the initial load is unfinished. Later asynchronous saves are dropped.
 	package func persistForTermination() {
+		guard !keepsReplacedFile else { return }
 		if !isLoaded { applyLoaded(store.loadSynchronously()) }
 		store.saveSynchronously(statistics)
+	}
+
+	/// Leaves a statistics file that was replaced on disk for the next launch to read.
+	package func keepReplacedFile() {
+		keepsReplacedFile = true
 	}
 
 	package var totalDuration: TimeInterval { statistics.totalDuration }
@@ -160,7 +167,7 @@ package final class PlaytimeStatisticsController: PlaytimeRecording {
 
 	/// Snapshots wait for the load, which saves the merged result itself.
 	private func save() {
-		guard isLoaded else { return }
+		guard isLoaded, !keepsReplacedFile else { return }
 		snapshotContinuation.yield(statistics)
 	}
 }

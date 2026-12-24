@@ -17,12 +17,13 @@ extension LauncherViewModel {
 					path: "ArknightsClientPreview",
 					directoryHint: .isDirectory
 				)
+				var cleanupError: (any Error)?
 				do {
 					if FileManager.default.fileExists(atPath: root.path) {
 						try FileManager.default.removeItem(at: root)
 					}
 				} catch {
-					NSLog("ArknightsClient could not clear the previous preview data: \(error)")
+					cleanupError = error
 				}
 				let paths = AppPaths(
 					applicationSupportDirectory: root.appending(path: "Support"),
@@ -33,12 +34,16 @@ extension LauncherViewModel {
 					fatalError("UserDefaults rejected the preview suite name \(suiteName)")
 				}
 				defaults.removePersistentDomain(forName: suiteName)
-				return LauncherViewModel(
+				let model = LauncherViewModel(
 					paths: paths,
 					preferences: LauncherPreferencesStore(
 						defaults: defaults, themeCacheURL: paths.themeCache),
 					arguments: arguments
 				)
+				if let cleanupError {
+					model.log.error(.app, "preview-cleanup-failed", error: cleanupError)
+				}
+				return model
 			}
 		#endif
 		let paths = AppPaths.load()

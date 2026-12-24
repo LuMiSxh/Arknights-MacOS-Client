@@ -26,6 +26,10 @@ package struct OnboardingProgressStore {
 			< AppConstants.Onboarding.schemaVersion
 	}
 
+	var hasCompletedSetup: Bool {
+		defaults.integer(forKey: Key.onboardingCompletedSchemaVersion) > 0
+	}
+
 	// The newest required schema a returning player has not finished. First runs, which have
 	// no completed schema, can still skip setup.
 	var pendingRequiredSchema: Int? {

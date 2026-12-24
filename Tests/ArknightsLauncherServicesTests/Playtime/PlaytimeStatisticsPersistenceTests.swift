@@ -50,6 +50,23 @@ struct PlaytimeStatisticsPersistenceTests {
 	}
 
 	@Test
+	func replacedFileSurvivesTermination() async throws {
+		let (dir, store, controller) = try makeFixture(persisted: 100)
+		defer { dir.remove() }
+		await controller.loaded()
+		var imported = PlaytimeStatistics.empty
+		imported.record(
+			region: .global, startedAt: Date(timeIntervalSince1970: 0), duration: 700,
+			calendar: Self.calendar)
+		store.saveSynchronously(imported)
+
+		controller.keepReplacedFile()
+		controller.persistForTermination()
+
+		#expect(store.loadSynchronously().totalDuration == 700)
+	}
+
+	@Test
 	func terminationWriteIsNeverOvertakenByAnEarlierSave() async throws {
 		let (dir, store, controller) = try makeFixture(persisted: 0)
 		defer { dir.remove() }

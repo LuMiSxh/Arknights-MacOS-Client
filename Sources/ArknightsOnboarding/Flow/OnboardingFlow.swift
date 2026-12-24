@@ -6,11 +6,6 @@ import ArknightsCore
 nonisolated struct OnboardingFlow: Sendable {
 	var steps: [OnboardingStep] { OnboardingStep.allCases }
 
-	/// The first game step, where setup starts when the game is not installed yet.
-	var firstGameStep: OnboardingStep? {
-		steps.first { $0.scope == .game }
-	}
-
 	func next(after step: OnboardingStep) -> OnboardingStep? {
 		neighbor(of: step, offset: 1)
 	}

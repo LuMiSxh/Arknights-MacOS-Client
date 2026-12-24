@@ -29,6 +29,8 @@ package final class OnboardingCoordinator {
 	private(set) var intelTranslationState: IntelTranslationState = .waitingForLauncherCheck
 	// Set while a returning player reruns a required setup schema; Skip Setup stays unavailable.
 	private(set) var requiredSchema: Int?
+	// Set when setup ran to the end before. A rerun keeps the player's settings.
+	private(set) var isRerun = false
 
 	package init(store: OnboardingProgressStore) {
 		self.store = store
@@ -49,6 +51,7 @@ package final class OnboardingCoordinator {
 		}
 	) async {
 		guard isOnboardingPreview || (!isDeveloperMode && store.needsOnboarding) else { return }
+		isRerun = store.hasCompletedSetup
 		if isOnboardingPreview {
 			requiredSchema =
 				simulatesRequiredSetup ? AppConstants.Onboarding.schemaVersion : nil
@@ -72,6 +75,7 @@ package final class OnboardingCoordinator {
 		updateSlot.invalidate()
 		intelSlot.invalidate()
 		store.reset()
+		isRerun = true
 		requiredSchema = nil
 		await begin(
 			gameIsInstalled: gameIsInstalled,

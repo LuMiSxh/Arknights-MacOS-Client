@@ -6,8 +6,7 @@ import ArknightsGameInstallation
 import SwiftUI
 
 /// The Location panel of the install step. It reads `installation.progress` itself, so the
-/// ~10 Hz download ticks redraw this panel and not the whole onboarding page. Its Change… menu
-/// matches Settings → Installation.
+/// ~10 Hz download ticks redraw this panel and not the whole onboarding page.
 struct OnboardingGameFilesPanel: View {
 	let installation: InstallationController
 	let lifecycle: LauncherLifecycleStore
@@ -25,17 +24,11 @@ struct OnboardingGameFilesPanel: View {
 						as NSString)
 						.abbreviatingWithTildeInPath
 				) {
-					GlassActionMenu(
-						title: "Change…",
-						systemImage: "arrow.triangle.swap",
-						isDisabled: !installation.canModifyGameFiles
-					) {
-						Button("Choose New Location…", action: chooseInstallDirectory)
-						Button(
-							"Locate Existing Installation…",
-							action: locateExistingInstallation
-						)
-					}
+					InstallLocationMenu(
+						isDisabled: !installation.canModifyGameFiles,
+						chooseNewLocation: chooseInstallDirectory,
+						locateExistingInstallation: locateExistingInstallation
+					)
 				}
 
 				HStack {

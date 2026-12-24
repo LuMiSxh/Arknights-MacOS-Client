@@ -53,19 +53,11 @@ struct InstallationSettingsPage: View {
 					)
 					.disabled(!installation.isInstalled)
 					.help("Show game files in Finder")
-					GlassActionMenu(
-						title: "Change…",
-						systemImage: "arrow.triangle.swap",
-						isDisabled: !installation.canModifyGameFiles
-					) {
-						Button(
-							"Choose New Location…",
-							action: actions.chooseInstallDirectory)
-						Button(
-							"Locate Existing Installation…",
-							action: actions.locateExistingInstallation
-						)
-					}
+					InstallLocationMenu(
+						isDisabled: !installation.canModifyGameFiles,
+						chooseNewLocation: actions.chooseInstallDirectory,
+						locateExistingInstallation: actions.locateExistingInstallation
+					)
 				}
 				if !installation.isInstalled {
 					SettingsFootnote("Install the game to show its files in Finder.")
