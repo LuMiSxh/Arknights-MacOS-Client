@@ -79,16 +79,20 @@ struct OnboardingPreferencesView: View {
 				selection: afterLaunchBinding
 			)
 
-			Text(
-				"\(displaySummary) Adjust updates, reminders, screenshots, Discord, and more anytime in Settings.",
-				comment:
-					"%1$@ is the formatted display summary sentence (e.g. 'Windowed, fill screen, Retina, 120 FPS limit.')."
-			)
-			.font(.callout)
-			.foregroundStyle(theme.textSecondary)
-			.fixedSize(horizontal: false, vertical: true)
-			.padding(.horizontal, LauncherTokens.Spacing.panel)
-			.onAppear(perform: applyRecommendedDisplayAnswers)
+			(gamePreferences.launchOptions.usesGameSettings
+				? Text(
+					"The game uses the display settings chosen inside Arknights. Pick an answer to change them."
+				)
+				: Text(
+					"\(displaySummary) Adjust updates, reminders, screenshots, Discord, and more anytime in Settings.",
+					comment:
+						"%1$@ is the formatted display summary sentence (e.g. 'Windowed, fill screen, Retina, 120 FPS limit.')."
+				))
+				.font(.callout)
+				.foregroundStyle(theme.textSecondary)
+				.fixedSize(horizontal: false, vertical: true)
+				.padding(.horizontal, LauncherTokens.Spacing.panel)
+				.onAppear(perform: applyRecommendedDisplayAnswers)
 		}
 	}
 

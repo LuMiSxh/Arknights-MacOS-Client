@@ -134,6 +134,32 @@ struct OnboardingCoordinatorTests {
 	}
 
 	@Test
+	func rerunQuitMidwayResumesAsASkippableRerun() async {
+		let (defaults, suiteName) = makeIsolatedDefaults("OnboardingCoordinatorTests")
+		defer { defaults.removePersistentDomain(forName: suiteName) }
+		let store = OnboardingProgressStore(defaults: defaults)
+		store.complete()
+		await OnboardingCoordinator(store: store).restart(
+			gameIsInstalled: true,
+			checkForUpdates: { .current },
+			checkIntelTranslation: { .available }
+		)
+
+		let relaunched = OnboardingCoordinator(store: store)
+		await relaunched.startIfNeeded(
+			isDeveloperMode: false,
+			isOnboardingPreview: false,
+			gameIsInstalled: true,
+			checkForUpdates: { .current },
+			checkIntelTranslation: { .available }
+		)
+
+		#expect(relaunched.isPresented)
+		#expect(relaunched.isRerun)
+		#expect(relaunched.requiredSchema == nil)
+	}
+
+	@Test
 	func setupCompletesAcrossServerInstallAndPreferences() async {
 		let (defaults, suiteName) = makeIsolatedDefaults("OnboardingCoordinatorTests")
 		defer { defaults.removePersistentDomain(forName: suiteName) }
