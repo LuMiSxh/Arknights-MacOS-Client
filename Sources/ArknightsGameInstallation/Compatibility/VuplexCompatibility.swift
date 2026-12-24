@@ -102,14 +102,7 @@ struct VuplexCompatibility: GameCompatibilityComponent {
 		}
 
 		if fileManager.fileExists(atPath: helperURL.path) {
-			let matchesCurrentShim =
-				shimURL.map {
-					fileManager.fileExists(atPath: $0.path)
-						&& fileManager.contentsEqual(atPath: helperURL.path, andPath: $0.path)
-				} ?? false
-			let matchesPreviousShim = try helperIsLauncherShim(at: helperURL)
-			let isInstalledShim = matchesCurrentShim || matchesPreviousShim
-			guard isInstalledShim else {
+			guard try helperIsLauncherShim(at: helperURL) else {
 				// The official updater has already replaced the shim. Its current helper wins,
 				// but only a verified official helper may supersede the backup.
 				if try GameShimIO.containsMarker(

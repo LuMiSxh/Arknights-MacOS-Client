@@ -7,8 +7,6 @@ import Foundation
 actor ProgressCounter {
 	private let totalBytes: Int64
 	private var downloadedBytes: Int64
-	private var networkDownloadedBytes: Int64 = 0
-	private var completedFiles = 0
 	private var sequence: UInt64 = 0
 	private var estimator: TransferRateEstimator
 	// Chunk callbacks can fire far faster than SwiftUI needs to redraw a progress bar;
@@ -18,34 +16,27 @@ actor ProgressCounter {
 	init(
 		totalBytes: Int64,
 		downloadedBytes: Int64 = 0,
-		completedFiles: Int = 0,
 		sequence: UInt64 = 0,
 		clock: any Clock<Duration> = ContinuousClock()
 	) {
 		self.totalBytes = totalBytes
 		self.downloadedBytes = downloadedBytes
-		self.completedFiles = completedFiles
 		self.sequence = sequence
 		estimator = TransferRateEstimator(clock: clock)
 		emission = ProgressEmissionGate(clock: clock)
 	}
 
-	func remove(
-		bytes: Int64,
-		networkBytes: Int64 = 0
-	) -> DownloadProgress {
+	func remove(bytes: Int64) -> DownloadProgress {
 		downloadedBytes = max(0, downloadedBytes - bytes)
-		networkDownloadedBytes = max(0, networkDownloadedBytes - networkBytes)
 		estimator.reset()
 		emission.restart()
 		return current()
 	}
 
-	// The bytes advance progress and the completed-file count, not the rate or network total,
-	// so the rate and ETA keep describing real downloads.
+	// The bytes advance progress, not the rate, so the rate and ETA keep describing real
+	// downloads.
 	func addReused(bytes: Int64) -> DownloadProgress {
 		downloadedBytes += bytes
-		completedFiles += 1
 		emission.restart()
 		return current()
 	}
@@ -53,13 +44,8 @@ actor ProgressCounter {
 	func add(bytes: Int64, force: Bool = false) -> DownloadProgress? {
 		downloadedBytes += bytes
 		if bytes > 0 {
-			networkDownloadedBytes += bytes
 			estimator.add(bytes: bytes)
 		}
-		if force {
-			completedFiles += 1
-		}
-
 		guard emission.admit(force: force) else { return nil }
 		return current()
 	}
@@ -77,8 +63,6 @@ actor ProgressCounter {
 		return DownloadProgress(
 			downloadedBytes: downloadedBytes,
 			totalBytes: totalBytes,
-			completedFiles: completedFiles,
-			networkDownloadedBytes: networkDownloadedBytes,
 			transferRateBytesPerSecond: snapshot.bytesPerSecond,
 			isTransferStalled: snapshot.isStalled,
 			sequence: sequence

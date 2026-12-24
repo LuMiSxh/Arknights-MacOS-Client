@@ -131,11 +131,9 @@ import Foundation
 					|| (lifecycle == .ready && hasPartialDownload)
 			else { return nil }
 			let totalBytes: Int64 = 22_280_000_000
-			let totalFiles = 291
 			return DownloadProgress(
 				downloadedBytes: Int64((Double(totalBytes) * progress.fraction).rounded()),
 				totalBytes: totalBytes,
-				completedFiles: Int(Double(totalFiles) * progress.fraction),
 				transferRateBytesPerSecond: !isVerifying && transfer == .known ? 3_500_000 : nil,
 				isTransferStalled: !isVerifying && transfer == .stalled,
 				isVerifying: isVerifying

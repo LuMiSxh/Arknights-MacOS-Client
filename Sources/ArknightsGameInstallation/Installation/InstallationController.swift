@@ -155,9 +155,7 @@ package final class InstallationController {
 					return
 				}
 				self.installPresence = snapshot.installPresence
-				self.installedRegions = snapshot.installedRegions.filter {
-					self.currentSelectableRegions.contains($0)
-				}
+				self.installedRegions = snapshot.installedRegions
 				if let diagnostic = snapshot.diagnostic {
 					log.info(.install, "state-diagnostic", ["detail": diagnostic])
 				}
@@ -195,14 +193,7 @@ package final class InstallationController {
 		log: LauncherLog
 	) async {
 		for directory in directories {
-			guard
-				FileManager.default.fileExists(
-					atPath: directory.appending(path: "Arknights.exe").path),
-				FileManager.default.fileExists(
-					atPath: directory.appending(
-						path: AppConstants.Game.installedStateFileName
-					).path)
-			else { continue }
+			guard InstallDirectoryPolicy.hasServerInstall(at: directory) else { continue }
 			do {
 				if let removal = try await installer.cleanObsoleteFiles(in: directory) {
 					log.info(
@@ -222,10 +213,6 @@ package final class InstallationController {
 
 	package func setRegionInstalled(_ candidate: GameRegion, _ installed: Bool) {
 		if installed {
-			guard currentSelectableRegions.contains(candidate) else {
-				installedRegions.removeAll { $0 == candidate }
-				return
-			}
 			if !installedRegions.contains(candidate) {
 				installedRegions.append(candidate)
 				installedRegions.sort { $0.rawValue < $1.rawValue }
@@ -294,11 +281,5 @@ package final class InstallationController {
 		stateRefreshSlot.owns(token) && !Task.isCancelled
 			&& region == request.selectedRegion
 			&& installDirectory == request.selectedDirectory
-	}
-
-	private var currentSelectableRegions: Set<GameRegion> {
-		Set(
-			GameRegion.allCases
-		)
 	}
 }

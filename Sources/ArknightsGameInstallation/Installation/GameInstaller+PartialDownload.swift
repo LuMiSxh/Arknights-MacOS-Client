@@ -26,7 +26,7 @@ final class PartialDownload {
 		case resumeStateMismatch(counted: Int64)
 		case overlongPartial
 		case restart(counted: Int64)
-		case overflow(counted: Int64, network: Int64)
+		case overflow(counted: Int64)
 		case receivedRange(truncatingTo: UInt64, counted: Int64, synchronizes: Bool)
 	}
 
@@ -35,7 +35,7 @@ final class PartialDownload {
 		partial: InstallerFile,
 		destination: InstallerFile,
 		metadataFile: InstallerFile,
-		descriptor: Int32,
+		handle: FileHandle,
 		existingBytes: Int64,
 		counter: ProgressCounter,
 		progress: @escaping GameInstaller.ProgressHandler
@@ -44,8 +44,8 @@ final class PartialDownload {
 		self.partial = partial
 		self.destination = destination
 		self.metadataFile = metadataFile
-		self.descriptor = descriptor
-		handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+		descriptor = handle.fileDescriptor
+		self.handle = handle
 		self.existingBytes = existingBytes
 		self.counter = counter
 		self.progress = progress
@@ -72,28 +72,28 @@ final class PartialDownload {
 		switch rollback {
 		case .resumeStateMismatch(let counted):
 			try await GameInstaller.rollBack(
-				handle, of: item, truncatingTo: 0, counted: counted, network: 0,
+				handle, truncatingTo: 0, counted: counted,
 				reportsProgress: counted > 0 && counted <= item.byteCount,
 				rewinds: false, synchronizes: false, counter: counter, progress: progress)
 		case .overlongPartial:
 			try await GameInstaller.rollBack(
-				handle, of: item, truncatingTo: 0, counted: 0, network: 0,
+				handle, truncatingTo: 0, counted: 0,
 				reportsProgress: false, rewinds: false, synchronizes: false,
 				counter: counter, progress: progress)
 		case .restart(let counted):
 			try await GameInstaller.rollBack(
-				handle, of: item, truncatingTo: 0, counted: counted, network: 0,
+				handle, truncatingTo: 0, counted: counted,
 				reportsProgress: true, rewinds: true, synchronizes: false,
 				counter: counter, progress: progress)
-		case .overflow(let counted, let network):
+		case .overflow(let counted):
 			try await GameInstaller.rollBack(
-				handle, of: item, truncatingTo: 0, counted: counted, network: network,
+				handle, truncatingTo: 0, counted: counted,
 				reportsProgress: true, rewinds: false, synchronizes: false,
 				counter: counter, progress: progress)
 		case .receivedRange(let truncatingTo, let counted, let synchronizes):
 			try await GameInstaller.rollBack(
-				handle, of: item, truncatingTo: truncatingTo, counted: counted,
-				network: counted, reportsProgress: true, rewinds: false,
+				handle, truncatingTo: truncatingTo, counted: counted,
+				reportsProgress: true, rewinds: false,
 				synchronizes: synchronizes, counter: counter, progress: progress)
 		}
 	}
@@ -103,10 +103,8 @@ extension GameInstaller {
 	// Every download rollback goes through here, including the checksum-mismatch rollback.
 	static func rollBack(
 		_ handle: FileHandle,
-		of item: ManifestFile,
 		truncatingTo offset: UInt64,
 		counted: Int64,
-		network: Int64,
 		reportsProgress: Bool,
 		rewinds: Bool,
 		synchronizes: Bool,
@@ -117,7 +115,7 @@ extension GameInstaller {
 		if rewinds { try handle.seek(toOffset: offset) }
 		if synchronizes { try handle.synchronize() }
 		guard reportsProgress else { return }
-		await progress(await counter.remove(bytes: counted, networkBytes: network))
+		await progress(await counter.remove(bytes: counted))
 	}
 }
 
@@ -143,18 +141,9 @@ extension GameInstaller {
 			for: relativePath,
 			in: try stagingDirectory(in: installDirectory)
 		)
-		let descriptor: Int32
+		let opened: (handle: FileHandle, size: Int64)
 		do {
-			descriptor = try partial.open(
-				flags: O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC,
-				mode: S_IRUSR | S_IWUSR
-			)
-		} catch {
-			throw mapInstallerFileSystemError(error)
-		}
-		let existingBytes: Int64
-		do {
-			existingBytes = try PartialDownloadFile.validatedSize(of: descriptor, at: partial.url)
+			opened = try PartialDownloadFile.open(at: partial.url)
 		} catch PartialDownloadFileError.unsafeFile(let url) {
 			throw InstallerError.unsafeInstallerTemporaryFile(url)
 		}
@@ -163,8 +152,8 @@ extension GameInstaller {
 			partial: partial,
 			destination: destination,
 			metadataFile: metadataFile,
-			descriptor: descriptor,
-			existingBytes: existingBytes,
+			handle: opened.handle,
+			existingBytes: opened.size,
 			counter: counter,
 			progress: progress
 		)

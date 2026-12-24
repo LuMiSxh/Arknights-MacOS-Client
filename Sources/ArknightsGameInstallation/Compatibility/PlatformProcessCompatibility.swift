@@ -41,11 +41,8 @@ struct PlatformProcessCompatibility: GameCompatibilityComponent {
 		in gameDirectory: URL,
 		fileManager: FileManager = .default
 	) throws -> Bool {
-		let helper = gameDirectory.appending(path: Self.helperRelativePath)
-		let original = gameDirectory.appending(path: Self.originalHelperName)
-		let installedBridge = gameDirectory.appending(path: Self.bridgeName)
-		try recoverMissingHelper(helper: helper, original: original, fileManager: fileManager)
-		try removeTemporaryFiles(in: gameDirectory, fileManager: fileManager)
+		let (helper, original, installedBridge) = try prepareGameFiles(
+			in: gameDirectory, fileManager: fileManager)
 		guard let shimURL, let bridgeURL,
 			fileManager.fileExists(atPath: shimURL.path),
 			fileManager.fileExists(atPath: bridgeURL.path),
@@ -124,11 +121,8 @@ struct PlatformProcessCompatibility: GameCompatibilityComponent {
 		in gameDirectory: URL,
 		fileManager: FileManager = .default
 	) throws -> Bool {
-		let helper = gameDirectory.appending(path: Self.helperRelativePath)
-		let original = gameDirectory.appending(path: Self.originalHelperName)
-		let installedBridge = gameDirectory.appending(path: Self.bridgeName)
-		try recoverMissingHelper(helper: helper, original: original, fileManager: fileManager)
-		try removeTemporaryFiles(in: gameDirectory, fileManager: fileManager)
+		let (helper, original, installedBridge) = try prepareGameFiles(
+			in: gameDirectory, fileManager: fileManager)
 		var changed = false
 		if fileManager.fileExists(atPath: original.path) {
 			if fileManager.fileExists(atPath: helper.path),
@@ -163,16 +157,20 @@ struct PlatformProcessCompatibility: GameCompatibilityComponent {
 		return changed
 	}
 
-	private func recoverMissingHelper(
-		helper: URL,
-		original: URL,
+	// Restores a helper that an interrupted swap left only under its backup name.
+	private func prepareGameFiles(
+		in gameDirectory: URL,
 		fileManager: FileManager
-	) throws {
+	) throws -> (helper: URL, original: URL, installedBridge: URL) {
+		let helper = gameDirectory.appending(path: Self.helperRelativePath)
+		let original = gameDirectory.appending(path: Self.originalHelperName)
 		if !fileManager.fileExists(atPath: helper.path),
 			fileManager.fileExists(atPath: original.path)
 		{
 			try fileManager.moveItem(at: original, to: helper)
 		}
+		try removeTemporaryFiles(in: gameDirectory, fileManager: fileManager)
+		return (helper, original, gameDirectory.appending(path: Self.bridgeName))
 	}
 
 	private func removeTemporaryFiles(in directory: URL, fileManager: FileManager) throws {

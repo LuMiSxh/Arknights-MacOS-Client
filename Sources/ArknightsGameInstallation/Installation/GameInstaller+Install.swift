@@ -98,8 +98,8 @@ extension GameInstaller {
 		let counter = ProgressCounter(
 			totalBytes: progressBaseline.totalBytes,
 			downloadedBytes: progressBaseline.downloadedBytes,
-			completedFiles: progressBaseline.completedFiles,
-			sequence: verification.lastSequence
+			sequence: verification.lastSequence,
+			clock: clock
 		)
 		if pendingFiles.isEmpty {
 			try Task.checkCancellation()

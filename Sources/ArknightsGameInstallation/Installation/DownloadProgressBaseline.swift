@@ -7,7 +7,6 @@ import Foundation
 struct DownloadProgressBaseline: Sendable {
 	let totalBytes: Int64
 	let downloadedBytes: Int64
-	let completedFiles: Int
 
 	init(
 		manifestFiles: [ManifestFile],
@@ -22,7 +21,6 @@ struct DownloadProgressBaseline: Sendable {
 			: []
 		let measuredFiles = isIncompleteInstallation ? manifestFiles : pendingFiles
 		totalBytes = try GameInstaller.totalByteCount(of: measuredFiles)
-		completedFiles = reusedFiles.count
 		var downloadedBytes = try GameInstaller.totalByteCount(of: reusedFiles)
 		for item in pendingFiles {
 			let size = try partialSize(item)

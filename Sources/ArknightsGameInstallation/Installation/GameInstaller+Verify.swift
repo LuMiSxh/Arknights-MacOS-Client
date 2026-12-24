@@ -17,11 +17,9 @@ extension GameInstaller {
 		in installDirectory: URL,
 		progress: @escaping ProgressHandler
 	) async throws -> GameFileVerification {
-		// Only lease acquisition gets the lease mapping; body errors keep their own type.
-		var leaseAcquired = false
+		// The mapping only translates file system errors; other errors keep their own type.
 		do {
 			return try await withInstallLease(at: installDirectory) { lease in
-				leaseAcquired = true
 				let rawManifest = try await Self.fetchRemoteResources {
 					try await api.manifest(for: configuration, region: region)
 				}
@@ -50,7 +48,7 @@ extension GameInstaller {
 				return GameFileVerification(damagedPaths: verification.files.map(\.path))
 			}
 		} catch {
-			throw leaseAcquired ? error : mapInstallerFileSystemError(error)
+			throw mapInstallerFileSystemError(error)
 		}
 	}
 }
