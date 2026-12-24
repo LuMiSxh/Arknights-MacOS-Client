@@ -20,9 +20,7 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 
 	init(
 		title: LocalizedStringResource,
-		subtitle: LocalizedStringResource? = nil,
 		verbatimSubtitle: String? = nil,
-
 		width: CGFloat,
 		height: CGFloat,
 		minimumWidth: CGFloat = LauncherTokens.Layout.modalMinimumWidth,
@@ -31,7 +29,7 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 		@ViewBuilder actions: () -> Actions
 	) {
 		titleText = Text(title)
-		subtitleText = subtitle.map(Text.init) ?? verbatimSubtitle.map(Text.init(verbatim:))
+		subtitleText = verbatimSubtitle.map(Text.init(verbatim:))
 
 		self.width = width
 		self.height = height
@@ -43,9 +41,7 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 
 	init(
 		verbatimTitle: String,
-		subtitle: LocalizedStringResource? = nil,
 		verbatimSubtitle: String? = nil,
-
 		width: CGFloat,
 		height: CGFloat,
 		minimumWidth: CGFloat = LauncherTokens.Layout.modalMinimumWidth,
@@ -54,7 +50,7 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 		@ViewBuilder actions: () -> Actions
 	) {
 		titleText = Text(verbatim: verbatimTitle)
-		subtitleText = subtitle.map(Text.init) ?? verbatimSubtitle.map(Text.init(verbatim:))
+		subtitleText = verbatimSubtitle.map(Text.init(verbatim:))
 
 		self.width = width
 		self.height = height

@@ -95,6 +95,25 @@ struct InstallationRecoveryTests {
 		#expect(fixture.controller.installedVersion == nil)
 		#expect(fixture.controller.installedRegions.isEmpty)
 	}
+
+	@Test
+	func theFirstLoadWithoutServersNotifiesTheObserverOnce() async throws {
+		let fixture = try makeInstallationFixture(
+			region: .global,
+			stateLoader: { _ in
+				InstallationStateSnapshot(
+					installPresence: .absent, installedRegions: [], diagnostic: nil)
+			})
+		defer { fixture.storage.remove() }
+		var notifications = 0
+		fixture.controller.onInstalledRegionsChanged = { notifications += 1 }
+
+		await fixture.controller.updateInstalledState().value
+		await fixture.controller.updateInstalledState().value
+
+		#expect(notifications == 1)
+		#expect(fixture.controller.hasLoadedInstalledRegions)
+	}
 }
 
 private actor StateLoaderGate {

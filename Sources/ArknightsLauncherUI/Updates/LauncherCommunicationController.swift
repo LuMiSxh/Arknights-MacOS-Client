@@ -10,7 +10,6 @@ import Observation
 @Observable
 package final class LauncherCommunicationController {
 	var launcherUpdateVersion: String?
-	var launcherUpdateStatus: String?
 	var isCheckingLauncherUpdates = false
 	var popup: LauncherPopup?
 	/// Set by a popup action that opens a place in the launcher; the window consumes it.
@@ -203,7 +202,6 @@ package final class LauncherCommunicationController {
 		}
 
 		isCheckingLauncherUpdates = true
-		launcherUpdateStatus = "Checking…"
 		let task = Task<LauncherUpdateCheckOutcome, Never> { [weak self] in
 			guard let self else { return .failed }
 			let outcome = await withCheckedContinuation {
@@ -224,15 +222,10 @@ package final class LauncherCommunicationController {
 		switch outcome {
 		case .current:
 			launcherUpdateVersion = nil
-			launcherUpdateStatus = "Up to date"
 		case .updateAvailable(let version):
 			launcherUpdateVersion = version
-			launcherUpdateStatus =
-				"Version \(version) available"
-
 		case .failed:
 			launcherUpdateVersion = nil
-			launcherUpdateStatus = "Couldn’t check for updates"
 		}
 	}
 

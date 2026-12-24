@@ -48,22 +48,17 @@ extension LauncherViewModel {
 		// The check costs one marker read, so it runs before the first task turn: the main actor
 		// is busy composing the window until then.
 		StartupTimeline.shared.beginStep("storage check")
-		let layoutFailure: (any Error)?
-		do {
-			try LayoutMarker.ensure(paths: paths)
-			layoutFailure = nil
-		} catch {
-			layoutFailure = error
-		}
+		let layout = Result { try LayoutMarker.ensure(paths: paths) }
 		StartupTimeline.shared.endStep("storage check")
 		// The hero and theme restore overlaps the window composition instead of waiting behind
 		// the rest of startup.
-		var initialArtwork: Task<Void, Never>?
-		if layoutFailure == nil {
-			initialArtwork = startInitialArtworkRestore()
-		}
+		let artworkRestore = layout.map { startInitialArtworkRestore() }
 		startupTask = Task {
-			if let failure = layoutFailure {
+			let initialArtwork: Task<Void, Never>
+			switch artworkRestore {
+			case .success(let restore):
+				initialArtwork = restore
+			case .failure(let failure):
 				if let activityLease { lifecycle.end(activityLease) }
 				presentStorageMigrationFailure(failure)
 				windowController.completeHeadlessStartup(launched: false)
@@ -124,14 +119,8 @@ extension LauncherViewModel {
 			diagnostic: "Application storage migration: \(launcherError.diagnosticDescription)")
 	}
 
-	private func runStartupWork(initialArtwork: Task<Void, Never>? = nil) async -> Bool {
-		if let initialArtwork {
-			await initialArtwork.value
-		} else {
-			StartupTimeline.shared.beginStep("initial artwork")
-			await customization.restoreInitialArtwork(for: arknights.installation.region)
-			StartupTimeline.shared.endStep("initial artwork")
-		}
+	private func runStartupWork(initialArtwork: Task<Void, Never>) async -> Bool {
+		await initialArtwork.value
 		customization.markInitialArtworkLoadComplete()
 
 		StartupTimeline.shared.beginStep("custom app icon")

@@ -62,13 +62,6 @@ final class LauncherRefreshController {
 		return task
 	}
 
-	func cancelRefresh() {
-		metadataSlot.invalidate()
-		brandingSlot.invalidate()
-		refreshTask = nil
-		lifecycle.state.refresh = .idle
-	}
-
 	func waitForCurrentRefresh() async {
 		await refreshTask?.value
 	}

@@ -343,6 +343,10 @@ package struct LauncherPreferencesStore {
 			.compactMap(GameRegion.init(rawValue:))
 	}
 
+	package func hasResetReminderRegions() -> Bool {
+		defaults.object(forKey: Key.resetReminderRegions) != nil
+	}
+
 	package func setResetReminderRegions(_ regions: [GameRegion]) {
 		defaults.set(Set(regions).map(\.rawValue).sorted(), forKey: Key.resetReminderRegions)
 	}

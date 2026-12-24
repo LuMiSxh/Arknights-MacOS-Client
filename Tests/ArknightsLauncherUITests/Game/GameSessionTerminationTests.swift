@@ -75,6 +75,8 @@ struct GameSessionTerminationTests {
 		#expect(fixture.model.lifecycle.state.presentation.failure?.context.region == .korea)
 		#expect(
 			fixture.model.lifecycle.state.presentation.failure?.actions.contains(.retry) == true)
+		// A blocking failure survives closing its sheet, so Stop can be retried.
+		#expect(fixture.model.lifecycle.state.presentation.failure?.blocksGameLaunch == true)
 		#expect(await fixture.runtime.stopAttemptCount() == 1)
 
 		#expect(fixture.model.arknights.gameSession.retryRuntimeFailure(id: fixture.sessionID))

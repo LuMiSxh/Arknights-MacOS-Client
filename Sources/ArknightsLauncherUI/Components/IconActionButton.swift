@@ -11,9 +11,6 @@ struct IconActionButton: View {
 	let role: ButtonRole?
 	let foreground: Color?
 	let surface: ControlSurfacePresentation
-	/// Optional surface-only tint for neutral controls, such as the Settings gear over HUD art.
-	/// The semantic tone still controls the icon's enabled and disabled foregrounds.
-	let surfaceTint: Color?
 	let size: CGFloat
 	let hitTargetSize: CGFloat
 	let action: () -> Void
@@ -26,7 +23,6 @@ struct IconActionButton: View {
 		role: ButtonRole? = nil,
 		foreground: Color? = nil,
 		surface: ControlSurfacePresentation = .neutral,
-		surfaceTint: Color? = nil,
 		size: CGFloat = LauncherTokens.Control.iconButtonSize,
 		hitTargetSize: CGFloat? = nil,
 		action: @escaping () -> Void
@@ -37,7 +33,6 @@ struct IconActionButton: View {
 		self.role = role
 		self.foreground = foreground
 		self.surface = surface
-		self.surfaceTint = surfaceTint
 		self.size = size
 		self.hitTargetSize = max(size, hitTargetSize ?? size)
 		self.action = action
@@ -53,7 +48,6 @@ struct IconActionButton: View {
 					IconActionChrome(
 						tone: tone,
 						surface: surface,
-						surfaceTint: surfaceTint,
 						foreground: foreground,
 						contrast: contrast
 					)
@@ -73,7 +67,6 @@ struct IconActionButton: View {
 private struct IconActionChrome: ViewModifier {
 	let tone: CapsuleActionTone
 	let surface: ControlSurfacePresentation
-	let surfaceTint: Color?
 	let foreground: Color?
 	let contrast: ColorSchemeContrast
 	@Environment(\.launcherTheme) private var theme
@@ -88,12 +81,10 @@ private struct IconActionChrome: ViewModifier {
 
 	@ViewBuilder
 	func body(content: Content) -> some View {
-		if surface == .hud || surfaceTint != nil {
+		if surface == .hud {
 			content
 				.adaptiveControlSurface(
-					tint: surfaceTint
-						?? (surface == .hud
-							? hudSurfaceTint : tone.surfaceColor(in: theme)),
+					tint: hudSurfaceTint,
 					presentation: surface,
 					isInteractive: true,
 					in: Circle()

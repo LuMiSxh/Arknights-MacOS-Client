@@ -279,7 +279,10 @@ package final class LauncherViewModel {
 		let reminders = ResetReminderController(
 			scheduler: notificationScheduler,
 			settings: settings,
-			installedRegions: { [weak installation] in installation?.installedRegions ?? [] },
+			installedRegions: { [weak installation] in
+				installation?.hasLoadedInstalledRegions == true
+					? installation?.installedRegions : nil
+			},
 			selectedRegion: { [weak installation] in installation?.region ?? .global },
 			log: launcherLog
 		)

@@ -11,7 +11,6 @@ struct LauncherMetadataRefreshCancellationTests {
 	func installationCancellationInvalidatesMetadataBeforeTheTaskCanResume() async {
 		let api = CancellableBrandingAPI()
 		let model = makeModel(api: api, installer: ControllableInstaller())
-		model.refreshController.cancelRefresh()
 		let task = model.refreshController.startRefresh()
 		#expect(model.lifecycle.state.refresh.requestID != nil)
 

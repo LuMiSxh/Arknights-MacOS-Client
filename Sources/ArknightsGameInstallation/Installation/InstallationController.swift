@@ -18,6 +18,8 @@ package final class InstallationController {
 	package var progress: DownloadProgress?
 	/// The last Verify Files result. Any install, server change, or folder change clears it.
 	package var fileVerification: GameFileVerification?
+	/// False until the installed servers were read once; `installedRegions` is empty until then.
+	package private(set) var hasLoadedInstalledRegions = false
 	package private(set) var installedRegions: [GameRegion] = [] {
 		didSet {
 			if installedRegions != oldValue { onInstalledRegionsChanged?() }
@@ -155,7 +157,13 @@ package final class InstallationController {
 					return
 				}
 				self.installPresence = snapshot.installPresence
+				let isFirstLoad = !self.hasLoadedInstalledRegions
+				self.hasLoadedInstalledRegions = true
 				self.installedRegions = snapshot.installedRegions
+				// An empty first result changes nothing, but observers waited for it.
+				if isFirstLoad, snapshot.installedRegions.isEmpty {
+					self.onInstalledRegionsChanged?()
+				}
 				if let diagnostic = snapshot.diagnostic {
 					log.info(.install, "state-diagnostic", ["detail": diagnostic])
 				}

@@ -236,7 +236,9 @@ package final class LauncherLifecycleStore {
 		_ failure: LauncherFailurePresentation,
 		diagnostic: String
 	) -> Bool {
-		if state.presentation.failure?.id == failure.id {
+		if let presented = state.presentation.failure,
+			presented.id == failure.id || isFailedStopOfStoppingSession(presented)
+		{
 			log.warning(
 				.app, "failure-suppressed",
 				[
@@ -258,6 +260,12 @@ package final class LauncherLifecycleStore {
 				"detail": diagnostic,
 			])
 		return true
+	}
+
+	/// The Retry of this failure is the only way to end a session that is stuck in `stoppingGame`.
+	private func isFailedStopOfStoppingSession(_ failure: LauncherFailurePresentation) -> Bool {
+		guard case .stoppingGame(let sessionID, _) = state.activity else { return false }
+		return failure.context.operation == .runtimeStop && failure.id == sessionID
 	}
 
 	@discardableResult
