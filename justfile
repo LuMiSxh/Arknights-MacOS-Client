@@ -69,7 +69,7 @@ check target='all':
         {{ uv_dev }} pytest -q
     }
     check_shim() {
-        find RuntimeSupport \( -name '*.c' -o -name '*.m' \) -print0 | xargs -0 xcrun clang-format --dry-run --Werror
+        find RuntimeSupport \( -name '*.c' -o -name '*.h' -o -name '*.m' \) -print0 | xargs -0 xcrun clang-format --dry-run --Werror
     }
     check_web() {
         (cd web && pnpm check && pnpm format:check)
@@ -93,7 +93,7 @@ format target='all':
         {{ uv_dev }} ruff format scripts
     }
     format_shim() {
-        find RuntimeSupport \( -name '*.c' -o -name '*.m' \) -print0 | xargs -0 xcrun clang-format -i
+        find RuntimeSupport \( -name '*.c' -o -name '*.h' -o -name '*.m' \) -print0 | xargs -0 xcrun clang-format -i
     }
     format_web() {
         (cd web && pnpm format)

@@ -65,7 +65,7 @@ struct game_window {
 
 /* Scans on-screen windows for the largest one owned by a process whose name (or window
  * name) starts with "Arknights", excluding both this process itself and the SwiftUI
- * launcher (which is also named "Arknights Client" and would otherwise self-match). */
+ * launcher, whose names start with "Arknights Client" and would otherwise match. */
 static struct game_window game_window_info(void) {
 	CFArrayRef windows = CGWindowListCopyWindowInfo(
 	    kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID);
@@ -88,9 +88,8 @@ static struct game_window game_window_info(void) {
 		if (layer.integerValue < 0)
 			continue;
 
-		// Skip this launcher's own window, titled "Arknights Client".
-		if ([owner_name isEqualToString:@"Arknights Client"] ||
-		    [name isEqualToString:@"Arknights Client"]) {
+		// Skip the launcher's own windows; a development build is "Arknights Client Dev".
+		if ([owner_name hasPrefix:@"Arknights Client"] || [name hasPrefix:@"Arknights Client"]) {
 			continue;
 		}
 		if (![owner_name hasPrefix:@"Arknights"] && ![name hasPrefix:@"Arknights"]) {

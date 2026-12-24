@@ -26,7 +26,7 @@ BuildResult = tuple[Path, ...]
 SUPPORT_ROOT = PROJECT_DIR / "RuntimeSupport"
 MANIFEST = SUPPORT_ROOT / "support.toml"
 
-type ArtifactKind = Literal["windows-library", "windows-executable", "macos-library"]
+type ArtifactKind = Literal["windows-executable", "macos-library"]
 
 
 class Artifact(TypedDict):
@@ -61,7 +61,7 @@ def compile_windows(source: Path, destination: Path, *arguments: str) -> None:
     )
 
 
-def validate_pe(path: Path, *, dll: bool) -> None:
+def validate_pe(path: Path) -> None:
     data = path.read_bytes()
     if len(data) < 0x40 or data[:2] != b"MZ":
         fail(f"expected a Windows PE file: {path}")
@@ -71,11 +71,10 @@ def validate_pe(path: Path, *, dll: bool) -> None:
         and data[header_offset : header_offset + 4] == b"PE\0\0"
         and struct.unpack_from("<H", data, header_offset + 4)[0] == 0x8664
         and struct.unpack_from("<H", data, header_offset + 24)[0] == 0x20B
-        and bool(struct.unpack_from("<H", data, header_offset + 22)[0] & 0x2000) is dll
+        and not struct.unpack_from("<H", data, header_offset + 22)[0] & 0x2000
     )
     if not valid:
-        kind = "DLL" if dll else "executable"
-        fail(f"expected a PE32+ x86-64 {kind}: {path}")
+        fail(f"expected a PE32+ x86-64 executable: {path}")
 
 
 def validate_macho_universal(path: Path) -> None:
@@ -96,15 +95,9 @@ def compile_artifact(source: Path, destination: Path, artifact: Artifact) -> Non
     kind = artifact["kind"]
     arguments = artifact.get("arguments", [])
     match kind:
-        case "windows-library" | "windows-executable":
-            shared = kind == "windows-library"
-            compile_windows(
-                source,
-                destination,
-                *("-shared",) if shared else (),
-                *arguments,
-            )
-            validate_pe(destination, dll=shared)
+        case "windows-executable":
+            compile_windows(source, destination, *arguments)
+            validate_pe(destination)
         case "macos-library":
             frameworks = [
                 argument
