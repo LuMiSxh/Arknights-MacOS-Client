@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
 
-import ArknightsDesignSystem
 import SwiftUI
 
 extension ContentView {

@@ -234,7 +234,7 @@ struct GameDisplaySettingsPanel: View {
 			.frame(maxWidth: .infinity, alignment: .leading)
 			CapsuleActionButton(
 				title: "Got It", systemImage: "checkmark",
-				tone: .neutral, presentation: .compact
+				tone: .neutral
 			) {
 				preferences.dismissedInGameResolutionNote = true
 			}

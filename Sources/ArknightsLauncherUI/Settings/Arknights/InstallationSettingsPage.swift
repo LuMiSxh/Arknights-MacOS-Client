@@ -3,7 +3,6 @@
 import ArknightsCore
 import ArknightsDesignSystem
 import ArknightsGameInstallation
-import ArknightsGameRuntime
 import SwiftUI
 
 struct InstallationSettingsPage: View {
@@ -74,7 +73,7 @@ struct InstallationSettingsPage: View {
 					CapsuleActionButton(
 						title: "Repair",
 						systemImage: "wrench.and.screwdriver",
-						tone: .neutral, presentation: .compact,
+						tone: .neutral,
 						action: actions.repairGame
 					)
 					.disabled(!installation.isInstalled || !installation.canInstall)
@@ -86,7 +85,7 @@ struct InstallationSettingsPage: View {
 					CapsuleActionButton(
 						title: "Verify Files",
 						systemImage: "checkmark.shield",
-						tone: .neutral, presentation: .compact,
+						tone: .neutral,
 						action: actions.verifyGameFiles
 					)
 					.disabled(!installation.isInstalled || !installation.canInstall)
@@ -97,7 +96,7 @@ struct InstallationSettingsPage: View {
 							CapsuleActionButton(
 								title: "Repair",
 								systemImage: "wrench.and.screwdriver",
-								tone: .neutral, presentation: .compact,
+								tone: .neutral,
 								action: actions.repairGame
 							)
 							.disabled(!installation.canInstall)

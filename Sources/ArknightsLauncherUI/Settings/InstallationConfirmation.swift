@@ -2,7 +2,6 @@
 
 import ArknightsCore
 import ArknightsDesignSystem
-import ArknightsGameRuntime
 import SwiftUI
 
 /// Environment and settings actions that ask for confirmation first.
@@ -81,7 +80,6 @@ struct InstallationConfirmationRow: View {
 				title: buttonTitle,
 				systemImage: systemImage,
 				tone: confirming.tone,
-				presentation: .compact,
 				role: .destructive
 			) {
 				confirmation = confirming

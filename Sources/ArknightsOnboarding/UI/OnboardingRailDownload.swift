@@ -68,7 +68,6 @@ private struct GameDownloadProgress: View {
 				title: "Pause",
 				systemImage: "pause.fill",
 				tone: .neutral,
-				presentation: .compact,
 				action: pause
 			)
 			.disabled(isPausing)
@@ -111,7 +110,6 @@ private struct PausedDownload: View {
 				title: "Resume",
 				systemImage: "play.fill",
 				tone: .accent,
-				presentation: .compact,
 				action: resume
 			)
 		}
@@ -138,7 +136,6 @@ private struct FailedGameDownload: View {
 				title: "Retry",
 				systemImage: "arrow.clockwise",
 				tone: .warning,
-				presentation: .compact,
 				action: retry
 			)
 		}
@@ -174,7 +171,6 @@ private struct RuntimeDownloadProgress: View {
 					title: "Pause",
 					systemImage: "pause.fill",
 					tone: .neutral,
-					presentation: .compact,
 					action: pause
 				)
 			}

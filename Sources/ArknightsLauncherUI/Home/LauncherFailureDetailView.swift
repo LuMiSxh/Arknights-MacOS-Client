@@ -73,8 +73,7 @@ struct LauncherFailureDetailView: View {
 							CapsuleActionButton(
 								title: didCopySupportCode ? "Copied" : "Copy",
 								systemImage: didCopySupportCode ? "checkmark" : "doc.on.doc",
-								tone: .neutral,
-								presentation: .compact
+								tone: .neutral
 							) {
 								copySupportCode(code)
 							}

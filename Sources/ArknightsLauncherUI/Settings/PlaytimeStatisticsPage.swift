@@ -98,7 +98,6 @@ package struct PlaytimeStatisticsPage: View {
 					CapsuleActionButton(
 						title: "Reset Statistics…",
 						tone: .danger,
-						presentation: .compact,
 						role: .destructive
 					) {
 						confirmsReset = true

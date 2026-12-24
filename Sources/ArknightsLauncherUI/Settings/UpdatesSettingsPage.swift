@@ -2,7 +2,6 @@
 
 import ArknightsCore
 import ArknightsDesignSystem
-import ArknightsGameInstallation
 import SwiftUI
 
 struct UpdatesSettingsPage: View {

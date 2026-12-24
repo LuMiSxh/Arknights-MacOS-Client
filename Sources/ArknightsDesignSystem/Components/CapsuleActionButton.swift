@@ -50,7 +50,6 @@ package enum CapsuleActionTone {
 
 package enum CapsuleActionPresentation {
 	case standard
-	case compact
 	case hud
 }
 
@@ -66,7 +65,6 @@ package struct CapsuleActionButton: View {
 	let tone: CapsuleActionTone
 	package var presentation = CapsuleActionPresentation.standard
 	var role: ButtonRole?
-	var showsTitle = true
 	var labelMotion = CapsuleActionLabelMotion.none
 	let action: () -> Void
 
@@ -81,7 +79,6 @@ package struct CapsuleActionButton: View {
 		tone: CapsuleActionTone,
 		presentation: CapsuleActionPresentation = .standard,
 		role: ButtonRole? = nil,
-		showsTitle: Bool = true,
 		labelMotion: CapsuleActionLabelMotion = .none,
 		action: @escaping () -> Void
 	) {
@@ -91,7 +88,6 @@ package struct CapsuleActionButton: View {
 		self.tone = tone
 		self.presentation = presentation
 		self.role = role
-		self.showsTitle = showsTitle
 		self.labelMotion = labelMotion
 		self.action = action
 	}
@@ -102,7 +98,6 @@ package struct CapsuleActionButton: View {
 		tone: CapsuleActionTone,
 		presentation: CapsuleActionPresentation = .standard,
 		role: ButtonRole? = nil,
-		showsTitle: Bool = true,
 		labelMotion: CapsuleActionLabelMotion = .none,
 		action: @escaping () -> Void
 	) {
@@ -112,7 +107,6 @@ package struct CapsuleActionButton: View {
 		self.tone = tone
 		self.presentation = presentation
 		self.role = role
-		self.showsTitle = showsTitle
 		self.labelMotion = labelMotion
 		self.action = action
 	}
@@ -131,11 +125,9 @@ package struct CapsuleActionButton: View {
 						icon
 					}
 				}
-				if showsTitle {
-					titleText
-						.contentTransition(titleContentTransition)
-						.animation(labelAnimation, value: titleIdentity)
-				}
+				titleText
+					.contentTransition(titleContentTransition)
+					.animation(labelAnimation, value: titleIdentity)
 			}
 			.accessibilityLabel(titleText)
 			.fontWeight(.medium)
@@ -200,8 +192,7 @@ private struct CapsuleActionLabelModifier: ViewModifier {
 	@ViewBuilder
 	func body(content: Content) -> some View {
 		switch presentation {
-		// Compact shares the standard metrics so every capsule in a Settings row has one height.
-		case .standard, .compact:
+		case .standard:
 			standardSurface(content)
 		case .hud:
 			content

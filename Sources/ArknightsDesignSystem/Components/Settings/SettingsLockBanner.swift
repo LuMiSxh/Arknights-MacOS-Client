@@ -11,10 +11,6 @@ package struct SettingsLockBanner: View {
 		self.reason = Text(reason)
 	}
 
-	package init(verbatimReason reason: String) {
-		self.reason = Text(verbatim: reason)
-	}
-
 	package var body: some View {
 		HStack(spacing: LauncherTokens.Spacing.control) {
 			Image(systemName: "lock.fill")

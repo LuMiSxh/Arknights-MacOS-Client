@@ -14,7 +14,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	let notifications = NotificationRouter()
 	private let activation: ActivationPolicyController
 	private var dockProgressBadge: DockProgressBadge?
-	var openSettings: (() -> Void)?
 
 	weak var model: LauncherViewModel? {
 		didSet { notifications.model = model }
@@ -120,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		)
 		settingsItem.keyEquivalentModifierMask = [.command]
 		settingsItem.target = self
-		settingsItem.isEnabled = model != nil || openSettings != nil
+		settingsItem.isEnabled = model != nil
 		menu.addItem(settingsItem)
 		let reportItem = NSMenuItem(
 			title: "Report a Problem…",
@@ -156,15 +155,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	}
 
 	func openLauncherSettings() {
-		if let model {
-			model.windowController.revealLauncher(openSettings: true)
-			if model.windowController.isMainWindowVisible {
-				bringExistingMainWindowToFront()
-			}
-			return
+		guard let model else { return }
+		model.windowController.revealLauncher(openSettings: true)
+		if model.windowController.isMainWindowVisible {
+			bringExistingMainWindowToFront()
 		}
-		showMainWindow()
-		openSettings?()
 	}
 
 	func showMainWindow() {

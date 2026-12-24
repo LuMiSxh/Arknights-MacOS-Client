@@ -251,7 +251,7 @@ package struct DocumentLinkRow: View {
 					.foregroundStyle(.tertiary)
 					.accessibilityHidden(true)
 			}
-			.foregroundStyle(isHovering ? theme.accentFill : .primary)
+			.foregroundStyle(isHovering ? theme.accentInk : .primary)
 			.padding(.vertical, LauncherTokens.Spacing.content)
 			.padding(.horizontal, LauncherTokens.Spacing.control)
 			.background(

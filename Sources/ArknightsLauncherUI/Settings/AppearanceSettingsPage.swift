@@ -150,13 +150,13 @@ struct AppearanceSettingsPage<HomeScreenGameRows: View>: View {
 			CapsuleActionButton(
 				title: "Presets…",
 				systemImage: "photo.on.rectangle",
-				tone: .neutral, presentation: .compact
+				tone: .neutral
 			) {
 				presentedGallery = .artwork
 			}
 			CapsuleActionButton(
 				title: "Choose…", systemImage: "folder",
-				tone: .neutral, presentation: .compact,
+				tone: .neutral,
 				action: customization.chooseCustomArtwork
 			)
 			GlassActionMenu(title: useDefaultTitle, systemImage: "arrow.counterclockwise") {
@@ -183,8 +183,7 @@ struct AppearanceSettingsPage<HomeScreenGameRows: View>: View {
 			CapsuleActionButton(
 				title: "Choose Operator…",
 				systemImage: "person.2.crop.square.stack",
-				tone: .neutral,
-				presentation: .compact
+				tone: .neutral
 			) {
 				presentedGallery = .operatorIcons
 			}
@@ -192,7 +191,6 @@ struct AppearanceSettingsPage<HomeScreenGameRows: View>: View {
 				title: useDefaultTitle,
 				systemImage: "arrow.counterclockwise",
 				tone: .neutral,
-				presentation: .compact,
 				action: customization.resetOperatorIcons
 			)
 		}

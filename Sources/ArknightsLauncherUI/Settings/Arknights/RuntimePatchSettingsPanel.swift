@@ -33,7 +33,7 @@ struct RuntimePatchSettingsPanel: View {
 			) {
 				CapsuleActionButton(
 					title: "Restore Defaults", systemImage: "arrow.counterclockwise",
-					tone: .neutral, presentation: .compact
+					tone: .neutral
 				) {
 					preferences.disabledRuntimePatches = []
 				}

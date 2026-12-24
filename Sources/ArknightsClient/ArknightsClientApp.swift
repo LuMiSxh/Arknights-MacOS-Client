@@ -3,7 +3,6 @@
 import AppKit
 import ArknightsAudio
 import ArknightsCore
-import ArknightsDesignSystem
 import ArknightsLauncherUI
 import ArknightsOnboarding
 import SwiftUI
@@ -62,7 +61,6 @@ struct ArknightsClientApp: App {
 				model: model,
 				musicController: musicController,
 				onboarding: onboarding,
-				registerOpenSettings: { appDelegate.openSettings = $0 },
 				registerQuitPresentationQuery: {
 					appDelegate.termination.blockingPresentationForQuit = $0
 				},
@@ -77,7 +75,6 @@ struct ArknightsClientApp: App {
 				NSApp?.activate(ignoringOtherApps: true)
 			}
 			.onDisappear {
-				appDelegate.openSettings = nil
 				appDelegate.termination.blockingPresentationForQuit = nil
 				appDelegate.termination.dismissPresentationForQuit = nil
 			}

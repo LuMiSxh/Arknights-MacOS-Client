@@ -94,7 +94,6 @@ package struct StorageOverviewPage: View {
 						title: "Clear Caches",
 						systemImage: "trash",
 						tone: .neutral,
-						presentation: .compact,
 						action: actions.clearGameCaches
 					)
 					.disabled(!controller.canModifyStorage)
@@ -108,7 +107,6 @@ package struct StorageOverviewPage: View {
 						title: "Clear Gallery Cache",
 						systemImage: "trash",
 						tone: .neutral,
-						presentation: .compact,
 						action: actions.clearGalleryCache
 					)
 					.disabled(!controller.canModifyStorage)
@@ -152,7 +150,6 @@ package struct StorageOverviewPage: View {
 						title: controller.isMeasuring ? "Measuring…" : "Refresh",
 						systemImage: "arrow.clockwise",
 						tone: .neutral,
-						presentation: .compact,
 						action: controller.refreshNow
 					)
 					.disabled(controller.isMeasuring)

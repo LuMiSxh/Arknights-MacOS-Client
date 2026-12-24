@@ -24,13 +24,13 @@ package struct SkeletonValue: View {
 
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-	private let pulseCycleDuration = 1.8
-
 	package var body: some View {
 		Group {
 			// Reduce Motion keeps the static baseline; the pulse only runs when motion is allowed.
 			if pulses && !reduceMotion {
-				ContinuousMotion(cycle: pulseCycleDuration, framesPerSecond: 30) { phase in
+				ContinuousMotion(
+					cycle: LauncherMotion.Cycle.skeletonPulse, framesPerSecond: 30
+				) { phase in
 					placeholder(opacity: pulseOpacity(at: phase))
 				}
 			} else {

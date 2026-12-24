@@ -7,8 +7,7 @@ import SwiftUI
 
 struct LauncherArtworkView: View {
 	@Environment(\.launcherTheme) private var theme
-	let background: HeroBackground?
-	let themeCacheKey: String?
+	let customization: CustomizationController
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.decorativeMotionEnabled) private var decorativeMotionEnabled
 	// The very first artwork this view ever shows is revealed instantly (it was loaded while
@@ -30,18 +29,19 @@ struct LauncherArtworkView: View {
 				value: artworkIdentity
 			)
 			.onChange(of: artworkIdentity, initial: true) { _, _ in
-				if background != nil { hasShownArtworkBefore = true }
+				if customization.heroBackground != nil { hasShownArtworkBefore = true }
 			}
 		}
 	}
 
 	private var artworkIdentity: String {
-		themeCacheKey ?? (background == nil ? "fallback" : "artwork")
+		customization.activeThemeCacheKey
+			?? (customization.heroBackground == nil ? "fallback" : "artwork")
 	}
 
 	@ViewBuilder
 	private var artwork: some View {
-		switch background {
+		switch customization.heroBackground {
 		case .image(let image)?:
 			Image(nsImage: image)
 				.resizable()
@@ -71,18 +71,9 @@ struct LauncherArtworkView: View {
 		.materialize(reduceMotion: reduceMotion, scale: 1.03)
 	}
 
-	private static let fallbackImage: NSImage? = {
-		do {
-			return try BundledResource.fallbackArtwork.image()
-		} catch {
-			NSLog("ArknightsClient could not load the fallback artwork: \(error)")
-			return nil
-		}
-	}()
-
 	@ViewBuilder
 	private var fallbackArtwork: some View {
-		if let image = Self.fallbackImage {
+		if let image = customization.fallbackArtwork {
 			Image(nsImage: image)
 				.resizable()
 				.scaledToFill()
