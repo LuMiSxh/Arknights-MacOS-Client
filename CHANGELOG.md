@@ -42,6 +42,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Clicking inside the in-game notices window for the first time no longer makes it blink behind the game, and its Metal surface stays transparent from the first frame.
 - Starting with `--launch` or `--install-and-launch` now shows the **ACE Anti-Cheat client** warning before the first start on a server that uses it.
 - With **Skip launcher on startup** on, clicking a **Screenshot saved** notification or its **Show in Finder** button after quitting no longer starts the game.
+- **Help → Save Diagnostics…** now includes crash reports of Wine and the game. It redacts tokens and IDs inside escaped text, and keeps the end of a large log instead of the start.
+- Pausing a runtime update download now shows **Paused** and **Resume**. The launcher removes the leftovers of an interrupted runtime install.
+- Pausing a game download now keeps the received data. Resuming an interrupted update no longer downloads already updated files again.
+- **Verify Files** now shows a support code for a symbolic link. Startup cleanup no longer deletes files of an unfinished download. Uppercase checksums no longer mark intact files as damaged.
+- A new background video with the same first frame now appears without a relaunch. A **Music URL** changed while the game runs applies after the game closes.
+- A failed gallery download no longer replaces the saved gallery. Linked video files are rejected. A failed artwork import no longer blocks official artwork.
+- After a failed **Stop**, **Show Details** reopens the failure so you can retry. A failure or launcher update prompt is no longer lost when both appear.
+- Reset reminders stop after you uninstall the last game, and an empty **Servers** selection stays empty.
+- **Run Setup Again…** now keeps your **Override in-game display settings** choice.
+- A game environment that did not shut down after a background update is now stopped again before you play or delete it, or before its next update.
+- Hovered rows in **Settings → About** are now readable in light mode.
 
 ## [1.0.9] - 2026-12-17
 

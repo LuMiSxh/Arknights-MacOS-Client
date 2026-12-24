@@ -66,6 +66,8 @@ The file includes:
 - macOS crash reports from the last 7 days for the launcher, the runtime, and the game.
 - The pinned runtime version.
 
+The file keeps only the end of a log that is larger than 32 MiB.
+
 The file holds no save data, event logs, or settings databases. Nothing is uploaded.
 
 The launcher redacts your home folder, user name, and URL queries. It replaces the values of account, device, and credential keys, such as `uid`, `token`, `nickname`, and `cookie`, with `<redacted>`. It does the same for bearer tokens, JWTs, and email addresses. A secret without a known key name can remain, and IP addresses stay.

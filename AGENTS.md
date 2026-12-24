@@ -45,7 +45,7 @@ Read `web/AGENTS.md` before you change `web/` or write text that users see. Some
 Read `installation.md` or `launch-and-process-lifecycle.md` in `docs/development/architecture/` before you change this code.
 
 - Installation is exclusive and keeps resumable `.part` files. Validate every manifest path before writing: check it lexically, reject symlinks per component, write `.part`, hash, then rename atomically. Do not add inode-identity rechecks.
-- Change launcher activity only through `LauncherLifecycleStore` lease `begin`, `update`, and `end`. A stale lease must not set idle. Launch work rechecks the session ID and lease after every suspension. Keep the shared Wine prefix owned until prefix-wide shutdown completes; direct game-process exit alone never means Idle.
+- Change launcher activity only through `LauncherLifecycleStore` lease `begin`, `update`, and `end`. A stale lease must not set idle. Launch work rechecks the session ID and lease after every suspension. Keep the shared Wine prefix owned until prefix-wide shutdown completes; direct game-process exit alone never means Idle. A background refresh is the exception: it releases its lease after a failed shutdown, and the next launch, deletion, or refresh of that prefix must stop it first.
 - Cleanup that must outlive cancellation (rollback, prefix shutdown, wineserver wait) runs in an unstructured `Task { … }` whose `.value` is awaited. An `await` inside `defer` does not shield it. Never skip prefix shutdown on cancel. Pattern: `Sources/ArknightsGameRuntime/Runtime/GameSessionController+Monitoring.swift`.
 
 ## Concurrency and performance

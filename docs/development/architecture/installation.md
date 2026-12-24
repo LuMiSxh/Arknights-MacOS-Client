@@ -49,6 +49,7 @@ File promotion: hold the advisory root lock from manifest fetch through state co
 
 ## Download behavior
 
+- A normal update keeps a file when its size matches and its manifest checksum did not change. If the size matches but the checksum changed, it hashes the file before any download, because an interrupted update may have replaced it already.
 - Downloads resume from `.part` bytes. A response must be HTTP 200 or 206, and a resumed response must match the requested offset and manifest size. A changed entity restarts from zero. A checksum failure clears the unverified bytes before the retry.
 - Each transfer starts at the primary CDN and uses the fallback CDN on later attempts.
 - `DownloadHTTPPolicy` validates the source URL and every redirect: HTTPS, no credentials, no explicit port, allowlisted host.
@@ -62,6 +63,8 @@ Before downloading, `GameInstaller+Reuse` tries to clone the file from another r
 ### Obsolete files
 
 After a successful operation, `ObsoleteGameFiles` removes files the previous state listed and the new manifest does not, and files under the resource tree that neither the manifest nor the game's resource indexes reference. It never enters paths the game writes (`GameInstallLayout.protectedComponents`), and an unreadable resource index skips the sweep. A failed deletion is logged, not fatal.
+
+An install that has not completed the current cleanup generation gets one pass at startup. That pass compares the files with the installed state, without a network manifest. It waits while the folder holds a `.part` file, because an interrupted update has files that the state does not list yet.
 
 ## Final state and region boundaries
 

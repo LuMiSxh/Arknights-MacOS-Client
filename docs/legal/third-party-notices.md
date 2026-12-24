@@ -25,7 +25,7 @@ The app bundles one compact file with the notices of its own components. This we
 | arm | DXMT | 0.80-438-g0060b56, `0060b56d03e841f345dd6c261342b43a8cf8ad4a` | LGPL-2.1-or-later | [3Shain/dxmt commit](https://github.com/3Shain/dxmt/tree/0060b56d03e841f345dd6c261342b43a8cf8ad4a) |
 <!-- runtime:end components -->
 
-The x86_64 runtime contains WineCX, DXMT, and MoltenVK. The ARM64 runtime contains Wine, FEX, Mesa, and DXMT. Each runtime archive carries its own license index, license texts, and `NOTICE.md`, which stay with the installed runtime.
+The x86_64 runtime contains WineCX, DXMT, and MoltenVK. The ARM64 runtime contains Wine, FEX, Mesa, DXMT, DXVK, GStreamer, and FFmpeg. Each runtime archive carries its own license index, license texts, and `NOTICE.md`, which stay with the installed runtime.
 
 The client does not generate a runtime closure inventory. The runtime archive is the authoritative record of its own components, build inputs, and notices.
 
@@ -106,7 +106,7 @@ A runtime dependency can carry an additional notice. The release artifact and up
 | YouTubePlayerKit                           | Yes                         | [License text](license-texts.md#youtubeplayerkit)                                                                                                                                        |
 | Arknights game files                       | No                          | Downloaded from first-party publisher endpoints after the user starts installation: Yostar for Global, Japan, and Korea; Gryphline for Taiwan; Hypergryph for China and China (Bilibili) |
 | Wine Mono                                  | No                          | Explicitly excluded by packaging                                                                                                                                                         |
-| DXVK                                       | No                          | Not part of the client or its runtimes                                                                                                                                                   |
+| DXVK                                       | No                          | Not part of the client or the x86_64 runtime. The ARM64 runtime contains a 32-bit `d3d9.dll` from DXVK.                                                                                  |
 | Apple Game Porting Toolkit                 | No                          | Not part of the client or its runtimes                                                                                                                                                   |
 
 > [!WARNING]
