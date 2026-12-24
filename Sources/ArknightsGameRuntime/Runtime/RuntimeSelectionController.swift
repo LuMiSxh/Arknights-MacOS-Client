@@ -430,13 +430,6 @@ package final class RuntimeSelectionController {
 			log?.info(
 				.runtime, "install-completed",
 				["lane": installed.lane.rawValue, "version": installed.version])
-			do {
-				try store.recordInstalled(lane: installed.lane, version: installed.version)
-			} catch {
-				present(.installFailure(error, lane: lane))
-				refresh()
-				return false
-			}
 			refresh()
 			if installOwner.owns(token) { onRuntimeInstalled?() }
 			return installOwner.owns(token)
@@ -461,11 +454,20 @@ package final class RuntimeSelectionController {
 	}
 
 	private func hasPartialArchive(for pin: PinnedRuntime) -> Bool {
-		let url = RuntimeInstaller.partialArchiveURL(for: pin, paths: paths)
+		let downloads = paths.runtimeDownloadsDirectory(for: pin.lane)
+		let installed = store.installedVersion(for: pin.lane)
+		let deltas = pin.deltas.filter { $0.from == installed }.map(\.asset)
+		let parts =
+			[RuntimeInstaller.partialArchiveURL(for: pin, paths: paths)]
+			+ deltas.map { $0.partialFile(in: downloads) }
+		return parts.contains(where: hasBytes)
+	}
+
+	private func hasBytes(_ url: URL) -> Bool {
 		do {
 			let size = try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64
 			return (size ?? 0) > 0
-		} catch let error as CocoaError where error.code == .fileNoSuchFile {
+		} catch let error as CocoaError where error.code == .fileReadNoSuchFile {
 			return false
 		} catch {
 			log?.error(.runtime, "install-partial-archive-inspect-failed", error: error)

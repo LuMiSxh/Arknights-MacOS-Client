@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import ArknightsCore
 import Darwin
 import Foundation
 
@@ -24,9 +25,6 @@ enum RuntimeArchiveError: Error, Equatable, Sendable {
 enum RuntimeArchive {
 	static let runtimeRoot = "Runtime"
 	static let deltaRoot = "Delta"
-	static let maxDecompressedBytes: Int64 = 4 * 1_024 * 1_024 * 1_024
-	private static let maxLongValueBytes = 64 * 1_024
-	private static let maxPaxRecordBytes = 1_024 * 1_024
 
 	static func extract(
 		at archiveURL: URL,
@@ -227,7 +225,7 @@ enum RuntimeArchive {
 	}
 
 	private static func readLongValue(from handle: FileHandle, byteCount: Int) throws -> String {
-		guard byteCount >= 0, byteCount <= maxLongValueBytes else {
+		guard byteCount >= 0, byteCount <= AppConstants.Runtime.archiveMaximumLongValueBytes else {
 			throw RuntimeArchiveError.invalidHeader("long name exceeds limit")
 		}
 		let data = try readBlock(from: handle, count: byteCount)
@@ -245,7 +243,7 @@ enum RuntimeArchive {
 	private static func readPaxRecords(
 		from handle: FileHandle, byteCount: Int
 	) throws -> [String: String] {
-		guard byteCount >= 0, byteCount <= maxPaxRecordBytes else {
+		guard byteCount >= 0, byteCount <= AppConstants.Runtime.archiveMaximumPaxRecordBytes else {
 			throw RuntimeArchiveError.invalidHeader("PAX header exceeds limit")
 		}
 		let data = try readBlock(from: handle, count: byteCount)

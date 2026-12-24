@@ -48,6 +48,10 @@ private struct SwitchFixture {
 					at: directory, withIntermediateDirectories: true)
 				try Data(#"{"architecture":"\#(pin.lane.rawValue)"}"#.utf8).write(
 					to: directory.appending(path: "RUNTIME.json"))
+				try RuntimeStore(
+					paths: paths,
+					selectionStore: RuntimeSelectionStore(fileURL: paths.runtimeSelectionFile)
+				).recordInstalled(lane: pin.lane, version: pin.version)
 				return InstalledRuntime(lane: pin.lane, version: pin.version, directory: directory)
 			}
 		)

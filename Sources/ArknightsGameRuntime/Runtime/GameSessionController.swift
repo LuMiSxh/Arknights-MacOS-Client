@@ -18,11 +18,9 @@ struct GameSessionTerminalFailure {
 }
 
 package struct GameSessionEndOutcome: Equatable, Sendable {
-	package let sessionID: UUID
 	package let hadFailure: Bool
 
-	package init(sessionID: UUID, hadFailure: Bool) {
-		self.sessionID = sessionID
+	package init(hadFailure: Bool) {
 		self.hadFailure = hadFailure
 	}
 }

@@ -117,16 +117,7 @@ extension GameSessionController {
 			return nil
 		case .runtimeUnavailable(let error):
 			runtimeName = nil
-			var path: URL?
-			if case .missingRuntime(let url)? = error as? WineRuntimeDiscoveryError {
-				path = url
-			}
-			let fields: LogFields = ["lane": request.lane.rawValue, "path": path]
-			if WineRuntimeDiscoveryError.isNotInstalled(error) {
-				log.warning(.runtime, "discovery-failed", fields, error: error)
-			} else {
-				log.error(.runtime, "discovery-failed", fields, error: error)
-			}
+			logDiscoveryFailure(error, lane: request.lane)
 			presentLaunchFailure(error, operation: .runtimeDiscovery, request: request)
 			return nil
 		case .ready(let discovered, let migration):

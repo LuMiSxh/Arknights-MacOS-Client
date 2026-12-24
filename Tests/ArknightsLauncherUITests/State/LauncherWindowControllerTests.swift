@@ -37,7 +37,7 @@ struct LauncherWindowControllerTests {
 
 		fixture.lifecycle.simulateActivity(.idle)
 		fixture.controller.gameSessionDidEnd(
-			GameSessionEndOutcome(sessionID: sessionID, hadFailure: false))
+			GameSessionEndOutcome(hadFailure: false))
 
 		switch behavior {
 		case .keepOpen:
@@ -80,7 +80,7 @@ struct LauncherWindowControllerTests {
 
 		fixture.lifecycle.simulateActivity(.idle)
 		fixture.controller.gameSessionDidEnd(
-			GameSessionEndOutcome(sessionID: sessionID, hadFailure: true))
+			GameSessionEndOutcome(hadFailure: true))
 
 		#expect(fixture.quitCount == 0)
 		#expect(fixture.controller.isMainWindowVisible)
@@ -103,7 +103,7 @@ struct LauncherWindowControllerTests {
 
 		fixture.lifecycle.simulateActivity(.idle)
 		fixture.controller.gameSessionDidEnd(
-			GameSessionEndOutcome(sessionID: sessionID, hadFailure: false))
+			GameSessionEndOutcome(hadFailure: false))
 
 		#expect(fixture.quitCount == 0)
 		#expect(fixture.controller.isMainWindowVisible)

@@ -8,8 +8,7 @@ import Testing
 
 private func manifestData(
 	architecture: String?,
-	macDriver: String = "lib/wine/aarch64-unix/winemac.so",
-	mesa: Bool = false
+	macDriver: String = "lib/wine/aarch64-unix/winemac.so"
 ) throws -> Data {
 	var root: [String: Any] = [
 		"prefixRevision": 2,
@@ -41,10 +40,9 @@ private func manifestData(
 	if let architecture {
 		root["architecture"] = architecture
 	}
-	if mesa {
-		root["components"] = ["wine": "11.22", "mesa": "27.0.0-devel-aef7195d"]
-		root["provenance"] = ["mesaCommit": "aef7195d4f0eb45087c1d3c2baa596595efe6d96"]
-	}
+	// Installed manifests can still carry the Mesa pins; decoding ignores them.
+	root["components"] = ["wine": "11.22", "mesa": "27.0.0-devel-aef7195d"]
+	root["provenance"] = ["mesaCommit": "aef7195d4f0eb45087c1d3c2baa596595efe6d96"]
 	return try JSONSerialization.data(withJSONObject: root)
 }
 
@@ -58,17 +56,6 @@ struct RuntimeManifestTests {
 		#expect(manifest.revision == "\(String(repeating: "a", count: 64))-prefix-2")
 		#expect(manifest.interface.dxmt.payloadDirectory == "DXMT")
 		#expect(manifest.interface.dxmtPayloadFiles == ["DXMT/x64/d3d11.dll"])
-	}
-
-	@Test(arguments: [true, false])
-	func decodesTheMesaPinOnlyWhenTheManifestCarriesIt(hasMesa: Bool) throws {
-		let data = try manifestData(architecture: "arm", mesa: hasMesa)
-		let manifest = try JSONDecoder().decode(RuntimeManifest.self, from: data)
-
-		#expect(manifest.components?.mesa == (hasMesa ? "27.0.0-devel-aef7195d" : nil))
-		#expect(
-			manifest.provenance?.mesaCommit
-				== (hasMesa ? "aef7195d4f0eb45087c1d3c2baa596595efe6d96" : nil))
 	}
 
 	@Test

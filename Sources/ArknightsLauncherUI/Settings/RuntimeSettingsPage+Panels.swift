@@ -98,17 +98,6 @@ extension RuntimeSettingsPage {
 					) {
 						valueText(runtime.dxmtVersion ?? "—")
 					}
-					if let mesaVersion = runtime.mesaVersion {
-						SettingsHairline()
-						SettingsActionRow(
-							verbatimTitle: "Mesa",
-							detail: runtime.mesaCommit.map {
-								"Commit \($0.prefix(commitPrefixLength))"
-							}
-						) {
-							valueText(mesaVersion)
-						}
-					}
 					SettingsHairline()
 					capabilityRow("Hardware cursor", advertised: runtime.hardwareCursor)
 					SettingsHairline()

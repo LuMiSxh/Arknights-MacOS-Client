@@ -47,8 +47,7 @@ func makePin(
 				libraries: ["d3d11.dll"]
 			)
 		),
-		components: RuntimeManifest.Components(
-			wine: "11.17", dxmt: "0.80", moltenvk: nil, mesa: nil),
+		components: RuntimeManifest.Components(wine: "11.17", dxmt: "0.80", moltenvk: nil),
 		provenance: nil,
 		deltas: deltas
 	)

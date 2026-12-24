@@ -71,8 +71,8 @@ struct PublisherRuntimeProfile: Equatable {
 					],
 					removedEnvironmentKeys: [
 						"DYLD_INSERT_LIBRARIES",
-						"ARKNIGHTS_CLIENT_GAME_ICON_PATH",
-						"ARKNIGHTS_CLIENT_LAUNCHER_PID",
+						AppConstants.Runtime.gameIconPathEnvironmentKey,
+						AppConstants.Runtime.launcherProcessIdentifierEnvironmentKey,
 					],
 					// The controller is a helper window, so it never uses the game's cursor or MetalFX path.
 					environmentOverrides: [

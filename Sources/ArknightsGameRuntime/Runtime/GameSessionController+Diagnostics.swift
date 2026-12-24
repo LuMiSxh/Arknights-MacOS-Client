@@ -31,6 +31,19 @@ extension GameSessionController {
 		]
 	}
 
+	func logDiscoveryFailure(_ error: any Error, lane: RuntimeLane) {
+		var path: URL?
+		if case .missingRuntime(let url)? = error as? WineRuntimeDiscoveryError {
+			path = url
+		}
+		let fields: LogFields = ["lane": lane.rawValue, "path": path]
+		if WineRuntimeDiscoveryError.isNotInstalled(error) {
+			log.warning(.runtime, "discovery-failed", fields, error: error)
+		} else {
+			log.error(.runtime, "discovery-failed", fields, error: error)
+		}
+	}
+
 	nonisolated static func launchDuration(since start: Date, now: Date = .now) -> Duration {
 		.seconds(max(0, now.timeIntervalSince(start)))
 	}

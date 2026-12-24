@@ -75,8 +75,6 @@ extension GameSessionController {
 			return .bundledRuntimeDamaged
 		}
 		return switch error {
-		case GameRuntimeError.wineRuntimeMissing:
-			.bundledRuntimeDamaged
 		case GameRuntimeError.rosettaMissing:
 			.rosettaMissing
 		case GameRuntimeError.rosettaDisabledByGameTestMode,

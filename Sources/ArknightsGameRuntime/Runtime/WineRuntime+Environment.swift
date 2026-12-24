@@ -161,10 +161,11 @@ extension WineRuntime {
 		guard !libraries.isEmpty else { return [:] }
 		var environment = [
 			"DYLD_INSERT_LIBRARIES": libraries.joined(separator: ":"),
-			"ARKNIGHTS_CLIENT_LAUNCHER_PID": String(launcherProcessIdentifier),
+			AppConstants.Runtime.launcherProcessIdentifierEnvironmentKey: String(
+				launcherProcessIdentifier),
 		]
 		if let customIconURL {
-			environment["ARKNIGHTS_CLIENT_GAME_ICON_PATH"] = customIconURL.path
+			environment[AppConstants.Runtime.gameIconPathEnvironmentKey] = customIconURL.path
 		}
 		return environment
 	}

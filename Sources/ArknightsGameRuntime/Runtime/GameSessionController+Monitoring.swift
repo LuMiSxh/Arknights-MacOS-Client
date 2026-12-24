@@ -18,20 +18,7 @@ extension GameSessionController {
 			session?.launchTask?.cancel()
 			return
 		}
-		let runtime: any WineRuntimeSessionControlling
-		do {
-			runtime = try runtimeSessionControllerProvider()
-		} catch {
-			presentRuntimeFailure(
-				error,
-				id: sessionID,
-				operation: .runtimeStop,
-				region: region
-			)
-			return
-		}
 		beginStopGame(
-			using: runtime,
 			sessionID: sessionID,
 			processIdentifier: processIdentifier,
 			region: region
@@ -44,7 +31,18 @@ extension GameSessionController {
 			session?.isRuntimeStopInFlight != true,
 			lifecycle.activity.activeGameSessionID == sessionID
 		else { return }
-		let processIdentifier = lifecycle.activity.gameProcessIdentifier
+		beginStopGame(
+			sessionID: sessionID,
+			processIdentifier: lifecycle.activity.gameProcessIdentifier,
+			region: region
+		)
+	}
+
+	private func beginStopGame(
+		sessionID: UUID,
+		processIdentifier: Int32?,
+		region: GameRegion
+	) {
 		let runtime: any WineRuntimeSessionControlling
 		do {
 			runtime = try runtimeSessionControllerProvider()
@@ -57,20 +55,6 @@ extension GameSessionController {
 			)
 			return
 		}
-		beginStopGame(
-			using: runtime,
-			sessionID: sessionID,
-			processIdentifier: processIdentifier,
-			region: region
-		)
-	}
-
-	private func beginStopGame(
-		using runtime: any WineRuntimeSessionControlling,
-		sessionID: UUID,
-		processIdentifier: Int32?,
-		region: GameRegion
-	) {
 		session?.spawnGate.denyFurtherSpawns()
 		updateSessionActivity(
 			.stoppingGame(
@@ -189,7 +173,6 @@ extension GameSessionController {
 				} else {
 					log.error(.session, "process-exited", diagnostics)
 				}
-				guard activeGameSessionID == sessionID else { return }
 				let failure =
 					exit.status == 0 && exit.reason == .exit
 					? nil
@@ -243,7 +226,7 @@ extension GameSessionController {
 			await SDKLogCollector.collect(
 				publisher: region.publisher, paths: paths, lane: lane, log: log)
 			await gameModeChain?.value
-			onGameSessionEnded(GameSessionEndOutcome(sessionID: sessionID, hadFailure: hadFailure))
+			onGameSessionEnded(GameSessionEndOutcome(hadFailure: hadFailure))
 		}
 	}
 
@@ -290,7 +273,7 @@ extension GameSessionController {
 		await SDKLogCollector.collect(
 			publisher: region.publisher, paths: paths, lane: lane, log: log)
 		await gameModeChain?.value
-		onGameSessionEnded(GameSessionEndOutcome(sessionID: sessionID, hadFailure: hadFailure))
+		onGameSessionEnded(GameSessionEndOutcome(hadFailure: hadFailure))
 	}
 
 	@discardableResult
@@ -305,6 +288,7 @@ extension GameSessionController {
 		disableActiveGameMode()
 		session?.cancelTasks()
 		session = nil
+		gameRunningSince = nil
 		lifecycle.setStatus(installation.isGameUpdateAvailable ? .updateAvailable : .ready)
 		if let terminalFailure {
 			presentRuntimeFailure(
