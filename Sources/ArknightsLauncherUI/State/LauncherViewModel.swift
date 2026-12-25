@@ -69,14 +69,6 @@ package final class LauncherViewModel {
 		arknights.pendingACEWarningRegion != nil
 	}
 
-	/// Whole-percent progress of a running game download, or nil when none is measurable.
-	package var downloadPercent: Int? {
-		guard arknights.installation.isDownloading,
-			let progress = arknights.installation.progress, !progress.isVerifying
-		else { return nil }
-		return Int(progress.fraction * 100)
-	}
-
 	/// True while the running or starting game can be stopped from menus.
 	package var canStopGame: Bool {
 		arknights.gameSession.canStopGame
@@ -84,7 +76,6 @@ package final class LauncherViewModel {
 
 	/// Short status line shown at the top of the menu bar menu while headless.
 	package var menuBarStatusText: String {
-		if let downloadPercent { return String(localized: "Downloading \(downloadPercent)%") }
 		let region = arknights.gameSession.activeGameRegion ?? arknights.installation.region
 		return windowController.menuBarStatusText(region: region)
 	}

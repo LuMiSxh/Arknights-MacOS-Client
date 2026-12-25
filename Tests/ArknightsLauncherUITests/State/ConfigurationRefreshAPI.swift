@@ -55,6 +55,5 @@ private let testConfiguration = GameConfiguration(
 	gameLatestVersion: "2.0.0",
 	gameLatestFilePath: "game.zip",
 	gameStartExeName: "Arknights",
-	gameStartParams: [],
-	decompressionSize: "1 GB"
+	gameStartParams: []
 )

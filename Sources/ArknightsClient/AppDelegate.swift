@@ -13,7 +13,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	let termination = ApplicationTerminationCoordinator()
 	let notifications = NotificationRouter()
 	private let activation: ActivationPolicyController
-	private var dockProgressBadge: DockProgressBadge?
 
 	weak var model: LauncherViewModel? {
 		didSet { notifications.model = model }
@@ -48,7 +47,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		termination.launcherUpdater = model.communication.launcherUpdater
 		termination.stopGame = { model.actions.stopGameForApplicationTermination() }
 		termination.isGameRunning = { [weak model] in model?.canStopGame == true }
-		dockProgressBadge = DockProgressBadge(model: model) { NSApp?.dockTile.badgeLabel = $0 }
 		model.windowController.requestApplicationQuit = { [weak termination] in
 			termination?.requestQuitFromApplication()
 		}

@@ -33,8 +33,7 @@ struct GryphlineLauncherAPITests {
 				"https://ak-tw.hg-cdn.com/uiCaUeGDB2htwXSv/72.0/update/6/6/Windows/"
 				+ "72.0.0_WGEc8hYsFKsF7NMt/files",
 			gameStartExeName: "Arknights.exe",
-			gameStartParams: [],
-			decompressionSize: "41163MB"
+			gameStartParams: []
 		)
 
 		let manifest = try await HypergryphLauncherAPI(session: route.session).manifest(

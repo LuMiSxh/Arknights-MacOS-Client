@@ -13,6 +13,17 @@ package enum AppConstants {
 	}
 
 	package enum Game {
+		/// Approximate disk space a full install needs, per server. The publishers report only the
+		/// update package, and the game loads more files after the first start.
+		package static func approximateInstallBytes(for region: GameRegion) -> Int64 {
+			switch region {
+			case .global, .japan, .korea: 27 * 1_000_000_000
+			case .taiwan: 25 * 1_000_000_000
+			case .china: 29 * 1_000_000_000
+			case .chinaBilibili: 30 * 1_000_000_000
+			}
+		}
+
 		package static let installedStateFileName = ".arknights-client-state.json"
 		package static let installedStateSchemaVersion = 1
 		package static let installedStateMaximumBytes = 8 * 1_024 * 1_024

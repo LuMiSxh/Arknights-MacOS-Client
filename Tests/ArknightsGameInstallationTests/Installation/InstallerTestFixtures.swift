@@ -10,8 +10,7 @@ let installerTestConfiguration = GameConfiguration(
 	gameLatestVersion: "1.0.0",
 	gameLatestFilePath: "manifest.json",
 	gameStartExeName: "Arknights",
-	gameStartParams: [],
-	decompressionSize: "1 MB"
+	gameStartParams: []
 )
 
 actor ProgressRecorder {

@@ -50,17 +50,13 @@ While the launcher window is hidden or not open, the Arknights Client icon appea
 - **Stop Game** to close the running game.
 - **Report a Problem…** or **Quit Arknights Client**. While the game runs, the launcher asks you to confirm before it quits and stops the game.
 
-The status line shows **Downloading** with a percent while the launcher downloads game files.
-
-## Game menu and Dock icon
+## Game menu
 
 Use the **Game** menu in the menu bar to control the game:
 
 - **Play** (**⌘R**) starts the selected server.
 - **Stop Game** (**⇧⌘.**) closes the running game.
 - **Take Screenshot** while the game runs.
-
-While the launcher downloads game files, the Dock icon shows the percent as a badge. The badge disappears when the download ends.
 
 If a notch hides the icon, open Arknights Client from Spotlight, Finder, or **Applications** to show the launcher window again.
 
