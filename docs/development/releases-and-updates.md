@@ -23,6 +23,8 @@ Run `just dmg` for a local DMG. The build needs no runtime.
 
 [`release.yml`](../../.github/workflows/release.yml) validates the inputs, runs the [CI workflow](../../.github/workflows/ci.yml) as a gate, builds and signs everything, and creates a draft release. It publishes no runtime binary and never changes the live feed.
 
+CI compiles the compatibility shims on every run. CI and release runs share a cache of Zig build files, and a cache miss only adds time.
+
 ### Pipeline
 
 ```mermaid

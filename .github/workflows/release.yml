@@ -244,7 +244,17 @@ jobs:
           echo "BUILD_NUMBER=$bundle_version" >> "$GITHUB_ENV"
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $bundle_version" Resources/Info.plist
 
+      - name: Restore the Zig cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ runner.temp }}/zig-cache
+          key: ${{ runner.os }}-${{ runner.arch }}-zig-${{ hashFiles('uv.lock') }}-${{ hashFiles('RuntimeSupport/**', 'scripts/build_compatibility.py') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-zig-${{ hashFiles('uv.lock') }}-
+
       - name: Build DMG
+        env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ runner.temp }}/zig-cache
         run: just dmg --strict-licenses
 
       - name: Create and sign Sparkle update
