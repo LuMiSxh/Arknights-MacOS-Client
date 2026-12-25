@@ -13,7 +13,7 @@ Assert an exact, hard-coded value through the public interface, with real collab
 
 ## Levels
 
-- Unit: `just check` runs Swift components, Python scripts, parsing, persistence, and static checks without network.
+- Unit: `just check` runs Swift components, Python scripts, parsing, persistence, and static checks without network. It also compiles the compatibility shims.
 - Integration: `just integration` runs onboarding, API decoding, installs, checksums, and persisted state on fixtures, through `IntegrationTestEnvironment` and `LocalFixtureNetwork`.
 - Live contract: `just live-contracts` checks the Yostar and Gryphline launcher APIs over the network. For Yostar, it also checks the manifests.
 

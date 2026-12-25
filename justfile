@@ -53,7 +53,7 @@ l10n *args:
 web:
     cd web && exec pnpm dev
 
-# Check core sources (default: all) or one of swift, scripts, shim, web.
+# Check core sources (default: all) or one of swift, scripts, shim, web. shim also compiles the compatibility shims.
 [group('Checks')]
 check target='all':
     #!/usr/bin/env bash
@@ -70,6 +70,11 @@ check target='all':
     }
     check_shim() {
         find RuntimeSupport \( -name '*.c' -o -name '*.h' -o -name '*.m' \) -print0 | xargs -0 xcrun clang-format --dry-run --Werror
+        (
+            scratch="$(mktemp -d "${TMPDIR:-/tmp}/arknights-shims-XXXXXX")"
+            trap 'rm -rf "$scratch"' EXIT
+            {{ uv_packaging }} scripts/build_compatibility.py --output "$scratch"
+        )
     }
     check_web() {
         (cd web && pnpm check && pnpm format:check)

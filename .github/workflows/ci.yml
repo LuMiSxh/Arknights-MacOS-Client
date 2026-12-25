@@ -88,7 +88,17 @@ jobs:
       - name: Set up just
         uses: extractions/setup-just@v4.0.0
 
+      - name: Restore the Zig cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ${{ runner.temp }}/zig-cache
+          key: ${{ runner.os }}-${{ runner.arch }}-zig-${{ hashFiles('uv.lock') }}-${{ hashFiles('RuntimeSupport/**', 'scripts/build_compatibility.py') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-zig-${{ hashFiles('uv.lock') }}-
+
       - name: Check shims, Swift tests, and integration tests
+        env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ runner.temp }}/zig-cache
         run: |
           just check shim
           just check swift
