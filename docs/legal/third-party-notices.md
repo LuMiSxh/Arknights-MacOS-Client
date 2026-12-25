@@ -32,12 +32,12 @@ The runtime archive is the authoritative record of its own components, build inp
 ## Runtime build provenance
 
 <!-- runtime:begin build -->
-The client pins one runtime archive per architecture. The launcher downloads the archive for the architecture that you choose; the app bundle does not contain a runtime. Each archive carries its own build provenance, license texts, and notices. The client does not generate a runtime closure inventory.
+The client pins one runtime archive per architecture. The launcher downloads the archive for your Mac; the app bundle does not contain a runtime. Each archive carries its own build provenance, license texts, and notices. The client does not generate a runtime closure inventory.
 
 | Runtime | Release | Archive SHA-256 | Archive size |
 | --- | --- | --- | --- |
-| x86 | [v1.1.0-rc1](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc1) | `36c829a66cd433da1b4b12e7269cbf148f74385c9388c34e9fc761fb5a63dbaf` | 58092368 bytes |
-| arm | [v1.1.0-rc1](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc1) | `e0944335ae7ee32d4e64c9816588b882be2347d6f93bfdd6f58c3b3f5cd3bc57` | 123396264 bytes |
+| x86 | [v1.1.0-rc2](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc2) | `561103b9c7688f7161499a4db613763003217919b97768cd9fd715514cd5107f` | 58388328 bytes |
+| arm | [v1.1.0-rc2](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc2) | `7aa8717eb3300e168f1404b33e0fb337ec41913e006f7856ac6848da2eca3586` | 123836024 bytes |
 <!-- runtime:end build -->
 
 > [!IMPORTANT]
@@ -87,7 +87,7 @@ The documentation website embeds these packages. They are not part of the app. T
 <!-- licenses:begin runtime -->
 ## Runtime components
 
-The launcher downloads one runtime archive for the architecture that you choose. The app bundle does not contain a runtime. Each archive lists its components and licenses in `Licenses/index.json` and carries its own `NOTICE.md`, which stay with the installed runtime. The client does not generate a runtime closure inventory.
+The launcher downloads one runtime archive for your Mac. The app bundle does not contain a runtime. Each archive lists its components and licenses in `Licenses/index.json` and carries its own `NOTICE.md`, which stay with the installed runtime. The client does not generate a runtime closure inventory.
 <!-- licenses:end runtime -->
 
 A runtime dependency can carry an additional notice. The release artifact and upstream source distributions remain authoritative for the complete notice set.

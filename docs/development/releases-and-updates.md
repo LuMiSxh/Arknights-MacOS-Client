@@ -19,7 +19,7 @@ Run `just dmg` for a local DMG. The build needs no runtime.
 - `CFBundleShortVersionString` in `Resources/Info.plist` equals `X.Y.Z`.
 - Set **critical** only for an urgent fix that users must install now; `just release` does not pass it. The update window then has no **Later** button, and **Cancel** stays while the update downloads. Launchers from that release onward honor the flag; older builds ignore it.
 - Choose the `canary` channel for a release candidate, for example `just release X.Y.Z-rc.1 0 canary`. Only a canary release accepts the suffix.
-- To test the release path without publishing, run **Draft release** from any branch with **dry_run**. It uploads a `dry-run-vX.Y.Z` artifact and skips the deploy, attestation, and draft.
+- To test the release path without publishing, run **Draft release** with **dry_run** from `main`, `release/*`, or `version-*`. It uploads a `dry-run-vX.Y.Z` artifact and skips the deploy, attestation, and draft.
 
 [`release.yml`](../../.github/workflows/release.yml) validates the inputs, runs the [CI workflow](../../.github/workflows/ci.yml) as a gate, builds and signs everything, and creates a draft release. It publishes no runtime binary and never changes the live feed.
 
@@ -76,13 +76,13 @@ To add a generated `runtime` block, register a render function in `scripts/updat
 
 ## Versioning and changelog
 
-Versions follow Semantic Versioning. User-visible work starts under `Unreleased`. Use exact UI labels and describe the shipped change.
+Versions follow Semantic Versioning. User-visible work starts under `Unreleased`. Use exact UI labels and describe the shipped change. List a runtime update only when the launcher pins a stable runtime, never for a release candidate.
 
 ## Signing and Sparkle updates
 
 Releases are ad-hoc signed and not notarized, so users follow the [installation guide](../installation.md) for **Open Anyway**. Sparkle signs updates with Ed25519 and replaces the whole bundle. Game updates never download without a user action.
 
-- `CFBundleVersion` is one above the newest build in the latest appcast. A yanked release leaves that appcast, so pass its build plus one as `minimum_build` (`just release X.Y.Z 28`).
+- `CFBundleVersion` is the highest of three numbers: the newest appcast build plus one, the workflow run number, and `minimum_build`. A yanked release leaves the appcast, so pass its build plus one as `minimum_build` (`just release X.Y.Z 28`).
 - Launchers read the Pages copy of the canonical `appcast.xml` asset of the `appcast-feed` release. That release is always a prerelease, so release workflows ignore it.
 - A draft never touches the canonical feed. `appcast-base.txt` holds the hash of the feed the draft started from, and **Publish appcast** needs no signing secret because the staged feed is already signed.
 - Every stable release also attaches a stable-only `appcast.xml`, which older launchers read through `releases/latest/download/appcast.xml`.
@@ -109,4 +109,4 @@ GitHub stores asset names with dots, which breaks the delta URL. `sparkle_deltas
 
 The setup assistant runs one silent Sparkle check first. If a newer release exists, setup stays pending until the newer launcher opens.
 
-To make every existing user rerun setup, bump `AppConstants.Onboarding.schemaVersion`, add the schema to `OnboardingProgressStore.requiredSchemaVersions`, and give a reason in `OnboardingWelcomeView.requiredSetupReason(schema:)`. A bump resets setup progress only, not preferences.
+To make every existing user rerun setup, bump `AppConstants.Onboarding.schemaVersion`, add the schema to `OnboardingProgressStore.requiredSchemaVersions`, and give a reason in `OnboardingRegionView.requiredSetupReason(schema:)`. A bump resets setup progress only, not preferences.
