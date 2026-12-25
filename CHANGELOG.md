@@ -30,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The support code **Copy** button now announces "Copied" to VoiceOver.
 - **Rebuild game environment** in **Settings → Help → Troubleshooting** now uses the warning color instead of the danger color, because it keeps game files and logins.
 - **Cancel** is now the default button in dialogs that confirm a deletion, a reset, or another risky change.
+- Titles in **Settings**, in setup, and in the launcher's own dialogs now use the Oswald typeface.
 
 ### Removed
 
@@ -53,6 +54,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Run Setup Again…** now keeps your **Override in-game display settings** choice.
 - A game environment that did not shut down after a background update is now stopped again before you play or delete it, or before its next update.
 - Hovered rows in **Settings → About** are now readable in light mode.
+- Short notices and the **Launcher Update** dialog no longer scroll when all their text fits.
 
 ## [1.0.9] - 2026-12-17
 

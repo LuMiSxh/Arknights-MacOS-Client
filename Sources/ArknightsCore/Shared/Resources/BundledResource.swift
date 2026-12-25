@@ -76,4 +76,5 @@ extension BundledResource {
 		file: "GameIconBackground.png", origin: .package)
 	package static let operatorIconFrame = BundledResource(
 		file: "OperatorIconFrame.svg", origin: .package)
+	static let displayFont = BundledResource(file: "Oswald-Medium.ttf", origin: .package)
 }

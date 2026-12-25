@@ -17,7 +17,7 @@ struct PresetGalleryHeader: View {
 		HStack {
 			VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
 				Text(destination.title)
-					.font(.title3.weight(.medium))
+					.font(LauncherTokens.Typography.pageTitle)
 				Text(destination.subtitle)
 					.font(.caption)
 					.foregroundStyle(theme.textSecondary)

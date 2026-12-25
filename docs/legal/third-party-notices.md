@@ -62,6 +62,7 @@ These components ship inside the app. `Not yet verified` means that the project 
 | [Fallback Home artwork](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/FallbackArtwork.jpg) (commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved) | project | `LicenseRef-Commissioned-Artwork` | Verified | None |
 | [Game icon background image](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/GameIconBackground.png) | project | `MPL-2.0` | Verified | None |
 | [Operator icon frame graphic](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/OperatorIconFrame.svg) | project | `MPL-2.0` | Verified | None |
+| [Oswald (app)](https://github.com/googlefonts/OswaldFont/tree/89795261ac9eeb9aa8cd99f43982c4e4b0e53261) | 4.103 | `OFL-1.1` | Verified | [`oswald-app.txt`](licenses/oswald-app.txt) |
 <!-- licenses:end launcher -->
 
 <!-- licenses:begin website -->

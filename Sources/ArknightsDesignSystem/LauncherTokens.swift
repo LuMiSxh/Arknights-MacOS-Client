@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import AppKit
 import SwiftUI
 
 /// Spacing, radius, layout, control, and type tokens. Colors and opacities stay in `LauncherVisuals`.
@@ -38,8 +39,6 @@ package enum LauncherTokens {
 		/// Default size of the launcher popup sheet.
 		package static let popupWidth: CGFloat = 620
 		package static let popupDefaultHeight: CGFloat = 430
-		/// Height added below popup content when sizing the sheet.
-		package static let popupContentInset: CGFloat = 160
 		package static let popupMaximumHeight: CGFloat = 600
 		/// Smallest size a themed modal shrinks to in a small window.
 		package static let modalMinimumWidth: CGFloat = 480
@@ -135,7 +134,11 @@ package enum LauncherTokens {
 	}
 
 	package enum Typography {
-		package static let pageTitle = Font.system(size: 22, weight: .medium)
+		/// Titles of Settings pages, setup pages, and the launcher's own dialogs.
+		package static let pageTitle = displayTitle(size: 22)
+		package static let metricValue = Font.title3.monospacedDigit().weight(.semibold)
+		/// Tracking for the digits inside a metric value.
+		package static let digitTracking: CGFloat = -0.4
 		package static let sectionLabel = Font.system(size: 13, weight: .medium)
 		package static let control = Font.system(size: 12, weight: .medium)
 		package static let statusTitle = Font.system(size: 14, weight: .medium)
@@ -147,6 +150,23 @@ package enum LauncherTokens {
 		static let menuChevron = Font.system(size: 9, weight: .semibold)
 		package static let tagGlyph = Font.system(size: 10, weight: .medium)
 		package static let wordmark = Font.system(.title, design: .serif)
+
+		/// The bundled display font. Characters that it lacks, such as CJK, use the fonts that the
+		/// medium system font picks for the user's languages. Without this cascade list they are
+		/// drawn in a regular weight. The system font stands in when the bundled font did not
+		/// register.
+		private static func displayTitle(size: CGFloat) -> Font {
+			let system = NSFont.systemFont(ofSize: size, weight: .medium)
+			guard let display = NSFont(name: "Oswald-Medium", size: size) else {
+				return Font(system as CTFont)
+			}
+			let fallbacks = CTFontCopyDefaultCascadeListForLanguages(
+				system as CTFont, Locale.preferredLanguages as CFArray)
+			let descriptor = display.fontDescriptor.addingAttributes([
+				.cascadeList: fallbacks as? [NSFontDescriptor] ?? []
+			])
+			return Font((NSFont(descriptor: descriptor, size: size) ?? display) as CTFont)
+		}
 
 		private static let iconButtonGlyphMinimumSize: CGFloat = 15
 		private static let iconButtonGlyphMaximumSize: CGFloat = 20

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import CoreText
 import Foundation
 
 /// The reason a bundled resource could not be loaded. Callers map it at their feature boundary.
@@ -93,5 +94,20 @@ extension BundledResource {
 				path: path, reason: "The content is not valid UTF-8.")
 		}
 		return text
+	}
+}
+
+extension BundledResource {
+	/// Makes the Settings title font available to this process. A failure is logged, and titles
+	/// then use the system font.
+	package static func registerDisplayFont(log: LauncherLog) {
+		log.attempt(.app, "register-display-font") {
+			var failure: Unmanaged<CFError>?
+			let url = try displayFont.url() as CFURL
+			guard !CTFontManagerRegisterFontsForURL(url, .process, &failure) else { return }
+			throw failure.map { $0.takeRetainedValue() as any Error }
+				?? BundledResourceError.corrupt(
+					path: displayFont.path, reason: "CoreText rejected the font.")
+		}
 	}
 }

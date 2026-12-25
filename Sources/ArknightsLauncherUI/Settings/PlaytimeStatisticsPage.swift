@@ -154,8 +154,11 @@ package struct PlaytimeStatisticsPage: View {
 
 	private func metric(_ title: LocalizedStringResource, duration: TimeInterval) -> some View {
 		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
-			Text(durationText(duration))
-				.font(.title3.monospacedDigit().weight(.semibold))
+			Text(
+				tighteningDigits(
+					in: durationText(duration), by: LauncherTokens.Typography.digitTracking)
+			)
+			.font(LauncherTokens.Typography.metricValue)
 			Text(title)
 				.font(.caption)
 				.foregroundStyle(theme.textSecondary)
