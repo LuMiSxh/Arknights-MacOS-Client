@@ -91,7 +91,7 @@ struct LauncherPopupView: View {
 
 	let dismiss: () -> Void
 	let openAction: () -> Void
-	@State private var contentHeight: CGFloat = 0
+	@State private var fittingHeight: CGFloat = 0
 
 	var body: some View {
 		ThemedModalView(
@@ -109,11 +109,6 @@ struct LauncherPopupView: View {
 				}
 			}
 			.frame(maxWidth: .infinity, alignment: .leading)
-			.onGeometryChange(for: CGFloat.self) { proxy in
-				proxy.size.height
-			} action: { newHeight in
-				contentHeight = newHeight
-			}
 			.textSelection(.enabled)
 			.pointerStyle(.default)
 		} actions: {
@@ -135,14 +130,13 @@ struct LauncherPopupView: View {
 				)
 			}
 		}
+		.onFittingHeightChange { fittingHeight = $0 }
 	}
 
 	private var popupHeight: CGFloat {
-		guard contentHeight > 0 else { return LauncherTokens.Layout.popupDefaultHeight }
+		guard fittingHeight > 0 else { return LauncherTokens.Layout.popupDefaultHeight }
 		return min(
-			max(
-				contentHeight + LauncherTokens.Layout.popupContentInset,
-				LauncherTokens.Layout.modalMinimumHeight),
+			max(fittingHeight, LauncherTokens.Layout.modalMinimumHeight),
 			LauncherTokens.Layout.popupMaximumHeight)
 	}
 }

@@ -63,6 +63,8 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 - Put a scrim behind text on artwork, not a blurred shape.
 - A nested radius equals the outer radius minus the padding, with a 4 pt minimum.
 - Use regular and medium weights, and semibold only for rare emphasis. Never mark a selection by weight.
+- Titles of Settings pages, setup pages, and the launcher's own dialogs use the bundled Oswald Medium. Characters that Oswald lacks, such as CJK, use the medium system fallback. macOS draws alert and confirmation titles. Everything else uses the system font.
+- Only the digits inside a large playtime value have tighter tracking. Units and other scripts keep the default.
 - Animate with `.launcherAnimation(_:value:)`, which applies Reduce Motion itself.
 - Springs bounce at most 0.15. A hovered control changes its surface or opacity, never its scale or position.
 - Use the `.replace` symbol effect, never `.magic`.

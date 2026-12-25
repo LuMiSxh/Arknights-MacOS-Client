@@ -13,7 +13,7 @@ struct LauncherUpdateView: View {
 	let driver: LauncherUpdateUserDriver
 
 	let checkForUpdates: () -> Void
-	@State private var contentHeight: CGFloat = 0
+	@State private var fittingHeight: CGFloat = 0
 
 	var body: some View {
 		ThemedModalView(
@@ -26,14 +26,10 @@ struct LauncherUpdateView: View {
 				statusHeader
 				content
 			}
-			.onGeometryChange(for: CGFloat.self) { proxy in
-				proxy.size.height
-			} action: { newHeight in
-				contentHeight = newHeight
-			}
 		} actions: {
 			actions
 		}
+		.onFittingHeightChange { fittingHeight = $0 }
 		.onExitCommand(perform: driver.dismissFromUser)
 		.background {
 			// This modal is a plain `.overlay` on the main window, not a `.sheet`, so
@@ -316,8 +312,8 @@ struct LauncherUpdateView: View {
 	}
 
 	private var modalHeight: CGFloat {
-		guard contentHeight > 0 else { return driver.phase == .available ? 520 : 320 }
-		return min(max(contentHeight + 160, 320), driver.phase == .available ? 600 : 430)
+		guard fittingHeight > 0 else { return driver.phase == .available ? 520 : 320 }
+		return min(max(fittingHeight, 320), driver.phase == .available ? 600 : 430)
 	}
 
 	private func retryUpdate() {

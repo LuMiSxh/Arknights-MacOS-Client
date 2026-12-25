@@ -8,6 +8,7 @@ let appResources: [Resource] = [
 	.copy("Resources/FallbackArtwork.jpg"),
 	.copy("Resources/GameIconBackground.png"),
 	.copy("Resources/OperatorIconFrame.svg"),
+	.copy("Resources/Oswald-Medium.ttf"),
 	.copy("Resources/WallpaperTags.json"),
 ]
 

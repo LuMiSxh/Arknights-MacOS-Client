@@ -17,6 +17,10 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 	@Environment(\.launcherWindowSize) private var launcherWindowSize
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@State private var hasEntered = false
+	@State private var headerHeight: CGFloat = 0
+	@State private var contentHeight: CGFloat = 0
+	@State private var footerHeight: CGFloat = 0
+	private var fittingHeightChange: (CGFloat) -> Void = { _ in }
 
 	init(
 		title: LocalizedStringResource,
@@ -87,6 +91,7 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 			.padding(.horizontal, LauncherTokens.Spacing.page)
 			.padding(.top, LauncherTokens.Spacing.page)
 			.padding(.bottom, LauncherTokens.Spacing.panel)
+			.onGeometryChange(for: CGFloat.self, of: \.size.height) { headerHeight = $0 }
 
 			ScrollView {
 				content
@@ -94,6 +99,7 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 					.padding(.horizontal, LauncherTokens.Spacing.page)
 					.padding(.top, LauncherTokens.Spacing.compact)
 					.padding(.bottom, LauncherTokens.Spacing.section)
+					.onGeometryChange(for: CGFloat.self, of: \.size.height) { contentHeight = $0 }
 			}
 			.scrollIndicators(.automatic)
 		}
@@ -109,7 +115,9 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 			.background {
 				FloatingActionFooterFade()
 			}
+			.onGeometryChange(for: CGFloat.self, of: \.size.height) { footerHeight = $0 }
 		}
+		.onChange(of: fittingHeight) { _, height in fittingHeightChange(height) }
 		.frame(width: modalSize.width, height: modalSize.height)
 		.launcherSurface(.modal)
 		.modifier(ModalEntrance(hasEntered: hasEntered, reduceMotion: reduceMotion))
@@ -127,6 +135,19 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 				hasEntered = true
 			}
 		}
+	}
+
+	/// Reports the height that shows all content without scrolling.
+	func onFittingHeightChange(_ action: @escaping (CGFloat) -> Void) -> Self {
+		var view = self
+		view.fittingHeightChange = action
+		return view
+	}
+
+	/// The height that shows all content without scrolling, or zero before the first layout.
+	private var fittingHeight: CGFloat {
+		guard contentHeight > 0 else { return 0 }
+		return headerHeight + contentHeight + footerHeight
 	}
 
 	private var modalSize: CGSize {

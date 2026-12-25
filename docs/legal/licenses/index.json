@@ -7,6 +7,7 @@
     "marked-gfm-heading-id.txt": "marked-gfm-heading-id LICENSE file in node_modules (version in index)",
     "mermaid.txt": "mermaid LICENSE file in node_modules (version in index)",
     "uplot.txt": "uPlot LICENSE file in node_modules (version in index)",
+    "oswald-app.txt": "googlefonts/OswaldFont OFL.txt at commit 89795261ac9eeb9aa8cd99f43982c4e4b0e53261",
     "yaml.txt": "yaml LICENSE file in node_modules (version in index)",
     "svelte.txt": "svelte LICENSE file in node_modules (version in index)",
     "apache-2.0.txt": "canonical text, earlier release",
@@ -109,6 +110,17 @@
       "scope": "app",
       "paths": ["OperatorIconFrame.svg"],
       "basis": "repository-authored"
+    },
+    {
+      "name": "Oswald (app)",
+      "version": "4.103",
+      "spdx": "OFL-1.1",
+      "source": "https://github.com/googlefonts/OswaldFont/tree/89795261ac9eeb9aa8cd99f43982c4e4b0e53261",
+      "files": ["oswald-app.txt"],
+      "status": "verified",
+      "basis": "license-file-in-source",
+      "scope": "app",
+      "paths": ["Oswald-Medium.ttf"]
     },
     {
       "name": "marked",
