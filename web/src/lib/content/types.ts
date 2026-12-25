@@ -1,17 +1,21 @@
-type ContentAudience = 'all' | 'developers' | 'users';
 export type SiteRoute = `/${string}`;
-export type ReleaseCategory = 'Added' | 'Changed' | 'Fixed';
 
 export interface DocumentMetadata {
 	title: string;
 	description: string;
 	order: number;
 	hidden: boolean;
-	draft: boolean;
-	audience: ContentAudience;
 	toc: boolean;
 	code?: string;
-	domain?: string;
+}
+
+/** A published Markdown file. */
+export interface SourceDocument {
+	/** Repository path, such as `docs/help/faq.md`. */
+	source: string;
+	route: SiteRoute;
+	metadata: DocumentMetadata;
+	body: string;
 }
 
 export interface Heading {
@@ -20,47 +24,13 @@ export interface Heading {
 	id: string;
 }
 
-export interface ContentSummary {
-	kind: 'document' | 'directory';
+export interface ContentNode extends DocumentMetadata {
+	source: string;
 	route: SiteRoute;
-	title: string;
-	description: string;
-	order: number;
-	hidden: boolean;
-	audience: ContentAudience;
-	code?: string;
-}
-
-export interface ContentDocument extends ContentSummary {
-	kind: 'document';
 	html: string;
 	headings: Heading[];
-	toc: boolean;
-}
-
-export interface ContentDirectory extends ContentSummary {
-	kind: 'directory';
-	html: string;
-	headings: Heading[];
-	children: ContentSummary[];
-	toc: boolean;
-}
-
-export type ContentNode = ContentDocument | ContentDirectory;
-
-export interface ContentNeighbors {
-	previous?: ContentSummary;
-	next?: ContentSummary;
-}
-
-export interface ContentIndex {
-	root: ContentDirectory;
-	directories: ContentDirectory[];
-	byRoute: Map<string, ContentNode>;
-	/** Repository path of the file behind each route, such as `docs/help/faq.md`. */
-	sources: Map<string, string>;
-	changelog: ContentDocument;
-	release: ReleaseNote | null;
+	/** The pages directly below this route, in reading order. */
+	children: ContentNode[];
 }
 
 export interface InlineSegment {
@@ -68,15 +38,9 @@ export interface InlineSegment {
 	strong: boolean;
 }
 
-export interface ReleaseItem {
-	category: ReleaseCategory;
-	segments: InlineSegment[];
-}
-
 export interface ReleaseNote {
 	version: string;
 	date: string;
-	items: ReleaseItem[];
-	/** True when the shown items span more than one category, so each item names its category. */
-	categorized: boolean;
+	/** The first change of the release. */
+	highlight: InlineSegment[];
 }

@@ -4,7 +4,7 @@
 
 # Arknights Client
 
-**Play Arknights PC on Apple Silicon Macs.** This free, unofficial launcher sets up the game. It runs the publisher's Windows game through a downloaded Wine and DXMT runtime.
+**Play Arknights PC on Apple Silicon Macs.** This free, unofficial launcher downloads the publisher's Windows game and runs it on your Mac. You do not need Windows or CrossOver.
 
 [![Release](https://img.shields.io/github/v/release/LuMiSxh/Arknights-MacOS-Client?style=flat-square&labelColor=1f1f2a&color=475dcc)](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases)
 [![macOS 15+](https://img.shields.io/badge/macOS-15%2B-475dcc?style=flat-square&labelColor=1f1f2a)](https://lumisxh.github.io/Arknights-MacOS-Client/help/runtime/)
@@ -44,7 +44,7 @@ You can play the Global, Japan, Korea, Taiwan, China, and China (Bilibili) serve
 
 ## Support
 
-The publisher of your server handles account, payment, and in-game problems. See the [Help section](https://lumisxh.github.io/Arknights-MacOS-Client/help/) and [publisher support routing](https://lumisxh.github.io/Arknights-MacOS-Client/help/ak/#publisher-support-routing).
+The publisher of your server handles account, payment, and in-game problems. See the [Help section](https://lumisxh.github.io/Arknights-MacOS-Client/help/) and [publisher support contacts](https://lumisxh.github.io/Arknights-MacOS-Client/help/ak/#publisher-support-routing).
 
 ## Development
 

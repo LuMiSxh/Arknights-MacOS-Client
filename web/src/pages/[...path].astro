@@ -1,77 +1,59 @@
 ---
 import DocsLayout from '../layouts/DocsLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
+import MoreLink from '../components/MoreLink.astro';
+import PageContents from '../components/PageContents.astro';
 import PageHeading from '../components/PageHeading.astro';
-import Panel from '../components/Panel.astro';
-import ChartEnhancer from '../components/ChartEnhancer.svelte';
-import ContentEnhancer from '../components/ContentEnhancer.svelte';
-import MermaidEnhancer from '../components/MermaidEnhancer.svelte';
-import { breadcrumbTrail } from '$lib/content/breadcrumbs.js';
+import { breadcrumbTrail, getContent } from '$lib/content/index.ts';
+import { redirects } from '$lib/content/redirects.ts';
 import {
 	breadcrumbList,
 	faqPage,
 	jsonLdScript
-} from '$lib/content/structured-data.js';
-import {
-	contentNeighbors,
-	getContent,
-	redirectTarget
-} from '$lib/content/loader/index.js';
-import { redirects } from '$lib/content/loader/redirects.js';
-import { withBase } from '$lib/urls.js';
-import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-astro';
+} from '$lib/content/structured-data.ts';
+import { withBase } from '$lib/urls.ts';
 
 export function getStaticPaths() {
 	const routes = [...getContent().byRoute.keys(), ...redirects.keys()];
-	return routes.map((route) => ({
-		params: { path: route.replace(/^\/+|\/+$/g, '') }
-	}));
+	return routes.map((route) => ({ params: { path: route.slice(1, -1) } }));
 }
 
-const route = `/${Astro.params.path ?? ''}/`;
-const moved = redirectTarget(route);
+const route = `/${Astro.params.path}/`;
+const moved = redirects.get(route);
 const node = getContent().byRoute.get(route);
-if (!moved && !node) {
-	throw new Error(`no content node for ${route}`);
-}
+const isFaq = route === '/help/faq/';
+// Each question and its answer become one row.
+const html =
+	isFaq && node
+		? node.html.replace(
+				/(<h2\b[\s\S]*?<\/h2>)([\s\S]*?)(?=<h2\b|$)/g,
+				'<section>$1<div>$2</div></section>'
+			)
+		: node?.html;
+const breadcrumbs = breadcrumbTrail(route);
 
-const title = moved
-	? 'Page moved · Arknights Client'
-	: `${node?.title} · Arknights Client`;
-const description = moved
-	? 'This page moved to a new address.'
-	: node?.description;
-const neighbors = node ? contentNeighbors(route) : {};
-const breadcrumbs = node
-	? breadcrumbTrail(route, node.title).map((crumb) => ({
-			...crumb,
-			title: getContent().byRoute.get(crumb.route)?.title ?? crumb.title
-		}))
+// The changelog repeats Added, Changed, and Fixed under each version, so its list
+// names only the versions. A list with one entry tells the reader nothing.
+const deepestTocLevel = route === '/changelog/' ? 2 : 6;
+const headings = node?.toc
+	? node.headings.filter(({ level }) => level > 1 && level <= deepestTocLevel)
 	: [];
-const toc =
-	node && node.toc
-		? node.headings.filter((heading) => heading.level > 1)
-		: [];
-const visibleChildren =
-	node && node.kind === 'directory'
-		? node.children.filter((child) => !child.hidden)
-		: [];
+const toc = headings.length > 1 ? headings : [];
+
 const absolute = (target: string) => new URL(withBase(target), Astro.site).href;
-const structuredData = !node
-	? []
-	: [
+const structuredData = node
+	? [
 			breadcrumbList(breadcrumbs, absolute),
-			...(route === '/help/faq/' ? [faqPage(node.html)] : [])
-		].filter((entry) => entry !== undefined);
-const hasCharts = Boolean(node?.html.includes('data-chart'));
-const hasMermaid = Boolean(node?.html.includes('data-mermaid'));
+			isFaq && faqPage(node.html)
+		].filter((entry) => entry !== false && entry !== undefined)
+	: [];
 ---
 
 <DocsLayout
-	title={title}
-	description={description ?? ''}
+	title={`${node?.title ?? 'Page moved'} · Arknights Client`}
+	description={node?.description ?? 'This page moved to a new address.'}
 	path={route}
-	robots={moved ? 'noindex' : undefined}
+	robots={moved && 'noindex'}
 	canonicalPath={moved}
 >
 	<Fragment slot="head">
@@ -83,149 +65,64 @@ const hasMermaid = Boolean(node?.html.includes('data-mermaid'));
 		))}
 	</Fragment>
 
-	{moved ? (
-		<article class="content-copy">
-			<h1>This page moved</h1>
-			<p>
-				<a href={withBase(moved)}>Continue to the new page.</a>
+	{moved && (
+		<>
+			<PageHeading title="This page moved" />
+			<p class="mt-8">
+				<MoreLink href={withBase(moved)}>
+					Continue to the new page
+				</MoreLink>
 			</p>
-		</article>
-	) : (
+		</>
+	)}
+	{node && (
 		<>
 			<div data-pagefind-body>
-				<header class="content-header">
-					<div data-pagefind-ignore>
-						<Breadcrumbs trail={breadcrumbs} />
-					</div>
-					<PageHeading
-						title={node?.title ?? ''}
-						lead={node?.code ? undefined : node?.description}
-					/>
-				</header>
-
+				<PageHeading title={node.title} code={node.code}>
+					<Breadcrumbs trail={breadcrumbs} />
+				</PageHeading>
 				<div
 					class:list={[
-						'content-layout',
-						{ 'with-toc': toc.length > 0 }
+						'mt-8 grid gap-6 wide:gap-10',
+						toc.length > 0 && 'wide:grid-cols-[minmax(0,1fr)_15rem]'
 					]}
 				>
-					{toc.length > 0 && (
-						<aside
-							class="content-toc"
-							aria-label="On this page"
-							data-pagefind-ignore
-						>
-							<p class="toc-label">On this page</p>
-							<nav>
-								<span
-									class="toc-indicator"
-									aria-hidden="true"
-								/>
-								{toc.map((heading) => (
-									<a
-										class={
-											heading.level > 2
-												? 'toc-nested'
-												: undefined
-										}
-										href={`#${heading.id}`}
-									>
-										{heading.text}
-									</a>
-								))}
-							</nav>
-						</aside>
-					)}
-
-					<p
-						class="copy-status"
-						aria-live="polite"
-						data-pagefind-ignore
+					{/* The list comes first in the keyboard order and stands beside the text when wide. */}
+					{toc.length > 0 && <PageContents headings={toc} />}
+					{/* The page does not show its description, but the search finds it. */}
+					<article
+						data-pagefind-index-attrs="data-description"
+						data-description={
+							node.code ? undefined : node.description
+						}
+						class:list={[
+							'content-copy',
+							{
+								'faq-rows': isFaq,
+								'help-index':
+									route === '/help/' || route === '/help/ak/'
+							}
+						]}
+						set:html={html}
 					/>
-
-					<article class="content-copy">
-						{node?.html ? (
-							<Fragment set:html={node.html} />
-						) : (
-							<p class="empty-directory-note">
-								Choose a page below
-							</p>
-						)}
-
-						{visibleChildren.length > 0 && (
-							<Panel
-								class="directory-children"
-								title="In this section"
-								titleId="section-contents"
-								level={2}
-							>
-								<nav
-									class="row-list"
-									aria-label="Pages in this section"
-								>
-									{visibleChildren.map((child) => (
-										<a href={withBase(child.route)}>
-											<span>
-												<strong>{child.title}</strong>
-												<small>
-													{child.description}
-												</small>
-											</span>
-											<ChevronRight
-												size={16}
-												stroke-width={1.5}
-												aria-hidden="true"
-											/>
-										</a>
-									))}
-								</nav>
-							</Panel>
-						)}
-					</article>
 				</div>
+				<p
+					class="sr-only"
+					aria-live="polite"
+					data-pagefind-ignore
+					data-copy-status
+				/>
 			</div>
 
-			{(neighbors.previous || neighbors.next) && (
-				<nav class="page-neighbors" aria-label="Adjacent pages">
-					{neighbors.previous ? (
-						<a href={withBase(neighbors.previous.route)}>
-							<small>Previous</small>
-							<strong class="inline-flex items-center gap-1.5">
-								<ArrowLeft
-									size={14}
-									stroke-width={1.5}
-									aria-hidden="true"
-								/>
-								{neighbors.previous.title}
-							</strong>
-						</a>
-					) : (
-						<span />
-					)}
-					{neighbors.next ? (
-						<a
-							class="next-page"
-							href={withBase(neighbors.next.route)}
-						>
-							<small>Next</small>
-							<strong class="inline-flex items-center gap-1.5">
-								{neighbors.next.title}
-								<ArrowRight
-									size={14}
-									stroke-width={1.5}
-									aria-hidden="true"
-								/>
-							</strong>
-						</a>
-					) : (
-						<span />
-					)}
-				</nav>
-			)}
-
-			{hasCharts && <ChartEnhancer client:idle />}
-			{hasMermaid && <MermaidEnhancer client:idle route={route} />}
-			<ContentEnhancer client:idle />
+			{node.html.includes('data-chart=') && <script>
+				import '../enhancers/charts.ts';
+			</script>}
+			{node.html.includes('data-mermaid') && <script>
+				import '../enhancers/diagrams.ts';
+			</script>}
+			<script>
+				import '../enhancers/headings.ts';
+			</script>
 		</>
 	)}
 </DocsLayout>

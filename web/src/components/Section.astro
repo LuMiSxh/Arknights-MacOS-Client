@@ -3,51 +3,40 @@ interface Props {
 	title: string;
 	/** The heading id; the section is labelled by it. */
 	titleId: string;
-	description?: string;
-	/** The section's own anchor, for in-page links. */
-	id?: string;
+	description: string;
+	/** `split` puts the heading in a narrow column beside the content when wide. */
+	layout?: 'stacked' | 'split';
+	class?: string;
 }
 
-const { title, titleId, description, id } = Astro.props;
+const {
+	title,
+	titleId,
+	description,
+	layout = 'stacked',
+	class: className
+} = Astro.props;
 ---
 
-<section class="section" id={id} aria-labelledby={titleId}>
-	<div class="section-head">
-		<span class="section-tick" aria-hidden="true"></span>
-		<h2 id={titleId}>{title}</h2>
+<section
+	class:list={[
+		'grid gap-x-12 gap-y-6 px-gutter py-14',
+		layout === 'split' && 'nav:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]',
+		className
+	]}
+	aria-labelledby={titleId}
+>
+	<header>
+		<h2 class="flex items-center gap-4 font-display text-2xl" id={titleId}>
+			<span
+				class="h-6 w-1 shrink-0 -skew-x-8 bg-accent"
+				aria-hidden="true"
+			></span>
+			{title}
+		</h2>
+		<p class="mt-3 max-w-[68ch]">{description}</p>
+	</header>
+	<div class="min-w-0">
+		<slot />
 	</div>
-	{description && <p class="section-description">{description}</p>}
-	<slot />
 </section>
-
-<style>
-	.section-head {
-		display: flex;
-		align-items: baseline;
-		gap: 0.9rem;
-		margin-bottom: 0.75rem;
-	}
-
-	.section-head h2 {
-		margin: 0;
-		font-family: var(--font-display);
-		font-size: 1.6rem;
-		font-weight: 500;
-		letter-spacing: -0.01em;
-	}
-
-	.section-description {
-		max-width: 68ch;
-		margin: 0 0 2rem;
-		color: var(--color-ink-2);
-	}
-
-	.section-tick {
-		flex: none;
-		width: 4px;
-		height: 1.4rem;
-		border-radius: 1px;
-		background: var(--color-accent);
-		transform: skewX(-8deg);
-	}
-</style>

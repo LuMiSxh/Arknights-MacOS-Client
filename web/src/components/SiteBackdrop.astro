@@ -1,12 +1,5 @@
 ---
-import { withBase } from '$lib/urls.js';
-
-interface Props {
-	/** Only the home page shows the artwork; other pages draw its tones as gradients. */
-	art?: boolean;
-}
-
-const { art = false } = Astro.props;
+import { withBase } from '$lib/urls.ts';
 
 // Commissioned artwork; the repository bundles only this and the launcher fallback.
 const widths = [960, 1600, 2400];
@@ -16,50 +9,32 @@ const srcset = (format: string) =>
 	widths.map((width) => `${file(width, format)} ${width}w`).join(', ');
 ---
 
-<div class:list={['site-backdrop', { tones: !art }]} aria-hidden="true">
-	{art && (
-		<>
-			<img
-				class="backdrop-fill"
-				src={file(960, 'webp')}
-				alt=""
-				width="960"
-				height="540"
-			/>
-			<picture>
-				<source
-					type="image/avif"
-					srcset={srcset('avif')}
-					sizes="100vw"
-				/>
-				<source
-					type="image/webp"
-					srcset={srcset('webp')}
-					sizes="100vw"
-				/>
-				<img
-					class="backdrop-art"
-					src={file(1600, 'webp')}
-					alt=""
-					width="1600"
-					height="900"
-					fetchpriority="high"
-				/>
-			</picture>
-		</>
-	)}
+<div
+	class="pointer-events-none fixed inset-0 -z-1 overflow-hidden bg-bg forced-colors:hidden"
+	aria-hidden="true"
+>
+	<img
+		class="backdrop-fill"
+		src={file(960, 'webp')}
+		alt=""
+		width="960"
+		height="540"
+	/>
+	<picture>
+		<source type="image/avif" srcset={srcset('avif')} sizes="100vw" />
+		<source type="image/webp" srcset={srcset('webp')} sizes="100vw" />
+		<img
+			class="backdrop-art"
+			src={file(1600, 'webp')}
+			alt=""
+			width="1600"
+			height="900"
+			fetchpriority="high"
+		/>
+	</picture>
 </div>
 
 <style>
-	.site-backdrop {
-		position: fixed;
-		inset: 0;
-		z-index: -1;
-		overflow: hidden;
-		background: var(--color-bg);
-		pointer-events: none;
-	}
-
 	/* Blurred copy fills whatever the uncropped artwork leaves uncovered. */
 	.backdrop-fill {
 		position: absolute;
@@ -85,7 +60,7 @@ const srcset = (format: string) =>
 	}
 
 	/* Phones crop the artwork at the sides to a taller frame, so both faces stay large. */
-	@media (max-width: 760px) {
+	@media (max-width: 48rem) {
 		.backdrop-art {
 			top: var(--spacing-topbar);
 			height: 90vw;
@@ -110,29 +85,8 @@ const srcset = (format: string) =>
 		}
 	}
 
-	.tones {
-		background:
-			radial-gradient(
-				60% 50% at 18% 12%,
-				color-mix(in srgb, var(--color-accent) 20%, transparent),
-				transparent 70%
-			),
-			radial-gradient(
-				55% 60% at 88% 88%,
-				color-mix(in srgb, var(--color-chart-3) 14%, transparent),
-				transparent 72%
-			),
-			var(--color-bg);
-	}
-
 	@media (prefers-reduced-transparency: reduce) {
 		.backdrop-fill {
-			display: none;
-		}
-	}
-
-	@media (forced-colors: active) {
-		.site-backdrop {
 			display: none;
 		}
 	}

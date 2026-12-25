@@ -6,13 +6,15 @@ order: 30
 
 # Arknights
 
-Find help for the Arknights game and its servers. Launcher and runtime help is in the [Help index](../README.md).
+| Task or problem                              | Page                                            |
+| -------------------------------------------- | ----------------------------------------------- |
+| Install the game or set up a server          | [Install and set up Arknights](installation.md) |
+| Sign-in, Notices, or server problems         | [Arknights troubleshooting](troubleshooting.md) |
+| Change rendering, window size, or frame rate | [Display and performance](display.md)           |
+| Get a notification before the daily reset    | [Daily reset reminder](daily-reset-reminder.md) |
+| Compare Arknights Client with PlayCover      | [Performance](../../performance.md)             |
 
-- Compare Arknights Client with PlayCover → [Play Arknights on Mac](arknights-on-mac.md)
-- Install the game or set up a server → [Install and set up Arknights](installation.md)
-- Sign-in, Notices, or server problems → [Arknights troubleshooting](troubleshooting.md)
-- Change rendering, window size, or frame rate → [Display and performance](display.md)
-- Get a notification before the daily reset → [Daily reset reminder](daily-reset-reminder.md)
+Launcher and runtime help is in the [Help index](../README.md).
 
 ## Publisher support routing
 

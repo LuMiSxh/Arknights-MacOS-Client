@@ -1,0 +1,54 @@
+/* Every slanted edge. A band of the sheet color starts a page, ends it, and stands
+   behind one section of the home page. A line starts each section of a rendered page.
+   All of them rise to the right by 2 degrees, a quarter of the lean of the tick at the
+   headings of the home page.
+   To remove the slants, delete this file and its import in global.css. */
+@layer components {
+	.title-band,
+	.section-band,
+	.footer-band {
+		@apply relative isolate;
+
+		&::before {
+			@apply absolute -z-1 origin-bottom-left -skew-y-2 border-stroke bg-sheet content-[''];
+		}
+	}
+
+	/* The page column clips the sides, and the top bar covers the top. */
+	.title-band {
+		@apply pb-[calc(var(--spacing-slant)+1rem)];
+
+		&::before {
+			@apply -inset-x-[100vw] -top-48 bottom-0 border-b;
+			transform-origin: 100vw 100%;
+		}
+	}
+
+	.section-band {
+		@apply py-[calc(var(--spacing-slant)+3rem)];
+
+		&::before {
+			@apply inset-x-0 top-slant bottom-0 border-y;
+		}
+	}
+
+	/* The line starts a section of a rendered page. On top of the page, the title band
+	   is its line. The padding is the fall of the line, 3.5% of its width, plus a gap. */
+	.content-copy > h2:not(:first-child) {
+		@apply relative mt-10 pt-[calc(3.5%+1.5rem)];
+
+		&::before {
+			@apply absolute inset-x-0 top-0 origin-top-right -skew-y-2 border-t border-stroke content-[''];
+		}
+	}
+
+	/* The page ends below the band, so the lower edge stays out of sight. */
+	.footer-band {
+		@apply overflow-clip pt-[calc(var(--spacing-slant)+2.5rem)];
+
+		&::before {
+			@apply inset-x-0 top-slant -bottom-slant border-t;
+			transform-origin: 0 0;
+		}
+	}
+}

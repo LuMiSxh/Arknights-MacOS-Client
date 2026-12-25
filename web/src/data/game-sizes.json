@@ -1,6 +1,8 @@
 {
-	"global": "About 22 GB",
-	"taiwan": "About 43 GB",
-	"china": "About 50 GB",
-	"chinaBilibili": "About 50 GB"
+	"global": 3.9,
+	"japan": 3.9,
+	"korea": 3.9,
+	"taiwan": 23.1,
+	"china": 26.9,
+	"chinaBilibili": 27.1
 }

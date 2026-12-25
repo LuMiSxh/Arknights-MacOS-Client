@@ -22,13 +22,13 @@ Install the launcher, allow it in macOS, and set up the game. The launcher downl
 - macOS 15 or later. The runtime that your macOS version allows is listed in [Game runtime](help/runtime.md#macos-support).
 - Rosetta 2 for the **x86_64** runtime. The **ARM64 (Apple Silicon)** runtime needs macOS 26.5 or later and no Rosetta 2.
 - An account for your server.
-- An internet connection and free space for the game and its updates.
+- An internet connection and about 30 GB of free space for the game. Updates need extra space.
 
 The MacBook Neo has 8 GB of memory and no fan. Close other apps before you play.
 
 ## If macOS blocks the app
 
-Releases are ad-hoc signed and not notarized, so macOS can block the app. Continue only if the app came from the official release.
+macOS can block the app because the releases are not notarized (checked) by Apple. Continue only if the app came from the official release.
 
 1. Open **Arknights Client** once. macOS shows an alert.
 2. Open **System Settings → Privacy & Security**.
@@ -53,7 +53,7 @@ If the launcher needs a newer runtime, Home shows **Runtime update required**. C
 
 The launcher interface is in English. It supports all six publisher servers: Global, Japan, Korea, Taiwan, China, and China (Bilibili).
 
-The game is also searched for by its local names:
+Players also know the game by these names:
 
 - アークナイツ Mac PC版
 - 明日方舟 Mac

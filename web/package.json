@@ -10,15 +10,14 @@
 	"scripts": {
 		"dev": "astro dev",
 		"build": "astro build && pagefind --site dist && node scripts/postbuild.mjs",
-		"preview": "astro preview",
 		"check": "pnpm test:content && astro check",
 		"sizes": "node scripts/game-sizes.mjs",
-		"test:content": "tsc --ignoreConfig --noCheck --outDir .astro/content-tests --rootDir src/lib --module nodenext --moduleResolution nodenext --target es2022 src/lib/site.ts src/lib/scroll.ts src/lib/content/types.ts src/lib/content/frontmatter.ts src/lib/content/markdown.ts src/lib/content/loader/routes.ts src/lib/content/loader/links.ts src/lib/content/loader/tree.ts src/lib/content/loader/release.ts && node --test scripts/content.test.mjs",
+		"test:content": "node --test scripts/content.test.mjs",
 		"format": "prettier --write .",
 		"format:check": "prettier --check ."
 	},
 	"dependencies": {
-		"@sindresorhus/slugify": "4.0.1",
+		"@fontsource/oswald": "5.3.1",
 		"astro": "7.5.0",
 		"lucide-astro": "0.556.0",
 		"marked": "18.2.0",

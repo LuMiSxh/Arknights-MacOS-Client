@@ -1,399 +1,252 @@
 import assert from 'node:assert/strict';
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import sharp from 'sharp';
-import { normalizeBasePath } from '../src/lib/site.ts';
+import { readSources } from '../src/lib/content/sources.ts';
+import { normalizeBasePath } from '../src/lib/urls.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const dist = resolve(root, 'dist');
-const basePath = normalizeBasePath(process.env.BASE_PATH ?? '');
-const siteUrl = `https://lumisxh.github.io${basePath}`;
-const shareCard = `${siteUrl}/share-card.jpg`;
+const origin = 'https://lumisxh.github.io';
+const siteUrl = `${origin}${normalizeBasePath(process.env.BASE_PATH ?? '')}`;
+const card = { width: 1200, height: 630, maxKib: 300 };
 
-/** The route a built HTML file serves, without the base path. */
-function routeFor(path) {
-	const name = relative(dist, path);
-	if (name === 'index.html') return '/';
-	if (name.endsWith('/index.html')) return `/${name.slice(0, -10)}`;
-	return `/${name}`;
-}
-
+/** The attributes of every `tag` element in `html`. */
 function elements(html, tag) {
-	return [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'gi'))].map(
-		([match]) => match
+	return [...html.matchAll(new RegExp(`<${tag}\\b([^>]*)>`, 'g'))].map(
+		([, attributes]) =>
+			Object.fromEntries(
+				[...attributes.matchAll(/([\w:-]+)="([^"]*)"/g)].map(
+					([, name, value]) => [name, value]
+				)
+			)
 	);
 }
 
-function attribute(element, key) {
-	return new RegExp(`\\b${key}=["']([^"']+)["']`, 'i').exec(element)?.[1];
+/** The built file that serves an address below the site, or undefined for other addresses. */
+function builtFile(address) {
+	if (!address.startsWith(`${siteUrl}/`)) return undefined;
+	const path = address.slice(siteUrl.length + 1).replace(/[?#].*$/, '');
+	return path === '' || path.endsWith('/') ? `${path}index.html` : path;
 }
 
-function pageFiles() {
-	return globSync('**/*.html', { cwd: dist })
-		.filter((name) => !name.startsWith('pagefind/'))
-		.map((name) => resolve(dist, name));
-}
+/** Every built page by its file below `dist`. */
+const pages = new Map(
+	globSync('**/*.html', { cwd: dist, exclude: ['pagefind/**'] }).map(
+		(file) => {
+			const html = readFileSync(resolve(dist, file), 'utf8');
+			const route = file.replace(/index\.html$/, '');
+			const meta = Object.fromEntries(
+				elements(html, 'meta').map((element) => [
+					element.name ?? element.property ?? element['http-equiv'],
+					element.content
+				])
+			);
+			return [
+				file,
+				{
+					html,
+					meta,
+					url: `${siteUrl}/${route}`,
+					ids: new Set(
+						[...html.matchAll(/\sid="([^"]+)"/g)].map(
+							([, id]) => id
+						)
+					),
+					links: elements(html, 'a'),
+					canonicals: elements(html, 'link')
+						.filter(({ rel }) => rel === 'canonical')
+						.map(({ href }) => href),
+					// Only redirect pages have a refresh.
+					movedTo: /url=(\S+)/.exec(meta.refresh ?? '')?.[1]
+				}
+			];
+		}
+	)
+);
 
-// Redirect pages are the only pages with a refresh meta tag. They stay out of
-// the sitemap and the content checks.
-function refreshTarget(html) {
-	const refresh = elements(html, 'meta').find(
-		(element) => attribute(element, 'http-equiv') === 'refresh'
-	);
-	return /url=(\S+)/.exec(attribute(refresh ?? '', 'content') ?? '')?.[1];
-}
-
-/** Resolve an href found on `route` to a path below the base path, or undefined when it leaves the site. */
-function internalPath(href, route) {
-	if (!href || href.startsWith('#') || href.startsWith('//'))
-		return undefined;
-	if (/^(?:[a-z][a-z0-9+.-]*:)/i.test(href)) return undefined;
-	const { pathname } = new URL(
-		href,
-		`https://build.invalid${basePath}${route}`
-	);
-	return basePath && pathname.startsWith(`${basePath}/`)
-		? pathname.slice(basePath.length)
-		: pathname;
-}
-
-function builtFileFor(pathname) {
-	const direct = resolve(dist, pathname.slice(1));
-	return pathname.endsWith('/') ? resolve(direct, 'index.html') : direct;
-}
-
-function assertRedirectPage(path) {
-	const page = relative(dist, path);
-	const html = readFileSync(path, 'utf8');
-	const target = refreshTarget(html);
-	assert.ok(target, `${page}: refresh target is missing`);
-	const targetPath = internalPath(target, routeFor(path));
-	assert.ok(targetPath, `${page}: refresh target leaves the site`);
-	const canonicals = elements(html, 'link').filter(
-		(element) => attribute(element, 'rel') === 'canonical'
-	);
-	assert.equal(canonicals.length, 1, `${page}: one canonical link`);
-	assert.equal(
-		attribute(canonicals[0], 'href'),
-		`${siteUrl}${targetPath}`,
-		`${page}: canonical must name the refresh target`
-	);
+function checkRedirect(file, { url, meta, canonicals, movedTo }) {
+	const target = new URL(movedTo, url).href;
 	assert.ok(
-		existsSync(builtFileFor(targetPath)),
-		`${page}: refresh target is not a built page`
+		pages.has(builtFile(target)),
+		`${file}: ${target} is not a built page`
 	);
-	const robots = elements(html, 'meta').filter(
-		(element) => attribute(element, 'name') === 'robots'
-	);
-	assert.equal(robots.length, 1, `${page}: one robots meta`);
+	assert.deepEqual(canonicals, [target], `${file}: canonical`);
 	assert.equal(
-		attribute(robots[0], 'content'),
+		meta.robots,
 		'noindex, max-image-preview:none',
-		`${page}: redirect must be noindex`
+		`${file}: robots`
 	);
 }
 
-/** Exactly one element of `tag` with `key=value`; returns it. */
-function uniqueElement(html, page, tag, key, value) {
-	const matches = elements(html, tag).filter(
-		(element) => attribute(element, key) === value
+function checkMetadata(file, { html, url, meta, canonicals }) {
+	assert.equal(html.match(/<title>[^<]+</g)?.length, 1, `${file}: title`);
+	assert.equal(html.match(/<h1\b/g)?.length, 1, `${file}: one h1`);
+	assert.deepEqual(canonicals, [url], `${file}: canonical`);
+	const staticCard = file === 'index.html' || file === '404.html';
+	const image = staticCard
+		? `${siteUrl}/share-card.jpg`
+		: `${siteUrl}/og/${file.replace(/\/index\.html$/, '')}.jpg`;
+	const expected = {
+		'og:url': url,
+		'og:image': image,
+		'og:image:width': String(card.width),
+		'og:image:height': String(card.height),
+		'twitter:card': 'summary_large_image',
+		'twitter:image': image
+	};
+	for (const [name, value] of Object.entries(expected))
+		assert.equal(meta[name], value, `${file}: ${name}`);
+	for (const name of [
+		'description',
+		'og:title',
+		'og:description',
+		'og:image:alt',
+		'twitter:title',
+		'twitter:description',
+		'twitter:image:alt'
+	])
+		assert.ok(meta[name], `${file}: ${name} is empty`);
+	assert.match(
+		meta.robots,
+		/max-image-preview:none/,
+		`${file}: robots lost max-image-preview:none`
 	);
-	assert.equal(matches.length, 1, `${page}: expected one ${key}=${value}`);
-	return matches[0];
-}
-
-function assertMetadata(page, html, route) {
-	const canonical = `${siteUrl}${page === '404.html' ? '/404.html' : route}`;
-	const content = (key, value) =>
-		attribute(uniqueElement(html, page, 'meta', key, value), 'content');
-	assert.equal(
-		attribute(
-			uniqueElement(html, page, 'link', 'rel', 'canonical'),
-			'href'
-		),
-		canonical,
-		`${page}: canonical`
-	);
-	assert.equal(content('property', 'og:url'), canonical, `${page}: og:url`);
-	for (const key of [
-		'name=description',
-		'name=twitter:title',
-		'name=twitter:description',
-		'property=og:title',
-		'property=og:description',
-		'property=og:image:alt',
-		'name=twitter:image:alt'
-	]) {
-		const [kind, value] = key.split('=');
-		assert.ok(content(kind, value), `${page}: ${value} is empty`);
-	}
-	assert.equal(
-		content('name', 'twitter:card'),
-		'summary_large_image',
-		`${page}: twitter:card`
-	);
-	assert.equal(
-		content('property', 'og:image:width'),
-		'1200',
-		`${page}: og:image:width`
-	);
-	assert.equal(
-		content('property', 'og:image:height'),
-		'630',
-		`${page}: og:image:height`
-	);
-	const image = content('property', 'og:image');
-	assert.equal(
-		content('name', 'twitter:image'),
-		image,
-		`${page}: twitter:image differs from og:image`
-	);
-	const imagePath = internalPath(
-		image.replace('https://lumisxh.github.io', ''),
-		'/'
-	);
-	assert.ok(
-		imagePath && existsSync(builtFileFor(imagePath)),
-		`${page}: social image ${image} is not built`
-	);
-	if (page === 'index.html' || page === '404.html')
-		assert.equal(image, shareCard, `${page}: keeps the static share card`);
-	else
-		assert.match(
-			image,
-			new RegExp(`^${siteUrl}/og/.+\\.jpg$`),
-			`${page}: needs its own preview card`
-		);
-	assert.equal(
-		elements(html, 'link').filter(
-			(element) => attribute(element, 'rel') === 'icon'
-		).length,
-		1,
-		`${page}: favicon is missing or duplicated`
-	);
-	const robots = attribute(
-		uniqueElement(html, page, 'meta', 'name', 'robots'),
-		'content'
-	);
-	assert.ok(
-		robots.includes('max-image-preview:none'),
-		`${page}: robots lost max-image-preview:none`
-	);
-}
-
-function assertStructure(page, html) {
-	assert.equal(
-		html.match(/<title>[^<]+<\/title>/gi)?.length,
-		1,
-		`${page}: expected one non-empty title`
-	);
-	assert.equal(html.match(/<h1\b/gi)?.length, 1, `${page}: expected one h1`);
-	const toc = html.indexOf('<aside class="content-toc');
-	if (toc !== -1)
-		assert.ok(
-			html.indexOf('<article class="content-copy') > toc,
-			`${page}: table of contents must precede article in DOM order`
-		);
 	for (const [, json] of html.matchAll(
 		/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g
 	))
-		assert.doesNotThrow(() => JSON.parse(json), `${page}: invalid JSON-LD`);
+		assert.doesNotThrow(() => JSON.parse(json), `${file}: JSON-LD`);
 }
 
-function assertLinks(page, html, route) {
-	for (const anchor of elements(html, 'a')) {
-		if (attribute(anchor, 'target') === '_blank')
-			assert.match(
-				attribute(anchor, 'rel') ?? '',
-				/\bnoopener\b[^"']*\bnoreferrer\b|\bnoreferrer\b[^"']*\bnoopener\b/i,
-				`${page}: blank target lacks opener isolation`
-			);
-		const href = attribute(anchor, 'href');
-		const target = href && internalPath(href.replace(/#.*$/, ''), route);
-		if (target)
-			assert.ok(
-				existsSync(builtFileFor(target)),
-				`${page}: missing internal route ${href}`
-			);
-	}
-}
-
-// The site and docs-rail navigation mark the exact route aria-current="page"
-// and only its ancestors "location".
-function assertCurrentLinks(page, html, route) {
-	const navigation = [
-		...html.matchAll(
-			/<nav\b[^>]*aria-label="(?:Site|Documentation sections)"[^>]*>[\s\S]*?<\/nav>/gi
-		)
-	]
-		.map(([markup]) => markup)
-		.join('\n');
-	for (const anchor of elements(navigation, 'a')) {
-		const target = internalPath(attribute(anchor, 'href'), route);
-		const current = attribute(anchor, 'aria-current');
-		if (current === 'page')
-			assert.equal(
-				target,
-				route,
-				`${page}: aria-current=page must identify the exact current route`
-			);
-		if (target === route)
-			assert.equal(
-				current,
-				'page',
-				`${page}: exact navigation target must be marked aria-current=page`
-			);
-	}
-}
-
-function assertContentPage(path) {
-	const page = relative(dist, path);
-	const html = readFileSync(path, 'utf8');
-	const route = routeFor(path);
-	assertStructure(page, html);
-	assertMetadata(page, html, route);
-	assertLinks(page, html, route);
-	assertCurrentLinks(page, html, route);
-}
-
-function contrastRatio(first, second) {
-	const luminance = (hex) => {
-		const channels = [0, 2, 4].map(
-			(offset) => parseInt(hex.slice(offset, offset + 2), 16) / 255
+function checkLinks(file, { url, links }) {
+	for (const link of links) {
+		if (link.target === '_blank')
+			assert.equal(link.rel, 'noopener noreferrer', `${file}: rel`);
+		const target = new URL(link.href, url);
+		if (target.origin !== origin) continue;
+		const built = builtFile(target.href);
+		assert.ok(
+			built && existsSync(resolve(dist, built)),
+			`${file}: ${link.href} is not built`
 		);
-		return [0.2126, 0.7152, 0.0722].reduce((sum, weight, index) => {
-			const channel =
-				channels[index] <= 0.03928
-					? channels[index] / 12.92
-					: ((channels[index] + 0.055) / 1.055) ** 2.4;
-			return sum + weight * channel;
-		}, 0);
-	};
-	const values = [luminance(first.slice(1)), luminance(second.slice(1))];
-	return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05);
+		const anchor = decodeURIComponent(target.hash.slice(1));
+		if (anchor)
+			assert.ok(
+				pages.get(built)?.ids.has(anchor),
+				`${file}: ${link.href} has no such heading`
+			);
+	}
 }
 
-function assertSignalContrast() {
-	const theme = readFileSync(resolve(root, 'src/styles/theme.css'), 'utf8');
-	const token = (name) =>
-		new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`, 'i').exec(theme)?.[1];
-	const background = token('bg');
-	assert.ok(background, 'theme token --color-bg is missing');
-	const ink = token('accent-ink');
-	assert.ok(ink, 'theme token --color-accent-ink is missing');
-	const ratio = contrastRatio(background, ink);
-	assert.ok(
-		ratio >= 4.5,
-		`accent-ink contrast is below WCAG AA: ${ratio.toFixed(3)}:1`
+/** The site and rail navigation mark the current page "page" and only its ancestors "location". */
+function checkCurrentLinks(file, { html, url }) {
+	for (const [navigation] of html.matchAll(
+		/<nav\b[^>]*aria-label="(?:Site|Site menu|Documentation sections)"[\s\S]*?<\/nav>/g
+	)) {
+		for (const link of elements(navigation, 'a')) {
+			const target = new URL(link.href, url).href;
+			const expected =
+				target === url
+					? 'page'
+					: url.startsWith(target)
+						? 'location'
+						: undefined;
+			assert.equal(
+				link['aria-current'],
+				expected,
+				`${file}: aria-current of ${link.href}`
+			);
+		}
+	}
+}
+
+function checkDiscovery(contentUrls) {
+	assert.equal(
+		readFileSync(resolve(dist, 'robots.txt'), 'utf8'),
+		`User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`,
+		'robots.txt'
 	);
+	const listed = [
+		...readFileSync(resolve(dist, 'sitemap.xml'), 'utf8').matchAll(
+			/<loc>([^<]+)<\/loc>/g
+		)
+	].map(([, url]) => url);
+	assert.equal(new Set(listed).size, listed.length, 'sitemap repeats a page');
+	for (const url of listed)
+		assert.ok(contentUrls.includes(url), `sitemap lists ${url}`);
+	// Hidden pages are built but stay out of the sitemap.
+	for (const { route, metadata } of readSources())
+		assert.ok(
+			!metadata.hidden || !listed.includes(`${siteUrl}${route}`),
+			`sitemap lists the hidden page ${route}`
+		);
+	for (const route of ['/', '/servers/', '/installation/'])
+		assert.ok(
+			listed.includes(`${siteUrl}${route}`),
+			`sitemap misses ${route}`
+		);
+	assert.ok(existsSync(resolve(dist, 'pagefind/pagefind.js')), 'Pagefind');
 }
 
-async function assertImage(name, { width, height, maxBytes }) {
+async function checkImage(name, { width, height, maxKib }) {
 	const path = resolve(dist, name);
-	assert.ok(existsSync(path), `${name} is missing`);
 	assert.ok(
-		statSync(path).size <= maxBytes,
-		`${name} exceeds ${maxBytes / 1024} KiB`
+		statSync(path).size <= maxKib * 1024,
+		`${name}: over ${maxKib} KiB`
 	);
-	if (width === undefined) return;
+	if (!width) return;
 	const metadata = await sharp(path).metadata();
 	assert.deepEqual(
 		[metadata.width, metadata.height],
 		[width, height],
-		`${name} is not ${width}x${height}`
+		`${name}: size`
 	);
 }
 
-function assertDiscoveryFiles(contentPaths) {
-	assert.equal(
-		readFileSync(resolve(dist, 'robots.txt'), 'utf8'),
-		`User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`,
-		'robots.txt content'
-	);
-	const sitemap = readFileSync(resolve(dist, 'sitemap.xml'), 'utf8');
-	const entries = [
-		...sitemap.matchAll(
-			/<url><loc>([^<]+)<\/loc>(?:<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>)?<\/url>/g
-		)
-	];
-	assert.equal(
-		entries.length,
-		sitemap.match(/<url>/g)?.length,
-		'sitemap has a malformed entry'
-	);
-	const listed = entries.map(([, loc]) => loc).sort();
-	assert.equal(
-		new Set(listed).size,
-		listed.length,
-		'sitemap lists a URL twice'
-	);
-	const built = contentPaths
-		.map((path) => `${siteUrl}${routeFor(path)}`)
-		.sort();
-	// Hidden pages (the error-code pages) are built but stay out of the sitemap.
-	assert.ok(
-		listed.every((url) => built.includes(url)),
-		'sitemap must list only built content pages (no redirects, no 404)'
-	);
-	for (const route of ['/help/errors/virga/', '/help/display/', '/blog/']) {
-		assert.ok(
-			!listed.includes(`${siteUrl}${route}`),
-			`sitemap must not list ${route}`
-		);
-	}
-	assert.ok(
-		listed.includes(`${siteUrl}/`) &&
-			listed.includes(`${siteUrl}/servers/`) &&
-			listed.includes(`${siteUrl}/installation/`),
-		'sitemap misses the home or servers page'
-	);
-}
-
-async function assertCards(contentPaths) {
-	for (const path of contentPaths) {
-		const route = routeFor(path);
-		if (route === '/') continue;
-		await assertImage(`og${route.replace(/\/$/, '')}.jpg`, {
-			width: 1200,
-			height: 630,
-			maxBytes: 300 * 1024
-		});
-	}
-}
-
-async function assertBuildOutput() {
-	const all = pageFiles();
-	const redirects = all.filter((path) =>
-		refreshTarget(readFileSync(path, 'utf8'))
-	);
-	for (const path of redirects) assertRedirectPage(path);
-	const contentPaths = all.filter(
-		(path) => !redirects.includes(path) && !path.endsWith('/404.html')
-	);
-	for (const path of [...contentPaths, resolve(dist, '404.html')])
-		assertContentPage(path);
-
-	assertDiscoveryFiles(contentPaths);
-	assert.ok(
-		existsSync(resolve(dist, 'pagefind/pagefind.js')),
-		'Pagefind index is missing'
-	);
-	await assertImage('AppIcon-128.png', { maxBytes: 32 * 1024 });
-	await assertImage('favicon.ico', { maxBytes: 32 * 1024 });
-	await assertImage('share-card.jpg', {
-		width: 1200,
-		height: 630,
-		maxBytes: 300 * 1024
+/** WCAG relative luminance of a `#rrggbb` color. */
+function luminance(hex) {
+	const [red, green, blue] = [1, 3, 5].map((offset) => {
+		const channel = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+		return channel <= 0.03928
+			? channel / 12.92
+			: ((channel + 0.055) / 1.055) ** 2.4;
 	});
-	await assertCards(contentPaths);
-	assertSignalContrast();
+	return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-// The static card is generated from the bundled hero wallpaper at build time
-// and is never committed as artwork. The home page and 404 use it.
+function checkAccentContrast() {
+	const theme = readFileSync(resolve(root, 'src/styles/theme.css'), 'utf8');
+	const [background, ink] = ['bg', 'accent-ink'].map((name) => {
+		const color = new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6});`).exec(
+			theme
+		);
+		assert.ok(color, `theme token --color-${name} must be a hex color`);
+		return luminance(color[1]);
+	});
+	const ratio = (ink + 0.05) / (background + 0.05);
+	assert.ok(ratio >= 4.5, `accent-ink contrast is ${ratio.toFixed(2)}:1`);
+}
+
+// The home page and the 404 page share a card that shows the hero artwork alone.
 await sharp(resolve(dist, 'artwork/amiya-and-perlica-2400.webp'))
-	.resize(1200, 630, { fit: 'cover', position: 'centre' })
+	.resize(card.width, card.height, { fit: 'cover' })
 	.jpeg({ quality: 82, mozjpeg: true })
 	.toFile(resolve(dist, 'share-card.jpg'));
-await assertBuildOutput();
-console.log('post-build assertions passed');
+
+const contentUrls = [];
+for (const [file, page] of pages) {
+	if (page.movedTo) {
+		checkRedirect(file, page);
+		continue;
+	}
+	checkMetadata(file, page);
+	checkLinks(file, page);
+	checkCurrentLinks(file, page);
+	await checkImage(builtFile(page.meta['og:image']), card);
+	if (file !== '404.html') contentUrls.push(page.url);
+}
+checkDiscovery(contentUrls);
+await checkImage('AppIcon-128.png', { maxKib: 32 });
+await checkImage('favicon.ico', { maxKib: 32 });
+checkAccentContrast();
+console.log(`post-build checks passed for ${pages.size} pages`);

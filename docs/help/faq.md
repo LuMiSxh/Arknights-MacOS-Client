@@ -24,7 +24,9 @@ No. The launcher downloads its own runtime and runs the official PC game on Appl
 
 ## How does this compare with PlayCover or Android emulators?
 
-This launcher runs the official Arknights PC build through its own runtime, not the mobile build or an Android emulator. The PC build is 30 GB and has sharper assets, native mouse and keyboard input, custom window sizes, and MetalFX rendering. PlayCover runs the iOS build natively, so it measured lower CPU and GPU use; the PC build costs more CPU, GPU, memory, and disk. See [Play Arknights on Mac](ak/arknights-on-mac.md) and [Performance](../performance.md) for the benchmarks.
+Arknights Client runs the official PC game, not the mobile game in an Android emulator or PlayCover. The PC game has sharper artwork and direct mouse and keyboard input. You can also choose the window size and use **MetalFX**.
+
+PlayCover needs less CPU, GPU, memory, and disk space. The PC game takes about 30 GB. See [Performance](../performance.md) for the comparison.
 
 ## Do I need an internet connection?
 
@@ -57,7 +59,7 @@ No. Quitting the launcher quits the game. While the game runs, the launcher asks
 
 ## Why do notices appear with announcements turned off?
 
-**Announcements** in **Settings → Updates** covers only project announcements. Publisher notices come from the game.
+**Announcements** in **Settings → Updates** controls only project announcements. The launcher still shows notices from your publisher.
 
 ## How do I change the game volume in a per-app volume tool?
 

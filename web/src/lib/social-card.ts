@@ -4,10 +4,10 @@ import { resolve } from 'node:path';
 import sharp from 'sharp';
 import satori from 'satori';
 
-import type { PublicPage } from './content/public-pages.js';
+import type { PublicPage } from './content/public-pages.ts';
 
-// Build-time only. The site itself stays on the system font stack; CI has no
-// system fonts, so the card bundles one OFL font through @fontsource/inter.
+// Build-time only. CI has no system fonts, so the card uses Inter. The website
+// itself does not load it.
 const root = process.cwd();
 const width = 1200;
 const height = 630;
@@ -38,6 +38,15 @@ const fonts = [
 ] as const;
 
 const icon = `data:image/png;base64,${readFileSync(resolve(root, 'public/AppIcon-128.png')).toString('base64')}`;
+
+/** The label above the title. */
+const sections: Readonly<Record<string, string>> = {
+	help: 'Help',
+	servers: 'Servers',
+	changelog: 'Changelog',
+	installation: 'Installation',
+	performance: 'Performance'
+};
 
 let backdrop: Promise<Buffer> | undefined;
 function darkenedArtwork(): Promise<Buffer> {
@@ -123,7 +132,8 @@ function overlay(page: PublicPage) {
 									textTransform: 'uppercase',
 									marginBottom: 20
 								},
-								page.section
+								sections[page.route.split('/')[1] ?? ''] ??
+									'Project'
 							),
 							element(
 								'div',

@@ -1,0 +1,48 @@
+---
+import type { Heading } from '$lib/content/types.ts';
+
+interface Props {
+	headings: readonly Heading[];
+}
+
+const { headings } = Astro.props;
+const title = 'On this page';
+---
+
+{/* A closed <details> hides its content natively, so the list renders twice: as a
+    disclosure above the text, and beside the text when wide. */}
+<details class="panel wide:hidden" data-pagefind-ignore>
+	<summary class="-m-4 cursor-pointer p-4 text-sm font-medium">
+		{title}
+	</summary>
+	<nav class="mt-4 grid" aria-label={title}>
+		{headings.map(({ level, id, text }) => <a
+			class:list={[
+				'py-2 text-sm leading-snug hover:text-accent-ink',
+				level > 2 && 'pl-4'
+			]}
+			href={`#${id}`}
+		>
+			{text}
+		</a>)}
+	</nav>
+</details>
+<aside
+	class="sticky top-[calc(var(--spacing-topbar)+1.5rem)] order-last hidden max-h-[calc(100dvh-var(--spacing-topbar)-3rem)] self-start overflow-y-auto overscroll-contain wide:block"
+	aria-label={title}
+	data-pagefind-ignore
+	data-toc
+>
+	<p class="mb-2 text-xs text-ink-3">{title}</p>
+	<nav>
+		{headings.map(({ level, id, text }) => <a
+			class:list={[
+				'block border-l-2 border-hairline py-1 text-sm leading-snug hover:text-accent-ink aria-[current]:border-accent aria-[current]:text-accent-ink',
+				level > 2 ? 'pl-6' : 'pl-3'
+			]}
+			href={`#${id}`}
+		>
+			{text}
+		</a>)}
+	</nav>
+</aside>
