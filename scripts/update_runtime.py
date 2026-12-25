@@ -324,9 +324,9 @@ def render_build_block(manifest: Mapping[str, Any]) -> str:
         )
     return (
         "The client pins one runtime archive per architecture. The launcher downloads "
-        "the archive for the architecture that you choose; the app bundle does not "
-        "contain a runtime. Each archive carries its own build provenance, license "
-        "texts, and notices. The client does not generate a runtime closure inventory."
+        "the archive for your Mac; the app bundle does not contain a runtime. Each "
+        "archive carries its own build provenance, license texts, and notices. The "
+        "client does not generate a runtime closure inventory."
         "\n\n" + "\n".join(lines) + "\n"
     )
 

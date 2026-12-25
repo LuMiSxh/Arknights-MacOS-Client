@@ -385,13 +385,15 @@ def release_url(archive_url: str) -> str:
 def render_source_offer(manifest: Mapping[str, Any]) -> str:
     lines = [
         "## Written offer for LGPL and GPL components\n\n",
-        "The runtimes contain software under the GNU LGPL and GNU GPL licenses. Wine is ",
-        "one example. You can ask for the corresponding source of any such component in ",
-        "a release that you received. To ask, fill in the ",
+        "The runtimes contain software under the GNU LGPL and GNU GPL licenses, such as ",
+        "Wine. Anyone can ask for the complete corresponding source of any such ",
+        "component in a release. This offer is valid for three years after you ",
+        "download the release.\n\n",
+        "To ask, fill in the ",
         "[Source code request](https://github.com/LuMiSxh/Arknights-MacOS-Client/issues/new?template=source-request.yml) ",
         "issue form. Name the version of the app, the architecture, and the component. ",
         "The maintainer then sends the source or the exact public location of the source.\n\n",
-        "### What this offer covers today\n\n",
+        "### Sources already online\n\n",
     ]
     for architecture, lane in manifest.get("lanes", {}).items():
         if not isinstance(lane, dict) or not lane["runtime"]["url"]:
@@ -405,14 +407,7 @@ def render_source_offer(manifest: Mapping[str, Any]) -> str:
         "them. [Third-party notices](third-party-notices.md) links each tree.\n"
         "- The license texts and notices inside each runtime archive. An installed "
         f"runtime keeps them in its `{RUNTIME_LICENSE_DIRECTORY}/` directory and "
-        f"`{RUNTIME_NOTICE_FILE}`.\n\n"
-        "### What this offer does not cover today\n\n"
-        "- The app bundle does not contain a runtime. Each runtime archive is the "
-        "authoritative record of its own build inputs, notices, and corresponding "
-        "source.\n"
-        "- The client does not publish a generated runtime closure inventory.\n"
-        "- This text does not fix a period of validity for the offer. The maintainer "
-        "must set that period before a public binary release.\n"
+        f"`{RUNTIME_NOTICE_FILE}`.\n"
     )
     return "".join(lines)
 
@@ -437,7 +432,7 @@ def document_blocks(
         ),
         "runtime": (
             "## Runtime components\n\n"
-            "The launcher downloads one runtime archive for the architecture that you choose. "
+            "The launcher downloads one runtime archive for your Mac. "
             "The app bundle does not contain a runtime. Each archive lists its components and "
             f"licenses in `{RUNTIME_LICENSE_DIRECTORY}/index.json` and carries its own "
             f"`{RUNTIME_NOTICE_FILE}`, which stay with the installed runtime. "

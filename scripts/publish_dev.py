@@ -366,10 +366,11 @@ def cmd_publish(
     stdout.print(
         f"Download: {download_url}\n"
         f"SHA-256:  {digest}\n"
-        "Drag 'Arknights Client Dev.app' to Applications. Because development builds are "
-        "ad-hoc signed, open it via System Settings → Privacy & Security → Open Anyway "
-        '(or run: xattr -cr "/Applications/Arknights Client Dev.app").\n'
-        "It uses an isolated data folder and will not modify your stable Arknights Client install."
+        "Drag 'Arknights Client Dev.app' to Applications and open it.\n"
+        "macOS blocks the first start. "
+        "Choose System Settings → Privacy & Security → Open Anyway.\n"
+        "It keeps its own settings and data. If you import your installed games, "
+        "both apps use the same game files."
     )
 
 
