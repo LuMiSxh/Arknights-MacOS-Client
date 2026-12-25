@@ -11,10 +11,6 @@ extension LauncherViewModel {
 		return inspectStableDataForDevImport() != nil
 	}
 
-	var hasExistingDevImportState: Bool {
-		DevDataImportService.hasExistingDevState(devDefaults: preferences.defaults)
-	}
-
 	func inspectStableDataForDevImport() -> DevDataImportSummary? {
 		let summary = DevDataImportService.inspect(
 			stablePaths: DevDataImportService.stablePaths(),

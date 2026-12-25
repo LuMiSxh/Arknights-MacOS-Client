@@ -35,11 +35,11 @@ struct UpdatesSettingsPage: View {
 					}
 				}
 			} else {
-				SettingsPanel(title: "Development build") {
+				SettingsPanel(title: "Launcher updates") {
 					SettingsActionRow(
-						title: "Automatic launcher updates are disabled",
-						detail:
-							"Development builds use an isolated data folder and never replace themselves from the release feed. Download newer test builds directly when shared."
+						verbatimTitle: "No automatic updates",
+						verbatimDetail:
+							"To update, install a newer development build."
 					) {
 						DevelopmentBuildBadge()
 					}

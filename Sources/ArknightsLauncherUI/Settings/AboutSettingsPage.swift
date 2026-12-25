@@ -39,10 +39,7 @@ struct AboutSettingsPage: View {
 						}
 					}
 				}
-				if buildProfile.showsDevelopmentBadge {
-					SettingsHairline()
-					developmentBuildDetails
-				}
+				developmentBuildDetails
 			}
 
 			SettingsPanel(title: "Documents") {
@@ -118,26 +115,23 @@ struct AboutSettingsPage: View {
 
 	@ViewBuilder
 	private var developmentBuildDetails: some View {
-		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
-			Text(
-				"Development build with isolated preferences and data. Automatic launcher updates are disabled."
-			)
-			.font(.caption)
-			.foregroundStyle(theme.textSecondary)
-			if let info = buildProfile.developmentInfo {
-				let metadata = [
-					info.commit.map { String(localized: "Commit \($0)") },
-					info.buildDate.map { String(localized: "Built \($0)") },
-				]
-				.compactMap { $0 }
-				.joined(separator: " · ")
-				if !metadata.isEmpty {
-					Text(metadata)
-						.font(.caption.monospaced())
-						.foregroundStyle(theme.textTertiary)
-				}
-			}
+		if buildProfile.showsDevelopmentBadge, let metadata = developmentMetadata {
+			SettingsHairline()
+			Text(metadata)
+				.font(.caption.monospaced())
+				.foregroundStyle(theme.textTertiary)
 		}
+	}
+
+	/// The commit and build date shown under the identity, or nil when neither is known.
+	private var developmentMetadata: String? {
+		guard let info = buildProfile.developmentInfo else { return nil }
+		let metadata = [
+			info.commit.map { "Commit \($0)" },
+			info.buildDate.map { "Built \($0)" },
+		]
+		.compactMap { $0 }
+		return metadata.isEmpty ? nil : metadata.joined(separator: " · ")
 	}
 
 	@ViewBuilder

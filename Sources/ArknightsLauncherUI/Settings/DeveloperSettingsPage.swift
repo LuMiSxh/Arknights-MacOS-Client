@@ -6,15 +6,14 @@ import SwiftUI
 
 #if DEBUG
 	struct DeveloperSettingsPage: View {
-		@Environment(\.launcherTheme) private var theme
 		@Binding var simulation: DeveloperSimulationState
 
 		var body: some View {
 			SettingsPage(
-				title: "Developer",
-				subtitle: "Preview launcher states safely"
+				title: .developmentOnly("Developer"),
+				subtitle: .developmentOnly("Simulated launcher states")
 			) {
-				SettingsPanel(title: "Simulation") {
+				SettingsPanel(verbatimTitle: "Simulation") {
 					picker("Lifecycle", \.lifecycle)
 					picker("Installation phase", \.phase)
 					picker("Progress", \.progress)
@@ -40,12 +39,6 @@ import SwiftUI
 					picker("Rosetta missing", \.rosettaMissing)
 					picker("Xcode missing", \.xcodeMissing)
 					picker("Language", \.previewLanguage)
-				}
-				SettingsPanel(title: "Isolation") {
-					Text(
-						"Game actions only move between simulated states. The preview uses separate temporary paths and preferences."
-					)
-					.foregroundStyle(theme.textSecondary)
 				}
 			}
 		}

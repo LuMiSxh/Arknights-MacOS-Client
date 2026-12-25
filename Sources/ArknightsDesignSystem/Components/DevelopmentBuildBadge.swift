@@ -30,6 +30,6 @@ package struct DevelopmentBuildBadge: View {
 			showsBorder: true,
 			isInteractive: false
 		)
-		.accessibilityLabel(Text("Development build"))
+		.accessibilityLabel(Text(verbatim: "Development build"))
 	}
 }

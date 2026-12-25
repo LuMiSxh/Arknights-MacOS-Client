@@ -895,17 +895,6 @@
         }
       }
     },
-    "Artwork and playtime" : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Artwork and playtime"
-          }
-        }
-      }
-    },
     "Artwork, theme, appearance, and icons" : {
       "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
       "localizations" : {
@@ -957,17 +946,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Automatic checks"
-          }
-        }
-      }
-    },
-    "Automatic launcher updates are disabled" : {
-      "comment" : "Area: ArknightsLauncherUI / UpdatesSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Automatic launcher updates are disabled"
           }
         }
       }
@@ -1067,17 +1045,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Browse ready-made artwork."
-          }
-        }
-      }
-    },
-    "Built %@" : {
-      "comment" : "Development build timestamp shown in the DEV popover (e.g. 'Built 2026-12-23 12:00 UTC').",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Built %@"
           }
         }
       }
@@ -1588,17 +1555,6 @@
         }
       }
     },
-    "Clone runtimes and game environments" : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clone runtimes and game environments"
-          }
-        }
-      }
-    },
     "Close the game to finish the launcher update. Installation continues automatically afterward." : {
       "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
       "localizations" : {
@@ -1786,28 +1742,6 @@
         }
       }
     },
-    "Copies custom artwork, theme cache, and playtime history." : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copies custom artwork, theme cache, and playtime history."
-          }
-        }
-      }
-    },
-    "Copies launcher settings, selected server, and setup progress." : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copies launcher settings, selected server, and setup progress."
-          }
-        }
-      }
-    },
     "Copy" : {
       "comment" : "Area: ArknightsLauncherUI / LauncherFailureDetailView.swift",
       "localizations" : {
@@ -1819,28 +1753,6 @@
         }
       }
     },
-    "Copy preferences, link installed game folders, or clone runtimes from your stable Arknights Client installation." : {
-      "comment" : "Area: ArknightsLauncherUI / GeneralSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy preferences, link installed game folders, or clone runtimes from your stable Arknights Client installation."
-          }
-        }
-      }
-    },
-    "Could not copy %@ from Arknights Client: %@" : {
-      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Could not copy %1$@ from Arknights Client: %2$@"
-          }
-        }
-      }
-    },
     "Couldn’t check for updates" : {
       "comment" : "Area: ArknightsLauncherUI / LauncherUpdateView.swift",
       "localizations" : {
@@ -1848,17 +1760,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t check for updates"
-          }
-        }
-      }
-    },
-    "Creates an isolated APFS copy of installed runtimes and game environments using minimal extra disk space." : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creates an isolated APFS copy of installed runtimes and game environments using minimal extra disk space."
           }
         }
       }
@@ -2017,17 +1918,6 @@
         }
       }
     },
-    "Data to import" : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Data to import"
-          }
-        }
-      }
-    },
     "Debug logging" : {
       "comment" : "Area: ArknightsLauncherUI / HelpSettingsPage.swift",
       "localizations" : {
@@ -2145,83 +2035,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Details"
-          }
-        }
-      }
-    },
-    "Developer" : {
-      "comment" : "Area: ArknightsLauncherUI / DeveloperSettingsPage.swift, ArknightsLauncherUI / SettingsSection.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Developer"
-          }
-        }
-      }
-    },
-    "Developer preview" : {
-      "comment" : "Area: ArknightsLauncherUI / ContentView.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Developer preview"
-          }
-        }
-      }
-    },
-    "Development" : {
-      "comment" : "Area: ArknightsLauncherUI / GeneralSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Development"
-          }
-        }
-      }
-    },
-    "Development build" : {
-      "comment" : "Area: ArknightsDesignSystem / DevelopmentBuildBadge.swift, ArknightsLauncherUI / ContentView.swift, ArknightsLauncherUI / UpdatesSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Development build"
-          }
-        }
-      }
-    },
-    "Development build details" : {
-      "comment" : "Area: ArknightsLauncherUI / ContentView.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Development build details"
-          }
-        }
-      }
-    },
-    "Development build with isolated preferences and data. Automatic launcher updates are disabled." : {
-      "comment" : "Area: ArknightsLauncherUI / AboutSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Development build with isolated preferences and data. Automatic launcher updates are disabled."
-          }
-        }
-      }
-    },
-    "Development builds use an isolated data folder and never replace themselves from the release feed. Download newer test builds directly when shared." : {
-      "comment" : "Area: ArknightsLauncherUI / UpdatesSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Development builds use an isolated data folder and never replace themselves from the release feed. Download newer test builds directly when shared."
           }
         }
       }
@@ -2776,17 +2589,6 @@
         }
       }
     },
-    "Game actions only move between simulated states. The preview uses separate temporary paths and preferences." : {
-      "comment" : "Area: ArknightsLauncherUI / DeveloperSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Game actions only move between simulated states. The preview uses separate temporary paths and preferences."
-          }
-        }
-      }
-    },
     "Game already installed" : {
       "comment" : "Area: ArknightsOnboarding / OnboardingGameFilesPanel.swift",
       "localizations" : {
@@ -3161,39 +2963,6 @@
         }
       }
     },
-    "Import and Relaunch" : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import and Relaunch"
-          }
-        }
-      }
-    },
-    "Import from Arknights Client" : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import from Arknights Client"
-          }
-        }
-      }
-    },
-    "Importing…" : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importing…"
-          }
-        }
-      }
-    },
     "Install" : {
       "comment" : "Area: ArknightsCore / LauncherStatus.swift, ArknightsLauncherUI / LauncherPrimaryActionView.swift, ArknightsOnboarding / OnboardingStep.swift",
       "localizations" : {
@@ -3414,28 +3183,6 @@
         }
       }
     },
-    "Isolated data folder. Automatic updates are disabled." : {
-      "comment" : "Area: ArknightsLauncherUI / ContentView.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isolated data folder. Automatic updates are disabled."
-          }
-        }
-      }
-    },
-    "Isolation" : {
-      "comment" : "Area: ArknightsLauncherUI / DeveloperSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isolation"
-          }
-        }
-      }
-    },
     "Its game environment stays on disk. You can download the runtime again later." : {
       "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage.swift",
       "localizations" : {
@@ -3454,17 +3201,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Japan"
-          }
-        }
-      }
-    },
-    "Keep Current Data" : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep Current Data"
           }
         }
       }
@@ -3762,17 +3498,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Light"
-          }
-        }
-      }
-    },
-    "Link installed game folders" : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Link installed game folders"
           }
         }
       }
@@ -4877,17 +4602,6 @@
         }
       }
     },
-    "Preferences and setup" : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preferences and setup"
-          }
-        }
-      }
-    },
     "Preparing %@…" : {
       "comment" : "Area: ArknightsLauncherUI / LauncherWindowController.swift",
       "localizations" : {
@@ -4994,17 +4708,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preview Styles"
-          }
-        }
-      }
-    },
-    "Preview launcher states safely" : {
-      "comment" : "Area: ArknightsLauncherUI / DeveloperSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preview launcher states safely"
           }
         }
       }
@@ -5797,17 +5500,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Return"
-          }
-        }
-      }
-    },
-    "Reuses existing game folders without copying game files: %@." : {
-      "comment" : "%1$@ is a comma-separated list of server names (e.g. 'Global, China').",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reuses existing game folders without copying game files: %@."
           }
         }
       }
@@ -6714,17 +6406,6 @@
         }
       }
     },
-    "Simulation" : {
-      "comment" : "Area: ArknightsLauncherUI / DeveloperSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Simulation"
-          }
-        }
-      }
-    },
     "Skip Anyway" : {
       "comment" : "Area: ArknightsOnboarding / OnboardingView.swift",
       "localizations" : {
@@ -6820,17 +6501,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start Arknights"
-          }
-        }
-      }
-    },
-    "Start Fresh" : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start Fresh"
           }
         }
       }
@@ -7073,28 +6743,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switching runtimes uses a separate game environment. The game may treat this as a fresh install and ask you to sign in and download resources again. You can switch back later; both game environments stay on disk."
-          }
-        }
-      }
-    },
-    "Sync Data…" : {
-      "comment" : "Area: ArknightsLauncherUI / ContentView.swift, ArknightsLauncherUI / GeneralSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sync Data…"
-          }
-        }
-      }
-    },
-    "Sync from Arknights Client" : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift, ArknightsLauncherUI / GeneralSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sync from Arknights Client"
           }
         }
       }
@@ -7777,17 +7425,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This client uses ACE Anti-Cheat. Running it on this Mac is unofficial and may cause compatibility issues or consequences for your account or the service. If you continue, you play at your own risk."
-          }
-        }
-      }
-    },
-    "This development build keeps its own preferences and data folder. You can copy your settings and link existing game folders without modifying your stable Arknights Client installation." : {
-      "comment" : "Area: ArknightsLauncherUI / DevDataImportSheet.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This development build keeps its own preferences and data folder. You can copy your settings and link existing game folders without modifying your stable Arknights Client installation."
           }
         }
       }
@@ -9002,28 +8639,6 @@
         }
       }
     },
-    "custom artwork" : {
-      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "custom artwork"
-          }
-        }
-      }
-    },
-    "game environments" : {
-      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "game environments"
-          }
-        }
-      }
-    },
     "macOS 28 and later cannot run the x86_64 runtime. Set Runtime choice to Automatic in the Danger zone of Settings → Runtime." : {
       "comment" : "Area: ArknightsOnboarding / OnboardingRosettaPanel.swift",
       "localizations" : {
@@ -9112,17 +8727,6 @@
         }
       }
     },
-    "playtime statistics" : {
-      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "playtime statistics"
-          }
-        }
-      }
-    },
     "reset details" : {
       "comment" : "Area: ArknightsLauncherUI / StatusHUDPill.swift",
       "localizations" : {
@@ -9130,39 +8734,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "reset details"
-          }
-        }
-      }
-    },
-    "runtime selection" : {
-      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "runtime selection"
-          }
-        }
-      }
-    },
-    "runtimes" : {
-      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "runtimes"
-          }
-        }
-      }
-    },
-    "theme cache" : {
-      "comment" : "Area: ArknightsLauncherServices / DevDataImportService.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "theme cache"
           }
         }
       }
