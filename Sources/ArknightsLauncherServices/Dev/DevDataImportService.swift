@@ -72,7 +72,7 @@ package enum DevDataImportError: Error, LocalizedError, Sendable {
 	package var errorDescription: String? {
 		switch self {
 		case .copyFailed(let item, let reason):
-			String(localized: "Could not copy \(item) from Arknights Client: \(reason)")
+			"Could not copy \(item) from Arknights Client: \(reason)"
 		}
 	}
 }
@@ -153,11 +153,6 @@ package enum DevDataImportService {
 		return lastPrompted != buildStamp
 	}
 
-	/// Returns true when the dev build has already been prompted before (i.e. this is a dev upgrade).
-	package static func hasExistingDevState(devDefaults: UserDefaults) -> Bool {
-		devDefaults.string(forKey: LauncherPreferencesStore.Key.devLastPromptedBuildStamp) != nil
-	}
-
 	/// Marks the current dev build stamp as handled so the prompt will not repeat until the next build.
 	package static func recordPromptHandled(
 		buildProfile: AppBuildProfile,
@@ -225,13 +220,13 @@ package enum DevDataImportService {
 			try copyItemIfPresent(
 				from: stablePaths.artworkDirectory,
 				to: devPaths.artworkDirectory,
-				label: String(localized: "custom artwork"),
+				label: "custom artwork",
 				fileManager: fileManager
 			)
 			try copyItemIfPresent(
 				from: stablePaths.themeCache,
 				to: devPaths.themeCache,
-				label: String(localized: "theme cache"),
+				label: "theme cache",
 				fileManager: fileManager
 			)
 		}
@@ -244,13 +239,13 @@ package enum DevDataImportService {
 			clonedRuntimes = try copyItemIfPresent(
 				from: stablePaths.runtimeRoot,
 				to: devPaths.runtimeRoot,
-				label: String(localized: "runtimes"),
+				label: "runtimes",
 				fileManager: fileManager
 			)
 			let copiedSelection = try copyItemIfPresent(
 				from: stablePaths.runtimeSelectionFile,
 				to: devPaths.runtimeSelectionFile,
-				label: String(localized: "runtime selection"),
+				label: "runtime selection",
 				fileManager: fileManager
 			)
 			clonedRuntimes = clonedRuntimes || copiedSelection
@@ -266,7 +261,7 @@ package enum DevDataImportService {
 			clonedEnvironments = try copyItemIfPresent(
 				from: stableEnvironments,
 				to: devEnvironments,
-				label: String(localized: "game environments"),
+				label: "game environments",
 				fileManager: fileManager
 			)
 		}
@@ -276,7 +271,7 @@ package enum DevDataImportService {
 			try copyItemIfPresent(
 				from: stablePaths.playtimeStatistics,
 				to: devPaths.playtimeStatistics,
-				label: String(localized: "playtime statistics"),
+				label: "playtime statistics",
 				fileManager: fileManager
 			)
 		}

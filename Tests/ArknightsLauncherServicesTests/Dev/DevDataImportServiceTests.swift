@@ -72,10 +72,8 @@ func devPromptTriggersOnFirstLaunchAndBuildUpgradeOnly() {
 		DevDataImportService.shouldPromptOnLaunch(
 			buildProfile: buildOne, devDefaults: devDefaults, summary: summary
 		))
-	#expect(!DevDataImportService.hasExistingDevState(devDefaults: devDefaults))
 
 	DevDataImportService.recordPromptHandled(buildProfile: buildOne, devDefaults: devDefaults)
-	#expect(DevDataImportService.hasExistingDevState(devDefaults: devDefaults))
 	#expect(
 		!DevDataImportService.shouldPromptOnLaunch(
 			buildProfile: buildOne, devDefaults: devDefaults, summary: summary

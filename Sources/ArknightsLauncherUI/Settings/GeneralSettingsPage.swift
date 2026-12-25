@@ -178,19 +178,20 @@ struct GeneralSettingsPage: View {
 			}
 
 			if buildProfile.isPackagedDevelopment {
-				SettingsPanel(title: "Development") {
+				SettingsPanel(verbatimTitle: "Development build") {
 					if !lifecycle.canBeginExclusiveActivity,
 						let reason = lifecycle.activity.lockReason
 					{
 						SettingsFootnote(reason)
 					}
 					SettingsActionRow(
-						title: "Sync from Arknights Client",
-						detail:
-							"Copy preferences, link installed game folders, or clone runtimes from your stable Arknights Client installation."
+						verbatimTitle: "Import from Arknights Client",
+						verbatimDetail:
+							"Copies settings, artwork, and runtimes, and shares the installed games."
 					) {
 						CapsuleActionButton(
-							title: "Sync Data…", systemImage: "square.and.arrow.down",
+							title: .developmentOnly("Import…"),
+							systemImage: "square.and.arrow.down",
 							tone: .neutral,
 							action: requestDevDataImport
 						)

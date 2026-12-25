@@ -69,7 +69,7 @@ Read `installation.md` or `launch-and-process-lifecycle.md` in `docs/development
 - Write copy as literals at the view. Do not add `*Strings` files. Extract a constant only when two or more sites share it.
 - Existing English copy in `Sources/` and `scripts/config/support-codes.json` is localization-frozen: never reword, re-punctuate, or recapitalize it during refactors or unrelated changes. Every edit changes the `.xcstrings` key and invalidates all translations. Change it only when behavior, a UI label, or a real clarity or glossary issue requires it, and run `just l10n extract` and `just l10n check` in the same change.
 - UI text that passes through a property or parameter must be a `LocalizedStringResource` or `String(localized:)`. A plain `String` literal never reaches the catalogs in `Resources/Localization/`, and `just l10n check` does not notice.
-- Wrap terminal commands, brand and author names, and layout separators in `Text(verbatim:)` or `verbatimTitle:` so they stay out of the catalogs.
+- Wrap terminal commands, brand and author names, and layout separators in `Text(verbatim:)` or `verbatimTitle:` so they stay out of the catalogs. Never translate text that only development builds show: use the same calls, or `.developmentOnly("…")` where a component takes only a `LocalizedStringResource`.
 - New copy follows `web/AGENTS.md#copy`.
 
 ## Tests

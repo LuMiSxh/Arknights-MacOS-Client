@@ -27,7 +27,6 @@ extension ContentView {
 			if let summary = devImportSummary {
 				DevDataImportSheet(
 					summary: summary,
-					isUpgradePrompt: model.hasExistingDevImportState,
 					isImporting: isImportingDevData,
 					errorMessage: devImportErrorMessage,
 					onImport: performDevDataImport,

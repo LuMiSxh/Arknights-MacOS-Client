@@ -52,7 +52,7 @@ nonisolated enum ShellSettingsSection {
 		case .help: "Help"
 		case .about: "About"
 		#if DEBUG
-			case .developer: "Developer"
+			case .developer: .developmentOnly("Developer")
 		#endif
 		}
 	}

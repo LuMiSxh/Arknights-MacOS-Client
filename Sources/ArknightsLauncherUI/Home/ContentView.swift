@@ -370,7 +370,7 @@ package struct ContentView: View {
 			DevelopmentBuildBadge()
 		}
 		.buttonStyle(ActionPressStyle())
-		.help("Development build details")
+		.help(Text(verbatim: "Development build"))
 		.popover(isPresented: $isShowingDevBadgePopover, arrowEdge: .bottom) {
 			developmentBadgePopover
 		}
@@ -378,25 +378,17 @@ package struct ContentView: View {
 
 	private var developmentBadgePopover: some View {
 		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.control) {
-			Text(
-				AppBuildProfile.current.isPackagedDevelopment
-					? "Development build"
-					: "Developer preview"
-			)
-			.font(.headline)
+			Text(verbatim: "Development build")
+				.font(.headline)
 			Text("Version \(IssueReportURL.appVersion)")
 				.font(.caption.monospaced())
 				.foregroundStyle(.secondary)
 			if let info = AppBuildProfile.current.developmentInfo, let buildDate = info.buildDate {
-				Text(
-					"Built \(buildDate)",
-					comment:
-						"Development build timestamp shown in the DEV popover (e.g. 'Built 2026-12-23 12:00 UTC')."
-				)
-				.font(.caption)
-				.foregroundStyle(.secondary)
+				Text(verbatim: "Built \(buildDate)")
+					.font(.caption)
+					.foregroundStyle(.secondary)
 			}
-			Text("Isolated data folder. Automatic updates are disabled.")
+			Text(verbatim: "Keeps its own settings and data. Does not update itself.")
 				.font(.caption)
 				.foregroundStyle(.secondary)
 				.fixedSize(horizontal: false, vertical: true)
@@ -414,7 +406,7 @@ package struct ContentView: View {
 					model.canPresentDevDataImport
 				{
 					CapsuleActionButton(
-						title: "Sync Data…",
+						title: .developmentOnly("Import…"),
 						tone: .neutral
 					) {
 						isShowingDevBadgePopover = false

@@ -9,7 +9,6 @@ import SwiftUI
 /// build so testers can copy settings and link existing games without touching their stable app.
 struct DevDataImportSheet: View {
 	let summary: DevDataImportSummary
-	let isUpgradePrompt: Bool
 	let isImporting: Bool
 	let errorMessage: String?
 	let onImport: (DevDataImportOptions) -> Void
@@ -20,14 +19,12 @@ struct DevDataImportSheet: View {
 
 	init(
 		summary: DevDataImportSummary,
-		isUpgradePrompt: Bool,
 		isImporting: Bool,
 		errorMessage: String?,
 		onImport: @escaping (DevDataImportOptions) -> Void,
 		onSkip: @escaping () -> Void
 	) {
 		self.summary = summary
-		self.isUpgradePrompt = isUpgradePrompt
 		self.isImporting = isImporting
 		self.errorMessage = errorMessage
 		self.onImport = onImport
@@ -44,26 +41,25 @@ struct DevDataImportSheet: View {
 
 	var body: some View {
 		ThemedModalView(
-			title: isUpgradePrompt
-				? "Sync from Arknights Client"
-				: "Import from Arknights Client",
+			verbatimTitle: "Import from Arknights Client",
 			width: LauncherTokens.Layout.popupWidth,
 			height: LauncherTokens.Layout.popupDefaultHeight
 		) {
 			VStack(alignment: .leading, spacing: LauncherTokens.Spacing.panel) {
 				Text(
-					"This development build keeps its own preferences and data folder. You can copy your settings and link existing game folders without modifying your stable Arknights Client installation."
+					verbatim:
+						"This build keeps its own settings and data. Choose what to take from Arknights Client."
 				)
 				.foregroundStyle(theme.textSecondary)
 
-				SettingsPanel(title: "Data to import") {
+				SettingsPanel(verbatimTitle: "Data to import") {
 					if summary.hasStablePreferences {
 						SettingsActionRow(
-							title: "Preferences and setup",
-							detail: "Copies launcher settings, selected server, and setup progress."
+							verbatimTitle: "Settings",
+							verbatimDetail: "Includes the selected server and finished setup."
 						) {
 							SettingsToggle(
-								"Preferences and setup",
+								.developmentOnly("Settings"),
 								isOn: $options.copyPreferences
 							)
 						}
@@ -72,11 +68,11 @@ struct DevDataImportSheet: View {
 					if !summary.linkedGameRegions.isEmpty {
 						if summary.hasStablePreferences { SettingsHairline() }
 						SettingsActionRow(
-							title: "Link installed game folders",
+							verbatimTitle: "Installed games",
 							verbatimDetail: linkedGamesDetail
 						) {
 							SettingsToggle(
-								"Link installed game folders",
+								.developmentOnly("Installed games"),
 								isOn: $options.linkInstalledGames
 							)
 						}
@@ -86,12 +82,9 @@ struct DevDataImportSheet: View {
 						if summary.hasStablePreferences || !summary.linkedGameRegions.isEmpty {
 							SettingsHairline()
 						}
-						SettingsActionRow(
-							title: "Artwork and playtime",
-							detail: "Copies custom artwork, theme cache, and playtime history."
-						) {
+						SettingsActionRow(verbatimTitle: "Artwork and playtime") {
 							SettingsToggle(
-								"Artwork and playtime",
+								.developmentOnly("Artwork and playtime"),
 								isOn: $options.copyArtworkAndPlaytime
 							)
 						}
@@ -104,12 +97,11 @@ struct DevDataImportSheet: View {
 							SettingsHairline()
 						}
 						SettingsActionRow(
-							title: "Clone runtimes and game environments",
-							detail:
-								"Creates an isolated APFS copy of installed runtimes and game environments using minimal extra disk space."
+							verbatimTitle: "Runtimes and game environments",
+							verbatimDetail: "The copies take almost no extra disk space."
 						) {
 							SettingsToggle(
-								"Clone runtimes and game environments",
+								.developmentOnly("Runtimes and game environments"),
 								isOn: $options.cloneRuntimesAndEnvironments
 							)
 						}
@@ -125,7 +117,7 @@ struct DevDataImportSheet: View {
 			}
 		} actions: {
 			CapsuleActionButton(
-				title: isImporting ? "Importing…" : "Import and Relaunch",
+				title: .developmentOnly(isImporting ? "Importing…" : "Import and Relaunch"),
 				systemImage: "square.and.arrow.down",
 				tone: .accent,
 				action: { onImport(options) }
@@ -134,7 +126,7 @@ struct DevDataImportSheet: View {
 			.keyboardShortcut(.defaultAction)
 
 			CapsuleActionButton(
-				title: isUpgradePrompt ? "Keep Current Data" : "Start Fresh",
+				title: .developmentOnly("Don't Import"),
 				tone: .neutral,
 				action: onSkip
 			)
@@ -144,9 +136,6 @@ struct DevDataImportSheet: View {
 
 	private var linkedGamesDetail: String {
 		let names = summary.linkedGameRegions.map(\.displayName).joined(separator: ", ")
-		return String(
-			localized: "Reuses existing game folders without copying game files: \(names).",
-			comment: "%1$@ is a comma-separated list of server names (e.g. 'Global, China')."
-		)
+		return "Both apps use the same game files: \(names)."
 	}
 }
