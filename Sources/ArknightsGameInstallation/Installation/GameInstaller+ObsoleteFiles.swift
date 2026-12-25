@@ -13,12 +13,13 @@ extension GameInstaller {
 		manifest: GameManifest,
 		in installDirectory: InstallerDirectory
 	) -> Int? {
-		let removal = ObsoleteGameFiles.remove(
+		let discovery = ObsoleteGameFiles.discover(
 			manifestFiles: manifest.file,
 			previousFiles: previousFiles,
 			in: installDirectory,
 			log: log
 		)
+		let removal = ObsoleteGameFiles.remove(discovery, in: installDirectory, log: log)
 		guard removal.failures == 0, !removal.resourceIndexUnreadable else { return nil }
 		return AppConstants.Game.obsoleteFileCleanupVersion
 	}
@@ -61,12 +62,25 @@ extension GameInstaller {
 			try !InstallationStateReader.containsPartialDownload(
 				in: installDirectory.url, fileManager: .default)
 		else { return nil }
-		let removal = ObsoleteGameFiles.remove(
+		let discovery = ObsoleteGameFiles.discover(
 			manifestFiles: files,
 			previousFiles: nil,
 			in: installDirectory,
 			log: log
 		)
+		// The state file is written when an install or update completes, so a newer unlisted file
+		// comes from an unfinished one. The finished update runs its own cleanup.
+		guard
+			try !ObsoleteGameFiles.containsFile(
+				placedAfter: installDirectory.file(
+					named: AppConstants.Game.installedStateFileName),
+				among: discovery,
+				in: installDirectory)
+		else {
+			log?.info(.install, "obsolete-files-migration-skipped", ["reason": "unfinished-update"])
+			return nil
+		}
+		let removal = ObsoleteGameFiles.remove(discovery, in: installDirectory, log: log)
 		if removal.failures == 0, !removal.resourceIndexUnreadable {
 			try markObsoleteFilesCleaned(in: installDirectory)
 		}

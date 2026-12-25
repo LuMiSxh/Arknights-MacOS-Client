@@ -234,9 +234,10 @@ package final class BackgroundMusicController {
 			}
 			guard let self, sourceChangeSlot.owns(token) else { return }
 			sourceChangeSlot.invalidate()
-			guard settings.playsLauncherMusic, !lifecycle.activity.hasGameProcess else {
-				return
-			}
+			// A paused player is left alone; the next press on Play loads the new source.
+			guard settings.playsLauncherMusic, !lifecycle.activity.hasGameProcess,
+				!phase.isUserPaused
+			else { return }
 			if let source = parsedYouTubeSource, player != nil, currentSource == source { return }
 			setupPlayer()
 		}
@@ -273,13 +274,12 @@ package final class BackgroundMusicController {
 			// A launch that stops before the window appears never silenced the music.
 			let wasSilenced = isSilencedForGame
 			transition(.gameProcessEnded)
-			guard settings.playsLauncherMusic else { return }
+			guard settings.playsLauncherMusic, !phase.isUserPaused else { return }
 			// A Music URL changed during the game loads now, like a change outside a game.
 			if let currentSource, parsedYouTubeSource != currentSource {
 				setupPlayer()
 				return
 			}
-			guard !phase.isUserPaused else { return }
 			if phase == .off {
 				startIfNeeded()
 			} else if wasSilenced {
@@ -292,6 +292,9 @@ package final class BackgroundMusicController {
 		guard !controlsAreUnavailable, !isChangingTrack, !isChangingPlayback else { return }
 		if isPlaying {
 			pauseFromUserAction()
+		} else if phase.isUserPaused, parsedYouTubeSource != currentSource {
+			// The Music URL changed during the pause.
+			setupPlayer()
 		} else {
 			transition(.userResumed)
 			guard let player else { return }
@@ -350,7 +353,10 @@ package final class BackgroundMusicController {
 					guard loadingSlot.owns(token) else { return }
 					lifecycle.log.info(.music, "source-loaded", ["source": sourceType])
 					// A freshly cued playlist starts from its `.cued` event, once YouTube knows its tracks.
-					if !(isNewSource && source.isPlaylist) { performFadeIn(on: player) }
+					// The user can pause while the source loads.
+					if !(isNewSource && source.isPlaylist), !phase.isUserPaused {
+						performFadeIn(on: player)
+					}
 				} catch {
 					guard loadingSlot.owns(token) else { return }
 					lifecycle.log.error(.music, "source-load-failed", error: error)

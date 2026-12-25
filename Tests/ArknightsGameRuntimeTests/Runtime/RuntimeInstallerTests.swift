@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsInfrastructure
 import ArknightsTestSupport
 import CryptoKit
 import Foundation
@@ -87,31 +88,34 @@ struct RuntimeInstallerTests {
 		#expect(manifest.interface.features.hardwareCursor)
 	}
 
-	@Test
-	func removesStagingFoldersThatAnInterruptedInstallLeftBehind() async throws {
+	/// A held lease means another launcher process is installing that lane.
+	@Test(arguments: [nil, RuntimeLane.arm])
+	func startupRemovesTheStagingLeftoversOfEveryLaneThatIsNotInstalling(
+		installing: RuntimeLane?
+	) async throws {
 		let temporary = try TemporaryDirectory("RuntimeInstallerStaging")
 		defer { temporary.remove() }
-		let archive = runtimeArchive()
-		let route = StubURLProtocol.Route()
-		route.handler = { request in
-			(makeHTTPResponse(url: request.url!, status: 200), archive)
-		}
 		let paths = makeInstallerPaths(temporary)
 		let staging = paths.runtimeStagingRoot
-		// A folder of an earlier build, one of this lane, and one the other lane may still own.
 		let legacy = staging.appending(path: UUID().uuidString)
-		let interrupted = staging.appending(path: "x86/\(UUID().uuidString)")
-		let otherLane = staging.appending(path: "arm/\(UUID().uuidString)")
-		for folder in [legacy, interrupted, otherLane] {
+		let x86 = staging.appending(path: "x86/\(UUID().uuidString)")
+		let arm = staging.appending(path: "arm/\(UUID().uuidString)")
+		for folder in [legacy, x86, arm] {
 			try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		}
+		let log = LauncherLog(fileURL: temporary.url.appending(path: "session.log"))
 
-		_ = try await makeInstaller(paths: paths, route: route)
-			.install(pin: makePin(archive: archive)) { _ in }
+		if let installing {
+			try await withInstallLease(at: paths.runtimeLeaseDirectory(for: installing)) { _ in
+				await RuntimeInstaller.removeStaleStaging(paths: paths, log: log)
+			}
+		} else {
+			await RuntimeInstaller.removeStaleStaging(paths: paths, log: log)
+		}
 
 		#expect(!FileManager.default.fileExists(atPath: legacy.path))
-		#expect(!FileManager.default.fileExists(atPath: interrupted.path))
-		#expect(FileManager.default.fileExists(atPath: otherLane.path))
+		#expect(!FileManager.default.fileExists(atPath: x86.path))
+		#expect(FileManager.default.fileExists(atPath: arm.path) == (installing == .arm))
 	}
 
 	@Test

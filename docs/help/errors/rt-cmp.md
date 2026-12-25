@@ -15,9 +15,9 @@ The launcher could not apply or restore a compatibility file in the game folder.
 
 Possible causes:
 
-- Compatibility files in the game folder enable the sign-in and Notices windows under Wine.
-- An official updater or another tool changed a compatibility file.
-- The launcher does not overwrite unknown files.
+- An official updater or another tool changed a compatibility file. These files make the sign-in and Notices windows work under Wine.
+- A game file that these windows need is missing.
+- The game folder has an unknown file where a compatibility file belongs. The launcher does not overwrite unknown files.
 
 <!-- recovery-start -->
 ## What you can do

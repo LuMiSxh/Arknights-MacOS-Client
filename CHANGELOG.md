@@ -44,12 +44,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Verify Files** now shows a support code when it finds a symbolic link.
 - Uppercase checksums from a publisher no longer mark intact game files as damaged.
 - Pausing a runtime update download now shows **Paused** and **Resume**. The launcher also removes the leftovers of an interrupted runtime install.
-- A game environment that did not shut down after a background update is now stopped before you play or delete it, and before its next update.
+- A game environment that did not shut down after a background update is now stopped before you play, delete it, or clear its caches, and before its next update.
 - **Run Setup Again…** now keeps your **Override in-game display settings** choice.
 - A new background video with the same first frame as the old one now appears without a relaunch.
 - A symbolic link to a video is no longer accepted as launcher artwork.
 - A failed gallery download no longer replaces the saved gallery. A failed artwork import no longer blocks the official artwork.
 - A **Music URL** changed while the game runs now applies after the game closes.
+- Changing the **Music URL** no longer starts music that you paused.
 - Reset reminders now stop after you uninstall the last game, and an empty **Servers** selection stays empty.
 - **Help → Save Diagnostics…** now includes crash reports of Wine and the game, and redacts tokens and IDs inside escaped text. It keeps the end of a large log instead of the start.
 - Hovered rows in **Settings → About** are now readable in light mode.

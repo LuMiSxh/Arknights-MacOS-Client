@@ -13,6 +13,7 @@ package final class StorageMaintenanceController {
 	private let lifecycle: LauncherLifecycleStore
 	private let paths: AppPaths
 	private let clearGalleryCache: @Sendable () async throws -> Void
+	private let stopUnstoppedPrefix: @MainActor (URL) async throws -> Void
 	private let log: LauncherLog
 	private let regionProvider: @MainActor () -> GameRegion
 	private let laneProvider: @MainActor () -> RuntimeLane
@@ -21,6 +22,7 @@ package final class StorageMaintenanceController {
 		lifecycle: LauncherLifecycleStore,
 		paths: AppPaths,
 		clearGalleryCache: @escaping @Sendable () async throws -> Void,
+		stopUnstoppedPrefix: @escaping @MainActor (URL) async throws -> Void,
 		log: LauncherLog,
 		regionProvider: @escaping @MainActor () -> GameRegion = { .global },
 		laneProvider: (@MainActor () -> RuntimeLane)? = nil
@@ -28,6 +30,7 @@ package final class StorageMaintenanceController {
 		self.lifecycle = lifecycle
 		self.paths = paths
 		self.clearGalleryCache = clearGalleryCache
+		self.stopUnstoppedPrefix = stopUnstoppedPrefix
 		self.log = log
 		self.regionProvider = regionProvider
 		self.laneProvider = laneProvider ?? { paths.runtimeLane }
@@ -48,14 +51,23 @@ package final class StorageMaintenanceController {
 		Task { [weak self, lifecycle = self.lifecycle] in
 			defer { lifecycle.end(lease) }
 			guard let self else { return }
+			// Also after a failure, because an earlier folder can already be cleared.
+			defer { onStorageOverviewChanged?() }
 			do {
 				for winePrefix in winePrefixes {
+					do {
+						try await stopUnstoppedPrefix(winePrefix)
+					} catch {
+						presentCacheFailure(
+							error, code: .runtimeSetupFailed, id: operationID, region: region)
+						return
+					}
+					guard lifecycle.update(lease, to: .maintaining(.clearingCache)) else { return }
 					try await Self.clearCaches(winePrefix: winePrefix)
 				}
-				onStorageOverviewChanged?()
 				log.info(.storage, "caches-cleared")
 			} catch {
-				presentCacheFailure(error, id: operationID, region: region)
+				presentCacheFailure(error, code: .localFileFailed, id: operationID, region: region)
 			}
 		}
 	}
@@ -133,11 +145,13 @@ package final class StorageMaintenanceController {
 			publisher: regionProvider().publisher, paths: paths, lane: laneProvider(), log: log)
 	}
 
-	private func presentCacheFailure(_ error: any Error, id: UUID, region: GameRegion) {
+	private func presentCacheFailure(
+		_ error: any Error, code: SupportCode, id: UUID, region: GameRegion
+	) {
 		lifecycle.presentFailure(
 			error,
 			id: id,
-			code: .localFileFailed,
+			code: code,
 			context: SupportContext(
 				operation: .cacheClearing,
 				region: region.supportRegion

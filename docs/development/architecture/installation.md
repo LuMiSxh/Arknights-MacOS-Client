@@ -64,7 +64,7 @@ Before downloading, `GameInstaller+Reuse` tries to clone the file from another r
 
 After a successful operation, `ObsoleteGameFiles` removes files the previous state listed and the new manifest does not, and files under the resource tree that neither the manifest nor the game's resource indexes reference. It never enters paths the game writes (`GameInstallLayout.protectedComponents`), and an unreadable resource index skips the sweep. A failed deletion is logged, not fatal.
 
-An install that has not completed the current cleanup generation gets one pass at startup. That pass compares the files with the installed state, without a network manifest. It waits while the folder holds a `.part` file, because an interrupted update has files that the state does not list yet.
+An install that has not completed the current cleanup generation gets one pass at startup. That pass compares the files with the installed state, without a network manifest. An interrupted update has files that the state does not list yet. The pass therefore waits while the folder holds a `.part` file. It also waits when a file it would delete was placed after the state file was written (status change time, because a cross-region clone keeps the donor's modification date).
 
 ## Final state and region boundaries
 

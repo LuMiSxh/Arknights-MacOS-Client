@@ -135,11 +135,7 @@ package final class GameEnvironmentRefreshController {
 	package func cancelForApplicationTermination() {
 		isTerminating = true
 		running?.task.cancel()
-		unstoppedPrefixes.stopAllSynchronously()
-		if let activePrefix, !unstoppedPrefixes.contains(activePrefix.directory) {
-			activePrefix.runtime.stopSynchronously(
-				prefixDirectory: activePrefix.directory, log: log)
-		}
+		unstoppedPrefixes.stopAllSynchronously(including: activePrefix)
 	}
 
 	private func activityDidChange() {

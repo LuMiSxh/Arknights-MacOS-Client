@@ -192,6 +192,27 @@ struct GameInstallerObsoleteFilesTests {
 		#expect(try readState(in: fixture.directory).obsoleteFileCleanupVersion == nil)
 	}
 
+	@Test
+	func cleanupMigrationWaitsWhenAFileArrivedAfterTheStateWasWritten() async throws {
+		let fixture = try InstallerFixture.make(body: Data("game".utf8))
+		defer { fixture.remove() }
+		let resources = fixture.directory.appending(
+			path: GameInstallLayout.resourceDirectory, directoryHint: .isDirectory)
+		let stale = try write(Data("stale".utf8), to: resources.appending(path: "stale.ab"))
+		try writeState(in: fixture.directory, files: [fixture.item], cleanupVersion: nil)
+		// An interrupted update can clone a file from another region, which keeps its old date.
+		let promoted = try write(Data("new".utf8), to: resources.appending(path: "new.ab"))
+		try fileManager.setAttributes(
+			[.modificationDate: Date(timeIntervalSince1970: 0)], ofItemAtPath: promoted.path)
+
+		let removal = try await fixture.installer.cleanObsoleteFiles(in: fixture.directory)
+
+		#expect(removal == nil)
+		#expect(try Data(contentsOf: promoted) == Data("new".utf8))
+		#expect(try Data(contentsOf: stale) == Data("stale".utf8))
+		#expect(try readState(in: fixture.directory).obsoleteFileCleanupVersion == nil)
+	}
+
 	private func write(_ data: Data, to url: URL) throws -> URL {
 		try fileManager.createDirectory(
 			at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

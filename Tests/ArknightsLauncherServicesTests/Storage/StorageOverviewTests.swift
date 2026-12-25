@@ -68,6 +68,7 @@ func galleryCleanupDoesNotOverlapActiveLifecycle() throws {
 		lifecycle: lifecycle,
 		paths: paths,
 		clearGalleryCache: { try await catalog.clearCaches() },
+		stopUnstoppedPrefix: { _ in },
 		log: log
 	)
 	let lease = lifecycle.begin(.installing(id: UUID(), stage: .downloading))
