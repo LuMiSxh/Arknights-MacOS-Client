@@ -108,6 +108,32 @@ package struct RuntimeInstaller: Sendable {
 		}
 	}
 
+	/// Removes what a quit or crash left in the staging folder of every lane. A lane whose lease is
+	/// held stays, because another launcher process is installing it.
+	@concurrent
+	package static func removeStaleStaging(paths: AppPaths, log: LauncherLog) async {
+		let fileManager = FileManager.default
+		let root = paths.runtimeStagingRoot
+		guard fileManager.fileExists(atPath: root.path) else { return }
+		// Bare UUID folders come from builds without lane folders.
+		log.attempt(.runtime, "stale-staging-cleanup") {
+			for entry in try fileManager.contentsOfDirectory(
+				at: root, includingPropertiesForKeys: nil)
+			where UUID(uuidString: entry.lastPathComponent) != nil {
+				try fileManager.removeItem(at: entry)
+			}
+		}
+		for lane in RuntimeLane.allCases {
+			let laneStaging = root.appending(path: lane.rawValue, directoryHint: .isDirectory)
+			guard fileManager.fileExists(atPath: laneStaging.path) else { continue }
+			log.attempt(.runtime, "stale-staging-cleanup") {
+				try withInstallLease(at: paths.runtimeLeaseDirectory(for: lane)) { _ in
+					try fileManager.removeItem(at: laneStaging)
+				}
+			}
+		}
+	}
+
 	// MARK: - Install sequence
 
 	private func guardPin(_ pin: PinnedRuntime) throws {
@@ -123,12 +149,9 @@ package struct RuntimeInstaller: Sendable {
 		pin: PinnedRuntime,
 		progress: @escaping ProgressHandler
 	) async throws -> InstalledRuntime {
-		let laneStaging = paths.runtimeStagingRoot.appending(
-			path: pin.lane.rawValue, directoryHint: .isDirectory)
-		bestEffort("stale-staging-cleanup") {
-			try removeStaleStaging(laneStaging: laneStaging)
-		}
-		let staging = laneStaging.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+		let staging = paths.runtimeStagingRoot
+			.appending(path: pin.lane.rawValue, directoryHint: .isDirectory)
+			.appending(path: UUID().uuidString, directoryHint: .isDirectory)
 		defer {
 			// best effort: a failed install never leaves a partial staging tree behind.
 			try? FileManager.default.removeItem(at: staging)
@@ -237,20 +260,6 @@ package struct RuntimeInstaller: Sendable {
 			fileManager: FileManager.default
 		)
 		return PreparedRuntime(root: root, totalBytes: totalBytes)
-	}
-
-	/// Removes what a quit or crash left in staging. The caller holds the lane lease, so no install
-	/// owns anything in `laneStaging`. Bare UUID folders come from builds without lane folders.
-	private func removeStaleStaging(laneStaging: URL) throws {
-		let fileManager = FileManager.default
-		guard fileManager.fileExists(atPath: paths.runtimeStagingRoot.path) else { return }
-		for entry in try fileManager.contentsOfDirectory(
-			at: paths.runtimeStagingRoot, includingPropertiesForKeys: nil)
-		where entry.lastPathComponent == laneStaging.lastPathComponent
-			|| UUID(uuidString: entry.lastPathComponent) != nil
-		{
-			try fileManager.removeItem(at: entry)
-		}
 	}
 
 	/// Runs cleanup that must not fail an install.

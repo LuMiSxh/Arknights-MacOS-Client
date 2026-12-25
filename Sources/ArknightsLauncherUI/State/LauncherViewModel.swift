@@ -206,16 +206,6 @@ package final class LauncherViewModel {
 			log: launcherLog
 		)
 		self.refreshController = refreshController
-		let storage = StorageMaintenanceController(
-			lifecycle: lifecycle,
-			paths: paths,
-			clearGalleryCache: { try await catalog.clearCaches() },
-			log: launcherLog,
-			regionProvider: { [weak installation] in installation?.region ?? .global },
-			laneProvider: { [weak runtimeSelection] in
-				runtimeSelection?.selectedLane ?? paths.runtimeLane
-			}
-		)
 		let storageOverview = StorageOverviewController(
 			lifecycle: lifecycle,
 			paths: paths,
@@ -235,6 +225,19 @@ package final class LauncherViewModel {
 			playtimeStatistics: playtimeStatistics,
 			graphicsDiagnosticsEnabled: arguments.contains("--graphics-diagnostics"),
 			runtimeLane: { [weak runtimeSelection] in
+				runtimeSelection?.selectedLane ?? paths.runtimeLane
+			}
+		)
+		let storage = StorageMaintenanceController(
+			lifecycle: lifecycle,
+			paths: paths,
+			clearGalleryCache: { try await catalog.clearCaches() },
+			stopUnstoppedPrefix: { [unstoppedPrefixes = gameSession.unstoppedPrefixes] prefix in
+				try await unstoppedPrefixes.retryShutdown(of: prefix)
+			},
+			log: launcherLog,
+			regionProvider: { [weak installation] in installation?.region ?? .global },
+			laneProvider: { [weak runtimeSelection] in
 				runtimeSelection?.selectedLane ?? paths.runtimeLane
 			}
 		)

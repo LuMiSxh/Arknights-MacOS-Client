@@ -45,6 +45,45 @@ private final class UnstoppableRefresher: GameEnvironmentRefreshing {
 	}
 }
 
+/// Each shutdown returns only after all expected shutdowns have started, and records its folder
+/// only then. Shutdowns that run one after the other time out instead.
+private final class RendezvousStopper: GameEnvironmentRefreshing, @unchecked Sendable {
+	// `condition` guards `arrived` and `met`.
+	private let condition = NSCondition()
+	private let expected: Int
+	private var arrived = 0
+	private var met: [String] = []
+	let canStop = true
+
+	init(expected: Int) {
+		self.expected = expected
+	}
+
+	var metShutdowns: [String] { condition.withLock { met.sorted() } }
+
+	func refreshPrefixIfPending(
+		at prefixDirectory: URL,
+		gameDirectory: URL,
+		logURL: URL,
+		log: LauncherLog?,
+		spawnGate: WineProcessSpawnGate
+	) async throws -> Bool { false }
+
+	func stop(prefixDirectory: URL, spawnGate: WineProcessSpawnGate?) async throws {}
+
+	func stopSynchronously(prefixDirectory: URL, log: LauncherLog?) {
+		condition.withLock {
+			arrived += 1
+			condition.broadcast()
+			let deadline = Date(timeIntervalSinceNow: 5)
+			while arrived < expected {
+				guard condition.wait(until: deadline) else { return }
+			}
+			met.append(prefixDirectory.lastPathComponent)
+		}
+	}
+}
+
 @MainActor
 private final class UnusedPlaytime: PlaytimeRecording {
 	func start(sessionID: UUID, region: GameRegion) {}
@@ -260,6 +299,31 @@ struct PrefixShutdownRetryTests {
 			refresher.recorded == [
 				"refresh", "stopSynchronously \(fixture.prefix.lastPathComponent)",
 			])
+	}
+
+	/// The active prefix is stopped once, also when an earlier shutdown of it failed.
+	@Test(
+		.timeLimit(.minutes(1)),
+		arguments: [
+			("c", ["a", "b", "c"]),
+			("b", ["a", "b"]),
+		])
+	func quittingStopsAllPrefixesAtTheSameTime(active: String, expected: [String]) throws {
+		let storage = try TemporaryDirectory("PrefixShutdownRetryTests")
+		defer { storage.remove() }
+		let unstopped = UnstoppedPrefixes(
+			log: LauncherLog(fileURL: storage.url.appending(path: "session.log")))
+		let stopper = RendezvousStopper(expected: expected.count)
+		for name in ["a", "b"] {
+			unstopped.remember(
+				storage.url.appending(path: name), runtime: stopper,
+				failure: GameRuntimeError.runtimeConfiguration("still running"))
+		}
+
+		unstopped.stopAllSynchronously(
+			including: (stopper, storage.url.appending(path: active)))
+
+		#expect(stopper.metShutdowns == expected)
 	}
 
 	@Test(

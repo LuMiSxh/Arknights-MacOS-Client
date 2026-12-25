@@ -69,6 +69,10 @@ extension LauncherViewModel {
 			StartupTimeline.shared.beginStep("game file cleanup")
 			await arknights.installation.migrateObsoleteGameFiles()
 			StartupTimeline.shared.endStep("game file cleanup")
+			// No runtime install can start while the startup lease is held.
+			StartupTimeline.shared.beginStep("runtime staging cleanup")
+			await RuntimeInstaller.removeStaleStaging(paths: paths, log: log)
+			StartupTimeline.shared.endStep("runtime staging cleanup")
 			if let activityLease { lifecycle.end(activityLease) }
 			StartupTimeline.shared.beginStep("runtime refresh")
 			arknights.gameSession.refreshRuntime()

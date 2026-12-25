@@ -32,42 +32,56 @@ enum GameInstallLayout {
 }
 
 enum ObsoleteGameFiles {
-	/// The paths a cleanup pass would remove. `resourceIndexUnreadable` means the resource tree
-	/// has an index that cannot be read, so the caller must not sweep it.
+	struct Discovery {
+		/// The paths a cleanup pass would remove.
+		let paths: [String]
+		/// The resource tree has an index that cannot be read, so it was not swept.
+		let resourceIndexUnreadable: Bool
+	}
+
 	static func discover(
 		manifestFiles: [ManifestFile],
 		previousFiles: [ManifestFile]?,
 		in installDirectory: InstallerDirectory,
 		log: LauncherLog?
-	) -> (paths: [String], resourceIndexUnreadable: Bool) {
+	) -> Discovery {
 		let manifestKeys = Set(manifestFiles.compactMap { pathKey($0.path) })
 		var candidates = previousCandidates(
 			previousFiles, keeping: manifestKeys, in: installDirectory)
 		guard let liveKeys = liveResourceKeys(in: installDirectory, log: log) else {
-			return (candidates.values.sorted(), true)
+			return Discovery(paths: candidates.values.sorted(), resourceIndexUnreadable: true)
 		}
 		addResourceCandidates(
 			in: installDirectory,
 			keeping: manifestKeys.union(liveKeys),
 			to: &candidates
 		)
-		return (candidates.values.sorted(), false)
+		return Discovery(paths: candidates.values.sorted(), resourceIndexUnreadable: false)
+	}
+
+	/// True when a discovered file was put in place after `reference`. The status change time
+	/// counts because a cross-region clone keeps the donor's modification date.
+	static func containsFile(
+		placedAfter reference: InstallerFile,
+		among discovery: Discovery,
+		in installDirectory: InstallerDirectory
+	) throws -> Bool {
+		guard let recorded = try reference.stat()?.st_ctimespec else { return false }
+		return try discovery.paths.contains { path in
+			guard let placed = try installDirectory.file(at: path).stat()?.st_ctimespec else {
+				return false
+			}
+			return (placed.tv_sec, placed.tv_nsec) > (recorded.tv_sec, recorded.tv_nsec)
+		}
 	}
 
 	/// Deletes the discovered files. Individual failures are logged and counted so an update can
 	/// finish even when the disk refuses one deletion.
 	static func remove(
-		manifestFiles: [ManifestFile],
-		previousFiles: [ManifestFile]?,
+		_ discovery: Discovery,
 		in installDirectory: InstallerDirectory,
 		log: LauncherLog?
 	) -> ObsoleteFileRemoval {
-		let discovery = discover(
-			manifestFiles: manifestFiles,
-			previousFiles: previousFiles,
-			in: installDirectory,
-			log: log
-		)
 		var removedFiles = 0
 		var removedBytes: Int64 = 0
 		var failures = 0

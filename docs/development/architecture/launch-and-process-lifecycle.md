@@ -113,9 +113,9 @@ User **Stop** keeps the prefix owned until every `Process` registered with the s
 
 Application termination closes the gate, turns Game Mode off, and runs `wineserver -k` synchronously. It cannot confirm prefix-wide shutdown and never publishes `.idle`.
 
-A background prefix refresh is different. If its prefix shutdown fails, it releases its lease, and `UnstoppedPrefixes` remembers the prefix and its runtime in memory. The next launch, **Delete Environment…**, or refresh of that prefix retries the shutdown first. Cancellation does not interrupt that retry.
+A background prefix refresh is different. If its prefix shutdown fails, it releases its lease, and `UnstoppedPrefixes` remembers the prefix and its runtime in memory. The next launch, **Delete Environment…**, **Clear Caches**, or refresh of that prefix retries the shutdown first. Cancellation does not interrupt that retry.
 
-If the retry fails, the launch ends with an error and starts no game. A deletion keeps the prefix, and a refresh skips it. The launcher forgets a remembered prefix when its runtime can no longer stop it, or when a later session stop succeeds. Application termination also runs `wineserver -k` synchronously for each remembered prefix.
+If the retry fails, the launch ends with an error and starts no game. A deletion keeps the prefix, a refresh skips it, and **Clear Caches** ends with a failure and deletes nothing in it. The launcher forgets a remembered prefix when its runtime can no longer stop it, or when a later session stop succeeds. Application termination also runs `wineserver -k` for each remembered prefix and the prefix that a refresh holds. It runs them at the same time and waits for all of them.
 
 Cancellation is scoped to the current session. It deletes no game files or prefix and cannot clear state that a newer launch owns.
 
