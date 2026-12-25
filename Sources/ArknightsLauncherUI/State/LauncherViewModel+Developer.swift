@@ -191,8 +191,7 @@ import ArknightsGameRuntime
 			gameLatestVersion: "042.0.0",
 			gameLatestFilePath: "client.zip",
 			gameStartExeName: "Arknights",
-			gameStartParams: [],
-			decompressionSize: "38 GB"
+			gameStartParams: []
 		)
 	}
 #endif

@@ -56,7 +56,7 @@ struct OnboardingGameFilesPanel: View {
 					}
 				}
 
-				if showsSpaceRequirement, let requiredBytes {
+				if showsSpaceRequirement {
 					SpaceRequirementRow(requiredBytes: requiredBytes, freeBytes: freeSpace)
 				}
 
@@ -102,7 +102,9 @@ struct OnboardingGameFilesPanel: View {
 		return String(localized: "Ready to install \(installation.region.displayName)")
 	}
 
-	private var requiredBytes: Int64? { installation.configuration?.requiredInstallBytes }
+	private var requiredBytes: Int64 {
+		AppConstants.Game.approximateInstallBytes(for: installation.region)
+	}
 
 	private var showsSpaceRequirement: Bool {
 		!installation.isInstalled && !installation.isDownloading && !installation.hasPartialDownload

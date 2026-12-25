@@ -2490,17 +2490,6 @@
         }
       }
     },
-    "Downloading %lld%%" : {
-      "comment" : "Area: ArknightsLauncherUI / LauncherViewModel.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Downloading %lld%%"
-          }
-        }
-      }
-    },
     "Downloading game files" : {
       "comment" : "Area: ArknightsOnboarding / OnboardingRailDownload.swift",
       "localizations" : {

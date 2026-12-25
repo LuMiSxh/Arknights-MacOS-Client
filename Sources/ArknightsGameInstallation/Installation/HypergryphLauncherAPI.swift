@@ -41,16 +41,11 @@ actor HypergryphLauncherAPI {
 	{
 		let latest = try await latestGame(for: profile)
 		latestPackages[profile.channel] = latest.package
-		guard let totalBytes = Int64(latest.package.totalSize), totalBytes >= 0 else {
-			throw LauncherError.invalidResponse
-		}
-		let megabytes = totalBytes / 1_000_000 + (totalBytes % 1_000_000 == 0 ? 0 : 1)
 		return GameConfiguration(
 			gameLatestVersion: latest.version,
 			gameLatestFilePath: latest.package.filePath.absoluteString,
 			gameStartExeName: "Arknights.exe",
-			gameStartParams: [],
-			decompressionSize: "\(megabytes)MB"
+			gameStartParams: []
 		)
 	}
 
@@ -391,11 +386,9 @@ private struct HypergryphLatestGame: Decodable {
 
 private struct HypergryphPackage: Decodable {
 	let filePath: URL
-	let totalSize: String
 
 	private enum CodingKeys: String, CodingKey {
 		case filePath = "file_path"
-		case totalSize = "total_size"
 	}
 }
 

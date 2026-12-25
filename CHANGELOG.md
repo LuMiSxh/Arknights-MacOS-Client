@@ -14,7 +14,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **Game → Play** (⌘R) and **Game → Stop Game** (⇧⌘.) start and stop the game from the menu bar.
-- The Dock icon shows game download progress as a percent badge, and the menu bar menu shows **Downloading** with the percent.
 - The setup rail and Home show the download speed and the time left.
 - The **Install** step shows the space the game needs and the free space, with a warning when the drive is too small.
 - **Download finished** in **Settings → Integration** sends a notification when an install or update ends while the launcher is in the background. It is off by default.
@@ -38,6 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The **Install** step now shows the space each server really needs. Japan and Korea showed about 3 GB instead of 27 GB, and Taiwan and China showed too much.
 - In-game notices now use GPU compositing on both ARM64 and x86_64 runtimes instead of falling back to slow software rendering during fades and scrolling.
 - Clicking inside the in-game notices window for the first time no longer makes it blink behind the game, and its Metal surface stays transparent from the first frame.
 - Starting with `--launch` or `--install-and-launch` now shows the **ACE Anti-Cheat client** warning before the first start on a server that uses it.
