@@ -17,8 +17,10 @@ audience: developers
 | Support codes, recovery          | [Error recovery](error-recovery.md)                                                                                                                                                                                                  |
 | Logs, levels, fields             | [Logging](logging.md)                                                                                                                                                                                                                |
 | UI                               | [Design](design.md)                                                                                                                                                                                                                  |
+| Text, catalogs, translations     | [Localization](localization.md)                                                                                                                                                                                                      |
 | Tests                            | [Testing](testing.md)                                                                                                                                                                                                                |
 | Releases, Sparkle, runtime pins  | [Releases and updates](releases-and-updates.md)                                                                                                                                                                                      |
+| Development builds               | [Releases and updates](releases-and-updates.md#development-builds)                                                                                                                                                                   |
 | Licenses, wallpapers, benchmarks | [License automation](license-automation.md), [Performance comparison](performance-comparison.md)                                                                                          |
 
 ## Before handing off a change

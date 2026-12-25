@@ -1,6 +1,6 @@
 ---
 title: Releases and updates
-description: Validation, packaging, and publishing for launcher releases and runtime updates
+description: Validation, packaging, and publishing for launcher releases, runtime updates, and development builds
 order: 50
 ---
 
@@ -112,3 +112,16 @@ GitHub stores asset names with dots, which breaks the delta URL. `sparkle_deltas
 The setup assistant runs one silent Sparkle check first. If a newer release exists, setup stays pending until the newer launcher opens.
 
 To make every existing user rerun setup, bump `AppConstants.Onboarding.schemaVersion`, add the schema to `OnboardingProgressStore.requiredSchemaVersions`, and give a reason in `OnboardingRegionView.requiredSetupReason(schema:)`. A bump resets setup progress only, not preferences.
+
+## Development builds
+
+`just dev` builds a DMG of **Arknights Client Dev**, a separate app for testers. It has its own bundle ID, settings, and data folder, so you can install it next to the release app. It contains no Sparkle feed and never updates itself.
+
+At the first start of each build, the app offers to import data from the release app. It copies settings, artwork, playtime, runtimes, and game environments.
+
+> [!WARNING]
+> Installed games are linked, not copied. Both apps then use the same game files, so an update or an uninstall in one app also changes the other.
+
+`just dev publish` builds the DMG, uploads it to your own web server over SSH, and tests the download address. Copy [`.dev-publish.example.toml`](../../.dev-publish.example.toml) to `.dev-publish.toml` and enter your server. Git ignores `.dev-publish.toml`.
+
+`just dev prune` shows which old builds it would remove from the server. Add `--apply` to delete them.

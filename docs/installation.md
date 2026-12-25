@@ -51,7 +51,9 @@ If the launcher needs a newer runtime, Home shows **Runtime update required**. C
 <details>
 <summary>Servers and language</summary>
 
-The launcher interface is in English. It supports all six publisher servers: Global, Japan, Korea, Taiwan, China, and China (Bilibili).
+The launcher supports all six publisher servers: Global, Japan, Korea, Taiwan, China, and China (Bilibili).
+
+It uses the language of your Mac if a translation exists. Otherwise, it uses English. To choose a language yourself, see [Change the launcher language](help/general.md#change-the-launcher-language).
 
 Players also know the game by these names:
 
