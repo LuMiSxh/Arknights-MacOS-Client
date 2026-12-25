@@ -1,4 +1,5 @@
 {
+	"astroCompressHTML": "html",
 	"plugins": ["prettier-plugin-astro", "prettier-plugin-svelte"],
 	"singleQuote": true,
 	"tabWidth": 4,

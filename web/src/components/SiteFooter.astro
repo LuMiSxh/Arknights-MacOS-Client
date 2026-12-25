@@ -1,0 +1,96 @@
+---
+import { artist, repositoryUrl } from '$lib/site.ts';
+import { withBase } from '$lib/urls.ts';
+
+interface Props {
+	/** Classes for the width of the page column. The footer lines up with it. */
+	column?: string;
+}
+
+const { column } = Astro.props;
+
+const groups = [
+	{
+		title: 'Arknights',
+		links: [
+			{ label: 'Servers', href: withBase('/servers/') },
+			{ label: 'Arknights help', href: withBase('/help/ak/') },
+			{ label: 'Performance', href: withBase('/performance/') }
+		]
+	},
+	{
+		title: 'Help',
+		links: [
+			{
+				label: 'Troubleshooting',
+				href: withBase('/help/troubleshooting/')
+			},
+			{ label: 'Error codes', href: withBase('/help/errors/') },
+			{ label: 'Installation', href: withBase('/installation/') },
+			{ label: 'Changelog', href: withBase('/changelog/') }
+		]
+	},
+	{
+		title: 'Project',
+		links: [
+			{ label: 'GitHub', href: repositoryUrl },
+			{ label: 'Development', href: withBase('/development/') },
+			{ label: 'Report an issue', href: `${repositoryUrl}/issues` }
+		]
+	}
+];
+const legal = [
+	{ label: 'Legal', href: withBase('/legal/') },
+	{ label: 'Privacy notice', href: withBase('/privacy/') },
+	{ label: 'Contact', href: withBase('/contact/') },
+	{ label: 'AI assistance', href: withBase('/ai-assistance/') },
+	{ label: 'MPL-2.0', href: `${repositoryUrl}/blob/main/LICENSE` }
+];
+---
+
+{/* Above the slanted edge, the footer continues the surface of the home page. */}
+<footer class="footer-band bg-sheet-veil pb-8 text-sm">
+	{/* Beside the rail the footer is narrower than the window, so the columns follow its own width. */}
+	<div class:list={['@container px-gutter', column]}>
+		<div
+			class="grid gap-x-16 gap-y-8 @lg:grid-cols-3 @3xl:grid-cols-[2fr_1fr_1fr_1fr]"
+		>
+			<div class="max-w-[48ch] @lg:col-span-full @3xl:col-span-1">
+				<h2 class="mb-2 font-medium">Arknights Client</h2>
+				<p>
+					Copyright © 2026
+					<a
+						class="underline hover:text-accent-ink"
+						href="https://github.com/LuMiSxh"
+						>LuMiSxh</a
+					>
+					· Free community launcher, not affiliated with Yostar,
+					Gryphline, Hypergryph, or Bilibili
+				</p>
+				<p class="mt-2">
+					Artwork by
+					<a class="underline hover:text-accent-ink" href={artist.url}
+						>{artist.name}</a
+					>, commissioned for Arknights Client
+				</p>
+			</div>
+			{groups.map(({ title, links }) => <div>
+				<h2 class="mb-2 font-medium">{title}</h2>
+				<ul class="flex flex-wrap gap-x-4 gap-y-2 @lg:grid @lg:gap-1">
+					{links.map(({ label, href }) => <li>
+						<a class="hover:text-accent-ink" href={href}>
+							{label}
+						</a>
+					</li>)}
+				</ul>
+			</div>)}
+		</div>
+		<ul class="mt-10 flex flex-wrap gap-x-4 gap-y-2 @lg:gap-y-1">
+			{legal.map(({ label, href }) => <li>
+				<a class="hover:text-accent-ink" href={href}>
+					{label}
+				</a>
+			</li>)}
+		</ul>
+	</div>
+</footer>

@@ -21,11 +21,11 @@ Click a reminder, or choose **Play** on it, to start the game for that server. T
 
 ## How reminders work
 
-- The launcher schedules each reminder with macOS for the next 7 days. macOS shows them even when the launcher is closed.
-- The launcher refreshes them when it opens, when your Mac wakes, and when the time zone or clock changes.
-- Server time does not follow daylight saving time. The local time of the reset can change.
-
 Open the launcher at least once a week to keep the reminders going.
+
+- Each reminder is planned for the next 7 days. macOS shows them even when the launcher is closed.
+- The launcher updates them when it opens, when your Mac wakes, and when the time zone or clock changes.
+- Server time does not follow daylight saving time. The local time of the reset can change.
 
 ## Notifications are off
 

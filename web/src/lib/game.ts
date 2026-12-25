@@ -1,119 +1,96 @@
-// The single source for Arknights facts on the website. The home page, the
-// servers page, and the footer all read this module.
+// The single source for Arknights facts on the website. The home page and the
+// servers page read this module.
 
 import gameSizes from '../data/game-sizes.json';
-import supportCodes from '../../../scripts/config/support-codes.json';
-
-type Publisher = 'Yostar' | 'Gryphline' | 'Hypergryph';
 
 interface Server {
 	name: string;
-	publisher: Publisher;
-	/** The publisher-reported install size. */
-	size: string;
+	/** Gigabytes that the launcher downloads, from the publisher's file list. */
+	download: number;
+	/** Gigabytes that the game downloads itself after the first start. No publisher
+	 *  lists them. Global and China (Bilibili) are measured: the files of an install
+	 *  on 2026-12-24 that are not in the publisher's list. Japan and Korea take the
+	 *  value of Global, and China the value of China (Bilibili), because their lists
+	 *  are nearly the same. Taiwan takes the share of China (Bilibili). */
+	inGameDownload: number;
+	/** Before the first start, the launcher asks the player to confirm the risk. */
+	usesAceAntiCheat?: true;
 }
 
-/** Servers in the order the setup assistant lists them. Japan and Korea
- *  report only a small launcher/update size, so they reuse Global's. */
-export const servers: readonly Server[] = [
-	{ name: 'Global', publisher: 'Yostar', size: gameSizes.global },
-	{ name: 'Japan', publisher: 'Yostar', size: gameSizes.global },
-	{ name: 'Korea', publisher: 'Yostar', size: gameSizes.global },
+interface Publisher {
+	name: string;
+	/** The contact page, as listed in the Arknights help. */
+	supportUrl: string;
+	servers: readonly Server[];
+}
+
+/** Publishers and servers in the order the setup assistant lists them. */
+export const publishers: readonly Publisher[] = [
 	{
-		name: 'Taiwan',
-		publisher: 'Gryphline',
-		size: gameSizes.taiwan
+		name: 'Yostar',
+		supportUrl: 'https://account.yo-star.com/contact',
+		servers: [
+			{
+				name: 'Global',
+				download: gameSizes.global,
+				inGameDownload: 23.3
+			},
+			{
+				name: 'Japan',
+				download: gameSizes.japan,
+				inGameDownload: 23.3
+			},
+			{
+				name: 'Korea',
+				download: gameSizes.korea,
+				inGameDownload: 23.3
+			}
+		]
 	},
 	{
-		name: 'China',
-		publisher: 'Hypergryph',
-		size: gameSizes.china
+		name: 'Gryphline',
+		supportUrl: 'https://www.gryphline.com/en-us/contacts',
+		servers: [
+			{
+				name: 'Taiwan',
+				download: gameSizes.taiwan,
+				inGameDownload: 2.1,
+				usesAceAntiCheat: true
+			}
+		]
 	},
 	{
-		name: 'China (Bilibili)',
-		publisher: 'Hypergryph',
-		size: gameSizes.chinaBilibili
+		name: 'Hypergryph',
+		supportUrl: 'https://user.hypergryph.com/support',
+		servers: [
+			{
+				name: 'China',
+				download: gameSizes.china,
+				inGameDownload: 2.4,
+				usesAceAntiCheat: true
+			},
+			{
+				name: 'China (Bilibili)',
+				download: gameSizes.chinaBilibili,
+				inGameDownload: 2.4,
+				usesAceAntiCheat: true
+			}
+		]
 	}
 ];
 
-/** Each publisher's contact page, as listed in the Arknights help. */
-const publisherSupportUrls: Record<Publisher, string> = {
-	Yostar: 'https://account.yo-star.com/contact',
-	Gryphline: 'https://www.gryphline.com/en-us/contacts',
-	Hypergryph: 'https://user.hypergryph.com/support'
-};
-
-export interface PublisherSupport {
-	publisher: Publisher;
-	/** Server names that publisher runs, joined for display. */
-	servers: string;
-	url: string;
+/** The disk space of the installed game in gigabytes. */
+export function totalOnDisk(server: Server): number {
+	return server.download + server.inGameDownload;
 }
 
-export const publisherSupport: readonly PublisherSupport[] = [
-	...Map.groupBy(servers, (server) => server.publisher)
-].map(([publisher, group]) => ({
-	publisher,
-	servers: group.map((server) => server.name).join(', '),
-	url: publisherSupportUrls[publisher]
-}));
-
-/** The fetched per-server labels collapse to one range for the summary facts. */
-function downloadRange(sizes: readonly string[]): string {
-	const values = sizes
-		.map((value) => Number(/[\d.]+/.exec(value)?.[0]))
-		.filter((value) => Number.isFinite(value) && value > 0);
-	if (!values.length) throw new Error('No download size to summarize');
-	const format = (value: number) =>
-		value >= 10 ? value.toFixed(0) : value.toFixed(1);
-	const min = Math.min(...values);
-	const max = Math.max(...values);
-	return min === max
-		? `About ${format(min)} GB`
-		: `About ${format(min)}–${format(max)} GB`;
+export function formatGigabytes(value: number): string {
+	return `${value.toFixed(value < 10 ? 1 : 0)} GB`;
 }
 
-/** Japan and Korea stay out of the range: Yostar returns an update figure there. */
-export const downloadSummary = downloadRange([
-	gameSizes.global,
-	gameSizes.taiwan,
-	gameSizes.china,
-	gameSizes.chinaBilibili
-]);
+const totals = publishers.flatMap((publisher) =>
+	publisher.servers.map(totalOnDisk)
+);
 
-/** Keyed by the registry's `domain`; a new domain fails the build until it is named here. */
-const supportCodeAreas: Record<string, string> = {
-	service: 'Game service',
-	network: 'Network',
-	installation: 'Game installation',
-	files: 'Files and migration',
-	runtime: 'Runtime',
-	game: 'Game session',
-	update: 'Launcher update',
-	customization: 'Customization'
-};
-
-interface SupportCodePrefix {
-	prefix: string;
-	area: string;
-}
-
-function supportCodePrefixesFrom(
-	codes: readonly { code: string; domain: string }[]
-): readonly SupportCodePrefix[] {
-	const prefixes = new Map<string, SupportCodePrefix>();
-	for (const { code, domain } of codes) {
-		const prefix = code.split('-')[0] ?? code;
-		if (prefixes.has(prefix)) continue;
-		const area = supportCodeAreas[domain];
-		if (!area) {
-			throw new Error(
-				`support-codes.json domain "${domain}" (${code}) has no area name in game.ts`
-			);
-		}
-		prefixes.set(prefix, { prefix, area });
-	}
-	return [...prefixes.values()];
-}
-
-export const supportCodePrefixes = supportCodePrefixesFrom(supportCodes.codes);
+/** The totals as one range for the requirements on the home page. */
+export const diskSpaceSummary = `About ${Math.min(...totals).toFixed(0)}–${formatGigabytes(Math.max(...totals))}`;

@@ -16,15 +16,15 @@ Open **Settings → Game → Display**.
 - **Display mode** chooses **Fullscreen**, **Windowed**, or **Borderless window**.
 - **Window size** uses the "Looks like" sizes of **System Settings → Displays**. **Fill screen** fills the usable screen area and keeps the title bar visible. **Compact** picks a smaller 16:9 window. The menu also lists exact sizes and **Custom…**.
 - **Resolution** sets the fullscreen resolution. **Native** matches the display pixel for pixel, with the menu bar. Lower resolutions scale to fill the screen and look grainy on larger or differently shaped displays.
-- **Cursor** chooses **macOS** or **Game**. **macOS** shows the macOS cursor, which follows the mouse without delay. It needs runtime support.
+- **Cursor** chooses **macOS** or **Game**. **macOS** shows the macOS cursor, which follows the mouse without delay. Older runtimes keep the game cursor.
 
-**Rendering** sets how the game reaches a Retina display. It has no effect on other displays.
+**Rendering** sets how sharp the game looks on a Retina display. It has no effect on other displays.
 
 | Choice       | Behavior                                                                                                                   |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | **Retina**   | Draws every display pixel. Sharpest. Needs the most GPU time.                                                              |
-| **MetalFX**  | Draws one pixel per macOS point, then upscales each frame 2×. Softer text. A runtime without MetalFX uses **Standard**.    |
-| **Standard** | Draws one pixel per macOS point. macOS stretches the window. Blurry on Retina displays. Uses the least GPU time.           |
+| **MetalFX**  | Draws a quarter of the pixels, then scales the picture up. Softer text. A runtime without MetalFX uses **Standard**. |
+| **Standard** | Draws a quarter of the pixels, and macOS stretches the picture. Blurry. Uses the least GPU time. |
 
 ### Let the launcher set the game resolution
 
@@ -36,7 +36,7 @@ When it is off, the display settings of Arknights decide. They count drawn pixel
 
 Open **Settings → Game → Performance**.
 
-- **Frame rate limit** caps the frames per second the game draws: **30 FPS**, **60 FPS**, or **120 FPS**. Set the in-game frame rate to 120 FPS. The launcher can only lower the frame rate.
+- **Frame rate limit** caps the frames per second the game draws: **30 FPS**, **60 FPS**, or **120 FPS**. First set the in-game frame rate to 120 FPS, because this limit can only lower it.
 - **Game Mode** asks macOS to prioritize the game. It needs the full Xcode app from the App Store. Without Xcode, the setting is unavailable.
 - **Metal Performance HUD** shows the frame rate and GPU load in the game.
 

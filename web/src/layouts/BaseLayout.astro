@@ -1,13 +1,13 @@
 ---
 import '../styles/global.css';
 
-import Button from '../components/Button.astro';
-import SiteBackdrop from '../components/SiteBackdrop.astro';
+import displayFont from '@fontsource/oswald/files/oswald-latin-500-normal.woff2?url';
 import SearchDialog from '../components/SearchDialog.svelte';
-import { cardPathFor } from '$lib/content/public-pages.js';
-import { repositoryUrl } from '$lib/site.js';
-import { withBase } from '$lib/urls.js';
-import { ArrowUpRight, Github, Menu, Search } from 'lucide-astro';
+import SiteBackdrop from '../components/SiteBackdrop.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { cardPathFor } from '$lib/content/public-pages.ts';
+import { withBase } from '$lib/urls.ts';
 
 interface Props {
 	title: string;
@@ -16,8 +16,8 @@ interface Props {
 	robots?: string;
 	/** Route the canonical URL names, when it differs from `path` (redirect pages). */
 	canonicalPath?: string;
-	/** Documentation pages align the footer with the content column, after the rail. */
-	withRail?: boolean;
+	/** Classes for the width of the page column. The footer lines up with it. */
+	column?: string;
 }
 
 const {
@@ -26,22 +26,8 @@ const {
 	path,
 	robots,
 	canonicalPath = path,
-	withRail = false
+	column
 } = Astro.props;
-
-const nav: readonly { label: string; href: string }[] = [
-	{ label: 'Servers', href: '/servers/' },
-	{ label: 'Installation', href: '/installation/' },
-	{ label: 'Performance', href: '/performance/' },
-	{ label: 'Help', href: '/help/' },
-	{ label: 'Changelog', href: '/changelog/' }
-];
-
-function currentValue(href: string): 'page' | 'location' | undefined {
-	if (path === href) return 'page';
-	if (href !== '/' && path.startsWith(href)) return 'location';
-	return undefined;
-}
 
 const canonical = new URL(withBase(canonicalPath), Astro.site).href;
 const cardPath = cardPathFor(path);
@@ -84,6 +70,14 @@ const robotsContent = [robots, 'max-image-preview:none']
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={socialImage} />
 		<meta name="twitter:image:alt" content={socialImageAlt} />
+		{/* The page title is on the first screen. The text uses the system font or swaps. */}
+		<link
+			rel="preload"
+			as="font"
+			type="font/woff2"
+			href={displayFont}
+			crossorigin
+		/>
 		<link rel="icon" href={withBase('/favicon.ico')} sizes="any" />
 		<link rel="apple-touch-icon" href={withBase('/AppIcon-128.png')} />
 		<link
@@ -94,265 +88,28 @@ const robotsContent = [robots, 'max-image-preview:none']
 		<slot name="head" />
 	</head>
 	<body class="flex min-h-screen flex-col">
-		<a class="skip-link" href="#main">
+		<a
+			class="capsule fixed top-3 left-3 z-30 -translate-y-20 bg-ink text-bg hover:bg-ink focus:translate-y-0"
+			href="#main"
+		>
 			Skip to content
 		</a>
 
-		<SiteBackdrop art={path === '/'} />
+		{path === '/' && <SiteBackdrop />}
 
-		<header class="top-bar">
-			<div class="top-bar-inner">
-				<a class="mark" href={withBase('/')}>
-					<img
-						class="mark-icon"
-						src={withBase('/mark.webp')}
-						alt=""
-						width="28"
-						height="28"
-					/>
-					<span class="mark-text max-nav:block">
-						Arknights Client
-						<small>Unofficial community launcher</small>
-					</span>
-				</a>
-				{/* A closed <details> hides its content natively, so the nav
-				    renders twice from one array: inline on desktop, inside
-				    the disclosure below the nav breakpoint. */}
-				<nav class="top-nav" aria-label="Site">
-					{nav.map((item) => (
-						<a
-							href={withBase(item.href)}
-							aria-current={currentValue(item.href)}
-						>
-							{item.label}
-						</a>
-					))}
-				</nav>
-				<div class="top-actions">
-					<button
-						class="top-search"
-						type="button"
-						data-open-search
-						aria-haspopup="dialog"
-						aria-keyshortcuts="Control+K Meta+K"
-					>
-						<Search
-							size={16}
-							stroke-width={1.5}
-							aria-hidden="true"
-						/>
-						<span class="top-search-label">Search</span>
-						<kbd class="kbd">⌘K</kbd>
-					</button>
-					<a
-						class="top-icon github-link"
-						href={repositoryUrl}
-						aria-label="Source on GitHub"
-						title="Source on GitHub"
-					>
-						<Github
-							size={17}
-							stroke-width={1.5}
-							aria-hidden="true"
-						/>
-					</a>
-					<Button
-						href={`${repositoryUrl}/releases/latest`}
-						variant="accent"
-						size="sm"
-					>
-						Download
-						<ArrowUpRight
-							size={14}
-							stroke-width={1.5}
-							class="ext"
-							aria-hidden="true"
-						/>
-						<span class="sr-only">(opens GitHub Releases)</span>
-					</Button>
-				</div>
-				<details class="menu">
-					<Button
-						as="summary"
-						variant="quiet"
-						size="sm"
-						class="menu-button"
-						aria-label="Menu"
-					>
-						<Menu size={16} stroke-width={1.5} aria-hidden="true" />
-					</Button>
-					<nav class="top-nav" aria-label="Site menu">
-						{nav.map((item) => (
-							<a
-								href={withBase(item.href)}
-								aria-current={currentValue(item.href)}
-							>
-								{item.label}
-							</a>
-						))}
-						<button
-							class="menu-search"
-							type="button"
-							data-open-search
-							aria-haspopup="dialog"
-						>
-							<Search
-								size={16}
-								stroke-width={1.5}
-								aria-hidden="true"
-							/>
-							<span>Search</span>
-							<kbd class="kbd">⌘K</kbd>
-						</button>
-						<a class="menu-github" href={repositoryUrl}>
-							<Github
-								size={16}
-								stroke-width={1.5}
-								aria-hidden="true"
-							/>
-							<span>Source on GitHub</span>
-						</a>
-					</nav>
-				</details>
+		<SiteHeader path={path} />
+
+		{/* The rail runs down to the end of the page, beside the footer. */}
+		<div class="flex flex-1">
+			<slot name="rail" />
+			<div class="flex min-w-0 flex-1 flex-col">
+				<main id="main" class="flex flex-1 flex-col overflow-x-clip">
+					<slot />
+				</main>
+				<SiteFooter column={column} />
 			</div>
-		</header>
-
-		<main id="main" class="flex-1">
-			<slot />
-		</main>
-
-		<footer class:list={['site-footer', { 'with-rail': withRail }]}>
-			<div class="footer-inner">
-				<div class="footer-about">
-					<h2>Arknights Client</h2>
-					<p>
-						Copyright © 2026{' '}
-						<a class="underline" href="https://github.com/LuMiSxh">
-							LuMiSxh
-						</a>{' '}
-						· Free community launcher, not affiliated with Yostar,
-						Gryphline, Hypergryph, or Bilibili
-					</p>
-					<p class="footer-credit opacity-100">
-						Artwork by{' '}
-						<a class="underline" href="https://x.com/0yuri__ne0">
-							Yuri ne
-						</a>
-						, commissioned for Arknights Client
-					</p>
-				</div>
-				<div>
-					<h2>Arknights</h2>
-					<ul>
-						<li>
-							<a href={withBase('/servers/')}>Servers</a>
-						</li>
-						<li>
-							<a href={withBase('/help/ak/')}>Arknights help</a>
-						</li>
-						<li>
-							<a href={withBase('/performance/')}>Performance</a>
-						</li>
-					</ul>
-				</div>
-				<div>
-					<h2>Help</h2>
-					<ul>
-						<li>
-							<a href={withBase('/help/troubleshooting/')}>
-								Troubleshooting
-							</a>
-						</li>
-						<li>
-							<a href={withBase('/help/errors/')}>Error codes</a>
-						</li>
-						<li>
-							<a href={withBase('/installation/')}>
-								Installation
-							</a>
-						</li>
-						<li>
-							<a href={withBase('/changelog/')}>Changelog</a>
-						</li>
-					</ul>
-				</div>
-				<div>
-					<h2>Project</h2>
-					<ul>
-						<li>
-							<a href={repositoryUrl}>GitHub</a>
-						</li>
-						<li>
-							<a href={withBase('/development/')}>Development</a>
-						</li>
-						<li>
-							<a href={`${repositoryUrl}/issues`}>
-								Report an issue
-							</a>
-						</li>
-						<li>
-							<a href={repositoryUrl}>Source</a>
-						</li>
-					</ul>
-				</div>
-			</div>
-			<p class="footer-legal opacity-100">
-				<a class="text-ink-2" href={withBase('/legal/')}>
-					Legal
-				</a>
-				<span aria-hidden="true">·</span>
-				<a class="text-ink-2" href={withBase('/privacy/')}>
-					Privacy notice
-				</a>
-				<span aria-hidden="true">·</span>
-				<a class="text-ink-2" href={withBase('/contact/')}>
-					Contact
-				</a>
-				<span aria-hidden="true">·</span>
-				<a class="text-ink-2" href={withBase('/ai-assistance/')}>
-					AI assistance
-				</a>
-				<span aria-hidden="true">·</span>
-				<a
-					class="text-ink-2"
-					href={`${repositoryUrl}/blob/main/LICENSE`}
-				>
-					MPL-2.0
-				</a>
-			</p>
-		</footer>
+		</div>
 
 		<SearchDialog client:idle />
-
-		<script>
-			// Native <details> handles the disclosure; these listeners add
-			// the desktop-menu conventions: Escape, outside click, resize.
-			const menu =
-				document.querySelector<HTMLDetailsElement>('details.menu');
-			if (menu) {
-				const close = () => menu.removeAttribute('open');
-				document.addEventListener('keydown', (event) => {
-					if (
-						event.key === 'Escape' &&
-						menu.open &&
-						!document.querySelector('dialog[open]')
-					) {
-						close();
-						menu.querySelector('summary')?.focus();
-					}
-				});
-				document.addEventListener('click', (event) => {
-					if (
-						menu.open &&
-						event.target instanceof Node &&
-						!menu.contains(event.target)
-					)
-						close();
-				});
-				window.addEventListener('resize', () => {
-					if (window.innerWidth > 900) close();
-				});
-			}
-		</script>
 	</body>
 </html>

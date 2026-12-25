@@ -17,6 +17,7 @@ Logs live in `~/Library/Logs/com.lumisxh.arknights-client/`. `LauncherLog` owns 
 
 - The event is a static kebab-case name. Put every variable value in a field.
 - Pass an error with `error:` so the line carries a stable identifier and a detail. `logFields(for:)` in `Sources/ArknightsCore/Core/Errors/LauncherError.swift` owns the mapping.
+- An error type with localized user text also conforms to `LauncherDiagnosticError`, so the log detail stays English.
 - `LogCategory` owns the category list. Use the category of the feature that emits the line.
 - Use one field key for each kind of value. Reuse an existing key before you add one.
 

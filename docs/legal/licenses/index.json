@@ -7,6 +7,7 @@
     "marked-gfm-heading-id.txt": "marked-gfm-heading-id LICENSE file in node_modules (version in index)",
     "mermaid.txt": "mermaid LICENSE file in node_modules (version in index)",
     "uplot.txt": "uPlot LICENSE file in node_modules (version in index)",
+    "oswald.txt": "@fontsource/oswald LICENSE file in node_modules (version in index)",
     "oswald-app.txt": "googlefonts/OswaldFont OFL.txt at commit 89795261ac9eeb9aa8cd99f43982c4e4b0e53261",
     "yaml.txt": "yaml LICENSE file in node_modules (version in index)",
     "svelte.txt": "svelte LICENSE file in node_modules (version in index)",
@@ -14,8 +15,7 @@
     "lgpl-2.1.txt": "canonical text, earlier release",
     "mit.txt": "runtime repository LICENSES/runtime/MIT.txt (SPDX license-list-data v3.29.0)",
     "astro.txt": "astro LICENSE file in node_modules (version in index)",
-    "lucide-astro.txt": "lucide-astro LICENSE file in node_modules (version in index)",
-    "sindresorhus-slugify.txt": "@sindresorhus/slugify license file in node_modules (version in index)"
+    "lucide-astro.txt": "lucide-astro LICENSE file in node_modules (version in index)"
   },
   "components": [
     {
@@ -207,18 +207,6 @@
       "package": "lucide-astro"
     },
     {
-      "name": "@sindresorhus/slugify",
-      "version": "4.0.1",
-      "spdx": "MIT",
-      "source": "https://github.com/sindresorhus/slugify/tree/v4.0.1",
-      "files": ["sindresorhus-slugify.txt"],
-      "status": "verified",
-      "basis": "license-file-in-package",
-      "scope": "website",
-      "ecosystem": "npm",
-      "package": "@sindresorhus/slugify"
-    },
-    {
       "name": "uPlot",
       "version": "1.6.32",
       "spdx": "MIT",
@@ -229,6 +217,18 @@
       "scope": "website",
       "ecosystem": "npm",
       "package": "uplot"
+    },
+    {
+      "name": "Oswald (website)",
+      "version": "5.3.1",
+      "spdx": "OFL-1.1",
+      "source": "https://www.npmjs.com/package/@fontsource/oswald/v/5.3.1",
+      "files": ["oswald.txt"],
+      "status": "verified",
+      "basis": "license-file-in-package",
+      "scope": "website",
+      "ecosystem": "npm",
+      "package": "@fontsource/oswald"
     },
     {
       "name": "Website hero artwork",

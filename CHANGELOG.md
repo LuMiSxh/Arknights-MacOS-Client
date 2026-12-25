@@ -14,47 +14,50 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **Game → Play** (⌘R) and **Game → Stop Game** (⇧⌘.) start and stop the game from the menu bar.
-- The setup rail and Home show the download speed and the time left.
-- The **Install** step shows the space the game needs and the free space, with a warning when the drive is too small.
+- Home now shows the time left next to the download speed. Setup shows both.
+- The **Install** step now also shows the free space. It warns you when the drive is too small.
 - **Download finished** in **Settings → Integration** sends a notification when an install or update ends while the launcher is in the background. It is off by default.
-- A **Play Arknights on Mac** help page compares Arknights Client with PlayCover.
-- **Launcher language** in **Settings → General → Language** lets you choose the launcher's language or follow **System Default**, with **Relaunch to Apply**.
-- Multi-language localization support with Apple String Catalogs, localized troubleshooting article fallback, and isolated development builds (`Arknights Client Dev.app`) with a **DEV** badge and stable-settings import.
+- **Launcher language** in **Settings → General → Language** lets you choose a language or follow **System Default**. The interface is now ready for translations.
 
 ### Changed
 
-- Rebuilt the website on Astro. The new Servers page lists publishers, download sizes, publisher support, and error-code prefixes. Each server has its own heading.
-- Quitting Arknights Client while the game runs now asks you to confirm with **Quit** or **Cancel**. Logging out, restarting, or shutting down the Mac never asks.
-- Messages for game service, gallery service, and damaged download failures now say what to check and when to try again.
-- Preset gallery service failures, empty gallery images, a missing launcher artwork file, and app icon update failures now show a support code with **Open Troubleshooting**.
-- The support code **Copy** button now announces "Copied" to VoiceOver.
-- **Rebuild game environment** in **Settings → Help → Troubleshooting** now uses the warning color instead of the danger color, because it keeps game files and logins.
+- Quitting Arknights Client while the game runs now asks you to choose **Quit** or **Cancel**. Logging out, restarting, or shutting down the Mac never asks.
 - **Cancel** is now the default button in dialogs that confirm a deletion, a reset, or another risky change.
+- **Rebuild game environment** in **Settings → Help → Troubleshooting** now uses the warning color, because it keeps game files and logins.
+- Messages about game service, gallery service, and damaged download failures now say what to check and when to try again.
+- Preset gallery, artwork, and app icon failures now show a support code with **Open Troubleshooting**.
+- The support code **Copy** button now announces "Copied" to VoiceOver.
 - Titles in **Settings**, in setup, and in the launcher's own dialogs now use the Oswald typeface.
-
-### Removed
-
-- The launcher no longer moves data from launcher versions 0.6 and 0.7, and no longer shows **Data from an old launcher version** with **Delete Data Folder** for data from versions older than 0.6. To keep data from those versions, open version 1.0.9 once before you update. Otherwise, the launcher starts a fresh setup.
+- The website was rebuilt and has a new **Servers** page. It lists publishers, game sizes, and publisher support.
 
 ### Fixed
 
 - The **Install** step now shows the space each server really needs. Japan and Korea showed about 3 GB instead of 27 GB, and Taiwan and China showed too much.
-- In-game notices now use GPU compositing on both ARM64 and x86_64 runtimes instead of falling back to slow software rendering during fades and scrolling.
-- Clicking inside the in-game notices window for the first time no longer makes it blink behind the game, and its Metal surface stays transparent from the first frame.
+- In-game notices no longer scroll and fade slowly. They now use the GPU on both the ARM64 and x86_64 runtimes.
+- The in-game notices window no longer blinks behind the game on your first click, or flashes black when it opens.
 - Starting with `--launch` or `--install-and-launch` now shows the **ACE Anti-Cheat client** warning before the first start on a server that uses it.
 - With **Skip launcher on startup** on, clicking a **Screenshot saved** notification or its **Show in Finder** button after quitting no longer starts the game.
-- **Help → Save Diagnostics…** now includes crash reports of Wine and the game. It redacts tokens and IDs inside escaped text, and keeps the end of a large log instead of the start.
-- Pausing a runtime update download now shows **Paused** and **Resume**. The launcher removes the leftovers of an interrupted runtime install.
+- After a failed **Stop**, **Show Details** reopens the failure so you can try again.
+- A failure or a launcher update prompt is no longer lost when both appear together.
 - Pausing a game download now keeps the received data. Resuming an interrupted update no longer downloads already updated files again.
-- **Verify Files** now shows a support code for a symbolic link. Startup cleanup no longer deletes files of an unfinished download. Uppercase checksums no longer mark intact files as damaged.
-- A new background video with the same first frame now appears without a relaunch. A **Music URL** changed while the game runs applies after the game closes.
-- A failed gallery download no longer replaces the saved gallery. Linked video files are rejected. A failed artwork import no longer blocks official artwork.
-- After a failed **Stop**, **Show Details** reopens the failure so you can retry. A failure or launcher update prompt is no longer lost when both appear.
-- Reset reminders stop after you uninstall the last game, and an empty **Servers** selection stays empty.
+- Startup cleanup no longer deletes files of an unfinished download.
+- **Verify Files** now shows a support code when it finds a symbolic link.
+- Uppercase checksums from a publisher no longer mark intact game files as damaged.
+- Pausing a runtime update download now shows **Paused** and **Resume**. The launcher also removes the leftovers of an interrupted runtime install.
+- A game environment that did not shut down after a background update is now stopped before you play or delete it, and before its next update.
 - **Run Setup Again…** now keeps your **Override in-game display settings** choice.
-- A game environment that did not shut down after a background update is now stopped again before you play or delete it, or before its next update.
+- A new background video with the same first frame as the old one now appears without a relaunch.
+- A symbolic link to a video is no longer accepted as launcher artwork.
+- A failed gallery download no longer replaces the saved gallery. A failed artwork import no longer blocks the official artwork.
+- A **Music URL** changed while the game runs now applies after the game closes.
+- Reset reminders now stop after you uninstall the last game, and an empty **Servers** selection stays empty.
+- **Help → Save Diagnostics…** now includes crash reports of Wine and the game, and redacts tokens and IDs inside escaped text. It keeps the end of a large log instead of the start.
 - Hovered rows in **Settings → About** are now readable in light mode.
 - Short notices and the **Launcher Update** dialog no longer scroll when all their text fits.
+
+### Removed
+
+- The launcher no longer moves data from versions 0.6 and 0.7, or offers **Delete Data Folder** for older data. To keep your 0.6 or 0.7 data, open version 1.0.9 once before you update. Otherwise, the launcher starts a fresh setup.
 
 ## [1.0.9] - 2026-12-17
 

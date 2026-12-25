@@ -7,11 +7,11 @@ order: 20
 # Third-party notices
 
 > [!IMPORTANT]
-> Arknights Client downloads a prebuilt compatibility runtime for the architecture that you choose. [`runtime.json`](../../scripts/config/runtime.json) pins one archive per runtime lane, with its exact version, archive hash, size, and build provenance. The app bundle does not contain a runtime. The app embeds small MPL-2.0 compatibility wrappers built from `RuntimeSupport/`. It does not distribute the Vuplex SDK or the upstream game files.
+> The app bundle does not contain a runtime. Arknights Client downloads a prebuilt compatibility runtime for your Mac. The app embeds small MPL-2.0 compatibility wrappers built from `RuntimeSupport/`. It does not distribute the Vuplex SDK or the upstream game files.
 
 The app bundles one compact file with the notices of its own components. This website publishes the same content. The [License texts](license-texts.md) page holds the full text of every named license. The [Source code](source-code.md) page describes how to get the source.
 
-`runtime.json` is the source of truth for each runtime archive. Each source link below points to the provenance commit recorded there. This page is an inventory. It does not relicense a component or decide whether a redistribution is permitted. Read the verbatim texts and the upstream notices for that.
+[`runtime.json`](../../scripts/config/runtime.json) is the source of truth for each runtime archive. It pins one archive per architecture, with its exact version, archive hash, size, and build provenance. Each source link below points to the provenance commit recorded there. This page is an inventory. It does not relicense a component or decide whether a redistribution is permitted. Read the verbatim texts and the upstream notices for that.
 
 ## Runtime components
 
@@ -25,9 +25,9 @@ The app bundles one compact file with the notices of its own components. This we
 | arm | DXMT | 0.80-438-g0060b56, `0060b56d03e841f345dd6c261342b43a8cf8ad4a` | LGPL-2.1-or-later | [3Shain/dxmt commit](https://github.com/3Shain/dxmt/tree/0060b56d03e841f345dd6c261342b43a8cf8ad4a) |
 <!-- runtime:end components -->
 
-The x86_64 runtime contains WineCX, DXMT, and MoltenVK. The ARM64 runtime contains Wine, FEX, Mesa, DXMT, DXVK, GStreamer, and FFmpeg. Each runtime archive carries its own license index, license texts, and `NOTICE.md`, which stay with the installed runtime.
+The x86_64 runtime contains WineCX, DXMT, and MoltenVK. The ARM64 runtime contains Wine, FEX, Mesa, DXMT, DXVK, GStreamer, and FFmpeg.
 
-The client does not generate a runtime closure inventory. The runtime archive is the authoritative record of its own components, build inputs, and notices.
+The runtime archive is the authoritative record of its own components, build inputs, and notices.
 
 ## Runtime build provenance
 
@@ -41,7 +41,7 @@ The client pins one runtime archive per architecture. The launcher downloads the
 <!-- runtime:end build -->
 
 > [!IMPORTANT]
-> Each runtime archive contains dynamically linked libraries for text, networking, cryptography, and compression. Their own licenses continue to apply.
+> Each runtime archive contains dynamically linked libraries for text, networking, cryptography, and compression. Their own licenses continue to apply. The [redistribution inventory](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/blob/main/docs/legal/redistribution.md) of the runtime lists them.
 
 ## Generated inventory
 
@@ -79,8 +79,8 @@ The documentation website embeds these packages. They are not part of the app. T
 | [svelte](https://github.com/sveltejs/svelte/tree/svelte@5.60.2) | 5.60.2 | `MIT` | Verified | [`svelte.txt`](licenses/svelte.txt) |
 | [astro](https://github.com/withastro/astro/tree/astro@7.5.0) | 7.5.0 | `MIT` | Verified | [`astro.txt`](licenses/astro.txt) |
 | [lucide-astro](https://github.com/dzeiocom/lucide-astro/tree/0.556.0) | 0.556.0 | `MIT` | Verified | [`lucide-astro.txt`](licenses/lucide-astro.txt) |
-| [@sindresorhus/slugify](https://github.com/sindresorhus/slugify/tree/v4.0.1) | 4.0.1 | `MIT` | Verified | [`sindresorhus-slugify.txt`](licenses/sindresorhus-slugify.txt) |
 | [uPlot](https://github.com/leeoniya/uPlot/tree/1.6.32) | 1.6.32 | `MIT` | Verified | [`uplot.txt`](licenses/uplot.txt) |
+| [Oswald (website)](https://www.npmjs.com/package/@fontsource/oswald/v/5.3.1) | 5.3.1 | `OFL-1.1` | Verified | [`oswald.txt`](licenses/oswald.txt) |
 | [Website hero artwork](https://github.com/LuMiSxh/Arknights-MacOS-Client/tree/main/web/public/artwork) (commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved) | project | `LicenseRef-Commissioned-Artwork` | Verified | None |
 <!-- licenses:end website -->
 
@@ -97,7 +97,7 @@ A runtime dependency can carry an additional notice. The release artifact and up
 
 ## Included and excluded material
 
-| Material                                   | Packaged?                   | Where its boundary is recorded                                                                                                                                                           |
+| Material                                   | Packaged?                   | Where it is recorded                                                                                                                                                               |
 | ------------------------------------------ | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Native launcher                            | Yes                         | Repository source and top-level [`LICENSE`](../../LICENSE)                                                                                                                               |
 | Project compatibility wrappers and bridges | Yes                         | `RuntimeSupport/` source at the matching tag; MPL-2.0 SPDX markers                                                                                                                       |

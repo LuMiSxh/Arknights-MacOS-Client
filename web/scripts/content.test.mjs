@@ -1,95 +1,66 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-	ContentError,
-	parseFrontmatter
-} from '../.astro/content-tests/content/frontmatter.js';
-import { normalizeBasePath } from '../.astro/content-tests/site.js';
-import { renderMarkdown } from '../.astro/content-tests/content/markdown.js';
-import { validateLinks } from '../.astro/content-tests/content/loader/links.js';
-import { readLatestRelease } from '../.astro/content-tests/content/loader/release.js';
-import { siteRoute } from '../.astro/content-tests/content/loader/routes.js';
-import {
-	buildDirectory,
-	createDirectory
-} from '../.astro/content-tests/content/loader/tree.js';
-import { scrollDeltaFor } from '../.astro/content-tests/scroll.js';
+import { parseFrontmatter } from '../src/lib/content/frontmatter.ts';
+import { buildNodes } from '../src/lib/content/index.ts';
+import { linkResolver } from '../src/lib/content/links.ts';
+import { renderMarkdown } from '../src/lib/content/markdown.ts';
+import { readLatestRelease } from '../src/lib/content/release.ts';
+import { normalizeBasePath } from '../src/lib/urls.ts';
+import { installedBytes } from './game-sizes.mjs';
 
-function markdown(body, resolve = () => undefined) {
-	return renderMarkdown('fixture.md', body, {
-		source: 'fixture.md',
-		resolve
-	}).html;
+const routes = new Map([['docs/help/faq.md', '/help/faq/']]);
+
+function markdown(body) {
+	const source = 'docs/help/README.md';
+	return renderMarkdown(source, body, linkResolver(source, routes)).html;
 }
 
-// prettier-ignore
-for (const [name, input, message] of [['frontmatter rejects unknown keys', '---\ntitle: Fixture\ndescription: Test fixture\nunknown: value\n---\n', 'unknown frontmatter key: unknown'], ['frontmatter validates an optional domain without a code', '---\ntitle: Fixture\ndescription: Test fixture\ndomain: 42\n---\n', 'frontmatter.domain must be a non-empty string']]) {
-	test(name, () => assert.throws(() => parseFrontmatter('fixture.md', input), (error) => error instanceof ContentError && error.message.includes(message)));
-}
-
-// prettier-ignore
-test('site routes reject protocol-relative paths and preserve the exact deployment base', () => {
-	assert.throws(() => siteRoute('//evil.example/redirect/'), (error) => error instanceof ContentError && error.message.includes('protocol-relative'));
-	for (const [input, expected] of [['/Arknights-MacOS-Client/', '/Arknights-MacOS-Client'], ['../', '']]) assert.equal(normalizeBasePath(input), expected);
+test('frontmatter rejects unknown keys and an empty domain', () => {
+	const parse = (line) =>
+		parseFrontmatter(
+			'fixture.md',
+			`---\ntitle: Fixture\ndescription: Test fixture\n${line}\n---\n`
+		);
+	assert.throws(() => parse('unknown: value'), {
+		name: 'ContentError',
+		message: 'fixture.md: unknown frontmatter key: unknown'
+	});
+	assert.throws(() => parse('domain: 42'), {
+		name: 'ContentError',
+		message: 'fixture.md: frontmatter.domain must be a non-empty string'
+	});
 });
 
-test('Markdown escapes raw HTML and rejects insecure links and images', () => {
-	const html = markdown(
-		'<script>alert(1)</script>\n\n[unsafe](http://example.com)\n\n![unsafe](http://example.com/image.png)'
+test('the base path starts with one slash and never ends with one', () => {
+	assert.equal(
+		normalizeBasePath('/Arknights-MacOS-Client/'),
+		'/Arknights-MacOS-Client'
 	);
-	assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
-	assert.doesNotMatch(html, /href="http:/);
-	assert.doesNotMatch(html, /src="http:/);
+	assert.equal(normalizeBasePath('/'), '');
 });
 
-test('share charts reject shares outside 0 to 1', () => {
+test('a game size counts a file once when the manifest repeats its path', () => {
+	const library = { path: '/data/main.bin', size: '700' };
+	assert.equal(
+		installedBytes([
+			{ path: '/Arknights.exe', size: '300' },
+			{ path: '//Arknights.exe', size: '300' },
+			library
+		]),
+		1000
+	);
 	assert.throws(
-		() =>
-			markdown(
-				'```share-chart\ntitle: Fixture\nitems:\n  - label: A\n    share: 1.5\n```'
-			),
-		(error) =>
-			error instanceof ContentError &&
-			error.message.includes('share must be a number from 0 to 1')
+		() => installedBytes([library, { ...library, size: '701' }]),
+		/two sizes for data\/main\.bin/
 	);
 });
 
-test('share chart pie renders a donut with a legend', () => {
-	const html = markdown(
-		'```share-chart\ntitle: Fixture\ntype: pie\nitems:\n  - label: A\n    share: 0.6\n  - label: B\n    share: 0.4\n```'
+test('raw HTML is escaped, except disclosure tags without attributes', () => {
+	assert.equal(
+		markdown('<script>alert(1)</script>'),
+		'&lt;script&gt;alert(1)&lt;/script&gt;'
 	);
-	assert.match(html, /<figure class="share-chart share-chart-pie">/);
-	assert.match(html, /<svg class="share-chart-donut"[^>]*aria-hidden="true"/);
-	assert.match(html, /<ol class="share-chart-legend">/);
-});
-
-test('share chart pie shares must add up to between 0.98 and 1.02', () => {
-	assert.throws(
-		() =>
-			markdown(
-				'```share-chart\ntitle: Fixture\ntype: pie\nitems:\n  - label: A\n    share: 0.5\n  - label: B\n    share: 0.4\n```'
-			),
-		(error) =>
-			error instanceof ContentError &&
-			error.message.includes('must add up to between 0.98 and 1.02')
-	);
-});
-
-// prettier-ignore
-test('contact callouts accept only simple topics and escape every field', () => {
-	assert.throws(() => markdown('```contact\ntitle: Fixture\ntext: Body\ntopic: Testing\n```'), (error) => error instanceof ContentError && error.message.includes('contact.topic must be one of'));
-	const html = markdown('```contact\ntitle: <b>Fixture</b>\ntext: A & B\ntopic: testing\n```');
-	assert.match(
-		html,
-		/href="https:\/\/tally\.so\/r\/gbbPYd\?topic=Testing"/
-	);
-	assert.match(html, /&lt;b&gt;Fixture&lt;\/b&gt;/);
-	assert.match(html, /A &amp; B/);
-	assert.doesNotMatch(html, /<b>/);
-});
-
-test('disclosure tags pass through only without attributes', () => {
 	const html = markdown(
 		'<details open onclick="x()">\n<summary>Notes</summary>\n\nBody\n\n</details>'
 	);
@@ -97,169 +68,108 @@ test('disclosure tags pass through only without attributes', () => {
 	assert.match(html, /<summary>Notes<\/summary>/);
 });
 
-test('Markdown rejects unsupported and protocol-relative schemes even when resolved', () => {
-	const html = markdown(
-		'[http](http://example.com) [ftp](ftp://example.com) [script](javascript:alert(1)) [protocol](//example.com)',
-		(href) => href
+test('links resolve to routes, headings, and repository files', () => {
+	assert.match(
+		markdown('[faq](faq.md#updates)'),
+		/<a href="\/help\/faq\/#updates">/
 	);
-	assert.doesNotMatch(html, /href=/i);
-});
-
-// prettier-ignore
-test('absolute route fragments must resolve to a documented heading', () => {
-	const source = { relative: 'source.md', source: 'docs/source.md', body: '[missing](/target/#missing)', metadata: {}, isReadme: false, route: '/source/' };
-	const target = { kind: 'document', route: '/target/', title: 'Target', description: 'Target', order: 0, hidden: false, audience: 'all', html: '', headings: [], toc: true };
-	assert.throws(() => validateLinks(source, new Map([['target.md', '/target/']]), new Map([['target.md', target]])), (error) => error instanceof ContentError && error.message.includes('heading anchor does not exist'));
-});
-
-// prettier-ignore
-test('external Markdown links isolate the opener and referrer', () => {
-	const html = markdown('[safe](https://example.com)');
-	assert.match(html, /<a href="https:\/\/example\.com" target="_blank" rel="noopener noreferrer">safe<\/a>/);
-});
-
-test('Markdown wraps tables for constrained-width scrolling', () => {
-	const html = markdown(
-		'| Name | Value |\n| --- | --- |\n| prefix | portable |'
+	assert.match(markdown('[below](#below)'), /<a href="#below">/);
+	assert.match(
+		markdown('[license](../../LICENSE)'),
+		/<a href="https:\/\/github\.com\/LuMiSxh\/Arknights-MacOS-Client\/blob\/main\/LICENSE" target="_blank" rel="noopener noreferrer">/
 	);
 	assert.match(
-		html,
-		/<div class="table-frame"><table>[\s\S]*<\/table>\s*<\/div>/
+		markdown('[safe](https://example.com)'),
+		/<a href="https:\/\/example\.com" target="_blank" rel="noopener noreferrer">safe<\/a>/
 	);
 });
 
-test('Markdown renders chart blocks as escaped data placeholders', () => {
+test('the build fails on an unsafe or missing link target', () => {
+	for (const target of [
+		'http://example.com',
+		'ftp://example.com',
+		'javascript:alert(1)',
+		'//example.com'
+	]) {
+		const message = /docs\/help\/README\.md: link must use https: /;
+		assert.throws(() => markdown(`[link](${target})`), message);
+		assert.throws(() => markdown(`![image](${target})`), message);
+	}
+	assert.throws(
+		() => markdown('[gone](gone.md)'),
+		/link target does not exist: gone\.md/
+	);
+});
+
+test('contact blocks escape every field and reject unknown keys', () => {
 	const html = markdown(
-		'```chart\n{"src":"/benchmarks/example.json","metric":"cpu_percent"}\n```'
+		'```contact\ntitle: <b>Fixture</b>\ntext: A & B\n```'
 	);
+	assert.match(html, /&lt;b&gt;Fixture&lt;\/b&gt;/);
+	assert.match(html, /A &amp; B/);
+	assert.throws(
+		() => markdown('```contact\ntitle: A\ntext: B\ntopic: C\n```'),
+		/unknown contact key: topic/
+	);
+});
+
+test('chart blocks reject an unknown metric and escape the rest', () => {
+	const chart = (metric) =>
+		markdown(
+			`\`\`\`chart\nsrc: /benchmarks/example.json\nmetric: ${metric}\ntitle: <b>CPU</b>\nunit: '%'\ncaption: Fixture\n\`\`\``
+		);
+	assert.throws(() => chart('unknown'), /chart\.metric must be one of/);
+	const html = chart('cpu_percent');
+	assert.match(html, /&quot;metric&quot;:&quot;cpu_percent&quot;/);
+	assert.match(html, /&lt;b&gt;CPU&lt;\/b&gt;/);
+});
+
+test('tables scroll inside a frame', () => {
 	assert.match(
-		html,
-		/<div class="chart-shell" data-chart><p class="chart-status">Loading chart…<\/p><pre hidden data-pagefind-ignore><code>/
+		markdown('| Name | Value |\n| --- | --- |\n| prefix | portable |'),
+		/<div class="table-frame"><table>[\s\S]*<\/table><\/div>/
 	);
-	assert.match(
-		html,
-		/&quot;src&quot;:&quot;\/benchmarks\/example\.json&quot;/
-	);
-	assert.doesNotMatch(html, /<script>/);
 });
 
-test('hidden sections hide descendants from the content index', () => {
-	const root = createDirectory('');
-	const hiddenSection = createDirectory('private');
-	const hiddenMetadata = {
-		title: 'Private',
-		description: 'Hidden content.',
-		order: 1,
-		hidden: true,
-		draft: false,
-		audience: 'all',
-		toc: true
-	};
-	hiddenSection.readme = {
-		isReadme: true,
-		relative: 'private/README.md',
-		metadata: hiddenMetadata
-	};
-	const source = { isReadme: false, relative: 'private/page.md' };
-	hiddenSection.documents.push(source);
-	root.children.push(hiddenSection);
-	const page = {
-		kind: 'document',
-		route: '/private/page/',
-		title: 'Private page',
-		description: 'Hidden page.',
-		order: 1,
-		hidden: false,
-		audience: 'all',
-		html: 'secret',
-		headings: [],
-		toc: true
-	};
-	const byRoute = new Map([['/private/page/', page]]);
-
-	const renderedReadme = {
-		kind: 'document',
-		route: '/private/',
-		title: 'Private',
-		description: 'Hidden content.',
-		order: 1,
-		hidden: true,
-		audience: 'all',
-		html: '',
-		headings: [],
-		toc: true
-	};
-	buildDirectory(
-		root,
-		new Map([
-			['private/README.md', renderedReadme],
-			['private/page.md', page]
-		]),
-		byRoute
+test('pages hang below the README of their directory in reading order', () => {
+	const page = (source, route, order) => ({
+		source,
+		route,
+		metadata: { title: route, description: route, order },
+		body: 'Text'
+	});
+	const readme = page('docs/help/README.md', '/help/', 1);
+	const faq = page('docs/help/faq.md', '/help/faq/', 2);
+	const storage = page('docs/help/storage.md', '/help/storage/', 1);
+	const nodes = buildNodes([faq, readme, storage]);
+	assert.deepEqual(
+		nodes.get('/help/').children.map(({ route }) => route),
+		['/help/storage/', '/help/faq/']
 	);
-
-	assert.equal(byRoute.get('/private/page/').hidden, true);
+	assert.throws(() => buildNodes([faq]), {
+		message: 'docs/help/faq.md: its directory needs a README.md'
+	});
 });
 
-test('search result scrolling follows only the local list edges', () => {
-	const list = { top: 100, bottom: 300 };
-	assert.equal(scrollDeltaFor(list, { top: 130, bottom: 260 }), 0);
-	assert.equal(scrollDeltaFor(list, { top: 230, bottom: 340 }), 40);
-	assert.equal(scrollDeltaFor(list, { top: 60, bottom: 170 }), -40);
-});
-
-test('latest release reads the newest released section and its categories', () => {
-	const cases = [
+test('the latest release skips Unreleased and reads its first change', () => {
+	const unreleased = '## [Unreleased]\n\n### Added\n- Pending item\n';
+	assert.equal(readLatestRelease(unreleased), undefined);
+	assert.deepEqual(
+		readLatestRelease(
+			`${unreleased}\n## [1.0.0-rc1] - 2026-11-01\n\n### Fixed\n- A fix\n\n### Changed\n- **New \`name\`** for a\n  [page](docs/a.md)\n- Later\n\n## [0.9.0] - 2026-10-01\n\n### Added\n- Older\n`
+		),
 		{
-			name: 'skips Unreleased',
-			markdown:
-				'## [Unreleased]\n\n### Added\n- Pending item\n\n## [0.7.1] - 2026-10-20\n\n### Fixed\n- Shipped fix\n',
-			version: '0.7.1',
-			date: '2026-10-20',
-			categories: ['Fixed'],
-			categorized: false
-		},
-		{
-			name: 'accepts a prerelease version',
-			markdown:
-				'## [1.0.0-rc1] - 2026-11-01\n\n### Added\n- Release candidate item\n',
 			version: '1.0.0-rc1',
 			date: '2026-11-01',
-			categories: ['Added'],
-			categorized: false
-		},
-		{
-			name: 'skips a missing Changed section',
-			markdown:
-				'## [0.8.0] - 2026-10-25\n\n### Added\n- New item\n\n### Fixed\n- One fix\n',
-			version: '0.8.0',
-			date: '2026-10-25',
-			categories: ['Added', 'Fixed'],
-			categorized: true
-		},
-		{
-			name: 'has no items without categories',
-			markdown: '## [0.6.0] - 2026-10-01\n\nNo categories here.\n',
-			version: '0.6.0',
-			date: '2026-10-01',
-			categories: [],
-			categorized: false
+			highlight: [
+				{ text: 'New name', strong: true },
+				{ text: ' for a page', strong: false }
+			]
 		}
-	];
-	for (const testCase of cases) {
-		const release = readLatestRelease(testCase.markdown);
-		assert.equal(release.version, testCase.version, testCase.name);
-		assert.equal(release.date, testCase.date, testCase.name);
-		assert.deepEqual(
-			release.items.map((item) => item.category),
-			testCase.categories,
-			testCase.name
-		);
-		assert.equal(release.categorized, testCase.categorized, testCase.name);
-	}
-
-	assert.equal(
-		readLatestRelease('## [Unreleased]\n\n### Added\n- Pending item\n'),
-		null
 	);
+	assert.deepEqual(readLatestRelease('## [0.6.0] - 2026-10-01\n\nText.\n'), {
+		version: '0.6.0',
+		date: '2026-10-01',
+		highlight: []
+	});
 });

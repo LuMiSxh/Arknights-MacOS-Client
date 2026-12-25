@@ -1,4 +1,4 @@
-import type { Breadcrumb } from './breadcrumbs.js';
+import type { ContentNode } from './types.ts';
 
 type JsonLd = Readonly<Record<string, unknown>>;
 
@@ -22,7 +22,7 @@ function plainText(html: string): string {
 }
 
 export function breadcrumbList(
-	trail: readonly Breadcrumb[],
+	trail: readonly Pick<ContentNode, 'title' | 'route'>[],
 	absolute: (route: string) => string
 ): JsonLd {
 	return {

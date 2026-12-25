@@ -15,7 +15,7 @@ Assert an exact, hard-coded value through the public interface, with real collab
 
 - Unit: `just check` runs Swift components, Python scripts, parsing, persistence, and static checks without network.
 - Integration: `just integration` runs onboarding, API decoding, installs, checksums, and persisted state on fixtures, through `IntegrationTestEnvironment` and `LocalFixtureNetwork`.
-- Live contract: `just live-contracts` checks the Yostar launcher API configuration, CDN, and manifests over the network.
+- Live contract: `just live-contracts` checks the Yostar and Gryphline launcher APIs over the network. For Yostar, it also checks the manifests.
 
 `just ci` never downloads the runtime or game files, and never launches the app or Wine. `just test FILTER` runs unit tests whose identifier matches a case-sensitive regular expression; it skips integration and live contracts, so still run `just ci` before you finish.
 

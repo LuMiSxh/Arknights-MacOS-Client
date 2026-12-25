@@ -1,29 +1,15 @@
 import { parse as parseYaml } from 'yaml';
-import type { DocumentMetadata } from './types.js';
+import type { DocumentMetadata } from './types.ts';
 
 export class ContentError extends Error {
-	readonly source: string;
-
 	constructor(source: string, message: string) {
 		super(`${source}: ${message}`);
 		this.name = 'ContentError';
-		this.source = source;
 	}
 }
 
-export interface ParsedMarkdown {
-	metadata: DocumentMetadata;
-	body: string;
-}
-
 const FRONTMATTER = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
-const ERROR_CODE = /^[A-Z]{2}-[A-Z]{3}$/;
-const AUDIENCES = [
-	'all',
-	'developers',
-	'users'
-] as const satisfies readonly DocumentMetadata['audience'][];
-const FRONTMATTER_KEYS = new Set<keyof DocumentMetadata>([
+const KEYS = [
 	'title',
 	'description',
 	'order',
@@ -33,148 +19,103 @@ const FRONTMATTER_KEYS = new Set<keyof DocumentMetadata>([
 	'toc',
 	'code',
 	'domain'
-]);
+];
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function isAudience(value: unknown): value is DocumentMetadata['audience'] {
-	return (
-		typeof value === 'string' &&
-		AUDIENCES.some((audience) => audience === value)
-	);
-}
-
-function requiredString(value: unknown, key: string, source: string): string {
-	if (typeof value !== 'string' || value.trim() === '') {
-		throw new ContentError(
-			source,
-			`frontmatter.${key} must be a non-empty string`
-		);
-	}
-	return value.trim();
-}
-
-function optionalBoolean(
-	value: unknown,
-	key: string,
+/** Parse YAML that must be a mapping with no other keys than `keys`. */
+export function parseMapping(
 	source: string,
-	fallback: boolean
-): boolean {
-	if (value === undefined) return fallback;
-	if (typeof value !== 'boolean') {
-		throw new ContentError(source, `frontmatter.${key} must be a boolean`);
-	}
-	return value;
-}
-
-function optionalNumber(
-	value: unknown,
-	key: string,
-	source: string,
-	fallback: number
-): number {
-	if (value === undefined) return fallback;
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
-		throw new ContentError(
-			source,
-			`frontmatter.${key} must be a finite number`
-		);
-	}
-	return value;
-}
-
-function optionalString(
-	value: unknown,
-	key: string,
-	source: string
-): string | undefined {
-	if (value === undefined) return undefined;
-	return requiredString(value, key, source);
-}
-
-interface RawFrontmatter {
-	values: Record<string, unknown>;
-	body: string;
-}
-
-function readFrontmatter(source: string, input: string): RawFrontmatter {
-	const match = FRONTMATTER.exec(input);
-	if (!match) {
-		throw new ContentError(
-			source,
-			'a YAML frontmatter block is required at the beginning of the file'
-		);
-	}
-
+	name: string,
+	text: string,
+	keys: readonly string[]
+): Record<string, unknown> {
 	let parsed: unknown;
 	try {
-		parsed = parseYaml(match[1] ?? '');
+		parsed = parseYaml(text);
 	} catch (cause) {
-		const message = cause instanceof Error ? cause.message : 'invalid YAML';
+		throw new ContentError(source, `${name} is not valid YAML: ${cause}`);
+	}
+	if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed))
+		throw new ContentError(source, `${name} must be a mapping`);
+	for (const key of Object.keys(parsed)) {
+		if (!keys.includes(key))
+			throw new ContentError(source, `unknown ${name} key: ${key}`);
+	}
+	return { ...parsed };
+}
+
+export function requiredText(
+	source: string,
+	name: string,
+	values: Record<string, unknown>,
+	key: string
+): string {
+	const value = values[key];
+	if (typeof value !== 'string' || value.trim() === '')
 		throw new ContentError(
 			source,
-			`frontmatter is not valid YAML: ${message}`
+			`${name}.${key} must be a non-empty string`
 		);
-	}
-	if (!isRecord(parsed)) {
-		throw new ContentError(source, 'frontmatter must be a YAML mapping');
-	}
-
-	const body = input.slice(match[0].length);
-	return { values: parsed, body };
+	return value.trim();
 }
 
 export function parseFrontmatter(
 	source: string,
 	input: string
-): ParsedMarkdown {
-	const { values, body } = readFrontmatter(source, input);
-	for (const key of Object.keys(values)) {
-		if (!FRONTMATTER_KEYS.has(key as keyof DocumentMetadata)) {
-			throw new ContentError(source, `unknown frontmatter key: ${key}`);
-		}
-	}
-	const audience = values.audience ?? 'all';
-	if (!isAudience(audience)) {
+): { metadata: DocumentMetadata; body: string } {
+	const match = FRONTMATTER.exec(input);
+	if (!match)
+		throw new ContentError(
+			source,
+			'a YAML frontmatter block is required at the beginning of the file'
+		);
+	const values = parseMapping(source, 'frontmatter', match[1] ?? '', KEYS);
+	const text = (key: string) =>
+		requiredText(source, 'frontmatter', values, key);
+	const flag = (key: string, fallback: boolean) => {
+		const value = values[key] ?? fallback;
+		if (typeof value !== 'boolean')
+			throw new ContentError(
+				source,
+				`frontmatter.${key} must be a boolean`
+			);
+		return value;
+	};
+
+	const order = values.order ?? 1000;
+	if (typeof order !== 'number' || !Number.isFinite(order))
+		throw new ContentError(
+			source,
+			'frontmatter.order must be a finite number'
+		);
+	if (
+		!['all', 'developers', 'users'].includes(
+			String(values.audience ?? 'all')
+		)
+	)
 		throw new ContentError(
 			source,
 			'frontmatter.audience must be all, developers, or users'
 		);
-	}
+	if (flag('draft', false))
+		throw new ContentError(source, 'draft content cannot be published');
 
-	const code = optionalString(values.code, 'code', source);
-	const domain = optionalString(values.domain, 'domain', source);
-	if (code !== undefined && !ERROR_CODE.test(code)) {
+	const code = 'code' in values ? text('code') : undefined;
+	if (code !== undefined && !/^[A-Z]{2}-[A-Z]{3}$/.test(code))
 		throw new ContentError(
 			source,
 			'frontmatter.code must match XX-XXX with uppercase English letters'
 		);
-	}
-	if (code !== undefined && domain === undefined) {
-		throw new ContentError(
-			source,
-			'frontmatter.domain is required for error pages'
-		);
-	}
+	if (code !== undefined || 'domain' in values) text('domain');
 
 	return {
 		metadata: {
-			title: requiredString(values.title, 'title', source),
-			description: requiredString(
-				values.description,
-				'description',
-				source
-			),
-			order: optionalNumber(values.order, 'order', source, 1000),
-			hidden: optionalBoolean(values.hidden, 'hidden', source, false),
-			draft: optionalBoolean(values.draft, 'draft', source, false),
-			audience,
-			toc: optionalBoolean(values.toc, 'toc', source, true),
-			...(code === undefined ? {} : { code }),
-			...(domain === undefined ? {} : { domain })
+			title: text('title'),
+			description: text('description'),
+			order,
+			hidden: flag('hidden', false),
+			toc: flag('toc', true),
+			code
 		},
-		body
+		body: input.slice(match[0].length)
 	};
 }

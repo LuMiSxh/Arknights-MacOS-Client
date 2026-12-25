@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 
-import { withBase } from '$lib/urls.js';
+import { withBase } from '$lib/urls.ts';
 
 export const GET: APIRoute = ({ site }) =>
 	new Response(

@@ -31,7 +31,7 @@ If a newer launcher is available, the assistant asks you to install it first.
 3. Choose **Download and Continue**. If everything is installed, choose **Continue**.
 4. In the **Preferences** step, choose the display mode, window size, artwork, launcher music, and what happens after launching.
 
-The download continues in the background while you finish setup. The setup rail shows the progress, the download speed, and the time left. Choose **Pause** to stop and **Resume** to continue. **Back** never stops a download.
+The download continues in the background while you finish setup. The setup assistant shows the progress, the download speed, and the time left. Choose **Pause** to stop and **Resume** to continue. **Back** never stops a download.
 
 If a download fails, a support code appears with **Download failed**. Choose **Retry** or **Download and Continue**.
 
@@ -48,7 +48,7 @@ Taiwan, China, and China (Bilibili) use ACE Anti-Cheat. Before the first start, 
    - Taiwan signs in through your default browser.
    - The other servers sign in inside the game.
 
-The first start is slower. The window can stay blank for up to 90 seconds.
+The first start is slower. The window can stay blank for up to 90 seconds. The game then downloads more files. Keep about 30 GB free for the complete game.
 
 ## Add a server or use existing files
 

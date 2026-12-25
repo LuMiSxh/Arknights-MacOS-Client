@@ -1,0 +1,81 @@
+---
+import type { ContentNode } from '$lib/content/types.ts';
+import { currentValue, withBase } from '$lib/urls.ts';
+import {
+	Camera,
+	CircleGauge,
+	CircleHelp,
+	Cpu,
+	Database,
+	Download,
+	FileText,
+	Gamepad2,
+	Info,
+	Wrench
+} from 'lucide-astro';
+
+interface Props {
+	/** The top-level pages of the documentation. */
+	sections: readonly ContentNode[];
+	/** Route of the current page. */
+	path: string;
+}
+
+const { sections, path } = Astro.props;
+
+/** Every other page has the document icon. */
+const icons: Record<string, typeof FileText> = {
+	'/installation/': Download,
+	'/help/': CircleHelp,
+	'/performance/': CircleGauge,
+	'/help/ak/': Gamepad2,
+	'/help/integration/': Camera,
+	'/help/storage/': Database,
+	'/help/runtime/': Cpu,
+	'/help/troubleshooting/': Wrench,
+	'/help/faq/': Info
+};
+
+/** The pages below an open page. Error codes have an index of their own. */
+const openChildren = ({ route, children }: ContentNode) =>
+	path.startsWith(route) && route !== '/help/errors/'
+		? children.filter((child) => !child.hidden)
+		: [];
+
+/** Each section, followed by the pages on the way to the current one. */
+const links = sections.flatMap((section) => [
+	{ page: section, level: 0 },
+	...openChildren(section).flatMap((page) => [
+		{ page, level: 1 },
+		...openChildren(page).map((child) => ({ page: child, level: 2 }))
+	])
+]);
+---
+
+<p class="mx-3 mb-3 text-xs text-ink-3">Documentation</p>
+<nav aria-label="Documentation sections">
+	{links.map(({ page, level }) => {
+		const Icon = icons[page.route] ?? FileText;
+		return <a
+			class:list={[
+				'flex min-h-9 items-center gap-2 px-3 py-1.5 text-sm leading-snug hover:bg-control aria-[current]:text-accent-ink',
+				level === 0
+					? 'rounded-group aria-[current]:bg-accent-glass'
+					: 'ml-4 rounded-r-group border-l-2 border-hairline aria-[current]:border-accent',
+				level === 2 && 'pl-9'
+			]}
+			href={withBase(page.route)}
+			aria-current={currentValue(path, page.route)}
+		>
+			{level < 2 && (
+				<Icon
+					class="shrink-0"
+					size={16}
+					stroke-width={1.5}
+					aria-hidden="true"
+				/>
+			)}
+			{page.title}
+		</a>;
+	})}
+</nav>

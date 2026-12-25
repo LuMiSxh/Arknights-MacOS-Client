@@ -1,106 +1,64 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Button from '../components/Button.astro';
-import FactList from '../components/FactList.astro';
-import HelpTile from '../components/HelpTile.astro';
-import LinkPills from '../components/LinkPills.astro';
-import Panel from '../components/Panel.astro';
+import MoreLink from '../components/MoreLink.astro';
 import Section from '../components/Section.astro';
-import { getContent } from '$lib/content/loader/index.js';
-import { downloadSummary, servers } from '$lib/game.js';
-import { releaseUrl, repositoryUrl } from '$lib/site.js';
-import { withBase } from '$lib/urls.js';
-import { ArrowUpRight, ChevronRight } from 'lucide-astro';
+import { getContent } from '$lib/content/index.ts';
+import { diskSpaceSummary, publishers } from '$lib/game.ts';
+import { jsonLdScript } from '$lib/content/structured-data.ts';
+import { artist, releaseUrl, repositoryUrl } from '$lib/site.ts';
+import { withBase } from '$lib/urls.ts';
+import { ArrowUpRight } from 'lucide-astro';
 
-const content = getContent();
-const release = content.release;
-const statusPill = release
-	? `Free · macOS 15 or later · Version ${release.version}`
-	: 'Free · macOS 15 or later';
+const { release } = getContent();
 const heading = 'Play Arknights PC on your Apple silicon Mac';
 const title = 'Play Arknights PC on Mac · Arknights Client';
 const description =
 	'Play the official Arknights PC build on an Apple silicon Mac with this free, open-source launcher. No CrossOver or Windows required.';
 const operatingSystem = 'macOS 15 or later';
 const requirements = [
-	{ term: 'macOS', detail: '15 or later' },
-	{
-		term: 'Minimum Mac',
-		detail: 'M1 or later',
-		note: 'or MacBook Neo (A18 Pro)'
-	},
-	{ term: 'Memory', detail: '8 GB or more' },
-	{
-		term: 'Download',
-		detail: downloadSummary,
-		note: 'plus 1–15 GB of in-game resources'
-	}
-];
-const faqs = [
-	{
-		question: 'Do I need CrossOver, Parallels, or Windows?',
-		answer: 'No. The launcher downloads its own Windows runtime and runs the official PC game directly on your Mac. It needs no CrossOver license, Parallels, virtual machine, or Windows install, and it ships no game files.'
-	},
-	{
-		question: 'How does it compare with PlayCover or Android emulators?',
-		answer: 'PlayCover and Android emulators run the mobile builds, with mobile assets and emulated touch controls. Arknights Client runs the official PC build, which adds sharper assets, native mouse and keyboard input, custom window sizes, and MetalFX. The trade-off is higher measured CPU, GPU, memory, and disk use than PlayCover. See the performance page for the benchmarks.'
-	},
-	{
-		question: 'Why does macOS ask to click "Open Anyway" on first launch?',
-		answer: 'Releases are ad-hoc signed and not notarized, so macOS can block the first launch. Confirm the app came from the official GitHub release, then open System Settings → Privacy & Security and choose Open Anyway. Never override an alert that says the app is damaged or will damage your computer.'
-	}
-];
-const serverLinks = [
-	{ label: 'Install and set up', href: '/help/ak/installation/' },
-	{ label: 'Display and performance', href: '/help/ak/display/' },
-	{ label: 'Daily reset reminder', href: '/help/ak/daily-reset-reminder/' },
-	{ label: 'Troubleshooting', href: '/help/ak/troubleshooting/' },
-	{ label: 'Servers and publisher support', href: '/servers/' }
-];
-const helpTiles = [
-	{
-		href: '/help/troubleshooting/',
-		title: 'Troubleshooting',
-		text: 'Fix launch, download, and sign-in problems'
-	},
-	{
-		href: '/help/errors/',
-		title: 'Error codes',
-		text: 'Find the code you see and its next step'
-	},
-	{
-		href: '/help/faq/',
-		title: 'FAQ',
-		text: 'Answers to common questions'
-	},
-	{
-		href: '/help/#report-a-problem',
-		title: 'Report a problem',
-		text: 'Choose Help → Report a Problem… in the app'
-	}
+	operatingSystem,
+	'Mac with M1 or later, or MacBook Neo (A18 Pro)',
+	'8 GB of memory or more',
+	`${diskSpaceSummary} of disk space, depending on the server`
 ];
 const beforeInstall = [
-	{ term: 'Price', detail: 'Free and open source under MPL-2.0.' },
+	{
+		term: 'Windows',
+		detail: 'You need no Windows installation, CrossOver, Parallels, or virtual machine. The launcher downloads its own Windows runtime and the official PC game.'
+	},
+	{
+		term: 'First launch',
+		detail: 'macOS can block the app because the releases are not notarized (checked) by Apple.',
+		link: {
+			label: 'If macOS blocks the app',
+			href: '/installation/#if-macos-blocks-the-app'
+		}
+	},
 	{
 		term: 'Account',
-		detail: 'Sign in inside the game with your own account. The launcher has no accounts.'
+		detail: 'Sign in through the official game with your own account. The launcher has no accounts.'
+	},
+	{
+		term: 'Risk',
+		detail: 'Running the game on a Mac is unofficial. Some servers use anti-cheat that may block or flag the game.'
 	},
 	{
 		term: 'Data',
-		detail: 'No analytics and no telemetry. Your settings, logs, and game files stay on your Mac.'
+		detail: 'No analytics and no telemetry. Your settings, logs, and game files stay on your Mac.',
+		link: { label: 'Privacy notice', href: '/privacy/' }
 	},
 	{
 		term: 'Game updates',
 		detail: 'The launcher checks and tells you. A download starts only when you choose Update.'
 	},
 	{
-		term: 'Risk',
-		detail: 'Running the game on a Mac is unofficial. Some servers use anti-cheat that may block or flag the game.',
-		full: true
+		term: 'PlayCover',
+		detail: 'PlayCover runs the mobile version. Arknights Client runs the PC version, which needs more CPU, GPU, memory, and disk space.',
+		link: { label: 'Performance comparison', href: '/performance/' }
 	}
 ];
 const homeUrl = new URL(withBase('/'), Astro.site).href;
-const structuredData = JSON.stringify({
+const structuredData = jsonLdScript({
 	'@context': 'https://schema.org',
 	'@graph': [
 		{
@@ -134,18 +92,27 @@ const structuredData = JSON.stringify({
 				price: '0',
 				priceCurrency: 'USD'
 			}
-		},
-		{
-			'@type': 'FAQPage',
-			'@id': `${homeUrl}#faq`,
-			mainEntity: faqs.map((faq) => ({
-				'@type': 'Question',
-				name: faq.question,
-				acceptedAnswer: { '@type': 'Answer', text: faq.answer }
-			}))
 		}
 	]
-}).replace(/</g, '\\u003c');
+});
+const windowParts = [
+	{
+		term: 'Game version',
+		detail: 'The version on your Mac. To check for an update, click it and choose Check Now.'
+	},
+	{
+		term: 'Daily reset',
+		detail: 'The time until the next reset. Turn it on in the settings. With more than one server installed, click it to see the others or to switch.'
+	},
+	{
+		term: 'Status',
+		detail: 'Ready, the progress of a download, or a problem that you need to fix.'
+	},
+	{
+		term: 'Play button',
+		detail: 'Starts the game. The same button installs and updates it.'
+	}
+];
 ---
 
 <BaseLayout title={title} description={description} path="/">
@@ -154,207 +121,171 @@ const structuredData = JSON.stringify({
 			name="google-site-verification"
 			content="rKSkIR3sV4QdLRzh6LfguydNElkuRCFjlw7EIqDHnyI"
 		/>
-		<script type="application/ld+json" set:html={structuredData} />
-	</Fragment>
-	<!-- Hero: the fixed backdrop shows the artwork; a scrim darkens the lower left for the copy. -->
+		<script type="application/ld+json" set:html={structuredData} /></Fragment>
+	{/* The fixed backdrop shows the artwork; a scrim darkens the lower left for the copy. */}
 	<section
-		class="hero relative isolate grid items-end px-gutter pb-10"
+		class="hero relative isolate flex flex-col justify-end"
 		aria-labelledby="hero-title"
 	>
+		<div class="hero-scrim absolute inset-0 -z-1" aria-hidden="true"></div>
 		<div
-			class="hero-scrim absolute inset-0 -z-[1]"
-			aria-hidden="true"
-		></div>
-		<div class="grid max-w-[34rem] justify-items-start gap-4">
-			<p class="glass rounded-full px-3 py-[0.3rem] text-[0.78rem] text-ink-2">
-				{statusPill}
-			</p>
-			<h1
-				class="m-0 font-display text-[clamp(2rem,4.2vw,3.2rem)] font-medium leading-[1.08] tracking-[-0.02em] [text-wrap:balance]"
-				id="hero-title"
-			>
+			class="grid max-w-[44rem] justify-items-start gap-4 px-gutter pb-5"
+		>
+			<h1 class="max-w-[34rem] font-display text-4xl" id="hero-title">
 				{heading}
 			</h1>
-			<p class="m-0 max-w-[44ch] text-[1.02rem] text-ink-2">
-				Choose your server and press Play. The launcher manages game
-				updates and the Windows runtime in the background.
+			<p class="max-w-[48ch] text-lg">
+				A free, open-source launcher. Choose your server and press Play.
+				The launcher manages game updates and the Windows runtime in the
+				background.
 			</p>
-			<div class="hero-actions mt-1 flex flex-wrap gap-3">
-				<Button href={releaseUrl} variant="accent" class="hero-primary">
+			<div class="mt-1 flex flex-wrap gap-3">
+				<a
+					class="halo capsule capsule-large capsule-accent"
+					href={releaseUrl}
+				>
 					Download
 					<ArrowUpRight
 						size={14}
 						stroke-width={1.5}
-						class="ext"
 						aria-hidden="true"
 					/>
 					<span class="sr-only">(opens GitHub Releases)</span>
-				</Button>
-				<Button href={withBase('/installation/')} variant="quiet">
+				</a>
+				<a
+					class="capsule capsule-large"
+					href={withBase('/installation/')}
+				>
 					Installation Guide
-				</Button>
+				</a>
 			</div>
+		</div>
+		<div
+			class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 px-gutter pb-8 text-sm"
+		>
+			<p>
+				<span class="sr-only">Requirements: </span>
+				{requirements.map((requirement, index) => (
+					<>
+						{index > 0 && <span class="max-md:hidden"> · </span>}
+						<span class="inline-block max-md:block"
+							>{requirement}</span
+						>
+					</>
+				))}
+			</p>
+			<p class="text-xs md:ml-auto">
+				Artwork by
+				<a class="underline hover:text-accent-ink" href={artist.url}
+					>{artist.name}</a
+				>
+			</p>
 		</div>
 	</section>
 
-	<div class="bg-sheet-veil">
-		<Section
-			title="Servers and requirements"
-			titleId="servers-title"
-			description="Choose your server in the setup assistant. The launcher interface is in English. The publisher of your server handles accounts and payments."
+	<div class="flex-1 bg-sheet-veil">
+		{release && <section
+			class="flex flex-wrap items-baseline gap-x-8 gap-y-2 border-b border-divider px-gutter py-5 text-sm"
+			aria-label="Latest version"
 		>
-			<ul class="server-chips m-0 mb-6 flex list-none flex-wrap gap-2 p-0">
-				{servers.map((server) => (
-					<li class="rounded-full border border-stroke bg-group px-4 py-[0.4rem] text-[0.88rem]">
-						{server.name}
-					</li>
-				))}
-			</ul>
-			<dl class="requirement-grid m-0 grid grid-cols-4 gap-4 max-nav:grid-cols-2 max-[480px]:grid-cols-1">
-				{requirements.map((item) => (
-					<div class="rounded-group border border-hairline bg-group px-5 py-4">
-						<dt class="text-[0.78rem] text-ink-3">{item.term}</dt>
-						<dd class="m-0 mt-1 text-[1.05rem]">
-							{item.detail}
-							{item.note && (
-								<small class="mt-0.5 block text-[0.78rem] text-ink-3">
-									{item.note}
-								</small>
-							)}
-						</dd>
-					</div>
-				))}
-			</dl>
-
-			<h3 class="mt-8 mb-3 text-[1rem] font-medium">
-				Runtime by macOS version
-			</h3>
-			<ul class="runtime-strip">
-				<li>
-					<a href={withBase('/performance/')}>
-						<strong>macOS 15–26.4</strong>
-						<span>x86_64 · Rosetta 2</span>
-					</a>
-				</li>
-				<li class="is-recommended">
-					<a href={withBase('/performance/')}>
-						<strong>macOS 26.5–27</strong>
-						<span>ARM64</span>
-					</a>
-				</li>
-				<li>
-					<a href={withBase('/performance/')}>
-						<strong>macOS 28+</strong>
-						<span>ARM64 only</span>
-					</a>
-				</li>
-			</ul>
-			<p class="mt-4 max-w-[68ch] text-[0.85rem] text-ink-3">
-				The launcher runs the official PC client through a Windows
-				runtime. See{' '}
-				<a class="text-accent-ink" href={withBase('/performance/')}>
-					Performance
-				</a>
-				.
+			<p class="font-medium whitespace-nowrap">
+				Version {release.version}
+				<time
+					class="ml-2 font-normal text-ink-3 tabular-nums"
+					datetime={release.date}
+				>
+					{release.date}
+				</time>
 			</p>
-			<LinkPills class="mt-6" links={serverLinks} />
+			<p class="min-w-0 flex-[1_1_28rem]">
+				{release.highlight.map(({ text, strong }) =>
+					strong ? (
+						<strong class="font-semibold">{text}</strong>
+					) : (
+						text
+					)
+				)}
+			</p>
+			<MoreLink href={withBase('/changelog/')}>Changelog</MoreLink>
+		</section>}
+
+		<Section
+			title="Servers and publishers"
+			titleId="servers-title"
+			description="Choose your server in the setup assistant. Its publisher handles accounts and payments."
+		>
+			{/* Every server is one column wide, so a publisher's rule is as long as its server list. */}
+			<ul class="grid gap-x-4 gap-y-6 md:grid-cols-6">
+				{publishers.map(({ name, servers }) => <li
+					class="border-t border-stroke pt-2 md:[grid-column:span_var(--servers)]"
+					style={`--servers: ${servers.length}`}
+				>
+					<p class="text-xs text-ink-3">{name}</p>
+					<ul
+						class="mt-1 flex flex-wrap gap-x-6 gap-y-1 font-display text-xl leading-snug font-medium wide:text-2xl md:grid md:grid-cols-[repeat(var(--servers),minmax(0,1fr))] md:gap-x-4"
+					>
+						{servers.map((server) => <li>{server.name}</li>)}
+					</ul>
+				</li>)}
+			</ul>
+			<MoreLink class="mt-6" href={withBase('/servers/')}>
+				Download sizes and publisher support
+			</MoreLink>
 		</Section>
 
-		<!-- The facts people check before installing unofficial software. -->
 		<Section
 			title="Before you install"
 			titleId="before-title"
-			description="What the launcher is, and what it does with your data."
+			description="What the launcher needs, and what it does with your data."
+			layout="split"
+			class="section-band"
 		>
-			<Panel>
-				<FactList layout="stacked" facts={beforeInstall} />
-			</Panel>
+			<dl>
+				{beforeInstall.map(({ term, detail, link }) => <div
+					class="grid items-baseline gap-x-6 border-divider py-3 not-first:border-t first:pt-0 md:grid-cols-[8rem_minmax(0,1fr)]"
+				>
+					<dt class="font-medium">{term}</dt>
+					<dd class="max-w-[70ch]">
+						{detail}
+						{link && <MoreLink href={withBase(link.href)}>
+							{link.label}
+						</MoreLink>}
+					</dd>
+				</div>)}
+			</dl>
 		</Section>
 
 		<Section
-			title="Quick FAQ"
-			titleId="faq-title"
-			description="Answers to common questions about the launcher and the game."
+			title="The launcher window"
+			titleId="window-title"
+			description="The launcher when the game is installed and up to date."
 		>
-			<Panel class="faq-panel">
-				{faqs.map((faq) => (
-					<div class="faq-item border-t border-divider py-4 first:border-t-0 first:pt-0 last:pb-0">
-						<h3 class="m-0 mb-1 text-[0.95rem] font-medium leading-snug">
-							{faq.question}
-						</h3>
-						<p class="m-0 text-[0.9rem] text-ink-2">{faq.answer}</p>
-					</div>
-				))}
-			</Panel>
-			<p class="mt-4 max-w-[68ch] text-[0.85rem] text-ink-3">
-				More answers are in the{' '}
-				<a class="text-accent-ink" href={withBase('/help/faq/')}>
-					FAQ
-				</a>
-				, and setup steps are in the{' '}
-				<a class="text-accent-ink" href={withBase('/installation/')}>
-					installation guide
-				</a>
-				.
-			</p>
-		</Section>
-
-		<Section title="What's new" titleId="whats-new-title">
-			{release && (
-				<Panel class="grid max-w-[46rem] gap-4">
-					<p class="m-0 flex items-baseline justify-between gap-4">
-						<strong class="text-[1.05rem] font-medium">
-							Version {release.version}
-						</strong>
-						<time
-							class="text-[0.85rem] text-ink-3"
-							datetime={release.date}
-						>
-							{release.date}
-						</time>
-					</p>
-					{release.items.length > 0 && (
-						<ul class="m-0 grid list-none gap-3 border-t border-divider p-0 pt-4 text-[0.92rem] text-ink-2">
-							{release.items.slice(0, 3).map((item) => (
-								<li>
-									{release.categorized && (
-										<span class="mr-2 text-[0.75rem] text-ink-3">
-											{item.category}
-										</span>
-									)}
-									{item.segments.map((segment) =>
-										segment.strong ? (
-											<strong class="font-medium text-ink">
-												{segment.text}
-											</strong>
-										) : (
-											segment.text
-										)
-									)}
-								</li>
-							))}
-						</ul>
-					)}
-					<a
-						class="inline-flex items-center gap-1 text-[0.88rem] text-accent-ink no-underline hover:underline"
-						href={withBase('/changelog/')}
+			<div
+				class="grid items-start gap-x-10 gap-y-8 nav:grid-cols-[2fr_1fr]"
+			>
+				<img
+					class="w-full"
+					src={withBase('/artwork/launcher-window-1600.webp')}
+					srcset={[800, 1600, 2400]
+						.map(
+							(width) =>
+								`${withBase(`/artwork/launcher-window-${width}.webp`)} ${width}w`
+						)
+						.join(', ')}
+					sizes="(min-width: 900px) 60vw, 92vw"
+					alt="The launcher window with the commissioned artwork of Amiya and Perlica. At the lower right are the game version 042.0.0, the daily reset in 14 hours and 35 minutes, and the Play button. The status at the lower left is Ready."
+					width="1600"
+					height="833"
+					loading="lazy"
+				/>
+				<dl>
+					{windowParts.map(({ term, detail }) => <div
+						class="border-divider py-3 not-first:border-t first:pt-0"
 					>
-						Read the changelog
-						<ChevronRight
-							size={12}
-							stroke-width={1.5}
-							aria-hidden="true"
-						/>
-					</a>
-				</Panel>
-			)}
-		</Section>
-
-		<Section title="Help and troubleshooting" titleId="help-title">
-			<div class="grid grid-cols-[repeat(auto-fit,minmax(17rem,1fr))] gap-5">
-				{helpTiles.map((tile) => (
-					<HelpTile {...tile} />
-				))}
+						<dt class="font-medium">{term}</dt>
+						<dd>{detail}</dd>
+					</div>)}
+				</dl>
 			</div>
 		</Section>
 	</div>
@@ -379,41 +310,37 @@ const structuredData = JSON.stringify({
 			);
 	}
 
-	/* The artwork is 16:9 under the top bar. Below 1200px the copy needs room
-	   beneath the faces, so the hero grows past the artwork. */
+	/* The artwork is 16:9 under the top bar. Phones show it taller, cropped at the
+	   sides. Narrow windows need room for the copy beneath the faces, so the hero
+	   grows past the artwork. */
 	.hero {
-		min-height: min(
-			calc(56.25vw - var(--spacing-topbar)),
-			calc(100svh - var(--spacing-topbar))
-		);
-		padding-top: 12rem;
+		padding-top: calc(78vw - var(--spacing-topbar));
 	}
 
-	@media (max-width: 1200px) {
+	@media (min-width: 48rem) {
 		.hero {
 			min-height: min(
-				calc(56.25vw - var(--spacing-topbar) + 9rem),
+				calc(56.25vw - var(--spacing-topbar) + var(--hero-room, 11rem)),
 				calc(100svh - var(--spacing-topbar))
 			);
+			padding-top: 12rem;
 		}
 	}
 
-	/* Phones show the artwork taller than 16:9, cropped at the sides. */
-	@media (max-width: 760px) {
+	@media (min-width: 1200px) {
 		.hero {
-			min-height: 0;
-			padding-top: calc(78vw - var(--spacing-topbar));
+			--hero-room: 4rem;
 		}
 	}
 
 	/* One ambient effect on the primary action: a static halo with one
 	   arrival pulse, as in the launcher. */
-	.hero-actions .hero-primary {
+	.halo {
 		position: relative;
 		isolation: isolate;
 	}
 
-	.hero-actions .hero-primary::before {
+	.halo::before {
 		position: absolute;
 		z-index: -1;
 		inset: -6px;
@@ -421,22 +348,17 @@ const structuredData = JSON.stringify({
 		background: var(--color-accent);
 		opacity: 0.1125;
 		filter: blur(5px);
+		animation: halo-arrive 340ms var(--ease-state);
 		content: '';
 	}
 
-	@media (prefers-reduced-motion: no-preference) {
-		.hero-actions .hero-primary::before {
-			animation: hero-halo-arrive 340ms var(--ease-state) 1 both;
-		}
-	}
-
 	@media (prefers-reduced-transparency: reduce) {
-		.hero-actions .hero-primary::before {
+		.halo::before {
 			display: none;
 		}
 	}
 
-	@keyframes hero-halo-arrive {
+	@keyframes halo-arrive {
 		50% {
 			opacity: 0.25;
 		}

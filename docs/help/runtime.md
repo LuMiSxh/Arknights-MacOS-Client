@@ -6,18 +6,7 @@ order: 41
 
 # Game runtime
 
-The runtime is the set of files that runs the Windows game on your Mac. The launcher downloads it separately from the game files. You need no virtual machine or Windows.
-
-Only Apple silicon Macs work: M-series Macs and the MacBook Neo (A18 Pro).
-
-## Which runtime your Mac uses
-
-The launcher picks the runtime for your Mac. You do not choose one during setup.
-
-| Runtime                   | How it runs               | macOS               |
-| ------------------------- | ------------------------- | ------------------- |
-| **x86_64**                | Through Rosetta 2         | macOS 15 to 27      |
-| **ARM64 (Apple Silicon)** | Natively on Apple silicon | macOS 26.5 or later |
+The runtime is the set of files that runs the Windows game on your Mac. The launcher picks it for you, so you do not choose one during setup. It downloads the runtime separately from the game files. You need no virtual machine or Windows. For the supported Macs, see [Requirements](../installation.md#requirements).
 
 ## macOS support
 
@@ -26,6 +15,8 @@ The launcher picks the runtime for your Mac. You do not choose one during setup.
 | macOS 15 to 26.4   | **x86_64**                                                      |
 | macOS 26.5 to 27   | **ARM64 (Apple Silicon)**. You can override it with **x86_64**. |
 | macOS 28 and later | **ARM64 (Apple Silicon)**                                       |
+
+**x86_64** runs through Rosetta 2. **ARM64 (Apple Silicon)** runs natively on Apple silicon.
 
 From macOS 28, the launcher blocks the x86_64 runtime, because Apple ends general Rosetta support after macOS 27. See Apple's [Rosetta details](https://support.apple.com/en-au/102527) and [developer notice](https://developer.apple.com/news/?id=w5ngl9k2).
 
@@ -83,7 +74,7 @@ See Apple's [macOS 27 release notes](https://developer.apple.com/documentation/m
 
 ## Override the runtime in Settings
 
-Override the runtime only to work around a problem. The **Active runtime** panel in **Settings → Runtime** shows the runtime in use. It has no picker.
+Override the runtime only to work around a problem. The **Active runtime** panel in **Settings → Runtime** shows the runtime in use. To change it:
 
 1. Open **Settings → Runtime**.
 2. In the **Danger zone**, open **Runtime choice**.

@@ -2,54 +2,22 @@
 interface Props {
 	title: string;
 	lead?: string;
-	eyebrow?: string;
-	class?: string;
+	/** An error page shows its code large above the message. */
+	code?: string;
 }
 
-const { title, lead, eyebrow, class: className } = Astro.props;
+const { title, lead, code } = Astro.props;
+const message = code ? title.replace(`${code}: `, '') : title;
 ---
 
-<div class:list={['page-heading', className]}>
-	{eyebrow && <p class="eyebrow">{eyebrow}</p>}
-	<h1 data-pagefind-meta="title">{title}</h1>
-	{lead && (
-		<p class="lead" data-pagefind-meta="description">
-			{lead}
-		</p>
-	)}
+{/* The slot holds what stands above the title, such as the breadcrumbs. */}
+<div class="title-band">
 	<slot />
+	<h1 class="font-display text-3xl" data-pagefind-meta="title">
+		{code && <span class="block text-4xl">
+			{code}<span class="sr-only">: </span>
+		</span>}
+		<span class:list={[code && 'mt-1 block text-2xl']}>{message}</span>
+	</h1>
+	{lead && <p class="mt-2 max-w-[68ch] text-lg">{lead}</p>}
 </div>
-
-<style>
-	.page-heading {
-		background:
-			linear-gradient(var(--color-accent), var(--color-accent)) left
-				bottom / 4.5rem 3px no-repeat,
-			linear-gradient(var(--color-stroke), var(--color-stroke)) left
-				bottom / 100% 1px no-repeat;
-		padding-bottom: 1.25rem;
-	}
-
-	h1 {
-		margin: 0;
-		font-family: var(--font-display);
-		font-size: clamp(1.9rem, 3.4vw, 2.5rem);
-		font-weight: 500;
-		line-height: 1.1;
-		letter-spacing: -0.02em;
-	}
-
-	.eyebrow {
-		margin: 0 0 0.5rem;
-		color: var(--color-ink-3);
-		font-size: 0.7rem;
-		font-weight: 500;
-	}
-
-	.lead {
-		max-width: 68ch;
-		margin: 0.5rem 0 0;
-		color: var(--color-ink-2);
-		font-size: 1.05rem;
-	}
-</style>

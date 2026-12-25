@@ -6,7 +6,7 @@ order: 46
 
 # Screenshots and Discord presence
 
-Both features are off by default. Turn them on in **Settings → Integration**.
+Screenshots, the download notification, and Discord presence are off by default. Turn them on in **Settings → Integration**.
 
 ## Screenshots
 
@@ -48,7 +48,7 @@ If a screenshot fails, see [GM-SCP](errors/gm-scp.md) and [GM-SCW](errors/gm-scw
 
 ## Download finished notification
 
-Turn on **Download finished** in **Settings → Integration** to get a notification when an install or update ends. The notification appears only when the launcher is not the front window. It is off by default.
+Turn on **Download finished** in **Settings → Integration** to get a notification when an install or update ends. The notification appears only when the launcher is not the front window.
 
 Allow notifications when macOS asks. If macOS blocks them, **Settings → Integration** shows **Notifications are off for Arknights Client**, and **Download finished** turns off.
 

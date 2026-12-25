@@ -35,7 +35,7 @@ The launcher opens instead of starting the game when something needs you:
 
 - A game update or launcher update is available.
 - An unseen announcement or publisher notice is waiting.
-- Setup, the runtime, or Rosetta needs your input.
+- Setup, the runtime, Rosetta, or the ACE Anti-Cheat confirmation needs your input.
 - The last server is not installed, or the launch fails.
 
 To open the launcher on any startup, hold **Option** while you open Arknights Client.
@@ -50,15 +50,15 @@ While the launcher window is hidden or not open, the Arknights Client icon appea
 - **Stop Game** to close the running game.
 - **Report a Problem…** or **Quit Arknights Client**. While the game runs, the launcher asks you to confirm before it quits and stops the game.
 
+If a notch hides the icon, open Arknights Client from Spotlight, Finder, or **Applications** to show the launcher window again.
+
 ## Game menu
 
 Use the **Game** menu in the menu bar to control the game:
 
 - **Play** (**⌘R**) starts the selected server.
 - **Stop Game** (**⇧⌘.**) closes the running game.
-- **Take Screenshot** while the game runs.
-
-If a notch hides the icon, open Arknights Client from Spotlight, Finder, or **Applications** to show the launcher window again.
+- **Take Screenshot** saves a picture while the game runs. Turn on [screenshots](integration.md#turn-on-screenshots) first.
 
 ## Play launcher music
 

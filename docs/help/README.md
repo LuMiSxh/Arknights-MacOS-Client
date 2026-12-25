@@ -6,16 +6,19 @@ order: 20
 
 # Help
 
-Find the page for your task or problem.
+| Problems and questions                     | Page                                  |
+| ------------------------------------------ | ------------------------------------- |
+| Something does not work                    | [Troubleshooting](troubleshooting.md) |
+| The launcher shows a code such as `IN-DLD` | [Error codes](errors/README.md)       |
+| General questions                          | [FAQ](faq.md)                         |
 
-- Something does not work → [Troubleshooting](troubleshooting.md)
-- The launcher shows a code such as `IN-DLD` → [Error codes](errors/README.md)
-- File locations and cleanup → [Storage](storage.md)
-- Hide the launcher while you play, or skip it on startup → [Startup and window behavior](general.md)
-- Save a picture of the game window, or show your session on Discord → [Screenshots and Discord presence](integration.md)
-- Supported macOS versions, or a different runtime → [Game runtime](runtime.md)
-- Arknights install, sign-in, display, daily reset, or publisher support → [Arknights](ak/README.md)
-- General questions → [FAQ](faq.md)
+| Game and launcher                                                      | Page                                               |
+| ---------------------------------------------------------------------- | -------------------------------------------------- |
+| Arknights install, sign-in, display, daily reset, or publisher support | [Arknights](ak/README.md)                          |
+| Supported macOS versions, or a different runtime                       | [Game runtime](runtime.md)                         |
+| File locations and cleanup                                             | [Storage](storage.md)                              |
+| Hide the launcher while you play, or skip it on startup                | [Startup and window behavior](general.md)          |
+| Save a picture of the game window, or show your session on Discord     | [Screenshots and Discord presence](integration.md) |
 
 ## Report a problem
 

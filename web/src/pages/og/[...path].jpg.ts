@@ -1,7 +1,7 @@
 import type { APIRoute, InferGetStaticPropsType } from 'astro';
 
-import { cardPages } from '$lib/content/public-pages.js';
-import { renderSocialCard } from '$lib/social-card.js';
+import { cardPages } from '$lib/content/public-pages.ts';
+import { renderSocialCard } from '$lib/social-card.ts';
 
 export function getStaticPaths() {
 	return cardPages().map((page) => ({

@@ -1,44 +1,29 @@
 ---
-import { withBase } from '$lib/urls.js';
-
-interface Crumb {
-	title: string;
-	route?: string;
-}
+import type { ContentNode } from '$lib/content/types.ts';
+import { withBase } from '$lib/urls.ts';
 
 interface Props {
-	trail: readonly Crumb[];
+	trail: readonly Pick<ContentNode, 'title' | 'route' | 'code'>[];
 }
 
 const { trail } = Astro.props;
+const current = trail.at(-1);
+const ancestors = [{ title: 'Home', route: '/' }, ...trail.slice(0, -1)];
 ---
 
 <nav
-	class="mb-4 flex flex-wrap items-center gap-1.5 text-[0.8rem] text-ink-3"
+	class="mb-4 flex flex-wrap items-center gap-2 text-sm text-ink-3"
 	aria-label="Breadcrumb"
+	data-pagefind-ignore
 >
-	<a class="text-ink-2 no-underline hover:text-ink" href={withBase('/')}>
-		Home
-	</a>
-	{trail.map((crumb, index) => (
-		<Fragment>
+	{ancestors.map((crumb) => (
+		<>
+			<a class="text-ink-2 hover:text-ink" href={withBase(crumb.route)}>
+				{crumb.title}
+			</a>
 			<span aria-hidden="true">/</span>
-			{index === trail.length - 1 || !crumb.route ? (
-				<span
-					aria-current={
-						index === trail.length - 1 ? 'page' : undefined
-					}
-				>
-					{crumb.title}
-				</span>
-			) : (
-				<a
-					class="text-ink-2 no-underline hover:text-ink"
-					href={withBase(crumb.route)}
-				>
-					{crumb.title}
-				</a>
-			)}
-		</Fragment>
+		</>
 	))}
+	{/* The title of an error page starts with its code, and the heading shows it in full. */}
+	<span aria-current="page">{current?.code ?? current?.title}</span>
 </nav>

@@ -32,17 +32,13 @@ When no other download runs, choose **Settings → Installation → Verify Files
 
 ## The game is slow or looks wrong
 
-1. Open **Settings → Game → Display**.
-2. Turn on **Override in-game display settings**.
-3. Set **Rendering** to **MetalFX**. See [Display and performance](ak/display.md#display).
-4. Set **Window size** to **Compact** or a smaller size, or set **Display mode** to **Fullscreen**. Fullscreen can improve performance.
-5. If fullscreen looks grainy, set **Resolution** to **Native**.
-
-If the cursor lags, turn off VSync in the game. Tearing can occur.
+- **The game is slow or your Mac gets hot:** Follow [Improve performance](../performance.md#improve-performance). Keep **Override in-game display settings** on. **Fullscreen** can also improve performance.
+- **Fullscreen looks grainy:** In **Settings → Game → Display**, set **Resolution** to **Native**.
+- **The cursor lags:** Turn off VSync in the game. Tearing can occur.
 
 ## The launcher will not open
 
-- **Cannot verify the developer, or cannot check for malicious software:** Confirm that you downloaded the app from [the official GitHub release](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/latest). Then follow [Apple's Open Anyway steps](https://support.apple.com/en-au/102445). In **System Settings → Privacy & Security**, choose **Open Anyway**, then **Open**.
+- **Cannot verify the developer, or cannot check for malicious software:** Follow [If macOS blocks the app](../installation.md#if-macos-blocks-the-app).
 - **App is damaged:** Download a fresh DMG from the official release. If the warning stays, report it.
 - **App will damage your computer:** Do not open or override it. Report the warning and where you downloaded the app.
 

@@ -89,7 +89,7 @@ Read `installation.md` or `launch-and-process-lifecycle.md` in `docs/development
 ## Docs, changelog, and commits
 
 - Write source, docs, tests, UI copy, and commits in English. Docs use plain technical English: one idea per sentence, about 25 words or fewer, active voice, imperative steps, UI labels in **bold** exactly as shown, and the terms in `docs/development/README.md#terms`. `docs/help/**` and `docs/installation.md` are strict; architecture pages may use precise technical terms.
-- When a UI label, setting, menu item, or network host changes, update `docs/help`, `web/src/pages/privacy.astro`, and `CHANGELOG.md` in the same change. Update `docs/development/design.md` only when one of its rules changes. When a doc contradicts the code, the code wins; fix the doc.
+- When a UI label, setting, menu item, or network host changes, update `docs/help`, `docs/privacy.md`, and `CHANGELOG.md` in the same change. Update `docs/development/design.md` only when one of its rules changes. When a doc contradicts the code, the code wins; fix the doc.
 - Record user-visible changes under `Unreleased` in `CHANGELOG.md` with exact UI labels. Describe the shipped change, not intermediate builds.
 - Name branches `<type>/<outcome>`, for example `fix/stale-update-badge`. Write commit subjects and pull request titles as `<type>: <summary>`, with a short imperative summary. The type is feat, fix, perf, refactor, test, docs, chore, or release.
 - Never mention agent or model vendors, and add no AI co-author lines.

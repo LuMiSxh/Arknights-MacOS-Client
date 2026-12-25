@@ -25,6 +25,7 @@ flowchart LR
 
 - Each feature owns one error type and maps it to a support code at its boundary. `SupportCodeStabilityTests` pins each mapping.
 - **Retry** repeats the recorded operation only while its failure ID is current, the owning controller is idle, and the server still matches. The model consumes the failure before it starts work, so a duplicate click cannot start a second operation.
+- A failed **Stop** is the exception: **Retry** runs while that session is still stopping. No other failure replaces it, because only its **Retry** can end the session.
 - **Repair** is offered only for installed-file failures that a full manifest verification can help. The model revalidates the failure ID, server, installation state, and exclusive-operation gate.
 - Only user-initiated operations present a failure. The required initial game configuration and a manual update check can present `SV-ERR`. Optional automatic refreshes stay log-only. Cancellation presents no support code.
 

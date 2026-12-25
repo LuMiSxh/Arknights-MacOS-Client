@@ -2,21 +2,17 @@
    (docs/development/design.md): graphite ramp tinted toward the artwork's
    dusk violet, hairlines, one accent pinned from the hero artwork. Dark-only.
 
-   Tailwind v4 turns every token below into utilities: colors
-   (text-ink-2, bg-group, border-hairline), fonts (font-display),
-   spacing (px-gutter, h-bar, h-touch), and radii (rounded-panel).
-   Page layout and typography use those utilities inline; the layers below
-   hold only what utilities cannot express: base defaults and repeated
-   multi-element patterns. */
+   Tailwind turns every token into utilities, such as text-ink-2, bg-sheet,
+   text-sm, px-gutter, and rounded-panel. The scales reset to `initial` hold only
+   the steps listed here. `static` keeps every variable for scoped styles and
+   for the charts, which read the tokens at runtime. */
 
-@theme {
+@theme static {
 	/* Surfaces. */
 	--color-bg: #0c0c12;
 	--color-sheet: #14141c;
 	--color-sheet-solid: #16161e;
 	--color-sheet-veil: rgb(12 12 18 / 0.96);
-	--color-group: rgb(31 31 42 / 0.94);
-	--color-group-hover: rgb(39 39 52 / 0.94);
 	--color-control: rgb(255 255 255 / 0.08);
 	--color-control-hover: rgb(255 255 255 / 0.12);
 
@@ -52,36 +48,81 @@
 
 	/* Semantic alert tones for bundled Markdown (alert rules in docs/development/README.md). */
 	--color-success: #6fd3a0;
-	--color-success-surface: #13241c;
 	--color-success-border: #2f5a45;
 	--color-warning: #eab064;
-	--color-warning-surface: #2a2115;
 	--color-warning-border: #6a5230;
 	--color-danger: #fa6b7a;
-	--color-danger-surface: #2c1519;
 	--color-danger-border: #6e3039;
 
+	/* Chart series. */
+	--color-chart-1: #7ea2db;
+	--color-chart-2: #eab064;
+	--color-chart-3: #a88cdb;
+	--color-chart-4: #7d838c;
+
+	/* Text uses the system font. Oswald ships in weight 500 only: give every
+	   display text that weight, or the browser fakes a bold one. */
 	--font-ui:
 		-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
 	--font-display:
-		-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI',
-		sans-serif;
+		'Oswald', -apple-system, BlinkMacSystemFont, 'SF Pro Display',
+		'Segoe UI', sans-serif;
 	--font-mono:
 		ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+	--default-font-family: var(--font-ui);
+	--default-mono-font-family: var(--font-mono);
 
-	/* Spacing roles. Named to avoid Tailwind utility collisions: a token
-	   named `bar` would generate a `top-bar` utility that fights the
-	   `.top-bar` component class. */
+	/* Type sizes: xs for labels and captions, sm for controls, tables, and side
+	   notes, base for text, lg for leads, xl for subheadings and names, and 2xl to
+	   4xl for section, page, and home page titles, which bring their own weight,
+	   line height, and tracking. */
+	--text-*: initial;
+	--text-xs: 0.75rem;
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lg: 1.125rem;
+	--text-xl: 1.25rem;
+	--text-2xl: 1.5rem;
+	--text-2xl--line-height: 1.2;
+	--text-2xl--letter-spacing: 0.01em;
+	--text-2xl--font-weight: 500;
+	--text-3xl: clamp(2rem, 3.4vw, 2.5rem);
+	--text-3xl--line-height: 1.2;
+	--text-3xl--letter-spacing: 0.01em;
+	--text-3xl--font-weight: 500;
+	--text-4xl: clamp(2rem, 4.2vw, 3.25rem);
+	--text-4xl--line-height: 1.2;
+	--text-4xl--letter-spacing: 0.01em;
+	--text-4xl--font-weight: 500;
+
+	/* Line heights: headings, rows of two lines, and text. */
+	--leading-*: initial;
+	--leading-tight: 1.2;
+	--leading-snug: 1.4;
+	--leading-normal: 1.6;
+
+	/* Spacing roles. Everything else is a step of the 4px grid. */
 	--spacing-gutter: clamp(1.25rem, 4vw, 5rem);
 	--spacing-topbar: 4.25rem;
 	--spacing-touch: 2.75rem;
+	/* The height that an edge of 2 degrees gains across the window. */
+	--spacing-slant: 3.5vw;
 
-	/* Radii roles. */
+	/* The widest page column, for text with a table of contents beside it. */
+	--container-page: 75rem;
+
+	/* Radii roles. Small is for inline code, keycaps, and the app icon. */
+	--radius-*: initial;
+	--radius-small: 6px;
 	--radius-control: 10px;
 	--radius-group: 12px;
 	--radius-panel: 16px;
 
-	/* Breakpoints: the nav collapse and the wide fact columns. */
+	/* The one elevation: dialogs and the menu. */
+	--shadow-*: initial;
+	--shadow-overlay: 0 28px 80px rgb(0 0 0 / 0.7);
+
+	/* Breakpoints next to Tailwind's md: the nav collapse and the wide columns. */
 	--breakpoint-nav: 900px;
 	--breakpoint-wide: 1100px;
 
@@ -92,17 +133,8 @@
 	--ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
 	--motion-fast: 140ms;
 	--motion-base: 220ms;
-}
-
-:root {
-	color-scheme: dark;
-
-	/* Chart series live outside @theme so all four are always present for
-	   the chart island, which reads them at runtime. */
-	--color-chart-1: #7ea2db;
-	--color-chart-2: #eab064;
-	--color-chart-3: #a88cdb;
-	--color-chart-4: #7d838c;
+	--default-transition-duration: var(--motion-fast);
+	--default-transition-timing-function: var(--ease-state);
 }
 
 @media (prefers-contrast: more) {
@@ -115,51 +147,41 @@
 	}
 }
 
+/* Forced colors drop the tints that mark the current page and section. */
+@media (forced-colors: active) {
+	[aria-current] {
+		forced-color-adjust: none;
+		color: SelectedItemText;
+		background: SelectedItem;
+	}
+}
+
 @layer base {
+	/* The background belongs to html, so the backdrop with its negative z-index
+	   paints above the page color. */
 	html {
 		scroll-padding-top: calc(var(--spacing-topbar) + 1.5rem);
-		background: var(--color-bg);
-		color: var(--color-ink);
 		scroll-behavior: smooth;
-	}
-
-	body {
-		margin: 0;
-		min-width: 320px;
-		/* Transparent, as in the current site: html owns the background so
-		   layers with negative z-index (hero art, the future backdrop) paint
-		   above the page color instead of behind it. */
-		background: transparent;
-		color: var(--color-ink);
-		font-family: var(--font-ui);
-		font-size: 1rem;
-		line-height: 1.6;
-		-webkit-font-smoothing: antialiased;
+		color-scheme: dark;
+		@apply bg-bg leading-normal text-ink antialiased;
 	}
 
 	::selection {
-		background: color-mix(in srgb, var(--color-accent) 45%, transparent);
+		@apply bg-accent/45;
+	}
+
+	mark {
+		@apply bg-accent/35 text-ink;
 	}
 
 	:focus-visible {
-		outline: 2px solid var(--color-accent-ink);
-		outline-offset: 2px;
+		@apply outline-2 outline-offset-2 outline-accent-ink;
 	}
 
-	a {
-		color: inherit;
-	}
-
-	/* Every control eases its state colors; components that animate more
-	   than color set their own transition. */
 	a,
 	button,
 	summary {
-		transition:
-			color var(--motion-fast) var(--ease-state),
-			background-color var(--motion-fast) var(--ease-state),
-			border-color var(--motion-fast) var(--ease-state),
-			opacity var(--motion-fast) var(--ease-state);
+		@apply transition-colors;
 	}
 
 	h1,
@@ -175,9 +197,9 @@
 	}
 
 	/* Native dialogs fade and settle in, and fade out on close. */
-	dialog {
-		opacity: 0;
-		translate: 0 0.5rem;
+	dialog,
+	dialog::backdrop {
+		@apply opacity-0;
 		transition:
 			opacity var(--motion-base) var(--ease-enter),
 			translate var(--motion-base) var(--ease-enter),
@@ -185,53 +207,24 @@
 			display var(--motion-base) allow-discrete;
 	}
 
-	dialog[open] {
-		opacity: 1;
-		translate: 0 0;
-	}
-
-	@starting-style {
-		dialog[open] {
-			opacity: 0;
-			translate: 0 0.5rem;
-		}
+	dialog {
+		@apply translate-y-2 rounded-panel border border-stroke bg-sheet-solid text-ink shadow-overlay;
 	}
 
 	dialog::backdrop {
-		opacity: 0;
-		transition:
-			opacity var(--motion-base) var(--ease-state),
-			overlay var(--motion-base) allow-discrete,
-			display var(--motion-base) allow-discrete;
+		@apply bg-black/70;
+	}
+
+	dialog[open] {
+		@apply translate-y-0 opacity-100 starting:translate-y-2 starting:opacity-0;
 	}
 
 	dialog[open]::backdrop {
-		opacity: 1;
+		@apply opacity-100 starting:opacity-0;
 	}
 
-	@starting-style {
-		dialog[open]::backdrop {
-			opacity: 0;
-		}
-	}
-
-	.skip-link {
-		position: fixed;
-		top: 0.75rem;
-		left: 0.75rem;
-		z-index: 30;
-		transform: translateY(-300%);
-		border-radius: 999px;
-		background: var(--color-ink);
-		padding: 0.6rem 1rem;
-		color: var(--color-bg);
-		font-size: 0.85rem;
-		font-weight: 500;
-		text-decoration: none;
-	}
-
-	.skip-link:focus {
-		transform: translateY(0);
+	body:has(dialog[open]) {
+		@apply overflow-hidden;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -245,17 +238,6 @@
 			transition-duration: 0.01ms !important;
 			animation-duration: 0.01ms !important;
 			animation-iteration-count: 1 !important;
-		}
-	}
-
-	@media (forced-colors: active) {
-		:focus-visible {
-			outline-color: Highlight;
-		}
-
-		.panel,
-		.top-bar {
-			border-color: CanvasText;
 		}
 	}
 }

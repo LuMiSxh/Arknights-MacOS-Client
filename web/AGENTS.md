@@ -18,7 +18,10 @@ cd web && BASE_PATH=/Arknights-MacOS-Client pnpm build
 - Section backgrounds span the viewport. Grids, tables, and strips use the full width, and prose stays at about 70 characters per line.
 - Every page stays usable at 390 px: one column, collapsed navigation, no horizontal scrolling.
 - Style with Tailwind utilities from the `@theme` tokens in `src/styles/theme.css`. Add to `@layer components` only what utilities cannot express, such as styles for child elements.
-- Use `.astro` for static markup and `.svelte` only for hydrated islands. A component used twice or more owns its markup and scoped CSS. Keep a class global only when rendered Markdown or another file also uses it (`.panel`, `.table-frame`).
+- Use the sizes, line heights, and radii that `theme.css` defines, not one-off values. Set `font-display` only on titles, section headings, error codes, and server names, always in weight 500.
+- Use the grey text roles (`text-ink-2`, `text-ink-3`) only for minor details: breadcrumbs, dates, captions, and group labels. Show rank with size and weight.
+- Tables, FAQ rows, and lists of facts stand open on the page with hairlines between the rows. A block that needs a surface, such as code, an alert, a chart, or a diagram, uses the `panel` utility. Do not give one block its own fill or radius.
+- Use `.astro` for static markup and `.svelte` only for hydrated islands. A component used twice or more owns its markup and scoped CSS. Keep a class global only when rendered Markdown or another file also uses it (`.table-frame`, `.capsule`).
 - Import icons by name from `lucide-astro` with `stroke-width={1.5}`, 12 to 17 px to fit the text. Do not use text glyphs or emoji as icons.
 - Dialogs use the native `<dialog>` element.
 

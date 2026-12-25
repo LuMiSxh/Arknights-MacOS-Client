@@ -1,34 +1,6 @@
 export const repositoryUrl =
 	'https://github.com/LuMiSxh/Arknights-MacOS-Client';
 export const releaseUrl = `${repositoryUrl}/releases/latest`;
+/** Drew the commissioned hero artwork. */
+export const artist = { name: 'Yuri ne', url: 'https://x.com/0yuri__ne0' };
 export const contactFormUrl = 'https://tally.so/r/gbbPYd';
-// The form reads these values from its hidden `topic` field (`?topic=<topic>`).
-export const contactTopics = {
-	testing: 'Testing',
-	translation: 'Translation'
-} as const;
-
-export type ContactTopic = keyof typeof contactTopics;
-
-// Vite exposes the configured base as BASE_URL; the build scripts also set
-// BASE_PATH. Prefer the Vite value so the browser and the content pipeline
-// resolve routes from one source.
-const viteBaseUrl = (
-	import.meta as ImportMeta & { env?: { BASE_URL?: string } }
-).env?.BASE_URL;
-
-export function normalizeBasePath(value: string): string {
-	if (!value || value === '/' || /^\.\.?(?:\/|$)/.test(value)) return '';
-	return `/${value.replace(/^\/+|\/+$/g, '')}`;
-}
-
-/**
- * Resolve the site base path from `BASE_URL` (browser build) or `BASE_PATH`
- * (scripts). The caller supplies the fallback for when neither is set.
- */
-export function resolveBasePath(fallback: string): string {
-	const configured =
-		viteBaseUrl ??
-		(typeof process === 'undefined' ? undefined : process.env.BASE_PATH);
-	return normalizeBasePath(configured ?? fallback);
-}
