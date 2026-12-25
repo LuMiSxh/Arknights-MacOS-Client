@@ -27,11 +27,13 @@ private struct SwitchFixture {
 		)
 		self.paths = paths
 		try makeInstalledRuntime(version: "1.0.0", lane: .x86, paths: paths)
+		// One store, as in the app: its lock keeps the late record from undoing the switch.
+		let selectionStore = RuntimeSelectionStore(fileURL: paths.runtimeSelectionFile)
 		let (gate, release) = AsyncStream<Void>.makeStream()
 		self.release = release
 		controller = RuntimeSelectionController(
 			paths: paths,
-			selectionStore: RuntimeSelectionStore(fileURL: paths.runtimeSelectionFile),
+			selectionStore: selectionStore,
 			lifecycle: makeLifecycleStore(in: temporary),
 			access: access,
 			configuration: try makeRuntimeConfiguration(
@@ -48,10 +50,8 @@ private struct SwitchFixture {
 					at: directory, withIntermediateDirectories: true)
 				try Data(#"{"architecture":"\#(pin.lane.rawValue)"}"#.utf8).write(
 					to: directory.appending(path: "RUNTIME.json"))
-				try RuntimeStore(
-					paths: paths,
-					selectionStore: RuntimeSelectionStore(fileURL: paths.runtimeSelectionFile)
-				).recordInstalled(lane: pin.lane, version: pin.version)
+				try RuntimeStore(paths: paths, selectionStore: selectionStore)
+					.recordInstalled(lane: pin.lane, version: pin.version)
 				return InstalledRuntime(lane: pin.lane, version: pin.version, directory: directory)
 			}
 		)
