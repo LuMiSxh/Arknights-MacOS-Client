@@ -74,6 +74,8 @@ package enum MaintenanceActivity: Equatable, Sendable {
 	case removingRuntime
 	case updatingLauncher
 	case migratingStorage
+	/// A development build copies data from the release app.
+	case importingData
 	/// Background prefix migration for installed servers. A game launch cancels it.
 	case updatingGameEnvironments
 }

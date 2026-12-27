@@ -17,7 +17,7 @@ private func makeIsolatedDefaults() -> (suiteName: String, defaults: UserDefault
 }
 
 @Test
-func devPromptTriggersOnFirstLaunchAndBuildUpgradeOnly() {
+func devPromptIsOfferedUntilOneBuildHandlesIt() {
 	let (suiteName, devDefaults) = makeIsolatedDefaults()
 	defer { devDefaults.removePersistentDomain(forName: suiteName) }
 
@@ -83,7 +83,7 @@ func devPromptTriggersOnFirstLaunchAndBuildUpgradeOnly() {
 			buildProfile: buildOneRebuilt, devDefaults: devDefaults, summary: summary
 		))
 	#expect(
-		DevDataImportService.shouldPromptOnLaunch(
+		!DevDataImportService.shouldPromptOnLaunch(
 			buildProfile: buildTwo, devDefaults: devDefaults, summary: summary
 		))
 }
@@ -154,6 +154,8 @@ func importCopiesPreferencesLinksGamesAndClonesRuntimesWithoutMutatingStable() t
 	let summary = DevDataImportService.inspect(
 		stablePaths: stablePaths,
 		stableDefaults: stableDefaults,
+		devPaths: devPaths,
+		devDefaults: devDefaults,
 		fileManager: fileManager
 	)
 	#expect(summary.hasStablePreferences)
@@ -167,6 +169,7 @@ func importCopiesPreferencesLinksGamesAndClonesRuntimesWithoutMutatingStable() t
 		stableDefaults: stableDefaults,
 		devDefaults: devDefaults,
 		options: DevDataImportOptions(),
+		blockers: .clear,
 		fileManager: fileManager
 	)
 

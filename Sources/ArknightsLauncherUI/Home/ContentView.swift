@@ -333,7 +333,7 @@ package struct ContentView: View {
 			}
 			Spacer()
 			HStack(alignment: .center, spacing: LauncherTokens.Spacing.control) {
-				if AppBuildProfile.current.showsDevelopmentBadge {
+				if AppBuildProfile.current.isPackagedDevelopment {
 					developmentBadgeButton
 				}
 				IconActionButton(

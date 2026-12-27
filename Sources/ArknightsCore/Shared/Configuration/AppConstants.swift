@@ -115,6 +115,9 @@ package enum AppConstants {
 		package static let squircleCornerRadius: CGFloat = 92.3
 		/// Hue of the glow in `AppIconTintSource.png`; Dynamic Theme rotates from it.
 		package static let baseCyanHue: Double = 0.544
+		/// Large enough to stay visible in the 20 pt menu bar icon.
+		package static let developmentMarkDiameterRatio: CGFloat = 0.36
+		package static let developmentMarkRingRatio: CGFloat = 0.12
 		package static let operatorFrameInset: CGFloat = 36
 		package static let operatorFrameOpacity: CGFloat = 1.0
 		package static let operatorFrameOutlineWidth: CGFloat = 1.5

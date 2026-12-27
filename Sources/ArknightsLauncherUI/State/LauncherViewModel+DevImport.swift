@@ -14,15 +14,21 @@ extension LauncherViewModel {
 	func inspectStableDataForDevImport() -> DevDataImportSummary? {
 		let summary = DevDataImportService.inspect(
 			stablePaths: DevDataImportService.stablePaths(),
-			stableDefaults: UserDefaults(suiteName: AppPaths.stableBundleIdentifier)
+			stableDefaults: UserDefaults(suiteName: AppPaths.stableBundleIdentifier),
+			devPaths: paths,
+			devDefaults: preferences.defaults
 		)
 		return summary.hasImportableData ? summary : nil
 	}
 
 	func pendingStartupDevDataImport() -> DevDataImportSummary? {
 		guard AppBuildProfile.current.isPackagedDevelopment else { return nil }
+		guard let summary = inspectStableDataForDevImport() else {
+			// Nothing to offer on the first run, so later builds do not offer it either.
+			recordDevDataImportHandled()
+			return nil
+		}
 		guard
-			let summary = inspectStableDataForDevImport(),
 			DevDataImportService.shouldPromptOnLaunch(
 				buildProfile: .current,
 				devDefaults: preferences.defaults,
@@ -43,6 +49,7 @@ extension LauncherViewModel {
 
 	func importStableDataForDev(options: DevDataImportOptions) async throws {
 		let result = try await DevDataImportService.importFromStable(
+			lifecycle: lifecycle,
 			stablePaths: DevDataImportService.stablePaths(),
 			devPaths: paths,
 			stableSuiteName: AppPaths.stableBundleIdentifier,

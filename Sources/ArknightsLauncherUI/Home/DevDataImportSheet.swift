@@ -5,8 +5,8 @@ import ArknightsDesignSystem
 import ArknightsLauncherServices
 import SwiftUI
 
-/// Modal offered by packaged development builds on first launch and after updating to a newer dev
-/// build so testers can copy settings and link existing games without touching their stable app.
+/// Modal offered by packaged development builds on first launch, and from the build badge later, so
+/// testers can copy settings and link existing games without touching their stable app.
 struct DevDataImportSheet: View {
 	let summary: DevDataImportSummary
 	let isImporting: Bool
@@ -29,14 +29,7 @@ struct DevDataImportSheet: View {
 		self.errorMessage = errorMessage
 		self.onImport = onImport
 		self.onSkip = onSkip
-		_options = State(
-			initialValue: DevDataImportOptions(
-				copyPreferences: summary.hasStablePreferences,
-				linkInstalledGames: !summary.linkedGameRegions.isEmpty,
-				copyArtworkAndPlaytime: summary.hasStableArtworkOrPlaytime,
-				cloneRuntimesAndEnvironments: summary.hasStableRuntimesOrEnvironments
-			)
-		)
+		_options = State(initialValue: DevDataImportOptions(recommendedFor: summary))
 	}
 
 	var body: some View {
@@ -56,7 +49,7 @@ struct DevDataImportSheet: View {
 					if summary.hasStablePreferences {
 						SettingsActionRow(
 							verbatimTitle: "Settings",
-							verbatimDetail: "Includes the selected server and finished setup."
+							verbatimDetail: settingsDetail
 						) {
 							SettingsToggle(
 								.developmentOnly("Settings"),
@@ -82,7 +75,11 @@ struct DevDataImportSheet: View {
 						if summary.hasStablePreferences || !summary.linkedGameRegions.isEmpty {
 							SettingsHairline()
 						}
-						SettingsActionRow(verbatimTitle: "Artwork and playtime") {
+						SettingsActionRow(
+							verbatimTitle: "Artwork and playtime",
+							verbatimDetail: summary.replacesArtworkOrPlaytime
+								? "Replaces the artwork and playtime of this build." : nil
+						) {
 							SettingsToggle(
 								.developmentOnly("Artwork and playtime"),
 								isOn: $options.copyArtworkAndPlaytime
@@ -98,7 +95,7 @@ struct DevDataImportSheet: View {
 						}
 						SettingsActionRow(
 							verbatimTitle: "Runtimes and game environments",
-							verbatimDetail: "The copies take almost no extra disk space."
+							verbatimDetail: environmentsDetail
 						) {
 							SettingsToggle(
 								.developmentOnly("Runtimes and game environments"),
@@ -123,7 +120,6 @@ struct DevDataImportSheet: View {
 				action: { onImport(options) }
 			)
 			.disabled(isImporting || !options.hasAnySelection)
-			.keyboardShortcut(.defaultAction)
 
 			CapsuleActionButton(
 				title: .developmentOnly("Don't Import"),
@@ -136,6 +132,20 @@ struct DevDataImportSheet: View {
 
 	private var linkedGamesDetail: String {
 		let names = summary.linkedGameRegions.map(\.displayName).joined(separator: ", ")
-		return "Both apps use the same game files: \(names)."
+		let shared = "Both apps use the same game files: \(names)."
+		guard summary.replacesInstalledGames else { return shared }
+		return "Replaces the game folders that this build uses. \(shared)"
+	}
+
+	private var settingsDetail: String {
+		let included = "Includes the selected server and finished setup."
+		guard summary.replacesSettings else { return included }
+		return "Replaces the settings of this build. \(included)"
+	}
+
+	private var environmentsDetail: String {
+		summary.replacesRuntimesOrEnvironments
+			? "Replaces the runtimes, game environments, and sign-ins of this build."
+			: "The copies take almost no extra disk space."
 	}
 }

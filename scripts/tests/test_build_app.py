@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 import plistlib
+import subprocess
 from pathlib import Path
 
 import build_app
@@ -146,6 +147,39 @@ def test_release_profile_never_stamps_dev_metadata_and_keeps_sparkle(
     assert "LauncherBuildDate" not in metadata
     assert metadata["SUFeedURL"] == "https://example.com/appcast.xml"
     assert metadata["SUPublicEDKey"] == public_key
+
+
+def test_uncommitted_changes_are_flagged_without_changing_the_build_stamps(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    git = ["git", "-C", str(project), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run([*git, "init", "--quiet"], check=True)
+    (project / "file").write_text("one")
+    subprocess.run([*git, "add", "file"], check=True)
+    subprocess.run(
+        [*git, "commit", "--quiet", "--no-gpg-sign", "-m", "one"], check=True
+    )
+    assert not build_app.git_has_uncommitted_changes(project)
+    (project / "file").write_text("two")
+    assert build_app.git_has_uncommitted_changes(project)
+
+    source = tmp_path / "Info.plist"
+    destination = tmp_path / "app/Contents/Info.plist"
+    source.write_bytes(
+        plistlib.dumps(
+            {"CFBundleShortVersionString": "1.1.0", "SUPublicEDKey": "A" * 43 + "="}
+        )
+    )
+    build_app.configure_info_plist(
+        source, destination, profile="dev", commit="87b206b3", dirty=True
+    )
+
+    metadata = plistlib.loads(destination.read_bytes())
+    assert metadata["LauncherBuildDirty"] is True
+    assert metadata["LauncherBuildCommit"] == "87b206b3"
+    assert metadata["CFBundleShortVersionString"] == "1.1.0-dev.87b206b3"
 
 
 def test_dev_dmg_name_includes_version_and_commit(

@@ -3,6 +3,7 @@
 import AppKit
 import ArknightsCore
 import ArknightsCustomization
+import ArknightsDesignSystem
 import ArknightsGameInstallation
 import ArknightsGameRuntime
 import ArknightsInfrastructure
@@ -135,7 +136,11 @@ package final class LauncherViewModel {
 		self.runtimeSelection = runtimeSelection
 		let settings = LauncherPreferencesController(store: preferences, log: launcherLog)
 		self.settings = settings
-		let iconManager = launcherIconManager ?? LauncherIconManager()
+		let iconManager =
+			launcherIconManager
+			?? LauncherIconManager(
+				developmentMarkColor: AppBuildProfile.current.isDevelopment
+					? NSColor(LauncherTheme.fallback.warning) : nil)
 		self.launcherIconManager = iconManager
 		let catalog =
 			presetCatalog

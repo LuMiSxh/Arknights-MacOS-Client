@@ -68,6 +68,18 @@ def git_short_commit(project: Path) -> str | None:
     return commit if result.returncode == 0 and commit else None
 
 
+def git_has_uncommitted_changes(project: Path) -> bool:
+    """Return whether git reports modified or untracked files in the project."""
+    result = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=project,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return result.returncode == 0 and bool(result.stdout.strip())
+
+
 def sparkle_framework(binary_dir: Path, configuration: ProjectConfiguration) -> Path:
     """Find the validated Sparkle artifact emitted by SwiftPM."""
     project = configuration.project_directory
@@ -113,6 +125,7 @@ def configure_info_plist(
     commit: str | None = None,
     build_date: str | None = None,
     build_version: str | None = None,
+    dirty: bool = False,
     localizations: tuple[str, ...] = ("en",),
 ) -> None:
     try:
@@ -146,12 +159,18 @@ def configure_info_plist(
             metadata["LauncherBuildCommit"] = commit
         else:
             metadata.pop("LauncherBuildCommit", None)
+        # A separate key, so the commit and version strings used for comparisons stay stable.
+        if dirty:
+            metadata["LauncherBuildDirty"] = True
+        else:
+            metadata.pop("LauncherBuildDirty", None)
         metadata["LauncherBuildDate"] = build_date or now.strftime("%Y-%m-%d %H:%M UTC")
         for key in DEV_SPARKLE_KEYS_TO_STRIP:
             metadata.pop(key, None)
     else:
         metadata["LauncherBuildProfile"] = "release"
         metadata.pop("LauncherBuildCommit", None)
+        metadata.pop("LauncherBuildDirty", None)
         metadata.pop("LauncherBuildDate", None)
 
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -273,6 +292,8 @@ def build(
         else None
     )
 
+    dirty = profile == "dev" and git_has_uncommitted_changes(project)
+
     dist = project / DIST_DIR.relative_to(PROJECT_DIR)
     app_bundle = dist / bundle_name
     dist.mkdir(parents=True, exist_ok=True)
@@ -295,6 +316,7 @@ def build(
             staged_app / "Contents/Info.plist",
             profile=profile,
             commit=resolved_commit,
+            dirty=dirty,
             localizations=compiled_locales,
         )
 

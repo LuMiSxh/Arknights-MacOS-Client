@@ -3,6 +3,7 @@
 import Foundation
 
 /// Build metadata stamped into a development app bundle's `Info.plist` by `scripts/build_app.py`.
+/// `commit` is for display and carries `-dirty` for uncommitted changes; `buildStamp` never does.
 package struct DevelopmentBuildInfo: Equatable, Sendable {
 	package let commit: String?
 	package let buildDate: String?
@@ -21,10 +22,14 @@ package enum AppBuildProfile: Equatable, Sendable {
 	package static let infoPlistProfileKey = "LauncherBuildProfile"
 	package static let infoPlistCommitKey = "LauncherBuildCommit"
 	package static let infoPlistBuildDateKey = "LauncherBuildDate"
+	package static let infoPlistDirtyKey = "LauncherBuildDirty"
+	package static let releaseProfileValue = "release"
 	package static let developmentProfileValue = "dev"
 
 	case release
 	case development(DevelopmentBuildInfo)
+	/// Not packaged by `scripts/build_app.py`, such as `swift run`. It uses development data.
+	case unstamped
 	case preview
 
 	package static let current: AppBuildProfile = .resolve(
@@ -53,9 +58,9 @@ package enum AppBuildProfile: Equatable, Sendable {
 		let profile = (infoDictionary?[infoPlistProfileKey] as? String)?
 			.trimmingCharacters(in: .whitespacesAndNewlines)
 			.lowercased()
-		guard profile == developmentProfileValue else {
-			return .release
-		}
+		// Only an explicit stamp may reach the release app's data.
+		if profile == releaseProfileValue { return .release }
+		guard profile == developmentProfileValue else { return .unstamped }
 		let commit = Self.nonEmptyString(infoDictionary?[infoPlistCommitKey])
 		let buildDate = Self.nonEmptyString(infoDictionary?[infoPlistBuildDateKey])
 		let bundleVersion = Self.nonEmptyString(infoDictionary?["CFBundleVersion"])
@@ -64,22 +69,25 @@ package enum AppBuildProfile: Equatable, Sendable {
 		let buildStamp = commit ?? bundleVersion ?? shortVersion ?? "dev"
 		return .development(
 			DevelopmentBuildInfo(
-				commit: commit,
+				commit: commit.map {
+					infoDictionary?[infoPlistDirtyKey] as? Bool == true ? "\($0)-dirty" : $0
+				},
 				buildDate: buildDate,
 				buildStamp: buildStamp
 			)
 		)
 	}
 
-	/// True for both packaged development builds (`just app run`, `just dev`) and `just preview`.
+	/// True for packaged development builds (`just app run`, `just dev`), unstamped builds, and
+	/// `just preview`.
 	package var isDevelopment: Bool {
 		switch self {
 		case .release: false
-		case .development, .preview: true
+		case .development, .unstamped, .preview: true
 		}
 	}
 
-	/// True only for packaged `Arknights Client Dev.app` builds, never for `--developer-preview`.
+	/// True only for packaged `Arknights Client Dev.app` builds, which can import and relaunch.
 	package var isPackagedDevelopment: Bool {
 		if case .development = self { return true }
 		return false
@@ -100,7 +108,7 @@ package enum AppBuildProfile: Equatable, Sendable {
 	}
 
 	package var bundleIdentifier: String {
-		isPackagedDevelopment
+		isDevelopment
 			? AppPaths.developmentBundleIdentifier
 			: AppPaths.stableBundleIdentifier
 	}
