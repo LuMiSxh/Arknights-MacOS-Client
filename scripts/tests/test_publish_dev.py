@@ -57,6 +57,27 @@ def test_load_publish_config_rejects_unsafe_remote_dir_and_http_url(
         )
 
 
+def test_load_publish_config_names_a_misspelled_key_without_printing_values(
+    tmp_path: Path,
+) -> None:
+    example = (publish_dev.PROJECT_DIR / publish_dev.EXAMPLE_CONFIG).read_text(
+        encoding="utf-8"
+    )
+    misspelled = example.replace("remote_owner = ", "remote_ownr = ")
+    assert misspelled != example
+    config_path = tmp_path / "scripts/config/dev-publish.toml"
+    config_path.parent.mkdir(parents=True)
+    config_path.write_text(misspelled, encoding="utf-8")
+
+    with pytest.raises(RuntimeError) as raised:
+        publish_dev.load_publish_config(project=tmp_path, env={})
+
+    message = str(raised.value)
+    assert "remote_ownr" in message
+    for value in ("your-cdn-host", "cdn.example.com", "filebrowser"):
+        assert value not in message
+
+
 def test_build_subpath_extracts_dev_version_and_validates_label() -> None:
     dmg = Path("dist/Arknights.Client.Dev-1.1.0-dev.87b206b3.dmg")
     assert publish_dev.build_subpath(dmg) == "1.1.0-dev.87b206b3"

@@ -41,7 +41,7 @@ DEFAULT_MIN_FREE_MB = 2048
 class PublishConfig(BaseModel):
     """Target host and HTTPS prefix for development build uploads."""
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     ssh_host: str = Field(min_length=1)
     remote_dir: str = Field(min_length=2)
@@ -75,6 +75,14 @@ class PublishConfig(BaseModel):
         if OWNER_PATTERN.fullmatch(trimmed) is None:
             raise ValueError("remote_owner must be formatted as user:group")
         return trimmed
+
+
+def _describe_errors(error: ValidationError) -> str:
+    """Name each invalid key and its reason. The values hold server details, so they stay out."""
+    return "; ".join(
+        f"{'.'.join(str(part) for part in item['loc'])}: {item['msg']}"
+        for item in error.errors(include_input=False)
+    )
 
 
 def load_publish_config(
@@ -122,7 +130,7 @@ def load_publish_config(
     try:
         return PublishConfig.model_validate(raw)
     except ValidationError as error:
-        fail(f"invalid publish configuration: {error}")
+        fail(f"invalid publish configuration: {_describe_errors(error)}")
 
 
 def sha256_file(path: Path) -> str:
