@@ -31,8 +31,8 @@ To ask, fill in the [Source code request](https://github.com/LuMiSxh/Arknights-M
 
 ### Sources already online
 
-- The x86 runtime release page: [https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc2](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc2).
-- The arm runtime release page: [https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc2](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc2).
+- The x86 runtime release page: [https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc3](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc3).
+- The arm runtime release page: [https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc3](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v1.1.0-rc3).
 - The pinned source trees of the runtime components, as `runtime.json` records them. [Third-party notices](third-party-notices.md) links each tree.
 - The license texts and notices inside each runtime archive. An installed runtime keeps them in its `Licenses/` directory and `NOTICE.md`.
 <!-- licenses:end offer -->
