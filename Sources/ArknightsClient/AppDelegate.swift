@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		} else {
 			activation.setActivationPolicy(regular: true)
 		}
+		model?.launcherIconManager.showDevelopmentMark()
 		termination.install()
 		notifications.installNotificationDelegate()
 	}

@@ -118,7 +118,11 @@ To make every existing user rerun setup, bump `AppConstants.Onboarding.schemaVer
 
 `just dev` builds a DMG of **Arknights Client Dev**, a separate app for testers. It has its own bundle ID, settings, and data folder, so you can install it next to the release app. It contains no Sparkle feed and never updates itself.
 
-At the first start of each build, the app offers to import data from the release app. It copies settings, artwork, playtime, runtimes, and game environments.
+Only a build stamped as a release uses the release app's data. A missing or unknown stamp, such as with `swift run`, means a development build.
+
+A development build draws a warning-colored dot on its running icon. You see it in the Dock, in **About**, and in the menu bar. The menu bar item also uses the development name. The **DEV** pill on Home appears only in packaged development builds. **About** adds `-dirty` to the commit when the build had uncommitted changes.
+
+At its first start, the app offers to import data from the release app. To import later, open the development build badge and click **Import…**. It copies settings, artwork, playtime, runtimes, and game environments. The copies replace the data of the development build. The runtimes and game environments option is off when the development build has its own game environments. Quit the release app and the game before you import.
 
 > [!WARNING]
 > Installed games are linked, not copied. Both apps then use the same game files, so an update or an uninstall in one app also changes the other.

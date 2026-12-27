@@ -154,12 +154,21 @@ struct ArknightsClientApp: App {
 			Button("Report a Problem…") {
 				model.openProblemReport(source: .menuBar)
 			}
-			Button("Quit Arknights Client") {
+			Button {
 				appDelegate.termination.requestQuitFromApplication()
+			} label: {
+				if AppBuildProfile.current.isDevelopment {
+					Text(verbatim: "Quit \(AppBuildProfile.current.applicationDisplayName)")
+				} else {
+					Text("Quit Arknights Client")
+				}
 			}
 		} label: {
 			Image(nsImage: Self.menuBarIcon(from: model.launcherIconManager.currentIcon))
-				.accessibilityLabel("Arknights Client")
+				.accessibilityLabel(
+					AppBuildProfile.current.isDevelopment
+						? Text(verbatim: AppBuildProfile.current.applicationDisplayName)
+						: Text("Arknights Client"))
 		}
 		.onChange(of: model.windowController.presentationRevision, initial: true) { _, _ in
 			registerWindowActions()

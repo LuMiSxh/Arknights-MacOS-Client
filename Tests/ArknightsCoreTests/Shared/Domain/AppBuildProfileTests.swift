@@ -8,7 +8,8 @@ import Testing
 
 @Test
 func buildProfileResolvesReleaseDevAndPreviewContracts() {
-	let release = AppBuildProfile.resolve(infoDictionary: nil)
+	let release = AppBuildProfile.resolve(
+		infoDictionary: [AppBuildProfile.infoPlistProfileKey: "release"])
 	#expect(release == .release)
 	#expect(!release.isDevelopment)
 	#expect(!release.isPackagedDevelopment)
@@ -59,6 +60,28 @@ func buildProfileResolvesReleaseDevAndPreviewContracts() {
 	#expect(dev.bundleIdentifier == AppPaths.developmentBundleIdentifier)
 	#expect(dev.applicationDisplayName == "Arknights Client Dev")
 
+	// Only an explicit release stamp may reach the release app's data.
+	let unstamped = AppBuildProfile.resolve(infoDictionary: nil)
+	#expect(unstamped == .unstamped)
+	#expect(unstamped.isDevelopment)
+	#expect(!unstamped.isPackagedDevelopment)
+	#expect(unstamped.bundleIdentifier == AppPaths.developmentBundleIdentifier)
+	#expect(!unstamped.allowsAutomaticUpdates)
+	let unknown = AppBuildProfile.resolve(
+		infoDictionary: [AppBuildProfile.infoPlistProfileKey: "beta"])
+	#expect(unknown.bundleIdentifier == AppPaths.developmentBundleIdentifier)
+
+	// The dirty mark is for display only; the stamp that gates the import prompt stays.
+	let dirty = AppBuildProfile.resolve(
+		infoDictionary: [
+			AppBuildProfile.infoPlistProfileKey: "dev",
+			AppBuildProfile.infoPlistCommitKey: "87b206b3",
+			"LauncherBuildDirty": true,
+		]
+	)
+	#expect(dirty.developmentInfo?.commit == "87b206b3-dirty")
+	#expect(dirty.developmentInfo?.buildStamp == "87b206b3")
+
 	#if DEBUG
 		let preview = AppBuildProfile.resolve(
 			infoDictionary: [AppBuildProfile.infoPlistProfileKey: "dev"],
@@ -67,6 +90,7 @@ func buildProfileResolvesReleaseDevAndPreviewContracts() {
 		#expect(preview == .preview)
 		#expect(preview.isDevelopment)
 		#expect(!preview.isPackagedDevelopment)
+		#expect(preview.bundleIdentifier == AppPaths.developmentBundleIdentifier)
 		#expect(preview.showsDevelopmentBadge)
 		#expect(!preview.allowsAutomaticUpdates)
 	#endif

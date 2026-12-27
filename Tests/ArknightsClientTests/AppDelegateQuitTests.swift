@@ -200,6 +200,8 @@ private final class QuitFixture {
 		lifecycle = LauncherLifecycleStore(log: LauncherLog(fileURL: logURL))
 		updater = LauncherUpdaterController(
 			lifecycle: lifecycle, log: lifecycle.log, updateChannel: { .stable },
+			// The unstamped test bundle resolves to a development build, which never updates.
+			allowsAutomaticUpdates: true,
 			activateApplication: {})
 		sparkle = SPUUpdater(
 			hostBundle: .main, applicationBundle: .main,
