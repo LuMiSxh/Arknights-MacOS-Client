@@ -143,7 +143,14 @@ struct GameDisplaySettingsPanel: View {
 					if usesMacPointer {
 						Text(verbatim: "macOS")
 					} else {
-						Text("Game")
+						Text(
+							LocalizedStringResource(
+								"display.cursor.game",
+								defaultValue: "Game",
+								comment:
+									"Cursor setting option using the game's built-in cursor instead of the macOS pointer."
+							)
+						)
 					}
 				}
 			}
@@ -263,7 +270,12 @@ struct GameDisplaySettingsPanel: View {
 		switch mode {
 		case .retina: "Retina"
 		case .metalFX: "MetalFX"
-		case .standard: String(localized: "Standard")
+		case .standard:
+			String(
+				localized: "Standard",
+				comment:
+					"Rendering mode option with the lowest GPU load, alongside Retina and MetalFX."
+			)
 		}
 	}
 

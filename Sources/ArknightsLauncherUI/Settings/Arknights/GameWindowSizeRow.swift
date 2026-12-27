@@ -39,12 +39,24 @@ struct CustomWindowSizeRow: View {
 				"Width and height in points. Press Return to apply. Measure With a Window… reads the size of a resizable window."
 		) {
 			HStack(spacing: LauncherTokens.Spacing.control) {
-				ThemedTextField("Width", text: $widthText, leadingText: "W")
-					.frame(width: LauncherTokens.Layout.windowSizeFieldWidth)
+				ThemedTextField(
+					"Width", text: $widthText,
+					leadingText: LocalizedStringResource(
+						"W",
+						comment: "Single-letter prefix for the custom window width input field."
+					)
+				)
+				.frame(width: LauncherTokens.Layout.windowSizeFieldWidth)
 				Text("×")
 					.foregroundStyle(theme.textSecondary)
-				ThemedTextField("Height", text: $heightText, leadingText: "H")
-					.frame(width: LauncherTokens.Layout.windowSizeFieldWidth)
+				ThemedTextField(
+					"Height", text: $heightText,
+					leadingText: LocalizedStringResource(
+						"H",
+						comment: "Single-letter prefix for the custom window height input field."
+					)
+				)
+				.frame(width: LauncherTokens.Layout.windowSizeFieldWidth)
 				CapsuleActionButton(
 					title: "Measure With a Window…", systemImage: "ruler", tone: .neutral
 				) {

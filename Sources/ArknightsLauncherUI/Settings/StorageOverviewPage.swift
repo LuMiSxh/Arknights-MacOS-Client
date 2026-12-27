@@ -147,7 +147,12 @@ package struct StorageOverviewPage: View {
 						"Measures every size on this page again. Sizes update in the background."
 				) {
 					CapsuleActionButton(
-						title: controller.isMeasuring ? "Measuring…" : "Refresh",
+						title: controller.isMeasuring
+							? "Measuring…"
+							: LocalizedStringResource(
+								"Refresh",
+								comment: "Button on the Storage page that re-measures disk usage."
+							),
 						systemImage: "arrow.clockwise",
 						tone: .neutral,
 						action: controller.refreshNow
@@ -197,7 +202,14 @@ package struct StorageOverviewPage: View {
 	}
 
 	private func sizeText(for usage: StorageUsage) -> String {
-		guard usage.exists else { return String(localized: "None") }
+		guard usage.exists else {
+			return String(
+				localized: "storage.usage.none",
+				defaultValue: "None",
+				comment:
+					"Disk usage value on the Storage page when a folder or cache does not exist on disk."
+			)
+		}
 		guard let byteCount = usage.byteCount else { return String(localized: "Unavailable") }
 		return DownloadProgressFormatting.byteCount(byteCount)
 	}

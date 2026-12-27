@@ -62,9 +62,21 @@ package enum ScreenshotShortcut: Hashable, Sendable {
 	/// The stored label stays English; only the named keys have a translation.
 	private static func keyName(_ label: String) -> String {
 		switch label {
-		case "Space": String(localized: "Space")
-		case "Return": String(localized: "Return")
-		case "Tab": String(localized: "Tab")
+		case "Space":
+			String(
+				localized: "Space",
+				comment: "Keyboard key name for the Space bar in a screenshot shortcut."
+			)
+		case "Return":
+			String(
+				localized: "Return",
+				comment: "Keyboard key name for the Return key in a screenshot shortcut."
+			)
+		case "Tab":
+			String(
+				localized: "Tab",
+				comment: "Keyboard key name for the Tab key in a screenshot shortcut."
+			)
 		default: label
 		}
 	}

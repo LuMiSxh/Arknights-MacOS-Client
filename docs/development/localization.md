@@ -26,7 +26,7 @@ The app build compiles the catalogs. **Settings → General → Language** lists
 
 A plain `String` never reaches the catalogs, and no check reports it. Use the [pseudo-language](#pseudo-language) to find such text.
 
-In `Localizable`, the English text is the key. A changed text is a new key without translations, so existing text is frozen. In `SupportArticles`, the key does not contain the English text. A changed text there keeps its translations and marks them for review.
+In `Localizable`, the English text is usually the key. When the same English text has different meanings in different places, give the separate meaning an explicit key with `defaultValue:` and a `comment:` so translators can translate each one independently. A changed text is a new key without translations, so existing text is frozen. In `SupportArticles`, the key does not contain the English text. A changed text there keeps its translations and marks them for review.
 
 ## Translate
 

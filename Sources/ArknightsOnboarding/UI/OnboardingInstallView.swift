@@ -132,7 +132,13 @@ private struct RuntimeProgressPanel: View {
 	@Environment(\.launcherTheme) private var theme
 
 	var body: some View {
-		SettingsPanel(title: "Download") {
+		SettingsPanel(
+			title: LocalizedStringResource(
+				"onboarding.panel.download",
+				defaultValue: "Download",
+				comment: "Section heading in Setup for the runtime download progress panel."
+			)
+		) {
 			VStack(alignment: .leading, spacing: LauncherTokens.Spacing.content) {
 				Text(title)
 					.fontWeight(.medium)

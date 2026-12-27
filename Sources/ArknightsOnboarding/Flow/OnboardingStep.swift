@@ -22,7 +22,12 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Codable, Identifiable, Senda
 	var title: LocalizedStringResource {
 		switch self {
 		case .server: "Server"
-		case .install: "Install"
+		case .install:
+			LocalizedStringResource(
+				"onboarding.step.install",
+				defaultValue: "Install",
+				comment: "Setup assistant sidebar step title for installing the runtime and game."
+			)
 		case .preferences: "Preferences"
 		}
 	}
