@@ -10,13 +10,17 @@ order: 10
 
 No. It is a community project and has no affiliation with Yostar, Gryphline, Hypergryph, or Bilibili. It downloads the official game from your publisher. Publishers can treat third-party launchers as they choose.
 
+## Is it safe for my account?
+
+Nobody can guarantee it. You sign in through the official game, and the launcher never asks for your password. Running the game on a Mac is unofficial. Some servers use ACE Anti-Cheat, which can block or flag the game. The launcher warns you before the first start on these servers. See [Servers with ACE Anti-Cheat](ak/installation.md#servers-with-ace-anti-cheat).
+
 ## Does the download include the game?
 
 No. The DMG contains only the launcher. After you choose a server, the launcher downloads the runtime and the game.
 
 ## Which servers can I play?
 
-Global, Japan, Korea, Taiwan, China, and China (Bilibili). Each server has its own files and versions. Servers install side by side.
+You can play on any official server. Each server has its own files and version, and you can install several side by side. See [the server list](ak/installation.md#set-up-the-game).
 
 ## Do I need CrossOver, Parallels, or Windows?
 

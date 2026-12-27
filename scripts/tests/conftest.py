@@ -1,110 +1,59 @@
 # SPDX-License-Identifier: MPL-2.0
 
-"""Shared schema-4 runtime fixtures for the script tests."""
+"""Shared runtime manifest fixtures (runtime contract 5) for the script tests."""
 
 from typing import Any
 
+RELEASES = "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download"
 
-def interface(architecture: str, dxmt_libraries: list[str]) -> dict[str, Any]:
+
+def source(version: str, repository: str, digit: str) -> dict[str, str]:
+    return {"version": version, "repository": repository, "commit": digit * 40}
+
+
+def runtime_manifest(version: str = "0.8.0") -> dict[str, Any]:
+    release = f"{RELEASES}/v{version}"
+    dxmt = source("0.80-361-g9839e55", "https://github.com/3Shain/dxmt", "3")
     return {
-        "executables": ["bin/wine64", "bin/wineserver"],
-        "features": {
-            "hardwareCursor": True,
-            "metalFXSpatialUpscaling": True,
-            "nativeFullscreenSpace": True,
-        },
-        "requiredFiles": [
-            f"lib/wine/{architecture}-unix/winecoreaudio.so",
-            f"lib/wine/{architecture}-windows/winemetal.dll",
-        ],
-        "macDriver": f"lib/wine/{architecture}-unix/winemac.so",
-        "launcher": {"path": "bin/Arknights", "target": "wine64"},
-        "dxmt": {
-            "payloadDirectory": "DXMT",
-            "destinations": {"x64": "system32"},
-            "libraries": dxmt_libraries,
-        },
-    }
-
-
-def runtime_manifest() -> dict[str, Any]:
-    return {
-        "schemaVersion": 4,
-        "architecture": "x86",
-        "prefixRevision": 2,
+        "schemaVersion": 5,
+        "version": version,
         "lanes": {
-            "x86": {
+            "x86_64": {
                 "minimumMacOS": "15.0",
-                "prefixRevision": 2,
-                "runtime": {
-                    "name": "Arknights macOS Runtime 0.8.0",
-                    "version": "0.8.0",
-                    "url": (
-                        "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/"
-                        "download/v0.8.0/runtime-x86_64.tar.xz"
-                    ),
+                "archive": {
+                    "url": f"{release}/runtime-x86_64.tar.xz",
                     "sha256": "a" * 64,
                     "sizeBytes": 400_000_000,
-                    "deltas": [],
                 },
-                "interface": interface(
-                    "x86_64",
-                    ["d3d10core.dll", "d3d11.dll", "dxgi.dll", "winemetal.dll"],
-                ),
+                "deltas": [],
                 "components": {
-                    "wine": "11.17",
-                    "dxmt": "0.80-361-g9839e55",
-                    "moltenvk": "1.4.2",
-                },
-                "provenance": {
-                    "buildRepository": (
-                        "https://github.com/LuMiSxh/Arknights-MacOS-Runtime"
+                    "wine": source(
+                        "11.17", "https://github.com/dappermint/winecx", "2"
                     ),
-                    "buildCommit": "1" * 40,
-                    "wineRepository": "https://github.com/dappermint/winecx",
-                    "wineCommit": "2" * 40,
-                    "dxmtRepository": "https://github.com/3Shain/dxmt",
-                    "dxmtCommit": "3" * 40,
-                    "moltenvkRepository": "https://github.com/KhronosGroup/MoltenVK",
-                    "moltenvkCommit": "4" * 40,
+                    "dxmt": dxmt,
+                    "moltenvk": source(
+                        "1.4.2", "https://github.com/KhronosGroup/MoltenVK", "4"
+                    ),
                 },
             },
-            "arm": {
+            "arm64": {
                 "minimumMacOS": "26.0",
-                "prefixRevision": 1,
-                "runtime": {
-                    "name": "Arknights macOS Runtime 0.8.0",
-                    "version": "0.8.0",
-                    "url": (
-                        "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/"
-                        "download/v0.8.0/runtime-arm64.tar.xz"
-                    ),
+                "archive": {
+                    "url": f"{release}/runtime-arm64.tar.xz",
                     "sha256": "b" * 64,
                     "sizeBytes": 380_000_000,
-                    "deltas": [],
                 },
-                "interface": interface(
-                    "aarch64", ["d3d10core.dll", "d3d11.dll", "dxgi.dll"]
-                ),
+                "deltas": [
+                    {
+                        "from": "0.7.0",
+                        "url": f"{release}/runtime-arm64-from-0.7.0.delta.tar.xz",
+                        "sha256": "d" * 64,
+                        "sizeBytes": 1_000,
+                    }
+                ],
                 "components": {
-                    "wine": "11.18",
-                    "fex": "2610",
-                    "mesa": "25.0",
-                    "dxmt": "0.80",
-                },
-                "provenance": {
-                    "buildRepository": (
-                        "https://github.com/LuMiSxh/Arknights-MacOS-Runtime"
-                    ),
-                    "buildCommit": "5" * 40,
-                    "wineRepository": "https://gitlab.winehq.org/wine/wine",
-                    "wineCommit": "6" * 40,
-                    "fexRepository": "https://github.com/FEX-Emu/FEX",
-                    "fexCommit": "7" * 40,
-                    "mesaRepository": "https://gitlab.freedesktop.org/mesa/mesa",
-                    "mesaCommit": "8" * 40,
-                    "dxmtRepository": "https://github.com/3Shain/dxmt",
-                    "dxmtCommit": "9" * 40,
+                    "wine": source("11.18", "https://gitlab.winehq.org/wine/wine", "6"),
+                    "dxmt": dxmt,
                 },
             },
         },

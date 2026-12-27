@@ -35,7 +35,7 @@ import ArknightsGameRuntime
 			}
 			arknights.installation.isGameUpdateAvailable = simulation.updateAvailable
 			runtimeSelection.simulate(simulatedRuntime(for: simulation.runtime))
-			arknights.gameSession.runtimeName = "Wine 11.16 + DXMT 0.80-199"
+			arknights.gameSession.runtimeVersion = RuntimeSelectionController.simulatedVersion
 			communication.launcherUpdateVersion = simulation.launcherUpdateVersion
 			communication.isCheckingLauncherUpdates = false
 			lifecycle.state.refresh = .idle

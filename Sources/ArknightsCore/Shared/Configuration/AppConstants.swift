@@ -58,6 +58,9 @@ package enum AppConstants {
 	package enum Runtime {
 		/// The Dock and menu-bar name of the game process.
 		package static let applicationName = "Arknights"
+		/// Part of the prefix revision. Increment it only to replay the prefix setup for every
+		/// user while the runtime archive stays the same.
+		package static let prefixRevision = 2
 		// Read by the bridge and shim that run inside Wine; keep their literals in step.
 		package static let launcherProcessIdentifierEnvironmentKey = "ARKNIGHTS_CLIENT_LAUNCHER_PID"
 		package static let gameIconPathEnvironmentKey = "ARKNIGHTS_CLIENT_GAME_ICON_PATH"

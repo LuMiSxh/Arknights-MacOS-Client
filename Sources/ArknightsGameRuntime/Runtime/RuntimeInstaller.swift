@@ -14,11 +14,10 @@ enum RuntimeInstallError: Error, Equatable, Sendable {
 	case sizeMismatch(expected: Int, actual: Int)
 	case insufficientDiskSpace(required: Int64, available: Int64)
 	case unsafeDownloadFile(URL)
-	case invalidInterface(String)
+	case invalidLayout(String)
 	case signatureVerificationFailed(String)
 	case downloadFailed(String)
 	case laneNotAllowed(RuntimeLane)
-	case runtimeUnavailable(RuntimeLane)
 }
 
 /// A single download's progress. Only the byte counts are user-visible; the phase stays internal.
@@ -140,9 +139,6 @@ package struct RuntimeInstaller: Sendable {
 		guard access.allows(pin.lane) else {
 			throw RuntimeInstallError.laneNotAllowed(pin.lane)
 		}
-		guard pin.isAvailable, pin.url != nil else {
-			throw RuntimeInstallError.runtimeUnavailable(pin.lane)
-		}
 	}
 
 	private func installHoldingLease(
@@ -196,7 +192,7 @@ package struct RuntimeInstaller: Sendable {
 		let totalBytes: Int64
 	}
 
-	/// Builds the pinned runtime in `staging` and checks it. A delta tree that fails the interface or
+	/// Builds the pinned runtime in `staging` and checks it. A delta tree that fails the layout or
 	/// signature checks is discarded, and the full archive is installed instead.
 	private func prepareValidatedRuntime(
 		pin: PinnedRuntime,
@@ -223,7 +219,7 @@ package struct RuntimeInstaller: Sendable {
 		return archived
 	}
 
-	/// Reports the validating phase and runs the interface and signature checks of one prepared tree.
+	/// Reports the validating phase and runs the layout and signature checks of one prepared tree.
 	private func checkPreparedRuntime(
 		_ prepared: PreparedRuntime,
 		pin: PinnedRuntime,
@@ -233,7 +229,7 @@ package struct RuntimeInstaller: Sendable {
 			RuntimeInstallProgress(
 				downloadedBytes: prepared.totalBytes, totalBytes: prepared.totalBytes,
 				phase: .validating))
-		try validate(pin.interface, at: prepared.root)
+		try validate(RuntimeLayout(lane: pin.lane), at: prepared.root)
 		try verifySignatures(pin: pin, at: prepared.root)
 	}
 
@@ -242,9 +238,7 @@ package struct RuntimeInstaller: Sendable {
 		staging: URL,
 		progress: @escaping ProgressHandler
 	) async throws -> PreparedRuntime {
-		guard let asset = pin.archiveAsset else {
-			throw RuntimeInstallError.runtimeUnavailable(pin.lane)
-		}
+		let asset = pin.archiveAsset
 		let totalBytes = Int64(asset.sizeBytes)
 		try checkDiskSpace(required: totalBytes * 4)
 
@@ -444,39 +438,43 @@ package struct RuntimeInstaller: Sendable {
 
 	// MARK: - Layout and validation
 
-	private func validate(
-		_ interface: RuntimeManifest.Interface,
-		at runtimeRoot: URL
-	) throws {
+	private func validate(_ layout: RuntimeLayout, at runtimeRoot: URL) throws {
 		let root = runtimeRoot.standardizedFileURL
-		for relative in interface.executables {
+		for relative in RuntimeLayout.executables {
 			let url = runtimeRoot.appending(path: relative)
 			guard Self.isContained(url, in: root),
 				FileManager.default.isExecutableFile(atPath: url.path)
 			else {
-				throw RuntimeInstallError.invalidInterface("missing executable: \(relative)")
+				throw RuntimeInstallError.invalidLayout("missing executable: \(relative)")
 			}
 		}
-		let regularFiles =
-			interface.requiredFiles + [interface.macDriver] + interface.dxmtPayloadFiles
-		for relative in regularFiles {
+		for library in layout.dxmtLibraries {
+			let relative = "\(RuntimeLayout.dxmtDirectory)/\(library)"
 			let url = runtimeRoot.appending(path: relative)
 			guard Self.isContained(url, in: root), try Self.isRegularFile(url) else {
-				throw RuntimeInstallError.invalidInterface("missing required file: \(relative)")
+				throw RuntimeInstallError.invalidLayout("missing required file: \(relative)")
 			}
 		}
-		let launcher = runtimeRoot.appending(path: interface.launcher.path)
+		if let relative = layout.loaderBundle {
+			let url = runtimeRoot.appending(path: relative)
+			guard Self.isContained(url, in: root),
+				FileManager.default.fileExists(atPath: url.path)
+			else {
+				throw RuntimeInstallError.invalidLayout("missing loader bundle: \(relative)")
+			}
+		}
+		let launcher = runtimeRoot.appending(path: RuntimeLayout.launcher)
 		let linkTarget: String
 		do {
 			linkTarget = try FileManager.default.destinationOfSymbolicLink(atPath: launcher.path)
 		} catch {
-			throw RuntimeInstallError.invalidInterface("missing launcher symlink")
+			throw RuntimeInstallError.invalidLayout("missing launcher symlink")
 		}
-		guard linkTarget == interface.launcher.target, Self.isContained(launcher, in: root),
+		guard linkTarget == RuntimeLayout.launcherTarget, Self.isContained(launcher, in: root),
 			launcher.resolvingSymlinksInPath().standardizedFileURL.pathComponents.starts(
 				with: root.pathComponents)
 		else {
-			throw RuntimeInstallError.invalidInterface("invalid launcher symlink")
+			throw RuntimeInstallError.invalidLayout("invalid launcher symlink")
 		}
 	}
 

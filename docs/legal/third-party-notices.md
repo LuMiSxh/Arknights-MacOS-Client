@@ -11,7 +11,7 @@ order: 20
 
 The app bundles one compact file with the notices of its own components. This website publishes the same content. The [License texts](license-texts.md) page holds the full text of every named license. The [Source code](source-code.md) page describes how to get the source.
 
-[`runtime.json`](../../scripts/config/runtime.json) is the source of truth for each runtime archive. It pins one archive per architecture, with its exact version, archive hash, size, and build provenance. Each source link below points to the provenance commit recorded there. This page is an inventory. It does not relicense a component or decide whether a redistribution is permitted. Read the verbatim texts and the upstream notices for that.
+[`runtime.json`](../../scripts/config/runtime.json) is the source of truth for each runtime archive. It pins one archive per architecture, with its exact version, archive hash, size, and component sources. Each source link below points to the component commit recorded there. This page is an inventory. It does not relicense a component or decide whether a redistribution is permitted. Read the verbatim texts and the upstream notices for that.
 
 ## Runtime components
 

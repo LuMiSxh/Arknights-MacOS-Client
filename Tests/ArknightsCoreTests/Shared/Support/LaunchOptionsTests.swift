@@ -122,7 +122,7 @@ func batterySaverTurnsOffGameModeAndKeepsHUDAndSynchronization() {
 	let options = GameLaunchOptions(
 		displayMode: .windowed, resolution: .hd, usesMetalPerformanceHUD: true,
 		usesGameMode: true, synchronizationMode: .esync
-	).applyingBatterySaver(metalFXSupported: true)
+	).applyingBatterySaver()
 	#expect(!options.usesGameMode)
 	#expect(options.usesMetalPerformanceHUD)
 	#expect(options.synchronizationMode == .esync)

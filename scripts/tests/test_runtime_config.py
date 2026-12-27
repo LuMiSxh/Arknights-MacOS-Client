@@ -1,96 +1,80 @@
 # SPDX-License-Identifier: MPL-2.0
 
 import json
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 import runtime_config
 from conftest import runtime_manifest
+from lib.common import ScriptError
 from lib.project_config import RUNTIME_CONFIG
 
 
-def _write(path: Path, value: dict[str, object]) -> None:
-    path.write_text(json.dumps(value), encoding="utf-8")
+def _x86(manifest: dict[str, Any]) -> dict[str, Any]:
+    return manifest["lanes"]["x86_64"]
 
 
 @pytest.mark.parametrize(
     ("mutate", "message"),
     [
+        (lambda m: m.update(schemaVersion=4), "schemaVersion"),
+        (lambda m: m.update(architecture="x86"), "architecture"),
+        (lambda m: m["lanes"].pop("arm64"), "arm64"),
+        (lambda m: _x86(m)["archive"].update(sha256="latest"), "sha256"),
+        (lambda m: _x86(m)["archive"].update(sizeBytes=0), "sizeBytes"),
+        (lambda m: _x86(m)["archive"].update(sizeBytes="1"), "sizeBytes"),
+        (lambda m: _x86(m).update(minimumMacOS="15.0.1"), "minimumMacOS"),
+        (lambda m: _x86(m)["components"].pop("moltenvk"), "moltenvk"),
         (
-            lambda v: v["lanes"]["x86"]["runtime"].update(sha256="latest"),
-            "lowercase SHA-256",
+            lambda m: _x86(m)["components"]["wine"].update(commit="abc"),
+            "commit",
         ),
         (
-            lambda v: v["lanes"]["x86"]["runtime"].update(sizeBytes=0),
-            "pin must be complete or empty",
-        ),
-        (
-            lambda v: v["lanes"]["x86"]["runtime"].update(
-                url="http://example.com/r.tar.gz"
+            lambda m: _x86(m)["components"]["wine"].update(
+                repository="https://example.com/wine.git"
             ),
-            "must use HTTPS",
+            ".git suffix",
         ),
         (
-            lambda v: v["lanes"]["x86"].update(minimumMacOS="macOS 15"),
-            "minimumMacOS must be a version",
+            lambda m: _x86(m)["archive"].update(
+                url=_x86(m)["archive"]["url"].replace("v0.8.0", "v0.7.0")
+            ),
+            "asset URL must be",
         ),
-        (lambda v: v.update(runtime={}), "keep the runtime contract in lanes"),
         (
-            lambda v: v["lanes"]["x86"]["components"].update(newMedia="2"),
-            "missing component sources",
+            lambda m: m["lanes"]["arm64"]["deltas"].append(
+                m["lanes"]["arm64"]["deltas"][0]
+            ),
+            "repeat a from version",
         ),
     ],
 )
 def test_rejects_invalid_manifests(
-    tmp_path: Path, mutate: object, message: str
+    mutate: Callable[[dict[str, Any]], object], message: str
 ) -> None:
-    config = tmp_path / "runtime.json"
-    value = runtime_manifest()
-    mutate(value)  # type: ignore[operator]
-    _write(config, value)
+    manifest = runtime_manifest()
+    mutate(manifest)
 
-    with pytest.raises(RuntimeError, match=message):
-        runtime_config.load_runtime_config(config)
-
-
-def test_accepts_an_unpublished_lane_and_rejects_missing_lane_selection(
-    tmp_path: Path,
-) -> None:
-    config = tmp_path / "runtime.json"
-    value = runtime_manifest()
-    value["lanes"]["arm"]["runtime"] = {
-        "name": "Arknights macOS Runtime 0.9.0+arm",
-        "version": "0.9.0+arm",
-        "url": "",
-        "sha256": "",
-        "sizeBytes": 0,
-        "deltas": [],
-    }
-    value["lanes"]["arm"]["components"] = {}
-    value["lanes"]["arm"]["provenance"] = {}
-    _write(config, value)
-    loaded = runtime_config.load_runtime_config(config)
-    assert not loaded.lane("arm").runtime.is_available
-
-    del value["lanes"]["arm"]
-    _write(config, value)
-    with pytest.raises(RuntimeError, match="no arm lane"):
-        runtime_config.load_runtime_config(config).lane("arm")
+    with pytest.raises(ScriptError, match=message):
+        runtime_config.parse_runtime_manifest(
+            json.dumps(manifest).encode("utf-8"), "runtime.json"
+        )
 
 
 @pytest.mark.parametrize("state", ["missing", "stale", "current"])
 def test_prepared_runtime_is_used_only_when_it_matches_the_lane_pin(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
+    tmp_path: Path, state: str
 ) -> None:
     (tmp_path / RUNTIME_CONFIG).parent.mkdir(parents=True)
-    _write(tmp_path / RUNTIME_CONFIG, runtime_manifest())
-    config = runtime_config.load_runtime_config(tmp_path / RUNTIME_CONFIG)
-    lane = config.lane("arm")
+    (tmp_path / RUNTIME_CONFIG).write_text(
+        json.dumps(runtime_manifest()), encoding="utf-8"
+    )
     directory = tmp_path / ".build" / "runtime-arm"
-    monkeypatch.setattr(runtime_config, "runtime_is_valid", lambda *_: True)
     if state != "missing":
         directory.mkdir(parents=True)
-        revision = "0" * 64 if state == "stale" else lane.runtime.sha256
+        revision = "0" * 64 if state == "stale" else "b" * 64
         (directory / runtime_config.PREPARED_REVISION_FILE).write_text(
             revision, encoding="utf-8"
         )
@@ -98,4 +82,4 @@ def test_prepared_runtime_is_used_only_when_it_matches_the_lane_pin(
     assert runtime_config.prepared_runtime(tmp_path, "arm") == (
         directory if state == "current" else None
     )
-    assert runtime_config.prepared_runtime(tmp_path, "x86") is None
+    assert runtime_config.prepared_runtime(tmp_path) is None

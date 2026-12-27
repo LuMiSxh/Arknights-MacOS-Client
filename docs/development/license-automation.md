@@ -7,7 +7,7 @@ audience: developers
 
 # License automation
 
-`scripts/licenses.py` keeps the third-party notices complete. The inventory is `docs/legal/licenses/index.json` plus the texts in `docs/legal/licenses/`. The check compares it with `Package.resolved`, `web/package.json`, the bundled resources, `runtime.json`, and the `Licenses/index.json` of a prepared runtime.
+`scripts/licenses.py` keeps the third-party notices complete. The inventory is `docs/legal/licenses/index.toml` plus the texts in `docs/legal/licenses/`. The check compares it with `Package.resolved`, `web/package.json`, the bundled resources, `runtime.json`, and the `Licenses/index.json` of a prepared runtime.
 
 - A `verified` entry needs a `basis`. A `runtime-reference` entry applies only when no prepared runtime supplies a license index.
 - Take a license text from the package checkout, the vendored source, or `node_modules`. Otherwise copy the SPDX text and record the tag in `textOrigins`. Never mark a license `verified` without a text or project record that proves it.

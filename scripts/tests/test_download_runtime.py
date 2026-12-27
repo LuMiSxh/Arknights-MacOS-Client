@@ -3,40 +3,18 @@
 import hashlib
 import io
 import tarfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 import download_runtime
 import httpx
 import pytest
-from conftest import runtime_manifest
-from runtime_config import RuntimeLayout
+from runtime_config import RuntimeAsset
 
 URL = "https://example.invalid/runtime.tar.gz"
 
 
 def digest(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
-
-
-def layout() -> RuntimeLayout:
-    return RuntimeLayout.model_validate(runtime_manifest()["lanes"]["arm"]["interface"])
-
-
-def required_paths(files: RuntimeLayout) -> tuple[PurePosixPath, ...]:
-    return (*files.executables, *files.required_regular_files)
-
-
-def create_runtime(runtime: Path) -> None:
-    files = layout()
-    for relative in required_paths(files):
-        path = runtime / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.touch()
-    for relative in files.executables:
-        (runtime / relative).chmod(0o755)
-    launcher = runtime / files.launcher.path
-    launcher.parent.mkdir(parents=True, exist_ok=True)
-    launcher.symlink_to(files.launcher.target)
 
 
 def test_download_resumes_over_https_and_skips_verified_cache(tmp_path: Path) -> None:
@@ -117,113 +95,47 @@ def test_download_preserves_partial_after_network_failure(tmp_path: Path) -> Non
     assert not output.exists()
 
 
-@pytest.mark.parametrize(
-    "mutation", ("wrong-link", "executable-directory", "file-link", "outside-root")
-)
-def test_rejects_invalid_runtime_layout(tmp_path: Path, mutation: str) -> None:
-    files = layout()
-    runtime = tmp_path / "runtime" if mutation == "outside-root" else tmp_path
-    create_runtime(runtime)
-    if mutation == "wrong-link":
-        launcher = runtime / files.launcher.path
-        launcher.unlink()
-        launcher.symlink_to("wrong")
-    elif mutation == "executable-directory":
-        executable = runtime / files.executables[0]
-        executable.unlink()
-        executable.mkdir()
-    elif mutation == "file-link":
-        required = runtime / files.required_regular_files[0]
-        target = required.with_name("real-file")
-        required.replace(target)
-        required.symlink_to(target.name)
-    else:
-        outside = tmp_path / "outside"
-        escaped_parent = (runtime / files.executables[0]).parent
-        outside_parent = outside / escaped_parent.relative_to(runtime)
-        outside_parent.parent.mkdir(parents=True, exist_ok=True)
-        escaped_parent.replace(outside_parent)
-        escaped_parent.symlink_to(outside_parent)
-    assert not download_runtime.runtime_is_valid(runtime, files)
-
-
-def test_runtime_is_valid_checks_declared_paths_and_internal_symlinks(
-    tmp_path: Path,
-) -> None:
-    files = layout()
-    create_runtime(tmp_path)
-    assert download_runtime.runtime_is_valid(tmp_path, files)
-
-    # Internal executable symlink stays valid.
-    executable = tmp_path / files.executables[0]
-    target = executable.with_name("internal-executable")
-    executable.replace(target)
-    executable.symlink_to(target.name)
-    assert download_runtime.runtime_is_valid(tmp_path, files)
-
-    # Removing any declared path invalidates the runtime.
-    for index, missing in enumerate(required_paths(files)):
-        copy = tmp_path / f"case-{index}"
-        create_runtime(copy)
-        (copy / missing).unlink()
-        assert not download_runtime.runtime_is_valid(copy, files), missing
-
-
 def _archive_bytes() -> bytes:
-    files = layout()
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w:xz") as archive:
-        for relative in required_paths(files):
-            if relative == files.launcher.path or relative.is_relative_to(
-                files.dxmt.payload_directory
-            ):
-                continue
-            data = b"#!/bin/sh\n" if relative in files.executables else b""
-            info = tarfile.TarInfo(f"Runtime/{relative}")
+        for name in ("bin/wine64", "Licenses/index.json", "NOTICE.md"):
+            data = name.encode()
+            info = tarfile.TarInfo(f"Runtime/{name}")
             info.size = len(data)
-            info.mode = 0o755 if relative in files.executables else 0o644
             archive.addfile(info, io.BytesIO(data))
-        launcher = tarfile.TarInfo(f"Runtime/{files.launcher.path}")
-        launcher.type = tarfile.SYMTYPE
-        launcher.linkname = str(files.launcher.target)
-        archive.addfile(launcher)
-        for library in files.dxmt.libraries:
-            info = tarfile.TarInfo(f"Runtime/DXMT/x64/{library}")
-            archive.addfile(info, io.BytesIO(b""))
-        for extra in ("Licenses/index.json", "NOTICE.md"):
-            info = tarfile.TarInfo(f"Runtime/{extra}")
-            archive.addfile(info, io.BytesIO(b""))
     return buffer.getvalue()
 
 
-def test_prepare_runtime_selects_the_lane_directory(
+def test_prepare_runtime_extracts_into_the_lane_directory_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     payload = _archive_bytes()
     monkeypatch.setattr(download_runtime, "BUILD_DIR", tmp_path / ".build")
-    transport = httpx.MockTransport(lambda _: httpx.Response(200, content=payload))
+    requests: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(str(request.url))
+        return httpx.Response(200, content=payload)
+
     other = tmp_path / ".build/runtime-x86"
     other.mkdir(parents=True)
     (other / "keep").write_text("untouched", encoding="utf-8")
-
-    destination = download_runtime.prepare_runtime(
-        URL,
-        digest(payload),
-        len(payload),
-        layout(),
-        "arm",
-        "fixture-agent",
-        transport=transport,
+    pinned = RuntimeAsset.model_validate(
+        {"url": URL, "sha256": digest(payload), "sizeBytes": len(payload)}
     )
 
+    for _ in range(2):
+        destination = download_runtime.prepare_runtime(
+            pinned, "arm", "fixture-agent", transport=httpx.MockTransport(handler)
+        )
+
+    assert requests == [URL]
     assert destination == tmp_path / ".build/runtime-arm"
-    assert (destination / "bin/wine64").is_file()
-    assert (destination / "DXMT/x64/dxgi.dll").is_file()
-    assert (destination / "Licenses/index.json").is_file()
-    assert (destination / "NOTICE.md").is_file()
+    assert (destination / "bin/wine64").read_bytes() == b"bin/wine64"
+    assert (destination / "Licenses/index.json").read_bytes() == b"Licenses/index.json"
     assert (destination / download_runtime.PREPARED_REVISION_FILE).read_text(
         encoding="utf-8"
-    ).strip() == digest(payload)
+    ) == f"{digest(payload)}\n"
     assert (other / "keep").read_text(encoding="utf-8") == "untouched"
 
 

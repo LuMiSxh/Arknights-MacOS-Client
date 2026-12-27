@@ -3,21 +3,20 @@
 """Find design literals in feature Swift code that should read the theme from `ArknightsDesignSystem`.
 
 Each rule names one literal family. Existing violations are listed in the allowlist as
-`path:rule:count` entries. The count is the exact number of violations the file may have for
-that rule. A count that differs from the scan is an error, so a new violation in a listed file
-fails. An entry that matches nothing is an error, so the list shrinks as the migration proceeds.
+`[[design-lint]]` entries with `path`, `rule`, and `count`. The count is the exact number of
+violations the file may have for that rule. A count that differs from the scan is an error, so a
+new violation in a listed file fails. An entry that matches nothing is an error, so the list
+shrinks as the migration proceeds.
 """
 
 import re
-from collections import Counter
-from dataclasses import dataclass
 from pathlib import Path
 
-from lib.allowlist import code_of, load_allowlist
+from lib.allowlist import Violation, check_counts, code_of, load_allowlist
 from lib.project_config import (
-    DESIGN_LINT_ALLOWLIST,
     DESIGN_LINT_EXEMPT_FILES,
     DESIGN_LINT_SOURCE_ROOT,
+    LINT_ALLOWLIST,
 )
 
 ANIMATION_CALLS = (
@@ -61,16 +60,6 @@ ALLOWED_SMALL_SPACING = frozenset({1.0, 2.0})
 KNOWN_RULES = frozenset({*RULES, OFF_GRID_RULE})
 
 
-@dataclass(frozen=True, slots=True)
-class Violation:
-    """One line in a scanned Swift file that matches a rule."""
-
-    path: str
-    line: int
-    rule: str
-    text: str
-
-
 def _has_off_grid_spacing(code: str) -> bool:
     """Return True when a spacing or padding literal in `code` is off the 4 pt grid."""
     for match in OFF_GRID_SPACING.finditer(code):
@@ -105,38 +94,11 @@ def scan(root: Path) -> list[Violation]:
     return violations
 
 
-def _load_allowlist(path: Path) -> tuple[dict[tuple[str, str], int], list[str]]:
-    """Return the expected count for each `(path, rule)` and one problem per malformed line."""
-    return load_allowlist(
-        path,
-        rules=KNOWN_RULES,
-        expected_message=(
-            "{name}:{number}: expected path:rule:count with a known rule "
-            "and a count of at least 1, got {entry!r}"
-        ),
-    )
-
-
 def check(root: Path) -> list[str]:
     """Return one message for each unexpected violation and each stale or miscounted entry."""
-    expected, problems = _load_allowlist(root / DESIGN_LINT_ALLOWLIST)
-    violations = scan(root)
-    found = Counter((violation.path, violation.rule) for violation in violations)
-    for violation in violations:
-        key = (violation.path, violation.rule)
-        if found[key] > expected.get(key, 0):
-            problems.append(
-                f"{violation.path}:{violation.line}: {violation.rule}: {violation.text}"
-            )
-    for (path, rule), allowed in sorted(expected.items()):
-        actual = found.get((path, rule), 0)
-        if actual == 0:
-            problems.append(
-                f"{path}:{rule}: allowlist entry matches no violation; remove it"
-            )
-        elif actual != allowed:
-            problems.append(
-                f"{path}:{rule}: allowlist allows {allowed}, found {actual}; "
-                "review and update the count"
-            )
-    return problems
+    expected, problems = load_allowlist(
+        root / LINT_ALLOWLIST, "design-lint", KNOWN_RULES
+    )
+    if problems:
+        return problems
+    return check_counts(expected, scan(root))

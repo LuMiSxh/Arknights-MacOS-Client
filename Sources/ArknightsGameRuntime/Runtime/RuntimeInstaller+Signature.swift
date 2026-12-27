@@ -13,28 +13,13 @@ extension RuntimeInstaller {
 		#"identifier "com.riverfog7.wine" and anchor apple generic"#
 
 	func verifySignatures(pin: PinnedRuntime, at runtimeRoot: URL) throws {
-		guard pin.lane == .arm else { return }
+		guard let loader = RuntimeLayout(lane: pin.lane).loaderBundle else { return }
 		try verifyDeveloperID(
-			url: try Self.loaderBundleToVerify(interface: pin.interface, at: runtimeRoot),
+			url: runtimeRoot.appending(path: loader),
 			requirement: Self.armDesignatedRequirement,
 			teamIdentifier: Self.armTeamIdentifier,
 			identifier: Self.armIdentifier
 		)
-	}
-
-	/// The first existing Arknights loader bundle. A runtime that also ships other loader copies,
-	/// such as `Arknights Endfield.app`, still installs: the client verifies only this one.
-	static func loaderBundleToVerify(
-		interface: RuntimeManifest.Interface,
-		at runtimeRoot: URL,
-		fileManager: FileManager = .default
-	) throws -> URL {
-		let candidates = interface.loaderPaths.map { runtimeRoot.appending(path: $0) }
-		guard let loader = candidates.first(where: { fileManager.fileExists(atPath: $0.path) })
-		else {
-			throw RuntimeInstallError.invalidInterface("the ARM interface has no loader bundle")
-		}
-		return loader
 	}
 
 	private func verifyDeveloperID(

@@ -29,7 +29,7 @@ Write one test per contract, parameterized for equivalent cases, at the cheapest
 - Swift tests run network-denied. Python tests use `pytest-socket`. HTTP tests use a `URLProtocol` that accepts only recorded fixture routes.
 - Fixtures are small, deterministic, and generated locally. Never commit downloaded game, runtime, or artwork files.
 - Shared helpers live in `ArknightsTestSupport` and `ArknightsRuntimeTestSupport`. Reuse them instead of a local copy.
-- Timed code takes an injected `Clock`, and tests advance a manual clock. `just check scripts` rejects real sleeps except the counts in `scripts/config/test-sleep-allowlist.txt`.
+- Timed code takes an injected `Clock`, and tests advance a manual clock. `just check scripts` rejects real sleeps except the counts in `scripts/config/lint-allowlist.toml`.
 - Acquire the install lease explicitly and release it before the test returns.
 
 ## Live contracts

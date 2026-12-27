@@ -34,7 +34,7 @@ When no other download runs, choose **Settings → Installation → Verify Files
 
 - **The game is slow or your Mac gets hot:** Follow [Improve performance](../performance.md#improve-performance). Keep **Override in-game display settings** on. **Fullscreen** can also improve performance.
 - **Fullscreen looks grainy:** In **Settings → Game → Display**, set **Resolution** to **Native**.
-- **The cursor lags:** Turn off VSync in the game. Tearing can occur.
+- **The cursor lags:** In **Settings → Game → Display**, set **Cursor** to **macOS**. If it still lags, turn off VSync in the game. Tearing can occur.
 
 ## The launcher will not open
 

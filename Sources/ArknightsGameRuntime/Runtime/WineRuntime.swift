@@ -26,54 +26,52 @@ struct WineLaunch: Sendable {
 /// The installed Wine + DXMT build, discovered from the managed runtime's `RUNTIME.json`, and
 /// the single entry point for launching, monitoring, and stopping the Windows game process.
 struct WineRuntime: Sendable {
-	struct DXMTDestination: Sendable, Equatable {
-		let architecture: String
-		let windowsDirectory: String
-	}
-
 	let executableURL: URL
-	let displayName: String
+	let version: String
 	let revision: String
 	let runtimeArchitecture: String
 	let lane: RuntimeLane?
-	let dxmtPayloadDirectory: String
-	let dxmtPayloadDestinations: [DXMTDestination]
-	let dxmtPayloadLibraries: [String]
 	let gameIconBridgeURL: URL?
-	// Candidate loader bundles in priority order; empty when the lane has none.
-	let loaderBundleURLs: [URL]
-	let features: RuntimeFeatures
-	let pins: RuntimePins
+	/// Nil unless the installed archive is the pinned one.
+	let components: RuntimeComponents?
 	private let compatibilityManager: GameCompatibilityManager
 
 	init(
 		executableURL: URL,
-		displayName: String,
+		version: String,
 		revision: String,
 		runtimeArchitecture: String = String(localized: "Unknown"),
 		lane: RuntimeLane? = nil,
-		dxmtPayloadDirectory: String = WineRuntime.defaultDXMTPayloadDirectory,
-		dxmtPayloadDestinations: [DXMTDestination] = WineRuntime.dxmtDestinations,
-		dxmtPayloadLibraries: [String] = WineRuntime.dxmtLibraryNames,
 		gameIconBridgeURL: URL? = nil,
-		loaderBundleURLs: [URL] = [],
-		features: RuntimeFeatures = .conservative,
-		pins: RuntimePins = RuntimePins(),
+		components: RuntimeComponents? = nil,
 		compatibilityManager: GameCompatibilityManager
 	) {
 		self.executableURL = executableURL
-		self.displayName = displayName
+		self.version = version
 		self.revision = revision
 		self.runtimeArchitecture = runtimeArchitecture
 		self.lane = lane
-		self.dxmtPayloadDirectory = dxmtPayloadDirectory
-		self.dxmtPayloadDestinations = dxmtPayloadDestinations
-		self.dxmtPayloadLibraries = dxmtPayloadLibraries
 		self.gameIconBridgeURL = gameIconBridgeURL
-		self.loaderBundleURLs = loaderBundleURLs
-		self.features = features
-		self.pins = pins
+		self.components = components
 		self.compatibilityManager = compatibilityManager
+	}
+
+	/// The directory above `bin/`, which holds the whole runtime tree.
+	var runtimeRoot: URL {
+		executableURL.deletingLastPathComponent().deletingLastPathComponent()
+	}
+
+	private var layout: RuntimeLayout { RuntimeLayout(lane: lane ?? .x86) }
+
+	var dxmtPayloadDirectory: URL {
+		runtimeRoot.appending(path: RuntimeLayout.dxmtDirectory, directoryHint: .isDirectory)
+	}
+
+	var dxmtLibraries: [String] { layout.dxmtLibraries }
+
+	var loaderBundleURL: URL? {
+		lane.flatMap { RuntimeLayout(lane: $0).loaderBundle }
+			.map { runtimeRoot.appending(path: $0) }
 	}
 
 	var isNativeARMLane: Bool { lane == .arm }
@@ -102,11 +100,6 @@ struct WineRuntime: Sendable {
 		"mshtml": "",
 	]
 	static let inheritedEnvironmentKeys = ["LANG", "LC_ALL", "LC_CTYPE", "__CF_USER_TEXT_ENCODING"]
-	static let dxmtDestinations = [
-		DXMTDestination(architecture: "x64", windowsDirectory: "system32")
-	]
-	static let dxmtLibraryNames = ["d3d10core.dll", "d3d11.dll", "dxgi.dll", "winemetal.dll"]
-	static let defaultDXMTPayloadDirectory = "DXMT"
 	static let crashDialogRegistryKey = "HKCU\\Software\\Wine\\WineDbg"
 	static let crashDialogRegistryValue = "ShowCrashDialog"
 	static let macDriverRegistryKey = "HKCU\\Software\\Wine\\Mac Driver"
@@ -121,10 +114,11 @@ struct WineRuntime: Sendable {
 	static func discover(
 		runtimeRoot: URL,
 		configurationURL: URL,
+		pin: PinnedRuntime,
 		fileManager: FileManager = .default,
 		compatibilityManager: GameCompatibilityManager
 	) throws -> WineRuntime {
-		let executable = runtimeRoot.appending(path: "bin/Arknights")
+		let executable = runtimeRoot.appending(path: RuntimeLayout.launcher)
 		guard fileManager.isExecutableFile(atPath: executable.path) else {
 			throw WineRuntimeDiscoveryError.missingExecutable(executable)
 		}
@@ -141,80 +135,23 @@ struct WineRuntime: Sendable {
 				configurationURL, error.localizedDescription
 			)
 		}
-		guard manifest.prefixRevision > 0 else {
-			throw WineRuntimeDiscoveryError.invalidConfiguration(
-				configurationURL,
-				"prefixRevision must be greater than zero"
-			)
-		}
 		guard !manifest.runtime.sha256.isEmpty else {
 			throw WineRuntimeDiscoveryError.invalidConfiguration(
 				configurationURL,
 				"runtime.sha256 must not be empty"
 			)
 		}
-		let dxmtLibraries = manifest.interface.dxmt.libraries
-		let dxmtDestinations =
-			manifest.interface.dxmt.destinations.map {
-				DXMTDestination(architecture: $0.key, windowsDirectory: $0.value)
-			}.sorted { $0.architecture < $1.architecture }
-		guard !dxmtLibraries.isEmpty, dxmtLibraries.allSatisfy(Self.isSafeDXMTComponent) else {
-			throw WineRuntimeDiscoveryError.invalidConfiguration(
-				configurationURL,
-				"interface.dxmt.libraries must be a non-empty list of file names"
-			)
-		}
-		guard
-			Self.isSafeDXMTComponent(manifest.interface.dxmt.payloadDirectory)
-		else {
-			throw WineRuntimeDiscoveryError.invalidConfiguration(
-				configurationURL,
-				"interface.dxmt.payloadDirectory must be a path component"
-			)
-		}
-		guard
-			!dxmtDestinations.isEmpty,
-			dxmtDestinations.allSatisfy({
-				Self.isSafeDXMTComponent($0.architecture)
-					&& Self.isSafeDXMTComponent($0.windowsDirectory)
-			})
-		else {
-			throw WineRuntimeDiscoveryError.invalidConfiguration(
-				configurationURL,
-				"interface.dxmt.destinations must be non-empty path components"
-			)
-		}
 		return WineRuntime(
 			executableURL: executable,
-			displayName: manifest.runtime.name,
+			version: manifest.runtime.version,
 			revision: manifest.revision,
 			runtimeArchitecture: manifest.architecture.label,
 			lane: manifest.architecture,
-			dxmtPayloadDirectory: manifest.interface.dxmt.payloadDirectory,
-			dxmtPayloadDestinations: dxmtDestinations,
-			dxmtPayloadLibraries: dxmtLibraries,
 			gameIconBridgeURL: Bundle.main.resourceURL?.appending(
 				path: "Compatibility/GameIcon/GameIconBridge.dylib"),
-			loaderBundleURLs: manifest.architecture == .arm
-				? manifest.interface.loaderPaths.map { runtimeRoot.appending(path: $0) } : [],
-			features: manifest.interface.features,
-			pins: RuntimePins(
-				wineVersion: manifest.components?.wine,
-				wineCommit: manifest.provenance?.wineCommit,
-				dxmtVersion: manifest.components?.dxmt,
-				dxmtCommit: manifest.provenance?.dxmtCommit
-			),
+			components: manifest.runtime.sha256 == pin.sha256 ? pin.components : nil,
 			compatibilityManager: compatibilityManager
 		)
-	}
-
-	static func isSafeDXMTComponent(_ value: String) -> Bool {
-		!value.isEmpty
-			&& value != "."
-			&& value != ".."
-			&& !value.contains("/")
-			&& !value.contains("\\")
-			&& !value.utf8.contains(0)
 	}
 
 	@concurrent

@@ -7,15 +7,16 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
 import zlib
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal
 from urllib.parse import urlparse
 
 import typer
-from lib.common import PROJECT_DIR, ScriptError, fail, run_main, safe_relative_path
+from lib.common import PROJECT_DIR, fail, run_main, safe_relative_path
 from lib.console import info, make_app, success, warning
 from lib.generated_blocks import render_documents, stale_documents, write_documents
 from lib.project_config import RUNTIME_CONFIG, load_project_configuration
@@ -28,7 +29,13 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-from runtime_config import prepared_runtime
+from runtime_config import (
+    REPOSITORY_URL,
+    RUNTIME_ARCHITECTURES,
+    RuntimeManifest,
+    load_runtime_config,
+    prepared_runtime,
+)
 
 SCHEMA_VERSION = 1
 
@@ -47,7 +54,7 @@ RUNTIME_TEXTS_BLOCK = "runtime-texts"
 CLIENT_SCOPES: tuple[Scope, ...] = (APP_SCOPE, WEBSITE_SCOPE, RUNTIME_REFERENCE_SCOPE)
 
 LICENSE_DIRECTORY = Path("docs/legal/licenses")
-CLIENT_INDEX = LICENSE_DIRECTORY / "index.json"
+CLIENT_INDEX = LICENSE_DIRECTORY / "index.toml"
 NOTICES_DOCUMENT = Path("docs/legal/third-party-notices.md")
 SOURCE_DOCUMENT = Path("docs/legal/source-code.md")
 LICENSE_TEXTS_DOCUMENT = Path("docs/legal/license-texts.md")
@@ -56,10 +63,6 @@ RESOURCE_SUBDIRECTORY = Path("Resources")
 RUNTIME_LICENSE_DIRECTORY = "Licenses"
 RUNTIME_NOTICE_FILE = "NOTICE.md"
 
-RELEASE_ASSET_PATTERN = re.compile(
-    r"(?P<repository>https://github\.com/[^/]+/[^/]+)/releases/download/"
-    r"(?P<tag>v[^/]+)/[^/]+"
-)
 GITLAB_HOSTS = frozenset({"gitlab.winehq.org", "gitlab.freedesktop.org"})
 
 
@@ -129,23 +132,25 @@ def read_json(path: Path) -> Any:
         fail(f"unable to read {path}: {error}")
 
 
+def read_toml(path: Path) -> dict[str, Any]:
+    try:
+        return tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        fail(f"unable to read {path}: {error}")
+
+
 def tree_url(repository: str, commit: str) -> str:
     """Return the browsable source tree URL of a commit."""
     tree = "/-/tree/" if urlparse(repository).hostname in GITLAB_HOSTS else "/tree/"
     return f"{repository}{tree}{commit}"
 
 
-def runtime_component(manifest: Mapping[str, Any], key: str) -> tuple[str, str] | None:
+def runtime_component(manifest: RuntimeManifest, key: str) -> tuple[str, str] | None:
     """Return the pinned version and source tree of a runtime component."""
-    for lane in manifest.get("lanes", {}).values():
-        if not isinstance(lane, dict) or key not in lane.get("components", {}):
-            continue
-        provenance = lane["provenance"]
-        repository = provenance.get(f"{key}Repository")
-        commit = provenance.get(f"{key}Commit")
-        if not isinstance(repository, str) or not isinstance(commit, str):
-            fail(f"runtime.json has no source for runtime component {key}")
-        return lane["components"][key], tree_url(repository, commit)
+    for lane in RUNTIME_ARCHITECTURES:
+        source = dict(manifest.lane(lane).components).get(key)
+        if source is not None:
+            return source.version, tree_url(source.repository, source.commit)
     return None
 
 
@@ -154,7 +159,7 @@ def parse_components(
     label: str,
     scopes: tuple[Scope, ...],
     problems: list[str],
-    manifest: Mapping[str, Any] | None = None,
+    manifest: RuntimeManifest | None = None,
 ) -> tuple[Component, ...]:
     """Validate raw index entries; append every defect to `problems`."""
     if not isinstance(raw, list) or not raw:
@@ -173,11 +178,7 @@ def parse_components(
         derived = data.get("runtimeComponent")
         unpinned = False
         if isinstance(derived, str) and manifest is not None:
-            try:
-                found = runtime_component(manifest, derived)
-            except ScriptError as error:
-                problems.append(f"{where}: {error}")
-                continue
+            found = runtime_component(manifest, derived)
             if found is None:
                 unpinned = True
             else:
@@ -205,15 +206,10 @@ def parse_components(
     return tuple(components)
 
 
-def load_client_components(root: Path, problems: list[str]) -> tuple[Component, ...]:
-    document = read_json(root / CLIENT_INDEX)
-    if (
-        not isinstance(document, dict)
-        or document.get("schemaVersion") != SCHEMA_VERSION
-    ):
-        problems.append(f"{CLIENT_INDEX}: schemaVersion must be {SCHEMA_VERSION}")
-        return ()
-    manifest = read_json(root / RUNTIME_CONFIG)
+def load_client_components(
+    root: Path, manifest: RuntimeManifest, problems: list[str]
+) -> tuple[Component, ...]:
+    document = read_toml(root / CLIENT_INDEX)
     return parse_components(
         document.get("components"), str(CLIENT_INDEX), CLIENT_SCOPES, problems, manifest
     )
@@ -327,7 +323,7 @@ def check_inventory(root: Path, components: tuple[Component, ...]) -> list[str]:
     )
 
     directory = root / LICENSE_DIRECTORY
-    origins = read_json(root / CLIENT_INDEX).get("textOrigins", {})
+    origins = read_toml(root / CLIENT_INDEX).get("textOrigins", {})
     referenced = {file for component in components for file in component.files}
     problems.extend(
         f"{CLIENT_INDEX}: textOrigins has no entry for {name}"
@@ -375,14 +371,7 @@ def render_table(components: Iterable[Component], link: str, notes: bool = True)
     return "\n".join(lines) + "\n"
 
 
-def release_url(archive_url: str) -> str:
-    match = RELEASE_ASSET_PATTERN.fullmatch(archive_url)
-    if match is None:
-        fail(f"cannot derive the release page from {archive_url}")
-    return f"{match['repository']}/releases/tag/{match['tag']}"
-
-
-def render_source_offer(manifest: Mapping[str, Any]) -> str:
+def render_source_offer(manifest: RuntimeManifest) -> str:
     lines = [
         "## Written offer for LGPL and GPL components\n\n",
         "The runtimes contain software under the GNU LGPL and GNU GPL licenses, such as ",
@@ -395,10 +384,8 @@ def render_source_offer(manifest: Mapping[str, Any]) -> str:
         "The maintainer then sends the source or the exact public location of the source.\n\n",
         "### Sources already online\n\n",
     ]
-    for architecture, lane in manifest.get("lanes", {}).items():
-        if not isinstance(lane, dict) or not lane["runtime"]["url"]:
-            continue
-        release = release_url(lane["runtime"]["url"])
+    release = f"{REPOSITORY_URL}/releases/tag/{manifest.tag}"
+    for architecture in RUNTIME_ARCHITECTURES:
         lines.append(
             f"- The {architecture} runtime release page: [{release}]({release}).\n"
         )
@@ -413,7 +400,7 @@ def render_source_offer(manifest: Mapping[str, Any]) -> str:
 
 
 def document_blocks(
-    components: tuple[Component, ...], manifest: Mapping[str, Any]
+    components: tuple[Component, ...], manifest: RuntimeManifest
 ) -> tuple[dict[str, str], dict[str, str]]:
     app = [c for c in components if c.scope == APP_SCOPE]
     website = [c for c in components if c.scope == WEBSITE_SCOPE]
@@ -525,19 +512,18 @@ def render_license_texts(
 
 
 def load_legal(
-    root: Path, runtime: Path | None
+    root: Path, manifest: RuntimeManifest, runtime: Path | None
 ) -> tuple[tuple[Component, ...], RuntimeLegal | None]:
     problems: list[str] = []
-    components = load_client_components(root, problems)
+    components = load_client_components(root, manifest, problems)
     legal = load_runtime_legal(runtime, problems)
     if problems:
         fail("\n".join(problems))
     return components, legal
 
 
-def generate_documents(root: Path) -> dict[Path, str]:
-    components, _ = load_legal(root, None)
-    manifest = read_json(root / RUNTIME_CONFIG)
+def generate_documents(root: Path, manifest: RuntimeManifest) -> dict[Path, str]:
+    components, _ = load_legal(root, manifest, None)
     notices, source = document_blocks(components, manifest)
     texts = render_license_texts(root, components)
     return render_documents(
@@ -562,12 +548,13 @@ def _unverified_warnings(components: Iterable[Component]) -> list[str]:
 def check_all(
     root: Path, runtime: Path | None = None, strict: bool = False
 ) -> list[str]:
-    components, legal = load_legal(root, runtime)
+    manifest = load_runtime_config(root / RUNTIME_CONFIG)
+    components, legal = load_legal(root, manifest, runtime)
     problems = check_inventory(root, components)
     if not problems:
         problems.extend(
             f"{path}: generated blocks are stale; run just generate"
-            for path in stale_documents(root, generate_documents(root))
+            for path in stale_documents(root, generate_documents(root, manifest))
         )
     warnings = _unverified_warnings([*components, *(legal.components if legal else ())])
     if runtime is not None and legal is None:
@@ -639,11 +626,13 @@ def compress_notices(text: str) -> bytes:
 
 
 def regenerate(root: Path) -> list[Path]:
-    return write_documents(root, generate_documents(root))
+    manifest = load_runtime_config(root / RUNTIME_CONFIG)
+    return write_documents(root, generate_documents(root, manifest))
 
 
 def stage_bundle(root: Path, resources: Path, strict: bool) -> list[str]:
-    components, _ = load_legal(root, None)
+    manifest = load_runtime_config(root / RUNTIME_CONFIG)
+    components, _ = load_legal(root, manifest, None)
     problems = check_inventory(root, components)
     if problems:
         fail("\n".join(problems))

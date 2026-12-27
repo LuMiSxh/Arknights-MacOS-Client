@@ -145,7 +145,7 @@ private struct LaunchFixture {
 			playtimeStatistics: UnusedPlaytime(),
 			graphicsDiagnosticsEnabled: false
 		)
-		let configuration = try makeRuntimeConfiguration(x86: makeRuntimeLane(version: version))
+		let configuration = try makeRuntimeConfiguration(version: version)
 		let compatibility = GameCompatibilityManager()
 		session.runtimeConfiguration = { configuration }
 		let gameDirectory = installation.installDirectory
@@ -186,10 +186,11 @@ private struct LaunchFixture {
 	) throws {
 		try makeInstalledRuntime(version: version, lane: .x86, paths: paths)
 		let directory = paths.runtimeVersionDirectory(for: .x86, version: version)
-		var manifest = makeRuntimeLane(version: version)
-		manifest["architecture"] = "x86"
-		try JSONSerialization.data(withJSONObject: manifest).write(
-			to: directory.appending(path: "RUNTIME.json"))
+		let sha256 = String(repeating: "a", count: 64)
+		try Data(
+			#"{"architecture":"x86","runtime":{"version":"\#(version)","sha256":"\#(sha256)"}}"#
+				.utf8
+		).write(to: directory.appending(path: "RUNTIME.json"))
 		let calls = root.appending(path: "wineserver.calls").path
 		let waitStatus = shutdownWorks ? 0 : 3
 		let scripts = [

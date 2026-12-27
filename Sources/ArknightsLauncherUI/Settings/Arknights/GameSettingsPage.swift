@@ -21,8 +21,7 @@ struct GameSettingsPage: View {
 
 			GameDisplaySettingsPanel(
 				preferences: preferences,
-				isLocked: isDisplayLocked,
-				metalFXSpatialUpscalingSupported: gameSession.metalFXSpatialUpscalingSupported
+				isLocked: isDisplayLocked
 			)
 			GamePerformanceSettingsPanel(
 				preferences: preferences,

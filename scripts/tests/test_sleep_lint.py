@@ -3,7 +3,8 @@
 from pathlib import Path
 
 import pytest
-from lib.sleep_lint import TEST_SLEEP_ALLOWLIST, check
+from lib.project_config import LINT_ALLOWLIST
+from lib.sleep_lint import check
 
 TEST = "Tests/ArknightsExampleTests/WaitTests.swift"
 
@@ -14,7 +15,7 @@ def write(path: Path, text: str) -> None:
 
 
 def write_allowlist(root: Path, *lines: str) -> None:
-    write(root / TEST_SLEEP_ALLOWLIST, "\n".join(lines) + "\n")
+    write(root / LINT_ALLOWLIST, "\n".join(lines) + "\n")
 
 
 @pytest.mark.parametrize(

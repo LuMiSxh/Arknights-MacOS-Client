@@ -46,6 +46,7 @@ Taiwan, China, and China (Bilibili) use ACE Anti-Cheat. Before the first start, 
 1. Choose **Play**.
 2. Sign in through the official game.
    - Taiwan signs in through your default browser.
+   - China (Bilibili) opens the Bilibili login window.
    - The other servers sign in inside the game.
 
 The first start is slower. The window can stay blank for up to 90 seconds. The game then downloads more files. Keep about 30 GB free for the complete game.

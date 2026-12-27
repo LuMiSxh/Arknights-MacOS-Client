@@ -74,7 +74,7 @@ import Foundation
 			pausedLane = nil
 		}
 
-		private static let simulatedVersion = "1.0.0-sim"
+		package static let simulatedVersion = "1.0.0-sim"
 		private static let simulatedProgress = RuntimeInstallProgress(
 			downloadedBytes: 11_000_000_000,
 			totalBytes: 22_000_000_000,
@@ -85,28 +85,14 @@ import Foundation
 		static func simulatedPin(for lane: RuntimeLane) -> PinnedRuntime {
 			PinnedRuntime(
 				lane: lane,
-				name: "Simulated runtime",
 				version: simulatedVersion,
-				url: URL(string: "https://runtime.invalid/simulated.tar.zst"),
+				url: URL(filePath: "/simulated.tar.xz"),
 				sha256: String(repeating: "0", count: 64),
 				sizeBytes: 1_500_000_000,
 				minimumMacOS: OperatingSystemVersion(
 					majorVersion: lane == .arm ? 26 : 15, minorVersion: 0, patchVersion: 0),
-				prefixRevision: 1,
-				interface: RuntimeManifest.Interface(
-					executables: ["Arknights.exe"],
-					features: .conservative,
-					requiredFiles: [],
-					macDriver: "Arknights.app/Contents/MacOS/winemac.so",
-					launcher: .init(path: "Arknights.app", target: "Arknights"),
-					dxmt: .init(
-						payloadDirectory: "dxmt",
-						destinations: ["x86_64-windows": "x86_64-windows"],
-						libraries: ["d3d11.dll"]
-					)
-				),
-				components: nil,
-				provenance: nil,
+				components: RuntimeComponents(
+					wine: .init(version: "0", commit: ""), dxmt: .init(version: "0", commit: "")),
 				deltas: []
 			)
 		}

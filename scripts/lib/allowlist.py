@@ -1,18 +1,42 @@
 # SPDX-License-Identifier: MPL-2.0
 
-"""Scan Swift sources and check `path:rule:count` allowlists for the lint scripts."""
+"""Load the lint allowlist and compare its counts with the hits that the lint scripts find."""
 
 import re
+import tomllib
 from collections import Counter
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated, Any
 
-# Allowlist entries look like `path:rule:count`; the count is at least 1.
-ENTRY = re.compile(r"([^:]+):([a-z-]+):([1-9][0-9]*)")
-# Masking strings before cutting comments keeps a `//` inside a string from hiding the line.
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+# Masking strings before cutting comments keeps a "//" inside a string from hiding the line.
 _STRING_LITERAL = re.compile(r'"(?:\\.|[^"\\])*"')
 _LINE_COMMENT = re.compile(r"//.*")
+_STRICT = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+type Allowance = dict[tuple[str, str], int]
+
+
+class AllowEntry(BaseModel):
+    model_config = _STRICT
+
+    path: Annotated[str, Field(min_length=1)]
+    rule: str | None = None
+    count: Annotated[int, Field(ge=1)]
+    reason: Annotated[str, Field(pattern=r"\S")]
+
+
+class LintAllowlist(BaseModel):
+    """The tables of lint-allowlist.toml. Any other table is an error."""
+
+    model_config = _STRICT
+
+    design_lint: list[AllowEntry] = Field(default_factory=list, alias="design-lint")
+    sleep_lint: list[AllowEntry] = Field(default_factory=list, alias="sleep-lint")
+    try_lint: list[AllowEntry] = Field(default_factory=list, alias="try-lint")
 
 
 def code_of(line: str) -> str:
@@ -21,39 +45,47 @@ def code_of(line: str) -> str:
 
 
 def load_allowlist(
-    path: Path,
-    *,
-    rules: frozenset[str],
-    expected_message: str,
-) -> tuple[dict[tuple[str, str], int], list[str]]:
-    """Return the expected count for each `(path, rule)` and one problem per malformed line.
+    path: Path, lint: str, rules: frozenset[str]
+) -> tuple[Allowance, list[str]]:
+    """Return the allowed count for each (path, rule) of the lint, or the problems found.
 
-    `expected_message` formats `{name}`, `{number}`, `{rule}`, and `{entry}` for an
-    entry that is not `path:rule:count` with a count of at least 1 and a known rule.
+    The whole file is validated on each call. An entry may omit "rule" only for a lint with one rule.
     """
     if not path.is_file():
         return {}, [f"{path.name}: allowlist is missing"]
-    expected: dict[tuple[str, str], int] = {}
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        return {}, [f"{path.name}: cannot read the allowlist: {error}"]
+    try:
+        allowlist = LintAllowlist.model_validate(data)
+    except ValidationError as error:
+        return {}, [_problem(path.name, detail) for detail in error.errors()]
+    default_rule = next(iter(rules)) if len(rules) == 1 else None
+    expected: Allowance = {}
     problems: list[str] = []
-    rule_hint = next(iter(rules)) if len(rules) == 1 else "rule"
-    for number, raw in enumerate(
-        path.read_text(encoding="utf-8").splitlines(), start=1
-    ):
-        entry = raw.strip()
-        if not entry or entry.startswith("#"):
-            continue
-        parsed = ENTRY.fullmatch(entry)
-        if parsed is None or parsed[2] not in rules:
-            problems.append(
-                expected_message.format(
-                    name=path.name, number=number, rule=rule_hint, entry=entry
-                )
-            )
-        elif (parsed[1], parsed[2]) in expected:
-            problems.append(f"{path.name}:{number}: duplicate entry {entry}")
+    entries = getattr(allowlist, lint.replace("-", "_"))
+    for index, entry in enumerate(entries, start=1):
+        where = f"{path.name}: [[{lint}]] entry {index}"
+        rule = entry.rule if entry.rule is not None else default_rule
+        if rule is None:
+            problems.append(f"{where}: rule: missing")
+        elif rule not in rules:
+            problems.append(f"{where}: rule: unknown rule {rule!r}")
+        elif (entry.path, rule) in expected:
+            problems.append(f"{where}: duplicate {entry.path} {rule}")
         else:
-            expected[(parsed[1], parsed[2])] = int(parsed[3])
+            expected[(entry.path, rule)] = entry.count
     return expected, problems
+
+
+def _problem(name: str, detail: Mapping[str, Any]) -> str:
+    table, *position = detail["loc"]
+    if not position:
+        return f"{name}: [[{table}]]: {detail['msg']}"
+    entry, *key = position
+    where = f"{name}: [[{table}]] entry {entry + 1}"
+    return f"{where}: {'.'.join(map(str, key)) or 'entry'}: {detail['msg']}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,12 +94,14 @@ class Violation:
 
     path: str
     line: int
+    rule: str
     text: str
 
 
 def scan_swift(
     root: Path,
     source_roots: Iterable[Path],
+    rule: str,
     violates: Callable[[str, str], bool],
 ) -> list[Violation]:
     """Return the lines under `source_roots` that `violates` accepts, in path and line order.
@@ -83,27 +117,24 @@ def scan_swift(
                 path.read_text(encoding="utf-8").splitlines(), start=1
             ):
                 if violates(line, previous):
-                    violations.append(Violation(relative, number, line.strip()))
+                    violations.append(Violation(relative, number, rule, line.strip()))
                 previous = line
     return violations
 
 
 def check_counts(
-    allowlist: Path, rule: str, violations: Sequence[Violation]
+    expected: Mapping[tuple[str, str], int], violations: Sequence[Violation]
 ) -> list[str]:
-    """Return one message for each violation beyond its allowlist count, and each stale entry."""
-    expected, problems = load_allowlist(
-        allowlist,
-        rules=frozenset({rule}),
-        expected_message="{name}:{number}: expected path:{rule}:count, got {entry!r}",
-    )
-    found = Counter((violation.path, rule) for violation in violations)
+    """Return one message for each violation beyond its allowed count, and each stale entry."""
+    problems: list[str] = []
+    found = Counter((violation.path, violation.rule) for violation in violations)
     for violation in violations:
-        if found[(violation.path, rule)] > expected.get((violation.path, rule), 0):
+        key = (violation.path, violation.rule)
+        if found[key] > expected.get(key, 0):
             problems.append(
-                f"{violation.path}:{violation.line}: {rule}: {violation.text}"
+                f"{violation.path}:{violation.line}: {violation.rule}: {violation.text}"
             )
-    for (path, _), allowed in sorted(expected.items()):
+    for (path, rule), allowed in sorted(expected.items()):
         actual = found.get((path, rule), 0)
         if actual == 0:
             problems.append(

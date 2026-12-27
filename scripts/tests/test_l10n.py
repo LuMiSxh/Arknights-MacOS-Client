@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: MPL-2.0
 
-import json
 import shutil
 import tempfile
 from pathlib import Path
@@ -190,28 +189,23 @@ def test_stage_localized_support_articles_renders_translated_locales_only(
     tmp_path: Path,
 ) -> None:
     (tmp_path / "scripts/config").mkdir(parents=True)
-    (tmp_path / "scripts/config/support-codes.json").write_text(
-        json.dumps(
-            {
-                "codes": [
-                    {
-                        "code": "SV-ERR",
-                        "swiftName": "serviceError",
-                        "domain": "service",
-                        "title": "Game service error",
-                        "status": "active",
-                        "summary": "The game service reported an error.",
-                        "action": "Wait.",
-                        "allowsRetry": True,
-                        "allowsRepair": False,
-                        "causes": ["Maintenance."],
-                        "steps": ["Check connection."],
-                        "report": "Include network info.",
-                        "legacy": [],
-                    }
-                ]
-            }
-        ),
+    (tmp_path / "scripts/config/support-codes.toml").write_text(
+        """\
+[[codes]]
+code = "SV-ERR"
+swiftName = "serviceError"
+domain = "service"
+title = "Game service error"
+status = "active"
+summary = "The game service reported an error."
+action = "Wait."
+allowsRetry = true
+allowsRepair = false
+causes = ["Maintenance."]
+steps = ["Check connection."]
+report = "Include network info."
+legacy = []
+""",
         encoding="utf-8",
     )
     loc_dir = tmp_path / "Resources/Localization"

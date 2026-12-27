@@ -50,7 +50,7 @@ extension RuntimeSettingsPage {
 	@ViewBuilder private var detailRows: some View {
 		if let runtime {
 			SettingsActionRow(title: "Version") {
-				valueText(runtime.name)
+				valueText(runtime.version)
 			}
 			SettingsHairline()
 			SettingsActionRow(title: "Architecture") {
@@ -83,45 +83,31 @@ extension RuntimeSettingsPage {
 					SettingsHairline()
 					SettingsActionRow(
 						verbatimTitle: "Wine",
-						detail: runtime.wineCommit.map {
-							"Commit \($0.prefix(commitPrefixLength))"
+						detail: runtime.components.map {
+							"Commit \($0.wine.commit.prefix(commitPrefixLength))"
 						}
 					) {
-						valueText(runtime.wineVersion ?? "—")
+						valueText(runtime.components?.wine.version ?? "—")
 					}
 					SettingsHairline()
 					SettingsActionRow(
 						verbatimTitle: "DXMT",
-						detail: runtime.dxmtCommit.map {
-							"Commit \($0.prefix(commitPrefixLength))"
+						detail: runtime.components.map {
+							"Commit \($0.dxmt.commit.prefix(commitPrefixLength))"
 						}
 					) {
-						valueText(runtime.dxmtVersion ?? "—")
+						valueText(runtime.components?.dxmt.version ?? "—")
 					}
-					SettingsHairline()
-					capabilityRow("Hardware cursor", advertised: runtime.hardwareCursor)
-					SettingsHairline()
-					capabilityRow(
-						"MetalFX spatial upscaling", advertised: runtime.metalFXSpatialUpscaling)
-					SettingsHairline()
-					capabilityRow(
-						"Native fullscreen Space", advertised: runtime.nativeFullscreenSpace)
 				}
+			}
+		} else if case .outdated(let installed) = runtimeSelection.selectedLaneState {
+			SettingsActionRow(title: "Version") {
+				valueText(installed)
 			}
 		} else {
 			SettingsActionRow(title: "Version") {
 				valueText(String(localized: "Not installed"))
 			}
-		}
-	}
-
-	private func capabilityRow(_ title: LocalizedStringResource, advertised: Bool) -> some View {
-		SettingsActionRow(title: title) {
-			valueText(
-				advertised
-					? String(localized: "Advertised")
-					: String(localized: "Not advertised")
-			)
 		}
 	}
 

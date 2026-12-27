@@ -106,16 +106,16 @@ def regenerate(root: Path, runtime: Path | None = None) -> None:
 
 
 def write_index(root: Path, components: list[dict[str, object]]) -> None:
-    (root / licenses.CLIENT_INDEX).write_text(
-        json.dumps(
-            {
-                "schemaVersion": 1,
-                "textOrigins": {"example.txt": "test"},
-                "components": components,
-            }
-        ),
-        encoding="utf-8",
-    )
+    lines = ["[textOrigins]", '"example.txt" = "test"']
+    for entry in components:
+        lines.append("[[components]]")
+        # JSON strings and string arrays are valid TOML; TOML has no null.
+        lines.extend(
+            f"{key} = {json.dumps(value)}"
+            for key, value in entry.items()
+            if value is not None
+        )
+    (root / licenses.CLIENT_INDEX).write_text("\n".join(lines), encoding="utf-8")
 
 
 def test_project_inventory_is_current() -> None:
@@ -184,3 +184,33 @@ def test_tree_url_uses_each_forge_tree_path(repository: str, expected: str) -> N
     commit = "aef7195d4f0eb45087c1d3c2baa596595efe6d96"
 
     assert licenses.tree_url(repository, commit) == expected
+
+
+def test_runtime_components_take_version_and_source_from_the_first_lane(
+    project: Path,
+) -> None:
+    write_index(
+        project,
+        [
+            {
+                "name": "WineCX / Wine",
+                "runtimeComponent": "wine",
+                "spdx": "LGPL-2.1-or-later",
+                "files": ["example.txt"],
+                "status": "verified",
+                "basis": "runtime-archive-notice",
+                "scope": "runtime-reference",
+            }
+        ],
+    )
+
+    licenses.regenerate(project)
+
+    texts = (project / licenses.LICENSE_TEXTS_DOCUMENT).read_text(encoding="utf-8")
+    assert (
+        "Version 11.17. `LGPL-2.1-or-later`. "
+        f"[Source](https://github.com/dappermint/winecx/tree/{'2' * 40})."
+    ) in texts
+    offer = (project / licenses.SOURCE_DOCUMENT).read_text(encoding="utf-8")
+    release = "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v0.8.0"
+    assert f"- The arm runtime release page: [{release}]({release}).\n" in offer

@@ -14,12 +14,9 @@ enum RuntimeLoaderIcon {
 		log: LauncherLog,
 		setIcon: (URL) throws -> Void
 	) {
-		guard runtime.isNativeARMLane else { return }
 		let fileManager = FileManager.default
-		guard
-			let bundle = runtime.loaderBundleURLs.first(where: {
-				fileManager.fileExists(atPath: $0.path)
-			})
+		guard let bundle = runtime.loaderBundleURL,
+			fileManager.fileExists(atPath: bundle.path)
 		else { return }
 		let marker = bundle.path + "/" + markerName
 		guard !fileManager.fileExists(atPath: marker) else { return }

@@ -20,7 +20,7 @@ from lib.project_config import (
 from rich.console import Group, RenderableType
 from rich.table import Table
 from rich.text import Text
-from update_runtime import REPOSITORY as RUNTIME_REPOSITORY
+from runtime_config import REPOSITORY as RUNTIME_REPOSITORY
 
 if TYPE_CHECKING:
     from lib.github_release import GitHubRelease

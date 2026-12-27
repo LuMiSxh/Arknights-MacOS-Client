@@ -12,7 +12,9 @@ from lib.common import ScriptError
 def test_load_publish_config_reads_toml_and_applies_env_overrides(
     tmp_path: Path,
 ) -> None:
-    (tmp_path / ".dev-publish.toml").write_text(
+    config_path = tmp_path / "scripts/config/dev-publish.toml"
+    config_path.parent.mkdir(parents=True)
+    config_path.write_text(
         'ssh_host = "box-a"\n'
         'remote_dir = "/srv/files/cdn/dev/"\n'
         'base_url = "https://cdn.example.com/dev/"\n'

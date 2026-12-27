@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The support code **Copy** button now announces "Copied" to VoiceOver.
 - Titles in **Settings**, in setup, and in the launcher's own dialogs now use the Oswald typeface.
 - The website was rebuilt and has a new **Servers** page. It lists publishers, game sizes, and publisher support.
+- **Version** in **Settings → Runtime** now shows the runtime version number, also for an outdated runtime.
 
 ### Fixed
 
@@ -59,6 +60,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Removed
 
 - The launcher no longer moves data from versions 0.6 and 0.7, or offers **Delete Data Folder** for older data. To keep your 0.6 or 0.7 data, open version 1.0.9 once before you update. Otherwise, the launcher starts a fresh setup.
+- **Settings → Runtime** no longer lists **Hardware cursor**, **MetalFX spatial upscaling**, and **Native fullscreen Space**. Every supported runtime has these features and are patch-gated.
 
 ## [1.0.9] - 2026-12-17
 

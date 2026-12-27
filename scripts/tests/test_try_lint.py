@@ -3,7 +3,8 @@
 from pathlib import Path
 
 import pytest
-from lib.try_lint import TRY_LINT_ALLOWLIST, TRY_LINT_SOURCE_ROOTS, check
+from lib.project_config import LINT_ALLOWLIST
+from lib.try_lint import TRY_LINT_SOURCE_ROOTS, check
 
 SOURCE = "Sources/ArknightsGameRuntime/Runtime/Example.swift"
 
@@ -14,7 +15,7 @@ def write(path: Path, text: str) -> None:
 
 
 def write_allowlist(root: Path, *lines: str) -> None:
-    write(root / TRY_LINT_ALLOWLIST, "\n".join(lines) + "\n")
+    write(root / LINT_ALLOWLIST, "\n".join(lines) + "\n")
 
 
 @pytest.mark.parametrize(

@@ -53,26 +53,27 @@ Ship a launcher change as a canary first. Promotion rebuilds nothing, so stable 
 
 ## Runtime updates
 
-`runtime.json` is the single source of truth for the pinned runtimes, with the lanes `x86` and `arm`. One launcher release serves both. The launcher chooses the lane by macOS version, never by a separate app build or Sparkle channel. [Platform boundary](architecture/README.md#platform-boundary) owns the rule.
+`runtime.json` is the single source of truth for the pinned runtimes, with the lanes `x86_64` and `arm64`. The launcher and the local tooling call these lanes `x86` and `arm`. One launcher release serves both. The launcher chooses the lane by macOS version, never by a separate app build or Sparkle channel. [Platform boundary](architecture/README.md#platform-boundary) owns the rule.
 
 - The x86 lane runs WineCX and DXMT through Rosetta 2. The arm lane runs native ARM64 Wine with FEX and Mesa, built in [wine-build-new](https://github.com/riverfog7/wine-build-new).
-- The top-level `architecture` value is the default lane for `just runtime` and local tooling only.
+- `just runtime` and the local tooling use the `x86` lane by default.
 - Each runtime release compiles every compatibility patch in. The client sends one `LMISXH_AKMOCL_<NAME>` gate per patch as `1` or `0`. See [Host checks and compatibility profiles](architecture/launch-and-process-lifecycle.md#host-checks-and-compatibility-profiles).
 - There is no runtime feed, update check, or rollback. A runtime change ships with a new client version.
 - A lane's `deltas` update an older runtime to the pin. The client uses a delta only when the installed version equals `from`, and falls back to the full archive on any failure.
 
 ### Update the pin
 
-1. Run `just runtime update TAG`. `latest` skips prereleases and can be older than the current pin, so read the tag in the output.
-2. Read `git diff`, then run `just check scripts` and `just runtime check`.
-3. Download each lane with `uv run --locked scripts/download_runtime.py --architecture LANE`.
-4. Test a fresh and an existing prefix through install or update, game start, and clean exit.
-5. When you pinned one lane, confirm the other lane and its prefix are unchanged.
+The file is the `runtime.json` asset of a runtime release, stored byte for byte. Never edit it by hand.
 
-The script reads the release's manifests and `SHA256SUMS` over HTTPS, writes `runtime.json` and the generated `runtime` blocks, and writes nothing when a manifest or checksum disagrees. Change by hand only:
+1. Publish the runtime release first. It must contain `runtime.json` and list it in `SHA256SUMS`.
+2. Run `just runtime update TAG`. `latest` skips prereleases and can be older than the current pin, so read the tag in the output.
+3. Read `git diff`, then run `just check scripts` and `just runtime check`.
+4. Download each lane with `uv run --locked scripts/download_runtime.py --architecture LANE`.
+5. Test a fresh and an existing prefix through install or update, game start, and clean exit.
 
-- `prefixRevision`, increased when a configuration change must reach existing prefixes. The archive checksum already changes the effective revision, so a binary-only refresh replays the migrations without an increase.
-- The component list in `docs/legal/licenses/index.json`, only when the launcher itself gains a component.
+The script reads `runtime.json` and `SHA256SUMS` of the release over HTTPS. It then stores `runtime.json` and writes the generated `runtime` and `licenses` blocks. It writes nothing when a check fails. Releases up to `v1.1.0-rc2` have no `runtime.json`, so the script cannot pin them.
+
+Change the component list in `docs/legal/licenses/index.toml` by hand, only when the launcher itself gains a component.
 
 To add a generated `runtime` block, register a render function in `scripts/update_runtime.py` and add a test. [License automation](license-automation.md#generated-blocks) owns the marker rules.
 
@@ -122,6 +123,6 @@ At the first start of each build, the app offers to import data from the release
 > [!WARNING]
 > Installed games are linked, not copied. Both apps then use the same game files, so an update or an uninstall in one app also changes the other.
 
-`just dev publish` builds the DMG, uploads it to your own web server over SSH, and tests the download address. Copy [`.dev-publish.example.toml`](../../.dev-publish.example.toml) to `.dev-publish.toml` and enter your server. Git ignores `.dev-publish.toml`.
+`just dev publish` builds the DMG, uploads it to your own web server over SSH, and tests the download address. Copy [`dev-publish.example.toml`](../../scripts/config/dev-publish.example.toml) to `scripts/config/dev-publish.toml` and enter your server. Git ignores `scripts/config/dev-publish.toml`.
 
 `just dev prune` shows which old builds it would remove from the server. Add `--apply` to delete them.

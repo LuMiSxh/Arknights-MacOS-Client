@@ -12,7 +12,7 @@ The launcher takes its text from the string catalogs in `Resources/Localization/
 | Catalog           | Content                                                      | Source                                                           |
 | ----------------- | ------------------------------------------------------------ | ---------------------------------------------------------------- |
 | `Localizable`     | Interface text                                               | The Swift sources, through `just l10n extract`                   |
-| `SupportArticles` | Recovery text of the support codes                           | `scripts/config/support-codes.json`, through `just l10n extract` |
+| `SupportArticles` | Recovery text of the support codes                           | `scripts/config/support-codes.toml`, through `just l10n extract` |
 | `InfoPlist`       | App name, copyright, and permission text that macOS displays | Edited by hand                                                   |
 
 The app build compiles the catalogs. **Settings → General → Language** lists each compiled language, so a new language needs no code change.

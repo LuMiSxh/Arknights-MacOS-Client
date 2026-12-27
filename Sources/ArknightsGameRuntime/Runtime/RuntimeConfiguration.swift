@@ -5,7 +5,6 @@ import Foundation
 
 enum RuntimeConfigurationError: Error, Equatable, Sendable {
 	case unsupportedSchema(Int)
-	case missingLane(RuntimeLane)
 	case invalidPin(lane: RuntimeLane, reason: String)
 }
 
@@ -27,55 +26,48 @@ struct PinnedRuntimeDelta: Sendable, Equatable {
 	let asset: RuntimeAsset
 }
 
+/// The upstream builds inside one lane's archive that the runtime settings name.
+package struct RuntimeComponents: Decodable, Sendable, Equatable {
+	package struct Component: Decodable, Sendable, Equatable {
+		package let version: String
+		package let commit: String
+	}
+
+	package let wine: Component
+	package let dxmt: Component
+}
+
 /// The pinned runtime archive for one lane, taken from `runtime.json`.
 package struct PinnedRuntime: Sendable {
 	package let lane: RuntimeLane
-	package let name: String
 	package let version: String
-	package let url: URL?
+	package let url: URL
 	package let sha256: String
 	package let sizeBytes: Int
 	package let minimumMacOS: OperatingSystemVersion
-	package let prefixRevision: Int
-	package let interface: RuntimeManifest.Interface
-	package let components: RuntimeManifest.Components?
-	package let provenance: RuntimeManifest.Provenance?
+	package let components: RuntimeComponents
 	let deltas: [PinnedRuntimeDelta]
 
-	package var features: RuntimeFeatures { interface.features }
-
-	/// Whether the pin names a complete archive. An empty URL, checksum, or size means the
-	/// release task has not published this lane yet.
-	package var isAvailable: Bool {
-		url != nil && !sha256.isEmpty && sizeBytes > 0
+	var archiveAsset: RuntimeAsset {
+		RuntimeAsset(url: url, sha256: sha256, sizeBytes: sizeBytes)
 	}
 
-	/// The full archive, or nil while the lane is unpublished.
-	var archiveAsset: RuntimeAsset? {
-		guard isAvailable, let url else { return nil }
-		return RuntimeAsset(url: url, sha256: sha256, sizeBytes: sizeBytes)
-	}
-
-	/// The manifest written beside the installed runtime tree.
+	/// The record written beside the installed runtime tree.
 	var manifest: RuntimeManifest {
 		RuntimeManifest(
-			prefixRevision: prefixRevision,
 			architecture: lane,
-			runtime: RuntimeManifest.Runtime(
-				name: name,
-				version: version,
-				sha256: sha256,
-				sizeBytes: sizeBytes
-			),
-			interface: interface,
-			components: components,
-			provenance: provenance
-		)
+			runtime: RuntimeManifest.Runtime(version: version, sha256: sha256))
 	}
 }
 
-/// The schema 4 runtime configuration: one pinned archive, its deltas, and an interface per lane.
+/// The runtime contract 5 file: one release, with one pinned archive and its deltas per lane.
 package struct RuntimeConfiguration: Decodable, Sendable {
+	struct Asset: Decodable {
+		let url: String
+		let sha256: String
+		let sizeBytes: Int
+	}
+
 	struct Delta: Decodable {
 		let from: String
 		let url: String
@@ -83,43 +75,23 @@ package struct RuntimeConfiguration: Decodable, Sendable {
 		let sizeBytes: Int
 	}
 
-	struct Archive: Decodable {
-		let name: String
-		let version: String
-		let url: String
-		let sha256: String
-		let sizeBytes: Int
-		let deltas: [Delta]
-
-		private enum CodingKeys: String, CodingKey {
-			case name, version, url, sha256, sizeBytes, deltas
-		}
-
-		init(from decoder: any Decoder) throws {
-			let container = try decoder.container(keyedBy: CodingKeys.self)
-			name = try container.decode(String.self, forKey: .name)
-			version = try container.decode(String.self, forKey: .version)
-			url = try container.decode(String.self, forKey: .url)
-			sha256 = try container.decode(String.self, forKey: .sha256)
-			sizeBytes = try container.decode(Int.self, forKey: .sizeBytes)
-			deltas = try container.decodeIfPresent([Delta].self, forKey: .deltas) ?? []
-		}
-	}
-
 	struct Lane: Decodable {
 		let minimumMacOS: String
-		let prefixRevision: Int
-		let runtime: Archive
-		let interface: RuntimeManifest.Interface
-		let components: RuntimeManifest.Components?
-		let provenance: RuntimeManifest.Provenance?
+		let archive: Asset
+		let deltas: [Delta]
+		let components: RuntimeComponents
 	}
 
 	struct Lanes: Decodable {
-		let x86: Lane?
-		let arm: Lane?
+		private enum CodingKeys: String, CodingKey {
+			case x86 = "x86_64"
+			case arm = "arm64"
+		}
 
-		func lane(_ lane: RuntimeLane) -> Lane? {
+		let x86: Lane
+		let arm: Lane
+
+		func lane(_ lane: RuntimeLane) -> Lane {
 			switch lane {
 			case .x86: x86
 			case .arm: arm
@@ -127,10 +99,25 @@ package struct RuntimeConfiguration: Decodable, Sendable {
 		}
 	}
 
-	private static let supportedSchemaVersion = 4
+	private static let supportedSchemaVersion = 5
 
-	let schemaVersion: Int
+	private enum CodingKeys: String, CodingKey {
+		case schemaVersion, version, lanes
+	}
+
+	let version: String
 	let lanes: Lanes
+
+	/// Checks the schema before the rest, so another schema never reads as a damaged file.
+	package init(from decoder: any Decoder) throws {
+		let container = try decoder.container(keyedBy: CodingKeys.self)
+		let schemaVersion = try container.decode(Int.self, forKey: .schemaVersion)
+		guard schemaVersion == Self.supportedSchemaVersion else {
+			throw RuntimeConfigurationError.unsupportedSchema(schemaVersion)
+		}
+		version = try container.decode(String.self, forKey: .version)
+		lanes = try container.decode(Lanes.self, forKey: .lanes)
+	}
 
 	package static func bundled() throws -> RuntimeConfiguration {
 		let data = try BundledResource.runtimeConfiguration.data()
@@ -138,115 +125,45 @@ package struct RuntimeConfiguration: Decodable, Sendable {
 	}
 
 	package func pinnedRuntime(for requestedLane: RuntimeLane) throws -> PinnedRuntime {
-		guard schemaVersion == Self.supportedSchemaVersion else {
-			throw RuntimeConfigurationError.unsupportedSchema(schemaVersion)
+		func invalid(_ reason: String) -> RuntimeConfigurationError {
+			.invalidPin(lane: requestedLane, reason: reason)
 		}
-		guard let lane = lanes.lane(requestedLane) else {
-			throw RuntimeConfigurationError.missingLane(requestedLane)
+		let lane = lanes.lane(requestedLane)
+		guard Self.isSafePathComponent(version) else {
+			throw invalid("version is not a path component")
 		}
 		guard let minimumMacOS = Self.parseMacOSVersion(lane.minimumMacOS) else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: requestedLane, reason: "invalid minimumMacOS \(lane.minimumMacOS)")
+			throw invalid("invalid minimumMacOS \(lane.minimumMacOS)")
 		}
-		guard lane.prefixRevision > 0 else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: requestedLane, reason: "prefixRevision must be greater than zero")
+		guard let archive = Self.asset(lane.archive) else {
+			throw invalid("archive needs an HTTPS URL, a SHA-256, and a positive size")
 		}
-		try Self.validatePin(lane.runtime, lane: requestedLane)
-		try Self.validateInterface(lane.interface, lane: requestedLane)
-		let url = lane.runtime.url.isEmpty ? nil : Self.httpsURL(lane.runtime.url)
-		if !lane.runtime.url.isEmpty, url == nil {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: requestedLane, reason: "runtime.url must use HTTPS")
+		let deltas = try lane.deltas.map { delta in
+			let file = Asset(url: delta.url, sha256: delta.sha256, sizeBytes: delta.sizeBytes)
+			guard Self.isSafePathComponent(delta.from), let asset = Self.asset(file) else {
+				throw invalid("deltas has an invalid entry for \(delta.from)")
+			}
+			return PinnedRuntimeDelta(from: delta.from, asset: asset)
 		}
 		return PinnedRuntime(
 			lane: requestedLane,
-			name: lane.runtime.name,
-			version: lane.runtime.version,
-			url: url,
-			sha256: lane.runtime.sha256,
-			sizeBytes: lane.runtime.sizeBytes,
+			version: version,
+			url: archive.url,
+			sha256: archive.sha256,
+			sizeBytes: archive.sizeBytes,
 			minimumMacOS: minimumMacOS,
-			prefixRevision: lane.prefixRevision,
-			interface: lane.interface,
 			components: lane.components,
-			provenance: lane.provenance,
-			deltas: try lane.runtime.deltas.map { try Self.pinnedDelta($0, lane: requestedLane) }
+			deltas: deltas
 		)
 	}
 
 	// MARK: - Validation
 
-	private static func validatePin(_ archive: Archive, lane: RuntimeLane) throws {
-		guard !archive.name.isEmpty else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: lane, reason: "runtime.name is empty")
+	private static func asset(_ file: Asset) -> RuntimeAsset? {
+		guard isSHA256(file.sha256), file.sizeBytes > 0, let url = httpsURL(file.url) else {
+			return nil
 		}
-		guard isSafePathComponent(archive.version) else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: lane, reason: "runtime.version is not a path component")
-		}
-		if !archive.sha256.isEmpty, !isSHA256(archive.sha256) {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: lane, reason: "runtime.sha256 must be 64 lowercase hex characters")
-		}
-		guard archive.sizeBytes >= 0 else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: lane, reason: "runtime.sizeBytes must not be negative")
-		}
-	}
-
-	private static func pinnedDelta(
-		_ delta: Delta, lane: RuntimeLane
-	) throws -> PinnedRuntimeDelta {
-		guard isSafePathComponent(delta.from), isSHA256(delta.sha256), delta.sizeBytes > 0,
-			let url = httpsURL(delta.url)
-		else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: lane, reason: "runtime.deltas has an invalid entry for \(delta.from)")
-		}
-		return PinnedRuntimeDelta(
-			from: delta.from,
-			asset: RuntimeAsset(url: url, sha256: delta.sha256, sizeBytes: delta.sizeBytes))
-	}
-
-	private static func validateInterface(
-		_ interface: RuntimeManifest.Interface,
-		lane: RuntimeLane
-	) throws {
-		let paths =
-			[
-				interface.macDriver, interface.launcher.path,
-				interface.dxmt.payloadDirectory,
-			] + interface.executables + interface.requiredFiles
-		guard paths.allSatisfy(isSafeRelativePath) else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: lane, reason: "interface contains an unsafe path")
-		}
-		guard isSafePathComponent(interface.launcher.target) else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: lane, reason: "launcher.target must be one path component")
-		}
-		guard !interface.executables.isEmpty else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: lane, reason: "interface.executables must not be empty")
-		}
-		guard !interface.dxmt.destinations.isEmpty, !interface.dxmt.libraries.isEmpty else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: lane, reason: "interface.dxmt must declare destinations and libraries")
-		}
-		guard
-			interface.dxmt.destinations.allSatisfy({
-				isSafePathComponent($0.key) && isSafePathComponent($0.value)
-			})
-		else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: lane, reason: "dxmt.destinations must be safe path components")
-		}
-		guard interface.dxmt.libraries.allSatisfy(isSafePathComponent) else {
-			throw RuntimeConfigurationError.invalidPin(
-				lane: lane, reason: "dxmt.libraries must be file names")
-		}
+		return RuntimeAsset(url: url, sha256: file.sha256, sizeBytes: file.sizeBytes)
 	}
 
 	static func httpsURL(_ value: String) -> URL? {

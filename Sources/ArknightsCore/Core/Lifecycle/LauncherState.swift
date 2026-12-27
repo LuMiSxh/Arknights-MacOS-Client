@@ -29,7 +29,7 @@ package enum LauncherRefreshState: Equatable, Sendable {
 /// Independent prerequisites used to derive whether installation or launch actions are valid.
 package struct LauncherReadinessState {
 	package var configuration: GameConfiguration?
-	package var runtimeName: String?
+	package var runtimeVersion: String?
 	package var installPresence: InstallPresence = .absent
 	package var isGameUpdateAvailable = false
 	package var intelTranslation: IntelTranslationState = .checking

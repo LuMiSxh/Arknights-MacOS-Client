@@ -19,28 +19,24 @@
 
 ## Get started
 
-1. Check the [requirements](https://lumisxh.github.io/Arknights-MacOS-Client/installation/#requirements). You need an Apple silicon Mac with macOS 15 or later and free space for the game.
+1. Check the [requirements](https://lumisxh.github.io/Arknights-MacOS-Client/installation/#requirements). You need an Apple silicon Mac with macOS 15 or later, about 30 GB of free space, and an account for your server.
 2. Download **Arknights.Client.dmg** from the [latest release](https://github.com/LuMiSxh/Arknights-MacOS-Client/releases/latest). Drag the app to **Applications**.
 3. Open the app. Releases are not notarized, so macOS can block it. The [installation guide](https://lumisxh.github.io/Arknights-MacOS-Client/installation/#if-macos-blocks-the-app) shows how to allow it.
-4. Choose your server. The setup assistant downloads the official game files.
+4. Choose your server and follow the setup assistant. It downloads the game from the publisher. Then choose **Play** and sign in.
 
-You can play the Global, Japan, Korea, Taiwan, China, and China (Bilibili) servers.
+You can play on any official server, because every publisher is supported. See [servers and publishers](https://lumisxh.github.io/Arknights-MacOS-Client/help/ak/installation/#set-up-the-game).
 
 > [!NOTE]
-> Arknights Client is an unofficial community project. It is not affiliated with Gryphline, Hypergryph, Yostar, or Bilibili. Release builds include no game files or downloaded artwork.
+> Arknights Client is an unofficial community project. It is not affiliated with Gryphline, Hypergryph, Yostar, or Bilibili. You sign in through the official game with your own account. Some servers use anti-cheat that can block or flag the game on a Mac, so you play at your own risk. Releases contain no game files.
 >
 > This project uses AI coding assistants. Read [AI assistance](https://lumisxh.github.io/Arknights-MacOS-Client/ai-assistance/).
 
 ## Features
 
-- Install, resume, update, repair, and remove the PC game for each server. Each server keeps its own game files.
-- Windowed, borderless, or fullscreen play, with Retina, MetalFX, or Standard rendering.
-- Official sign-in for each server.
-- A setup assistant that downloads the game in the background.
-- Custom artwork, a preset gallery, dynamic theme colors, and custom launcher and game icons.
-- A Dock menu, optional game-version, server-time, and daily-reset indicators, and optional YouTube background music.
-- Screenshots, Discord presence, and a daily reset reminder.
-- Separate launcher and game update checks, cache clearing, and logs.
+- Install, update, repair, and remove the game. Each server keeps its own game files.
+- Play in a window, without a title bar, or in fullscreen, with a choice of rendering modes.
+- Change the launcher artwork, colors, and icons, and play music from YouTube.
+- Take screenshots, show your session on Discord, and get a reminder before the daily reset.
 
 ## Support
 

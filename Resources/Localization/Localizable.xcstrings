@@ -465,17 +465,6 @@
         }
       }
     },
-    "Advertised" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Advertised"
-          }
-        }
-      }
-    },
     "After launching" : {
       "comment" : "Area: ArknightsLauncherUI / GeneralSettingsPage.swift, ArknightsOnboarding / OnboardingPreferencesView.swift",
       "localizations" : {
@@ -2820,17 +2809,6 @@
         }
       }
     },
-    "Hardware cursor" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hardware cursor"
-          }
-        }
-      }
-    },
     "Height" : {
       "comment" : "Area: ArknightsLauncherUI / GameWindowSizeRow.swift",
       "localizations" : {
@@ -3722,28 +3700,6 @@
         }
       }
     },
-    "MetalFX (unavailable)" : {
-      "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MetalFX (unavailable)"
-          }
-        }
-      }
-    },
-    "MetalFX spatial upscaling" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MetalFX spatial upscaling"
-          }
-        }
-      }
-    },
     "MetalFX upscales it to fit your screen." : {
       "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
       "localizations" : {
@@ -3909,17 +3865,6 @@
         }
       }
     },
-    "Native fullscreen Space" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Native fullscreen Space"
-          }
-        }
-      }
-    },
     "Needs %@, %@ free" : {
       "comment" : "Disk space check: %1$@ is space needed, %2$@ is available free space (e.g. 'Needs 12 GB, 40 GB free').",
       "localizations" : {
@@ -4037,17 +3982,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "None"
-          }
-        }
-      }
-    },
-    "Not advertised" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not advertised"
           }
         }
       }
@@ -6054,13 +5988,13 @@
         }
       }
     },
-    "Sets whether the game shows the macOS pointer or its own cursor. Older runtimes keep the game cursor." : {
+    "Sets whether the game shows the macOS pointer or its own cursor." : {
       "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sets whether the game shows the macOS pointer or its own cursor. Older runtimes keep the game cursor."
+            "value" : "Sets whether the game shows the macOS pointer or its own cursor."
           }
         }
       }
@@ -7480,28 +7414,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This launcher is an independent community project and is not affiliated with Hypergryph, its affiliates, or any third-party publisher."
-          }
-        }
-      }
-    },
-    "This launcher release does not include a download for the selected runtime." : {
-      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This launcher release does not include a download for the selected runtime."
-          }
-        }
-      }
-    },
-    "This runtime has no MetalFX. The game uses Standard rendering." : {
-      "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This runtime has no MetalFX. The game uses Standard rendering."
           }
         }
       }

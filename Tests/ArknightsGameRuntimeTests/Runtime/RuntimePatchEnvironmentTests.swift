@@ -36,7 +36,6 @@ private func gateKeys(for lane: RuntimeLane) -> [String] {
 struct PatchLaunchState: Sendable, CustomTestStringConvertible {
 	let region: GameRegion
 	let lane: RuntimeLane
-	let features: RuntimeFeatures
 	let usesHardwareCursor: Bool
 	let displayMode: GameDisplayMode
 	let expectedHardwareCursor: String
@@ -47,23 +46,9 @@ struct PatchLaunchState: Sendable, CustomTestStringConvertible {
 	}
 }
 
-private let patchFeatureStates: [(RuntimeFeatures, Bool, GameDisplayMode, String, String)] = [
-	(
-		.init(hardwareCursor: true, metalFXSpatialUpscaling: true, nativeFullscreenSpace: true),
-		true, .fullscreen, "1", "1"
-	),
-	(
-		.init(hardwareCursor: true, metalFXSpatialUpscaling: true, nativeFullscreenSpace: true),
-		false, .windowed, "0", "0"
-	),
-	(
-		.init(hardwareCursor: false, metalFXSpatialUpscaling: true, nativeFullscreenSpace: true),
-		true, .fullscreen, "0", "1"
-	),
-	(
-		.init(hardwareCursor: true, metalFXSpatialUpscaling: true, nativeFullscreenSpace: false),
-		true, .fullscreen, "1", "0"
-	),
+private let patchFeatureStates: [(Bool, GameDisplayMode, String, String)] = [
+	(true, .fullscreen, "1", "1"),
+	(false, .windowed, "0", "0"),
 ]
 
 private let patchLaunchStates: [PatchLaunchState] =
@@ -73,11 +58,10 @@ private let patchLaunchStates: [PatchLaunchState] =
 				PatchLaunchState(
 					region: region,
 					lane: lane,
-					features: state.0,
-					usesHardwareCursor: state.1,
-					displayMode: state.2,
-					expectedHardwareCursor: state.3,
-					expectedFullscreen: state.4
+					usesHardwareCursor: state.0,
+					displayMode: state.1,
+					expectedHardwareCursor: state.2,
+					expectedFullscreen: state.3
 				)
 			}
 		}
@@ -91,8 +75,7 @@ func runtimePatchEnvironmentSendsEveryGateOfTheLaneWithAnExplicitValue(
 		for: state.region,
 		lane: state.lane,
 		usesHardwareCursor: state.usesHardwareCursor,
-		displayMode: state.displayMode,
-		features: state.features
+		displayMode: state.displayMode
 	)
 
 	#expect(Set(environment.keys) == Set(gateKeys(for: state.lane)))

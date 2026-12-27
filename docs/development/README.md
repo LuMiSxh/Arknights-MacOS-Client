@@ -46,7 +46,7 @@ toc: true
 
 `title` and `description` are required. `order` sorts the page. `hidden`, `draft`, and `toc` are booleans; `hidden` removes the page from navigation unless a parent still links it, and `draft: true` fails the production build. `audience` is `all`, `developers`, or `users`; the site validates it but does not group by it. `code` takes `XX-XXX` and needs a `domain`.
 
-- Error code pages, the tables in `docs/help/errors/README.md`, and `docs/help/errors/registry.json` are generated from `scripts/config/support-codes.json`. Do not edit them. Each code has one page at `/help/errors/<lowercase-code>/`.
+- Error code pages, the tables in `docs/help/errors/README.md`, and `docs/help/errors/registry.json` are generated from `scripts/config/support-codes.toml`. Do not edit them. Each code has one page at `/help/errors/<lowercase-code>/`.
 - Use `README.md` for a directory landing page; it maps to the directory route. Do not add `index.md`.
 - Use relative Markdown links with the `.md` suffix. The build validates local targets and heading anchors, so update a fragment when you rename a heading. External links use only `https:` or `mailto:`.
 - Name the page and panel in every `docs/help` path.

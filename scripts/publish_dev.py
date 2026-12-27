@@ -31,7 +31,8 @@ from lib.common import (
 from lib.console import info, make_app, stdout, success, warning
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
-LOCAL_CONFIG_FILENAME = ".dev-publish.toml"
+LOCAL_CONFIG = Path("scripts/config/dev-publish.toml")
+EXAMPLE_CONFIG = Path("scripts/config/dev-publish.example.toml")
 SAFE_SLUG_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 OWNER_PATTERN = re.compile(r"^[a-z_][a-z0-9_-]*:[a-z_][a-z0-9_-]*$")
 DEFAULT_MIN_FREE_MB = 2048
@@ -80,17 +81,17 @@ def load_publish_config(
     project: Path = PROJECT_DIR,
     env: Mapping[str, str] | None = None,
 ) -> PublishConfig:
-    """Load publish settings from `.dev-publish.toml` overlaid with `DEV_CDN_*` env vars."""
+    """Load publish settings from `scripts/config/dev-publish.toml` overlaid with `DEV_CDN_*` env vars."""
     environment = os.environ if env is None else env
     raw: dict[str, object] = {}
-    config_path = project / LOCAL_CONFIG_FILENAME
+    config_path = project / LOCAL_CONFIG
     if config_path.is_file():
         try:
             loaded = tomllib.loads(config_path.read_text(encoding="utf-8"))
         except (OSError, tomllib.TOMLDecodeError) as error:
-            fail(f"could not parse {LOCAL_CONFIG_FILENAME}: {error}")
+            fail(f"could not parse {LOCAL_CONFIG}: {error}")
         if not isinstance(loaded, dict):
-            fail(f"{LOCAL_CONFIG_FILENAME} must contain a TOML table")
+            fail(f"{LOCAL_CONFIG} must contain a TOML table")
         raw.update(loaded)
 
     env_overrides: dict[str, object] = {
@@ -115,8 +116,8 @@ def load_publish_config(
 
     if not raw:
         fail(
-            f"no publish configuration found; copy .dev-publish.example.toml to "
-            f"{LOCAL_CONFIG_FILENAME} or set DEV_CDN_SSH_HOST, DEV_CDN_REMOTE_DIR, and DEV_CDN_BASE_URL"
+            f"no publish configuration found; copy {EXAMPLE_CONFIG} to "
+            f"{LOCAL_CONFIG} or set DEV_CDN_SSH_HOST, DEV_CDN_REMOTE_DIR, and DEV_CDN_BASE_URL"
         )
     try:
         return PublishConfig.model_validate(raw)

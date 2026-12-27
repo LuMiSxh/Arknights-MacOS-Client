@@ -149,8 +149,8 @@ struct DiagnosticsArchiveTests {
 				macOS: "Version 15", chip: "Apple M1", memoryGB: 16, rosetta: "available",
 				lowPowerMode: false, displays: [], timeZone: "Asia/Tokyo"),
 			runtime: .init(
-				selectedLane: "arm", name: nil, installedVersions: [:],
-				metalFXSpatialUpscaling: "unknown", pinnedPrefixRevision: nil, prefixMigrations: nil
+				selectedLane: "arm", version: nil, installedVersions: [:],
+				pinnedPrefixRevision: 2, prefixMigrations: nil
 			),
 			game: .init(
 				server: "chinaBilibili", installedVersion: nil, latestKnownVersion: nil,

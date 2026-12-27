@@ -11,18 +11,15 @@ extension GameSessionController {
 		}
 		do {
 			let runtime = try discoverRuntime()
-			runtimeName = runtime.displayName
-			metalFXSpatialUpscalingSupported = runtime.features.metalFXSpatialUpscaling
+			runtimeVersion = runtime.version
 			onInstalledRuntimeChanged(
 				InstalledRuntimeDetails(
-					name: runtime.displayName,
-					pins: runtime.pins,
-					features: runtime.features,
-					architecture: runtime.runtimeArchitecture
+					version: runtime.version,
+					architecture: runtime.runtimeArchitecture,
+					components: runtime.components
 				))
 		} catch {
-			runtimeName = nil
-			metalFXSpatialUpscalingSupported = false
+			runtimeVersion = nil
 			onInstalledRuntimeChanged(nil)
 			logDiscoveryFailure(error, lane: currentRuntimeLane())
 		}
@@ -126,6 +123,7 @@ extension GameSessionController {
 		configuration: RuntimeConfiguration,
 		compatibilityManager: GameCompatibilityManager
 	) throws -> WineRuntime {
+		let pin = try configuration.pinnedRuntime(for: lane)
 		let versionDirectory = try pinnedRuntimeVersionDirectory(
 			paths: paths, lane: lane, configuration: configuration)
 		let configurationURL = versionDirectory.appending(path: "RUNTIME.json")
@@ -135,6 +133,7 @@ extension GameSessionController {
 		return try WineRuntime.discover(
 			runtimeRoot: versionDirectory,
 			configurationURL: configurationURL,
+			pin: pin,
 			compatibilityManager: compatibilityManager
 		)
 	}

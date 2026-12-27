@@ -44,7 +44,10 @@ private let installedTree: [Node] = [
 private let pinnedTree: [Node] = [
 	.directory("DXMT"),
 	.directory("DXMT/x64"),
+	.file("DXMT/x64/d3d10core.dll", "d3d10core", executable: false),
 	.file("DXMT/x64/d3d11.dll", "dxmt-v2", executable: false),
+	.file("DXMT/x64/dxgi.dll", "dxgi", executable: false),
+	.file("DXMT/x64/winemetal.dll", "metal", executable: false),
 	.directory("bin"),
 	.file("bin/wine64", "wine64", executable: true),
 	.file("bin/wineserver", "wineserver-v2-patched", executable: true),
@@ -65,7 +68,10 @@ private let pinnedTree: [Node] = [
 private let expectedSnapshot: [String: String] = [
 	"DXMT": "dir",
 	"DXMT/x64": "dir",
+	"DXMT/x64/d3d10core.dll": "file:d3d10core",
 	"DXMT/x64/d3d11.dll": "file:dxmt-v2",
+	"DXMT/x64/dxgi.dll": "file:dxgi",
+	"DXMT/x64/winemetal.dll": "file:metal",
 	"NOTICE.md": "file:notice",
 	"bin": "dir",
 	"bin/Arknights": "link:wine64",
@@ -251,10 +257,8 @@ struct RuntimeInstallerDeltaTests {
 			let index = entries.firstIndex { $0["path"] as? String == "bin/wineserver" }!
 			entries[index]["sha256"] = String(repeating: "0", count: 64)
 		case .missingRequiredFile:
-			// The delta applies, but its tree lacks a file the pinned interface requires.
-			entries.removeAll {
-				$0["path"] as? String == "lib/wine/x86_64-windows/winemetal.dll"
-			}
+			// The delta applies, but its tree lacks a file the launcher requires.
+			entries.removeAll { $0["path"] as? String == "DXMT/x64/dxgi.dll" }
 		case .escapingPath, .absolutePath:
 			data["data/99"] = Data("x".utf8)
 			entries.append(

@@ -6,8 +6,7 @@ import Foundation
 // Whether to run the game and its login browser at full backing-store resolution, derived
 // from the current screen's scale factor, the selected rendering mode, and a `--no-retina`
 // override. MetalFX keeps Wine's point-sized surfaces and lets DXMT multiply the layer's
-// content scale, so its default 2x factor reaches the backing store; a runtime without
-// MetalFX support falls back to Standard rendering.
+// content scale, so its default 2x factor reaches the backing store.
 struct WineDisplayConfiguration: Equatable, Sendable {
 	let retinaEnabled: Bool
 	let metalFXUpscalingEnabled: Bool
@@ -17,11 +16,10 @@ struct WineDisplayConfiguration: Equatable, Sendable {
 	init(
 		backingScaleFactor: CGFloat,
 		renderingMode: GameRenderingMode = .retina,
-		forceDisabled: Bool = false,
-		metalFXSupported: Bool = false
+		forceDisabled: Bool = false
 	) {
 		let usesBackingStore = backingScaleFactor > 1 && !forceDisabled
-		metalFXUpscalingEnabled = usesBackingStore && renderingMode == .metalFX && metalFXSupported
+		metalFXUpscalingEnabled = usesBackingStore && renderingMode == .metalFX
 		retinaEnabled = usesBackingStore && renderingMode == .retina
 		gamePixelsPerPoint = retinaEnabled ? max(1, Int(backingScaleFactor.rounded())) : 1
 	}
@@ -29,14 +27,12 @@ struct WineDisplayConfiguration: Equatable, Sendable {
 	static func current(
 		renderingMode: GameRenderingMode,
 		backingScaleFactor: CGFloat,
-		arguments: [String] = ProcessInfo.processInfo.arguments,
-		metalFXSupported: Bool = false
+		arguments: [String] = ProcessInfo.processInfo.arguments
 	) -> WineDisplayConfiguration {
 		return WineDisplayConfiguration(
 			backingScaleFactor: backingScaleFactor,
 			renderingMode: renderingMode,
-			forceDisabled: arguments.contains("--no-retina"),
-			metalFXSupported: metalFXSupported
+			forceDisabled: arguments.contains("--no-retina")
 		)
 	}
 

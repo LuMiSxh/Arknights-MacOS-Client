@@ -167,13 +167,13 @@ package struct GameLaunchOptions: Codable, Sendable, Equatable {
 
 	/// Battery Saver lowers the options a launch uses. It never raises a value, and it leaves
 	/// the Metal HUD and the synchronization mode unchanged. The frame rate cap is in `frameRateCap`.
-	package func applyingBatterySaver(metalFXSupported: Bool) -> GameLaunchOptions {
+	package func applyingBatterySaver() -> GameLaunchOptions {
 		var options = self
 		options.usesGameMode = false
 		// Only Retina draws more pixels than MetalFX or Standard, so only Retina changes.
 		// Game settings own the rendering mode, so the launcher leaves it alone.
 		if !usesGameSettings, renderingMode == .retina {
-			options.renderingMode = metalFXSupported ? .metalFX : .standard
+			options.renderingMode = .metalFX
 		}
 		return options
 	}
