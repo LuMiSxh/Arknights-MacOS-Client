@@ -36,11 +36,7 @@ private struct SwitchFixture {
 			selectionStore: selectionStore,
 			lifecycle: makeLifecycleStore(in: temporary),
 			access: access,
-			configuration: try makeRuntimeConfiguration(
-				arm: makeRuntimeLane(
-					version: "0.9.0+arm",
-					minimumMacOS: "26.0",
-					interface: makeRuntimeInterface(macDriver: "lib/wine/aarch64-unix/winemac.so"))),
+			configuration: try makeRuntimeConfiguration(),
 			installOperation: { pin, _ in
 				// A cancelled wait ends early, like an installer that finishes before it sees the cancel.
 				for await _ in gate { break }
@@ -91,7 +87,7 @@ struct RuntimeSelectionSwitchTests {
 		#expect(await download.value)
 		#expect(fixture.controller.selectedLane == .arm)
 		#expect(fixture.controller.isSelectedLaneInstalled)
-		#expect(fixture.controller.installedVersion(for: .arm) == "0.9.0+arm")
+		#expect(fixture.controller.installedVersion(for: .arm) == "1.0.0")
 	}
 
 	@Test

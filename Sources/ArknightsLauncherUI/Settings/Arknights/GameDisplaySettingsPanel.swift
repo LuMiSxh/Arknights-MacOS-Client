@@ -13,8 +13,6 @@ struct GameDisplaySettingsPanel: View {
 	@Environment(\.launcherTheme) private var theme
 	@Bindable var preferences: ArknightsPreferences
 	let isLocked: Bool
-	/// nil while runtime discovery runs. False means the game falls back to Standard.
-	let metalFXSpatialUpscalingSupported: Bool?
 	@State private var screens = GameScreenMonitor()
 	@Environment(\.simulatedGameScreens) private var simulatedGameScreens
 	/// Set by the Custom… choice so its fields stay visible even when the size matches a preset.
@@ -135,7 +133,7 @@ struct GameDisplaySettingsPanel: View {
 			SettingsActionRow(
 				title: "Cursor",
 				detail:
-					"Sets whether the game shows the macOS pointer or its own cursor. Older runtimes keep the game cursor."
+					"Sets whether the game shows the macOS pointer or its own cursor."
 			) {
 				AdaptiveSegmentedControl(
 					selection: $preferences.usesHardwareCursor,
@@ -145,7 +143,14 @@ struct GameDisplaySettingsPanel: View {
 					if usesMacPointer {
 						Text(verbatim: "macOS")
 					} else {
-						Text("Game")
+						Text(
+							LocalizedStringResource(
+								"display.cursor.game",
+								defaultValue: "Game",
+								comment:
+									"Cursor setting option using the game's built-in cursor instead of the macOS pointer."
+							)
+						)
 					}
 				}
 			}
@@ -258,21 +263,19 @@ struct GameDisplaySettingsPanel: View {
 	}
 
 	private var renderingDetail: LocalizedStringResource {
-		guard options.renderingMode == .metalFX, metalFXSpatialUpscalingSupported == false else {
-			return
-				"Sets how the game renders: Retina is sharpest, MetalFX upscales a smaller render, and Standard uses the least GPU."
-		}
-		return "This runtime has no MetalFX. The game uses Standard rendering."
+		"Sets how the game renders: Retina is sharpest, MetalFX upscales a smaller render, and Standard uses the least GPU."
 	}
 
 	private func renderingTitle(_ mode: GameRenderingMode) -> String {
 		switch mode {
 		case .retina: "Retina"
-		case .metalFX:
-			metalFXSpatialUpscalingSupported == false
-				? String(localized: "MetalFX (unavailable)")
-				: "MetalFX"
-		case .standard: String(localized: "Standard")
+		case .metalFX: "MetalFX"
+		case .standard:
+			String(
+				localized: "Standard",
+				comment:
+					"Rendering mode option with the lowest GPU load, alongside Retina and MetalFX."
+			)
 		}
 	}
 

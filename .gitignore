@@ -9,4 +9,5 @@ __pycache__/
 *.log
 .DS_Store
 .dev-publish.toml
+/scripts/config/dev-publish.toml
 docs/superpowers

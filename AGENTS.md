@@ -67,7 +67,7 @@ Read `installation.md` or `launch-and-process-lifecycle.md` in `docs/development
 - Keep the accent on the primary operation, progress, selection, and interaction highlights. The primary action shows at most one ambient effect: a static halo with one arrival pulse.
 - Guard macOS 26 Liquid Glass APIs with the `AdaptiveGlass.swift` fallbacks. Run continuous animation only through `ContinuousMotion`, which pauses while the window is hidden or covered, while the game runs, and in Low Power Mode.
 - Write copy as literals at the view. Do not add `*Strings` files. Extract a constant only when two or more sites share it.
-- Existing English copy in `Sources/` and `scripts/config/support-codes.json` is localization-frozen: never reword, re-punctuate, or recapitalize it during refactors or unrelated changes. Every edit changes the `.xcstrings` key and invalidates all translations. Change it only when behavior, a UI label, or a real clarity or glossary issue requires it, and run `just l10n extract` and `just l10n check` in the same change.
+- Existing English copy in `Sources/` and `scripts/config/support-codes.toml` is localization-frozen: never reword, re-punctuate, or recapitalize it during refactors or unrelated changes. Every edit changes the `.xcstrings` key and invalidates all translations. Change it only when behavior, a UI label, or a real clarity or glossary issue requires it, and run `just l10n extract` and `just l10n check` in the same change.
 - UI text that passes through a property or parameter must be a `LocalizedStringResource` or `String(localized:)`. A plain `String` literal never reaches the catalogs in `Resources/Localization/`, and `just l10n check` does not notice.
 - Wrap terminal commands, brand and author names, and layout separators in `Text(verbatim:)` or `verbatimTitle:` so they stay out of the catalogs. Never translate text that only development builds show: use the same calls, or `.developmentOnly("…")` where a component takes only a `LocalizedStringResource`.
 - New copy follows `web/AGENTS.md#copy`.
@@ -82,7 +82,7 @@ Read `installation.md` or `launch-and-process-lifecycle.md` in `docs/development
 ## Scripts and CI
 
 - Run Python through the root project with `uv run --locked`. Reuse `scripts/lib`, and test changed behavior.
-- Define each repository path once: in the module that owns it, or in `scripts/lib/project_config.py` when two or more scripts or workflows share it. Derive product and package metadata only through `project_config`, and runtime layout through `scripts/config/runtime.json`.
+- Define each repository path once: in the module that owns it, or in `scripts/lib/project_config.py` when two or more scripts or workflows share it. Derive product and package metadata only through `project_config`, and runtime pins through `scripts/config/runtime.json`.
 - Pin actions to version tags, and give each job only the permissions it needs. Pass `${{ }}` event data through `env:`, never inside `run:`.
 - Follow `docs/development/releases-and-updates.md` for releases. Release secrets live only in the `release` environment, limited to `main`, `release/*`, and `version-*`.
 

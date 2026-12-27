@@ -262,7 +262,7 @@ private func makeWineRuntime(root: URL, wineserverScript: String) throws -> Wine
 	try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wineserver.path)
 	return WineRuntime(
 		executableURL: runtimeDirectory.appending(path: "Arknights"),
-		displayName: "Fixture",
+		version: "Fixture",
 		revision: "fixture",
 		compatibilityManager: GameCompatibilityManager(active: [])
 	)
@@ -320,12 +320,12 @@ private func makeLaunchFixture(pendingRegistryMigration: Bool) throws -> LaunchF
 	)
 	let payloadDirectory = runtimeRoot.appending(path: "DXMT/x64", directoryHint: .isDirectory)
 	try fileManager.createDirectory(at: payloadDirectory, withIntermediateDirectories: true)
-	for library in WineRuntime.dxmtLibraryNames {
+	for library in ["d3d10core.dll", "d3d11.dll", "dxgi.dll", "winemetal.dll"] {
 		try Data("fixture".utf8).write(to: payloadDirectory.appending(path: library))
 	}
 	let runtime = WineRuntime(
 		executableURL: executable,
-		displayName: "Fixture",
+		version: "Fixture",
 		revision: "fixture",
 		compatibilityManager: GameCompatibilityManager(active: [])
 	)

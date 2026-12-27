@@ -73,11 +73,14 @@ func runtimeInstallsOnlyTheX64DXMTPayloadIntoThePrefix() throws {
 		at: stale.deletingLastPathComponent(), withIntermediateDirectories: true)
 	try Data("old-x32".utf8).write(to: stale)
 
-	try WineRuntime.installDXMT(from: fixture.payload, in: fixture.prefix)
-	#expect(try WineRuntime.dxmtIsCurrent(from: fixture.payload, in: fixture.prefix))
+	let libraries = DXMTFixture.libraries
+	try WineRuntime.installDXMT(from: fixture.payload, in: fixture.prefix, libraries: libraries)
+	#expect(
+		try WineRuntime.dxmtIsCurrent(
+			from: fixture.payload, in: fixture.prefix, libraries: libraries))
 	#expect(try Data(contentsOf: stale) == Data("old-x32".utf8))
 
-	for library in WineRuntime.dxmtLibraryNames {
+	for library in libraries {
 		let installed = fixture.prefix.appending(path: "drive_c/windows/system32/\(library)")
 		#expect(try Data(contentsOf: installed) == Data("x64-\(library)".utf8))
 	}
@@ -85,14 +88,16 @@ func runtimeInstallsOnlyTheX64DXMTPayloadIntoThePrefix() throws {
 	try fileManager.removeItem(
 		at: fixture.prefix.appending(path: "drive_c/windows/system32/d3d11.dll")
 	)
-	#expect(!(try WineRuntime.dxmtIsCurrent(from: fixture.payload, in: fixture.prefix)))
+	#expect(
+		!(try WineRuntime.dxmtIsCurrent(
+			from: fixture.payload, in: fixture.prefix, libraries: libraries)))
 }
 
 @Test
 func runtimeProcessWaitTerminatesAndResumesWhenCancelled() async throws {
 	let runtime = WineRuntime(
 		executableURL: URL(filePath: "/runtime/bin/Arknights"),
-		displayName: "Test",
+		version: "Test",
 		revision: "test",
 		compatibilityManager: GameCompatibilityManager()
 	)
@@ -166,30 +171,22 @@ func runtimeProvidesOnlyPrivateUnixUserDirectoriesAndRejectsInvalidConfiguration
 }
 
 private struct DXMTFixture {
+	static let libraries = ["d3d10core.dll", "d3d11.dll", "dxgi.dll", "winemetal.dll"]
+
 	let root: URL
 	let payload: URL
 	let prefix: URL
 
-	init(
-		fileManager: FileManager,
-		architectures: [String] = ["x64"],
-		libraries: [String] = WineRuntime.dxmtLibraryNames
-	) throws {
+	init(fileManager: FileManager) throws {
 		root = fileManager.temporaryDirectory.appending(
 			path: "dxmt-test-\(UUID().uuidString)",
 			directoryHint: .isDirectory
 		)
-		payload = root.appending(path: "DXMT", directoryHint: .isDirectory)
+		payload = root.appending(path: "DXMT/x64", directoryHint: .isDirectory)
 		prefix = root.appending(path: "prefix", directoryHint: .isDirectory)
-		for architecture in architectures {
-			for library in libraries {
-				let source = payload.appending(path: architecture).appending(path: library)
-				try fileManager.createDirectory(
-					at: source.deletingLastPathComponent(),
-					withIntermediateDirectories: true
-				)
-				try Data("\(architecture)-\(library)".utf8).write(to: source)
-			}
+		try fileManager.createDirectory(at: payload, withIntermediateDirectories: true)
+		for library in Self.libraries {
+			try Data("x64-\(library)".utf8).write(to: payload.appending(path: library))
 		}
 	}
 

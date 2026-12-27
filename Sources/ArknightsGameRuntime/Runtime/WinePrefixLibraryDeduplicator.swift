@@ -13,18 +13,10 @@ import Foundation
 struct WinePrefixLibraryDeduplicator: Sendable {
 	/// Runtime library directory paired with the prefix directory Wine fills from it.
 	static func directoryPairs(for lane: RuntimeLane) -> [(runtime: String, prefix: String)] {
-		switch lane {
-		case .x86:
-			[
-				("lib/wine/x86_64-windows", "drive_c/windows/system32"),
-				("lib/wine/i386-windows", "drive_c/windows/syswow64"),
-			]
-		case .arm:
-			[
-				("lib/wine/aarch64-windows", "drive_c/windows/system32"),
-				("lib/wine/i386-windows", "drive_c/windows/syswow64"),
-			]
-		}
+		let layout = RuntimeLayout(lane: lane)
+		let system32 = [(layout.nativeLibraries, "drive_c/windows/system32")]
+		let syswow64 = layout.i386Libraries.map { [($0, "drive_c/windows/syswow64")] }
+		return system32 + (syswow64 ?? [])
 	}
 
 	private static let cloneUnsupportedCodes: Set<Int32> = [EXDEV, ENOTSUP, EOPNOTSUPP, ENOSYS]

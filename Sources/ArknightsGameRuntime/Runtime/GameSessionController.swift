@@ -29,12 +29,10 @@ package struct GameSessionEndOutcome: Equatable, Sendable {
 @MainActor
 @Observable
 package final class GameSessionController {
-	package var runtimeName: String? {
-		get { lifecycle.state.readiness.runtimeName }
-		set { lifecycle.state.readiness.runtimeName = newValue }
+	package var runtimeVersion: String? {
+		get { lifecycle.state.readiness.runtimeVersion }
+		set { lifecycle.state.readiness.runtimeVersion = newValue }
 	}
-	/// nil until discovery finishes. Settings reads it to explain a fallback before a launch.
-	package internal(set) var metalFXSpatialUpscalingSupported: Bool?
 	/// Receives the details of the discovered runtime, or nil when none is installed. The shell
 	/// owns the Wine runtime, so the composition root points this at `RuntimeSelectionController`.
 	@ObservationIgnored package var onInstalledRuntimeChanged: (InstalledRuntimeDetails?) -> Void =
@@ -50,7 +48,7 @@ package final class GameSessionController {
 	}
 	package var canLaunch: Bool {
 		!applicationTerminationRequested
-			&& installation.isInstalled && runtimeName != nil
+			&& installation.isInstalled && runtimeVersion != nil
 			&& intelTranslation.allowsWine
 			&& (lifecycle.activity == .idle || isYieldingMaintenance)
 	}

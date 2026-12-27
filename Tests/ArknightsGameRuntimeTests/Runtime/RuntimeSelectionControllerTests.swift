@@ -9,28 +9,6 @@ import Testing
 
 @testable import ArknightsGameRuntime
 
-private func publishedARM() -> [String: Any] {
-	makeRuntimeLane(
-		version: "0.9.0+arm",
-		minimumMacOS: "26.0",
-		interface: makeRuntimeInterface(macDriver: "lib/wine/aarch64-unix/winemac.so"))
-}
-
-private func configuration(arm: [String: Any]? = nil) throws -> RuntimeConfiguration {
-	try makeRuntimeConfiguration(arm: arm ?? publishedARM())
-}
-
-private func unpublishedARM() -> [String: Any] {
-	makeRuntimeLane(
-		version: "0.9.0+arm",
-		url: "",
-		sha256: "",
-		sizeBytes: 0,
-		minimumMacOS: "26.0",
-		interface: makeRuntimeInterface(macDriver: "lib/wine/aarch64-unix/winemac.so")
-	)
-}
-
 private func access(macOS major: Int) -> RuntimeAccess {
 	RuntimeAccess(
 		macOSVersion: OperatingSystemVersion(majorVersion: major, minorVersion: 0, patchVersion: 0))
@@ -115,7 +93,7 @@ struct RuntimeSelectionControllerTests {
 		let controller = makeController(
 			paths: paths,
 			storage: temporary,
-			configuration: try configuration(),
+			configuration: try makeRuntimeConfiguration(),
 			access: access(macOS: 26),
 			installOperation: makeInstallOperation(paths: paths)
 		)
@@ -148,7 +126,7 @@ struct RuntimeSelectionControllerTests {
 		let controller = makeController(
 			paths: paths,
 			storage: temporary,
-			configuration: try configuration(),
+			configuration: try makeRuntimeConfiguration(),
 			access: access(macOS: 26),
 			installOperation: operation
 		)
@@ -169,7 +147,7 @@ struct RuntimeSelectionControllerTests {
 		defer { temporary.remove() }
 		let paths = makePaths(temporary)
 		let partURL = RuntimeInstaller.partialArchiveURL(
-			for: try configuration().pinnedRuntime(for: .x86), paths: paths)
+			for: try makeRuntimeConfiguration().pinnedRuntime(for: .x86), paths: paths)
 		let finish = makeInstallOperation(paths: paths)
 		let calls = Mutex(0)
 		let writing = Mutex(false)
@@ -192,7 +170,7 @@ struct RuntimeSelectionControllerTests {
 		let controller = makeController(
 			paths: paths,
 			storage: temporary,
-			configuration: try configuration(),
+			configuration: try makeRuntimeConfiguration(),
 			access: access(macOS: 26),
 			installOperation: operation
 		)
@@ -263,23 +241,6 @@ struct RuntimeSelectionControllerTests {
 		#expect(try Data(contentsOf: part) == asset.prefix(1_024))
 	}
 
-	@Test
-	func anUnpublishedLaneFailsWithTheNotInstalledCode() async throws {
-		let temporary = try TemporaryDirectory("RuntimeSelectionTests")
-		defer { temporary.remove() }
-		let paths = makePaths(temporary)
-		let controller = makeController(
-			paths: paths,
-			storage: temporary,
-			configuration: try configuration(arm: unpublishedARM()),
-			access: access(macOS: 27),
-			installOperation: makeInstallOperation(paths: paths)
-		)
-
-		#expect(await controller.install(lane: .arm) == false)
-		#expect(controller.failure?.code == .runtimeNotInstalled)
-	}
-
 	@Test(arguments: [
 		SelectLaneCase(installedVersion: nil, state: .notInstalled),
 		SelectLaneCase(installedVersion: "0.8.0", state: .outdated(installed: "0.8.0")),
@@ -294,7 +255,7 @@ struct RuntimeSelectionControllerTests {
 		let controller = makeController(
 			paths: paths,
 			storage: temporary,
-			configuration: try configuration(),
+			configuration: try makeRuntimeConfiguration(),
 			access: access(macOS: 27),
 			installOperation: makeInstallOperation(paths: paths)
 		)

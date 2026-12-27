@@ -16,14 +16,14 @@ Open **Settings → Game → Display**.
 - **Display mode** chooses **Fullscreen**, **Windowed**, or **Borderless window**.
 - **Window size** uses the "Looks like" sizes of **System Settings → Displays**. **Fill screen** fills the usable screen area and keeps the title bar visible. **Compact** picks a smaller 16:9 window. The menu also lists exact sizes and **Custom…**.
 - **Resolution** sets the fullscreen resolution. **Native** matches the display pixel for pixel, with the menu bar. Lower resolutions scale to fill the screen and look grainy on larger or differently shaped displays.
-- **Cursor** chooses **macOS** or **Game**. **macOS** shows the macOS cursor, which follows the mouse without delay. Older runtimes keep the game cursor.
+- **Cursor** chooses **macOS** or **Game**. **macOS** shows the macOS cursor, which follows the mouse without delay.
 
 **Rendering** sets how sharp the game looks on a Retina display. It has no effect on other displays.
 
-| Choice       | Behavior                                                                                                                   |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| **Retina**   | Draws every display pixel. Sharpest. Needs the most GPU time.                                                              |
-| **MetalFX**  | Draws a quarter of the pixels, then scales the picture up. Softer text. A runtime without MetalFX uses **Standard**. |
+| Choice       | Behavior                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| **Retina**   | Draws every display pixel. Sharpest. Needs the most GPU time.                                    |
+| **MetalFX**  | Draws a quarter of the pixels, then scales the picture up. Softer text.                          |
 | **Standard** | Draws a quarter of the pixels, and macOS stretches the picture. Blurry. Uses the least GPU time. |
 
 ### Let the launcher set the game resolution
@@ -48,7 +48,7 @@ Turn on **Battery Saver mode** in **Settings → Game → Battery Saver**. It do
 
 - Turns off **Game Mode**.
 - Caps the frame rate at **Battery Saver frame rate limit** (**30 FPS** or **60 FPS**) or **Frame rate limit**, whichever is lower.
-- Changes **Rendering** from **Retina** to **MetalFX** or **Standard**. This applies only while **Override in-game display settings** is on.
+- Changes **Rendering** from **Retina** to **MetalFX**. This applies only while **Override in-game display settings** is on.
 
 If **Override in-game display settings** is off, only **Battery Saver frame rate limit** applies.
 

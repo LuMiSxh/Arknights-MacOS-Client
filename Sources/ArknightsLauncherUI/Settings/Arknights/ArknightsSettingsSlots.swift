@@ -32,7 +32,11 @@ struct ArknightsResetReminderRegionsRow: View {
 	private var regionsSummary: LocalizedStringResource {
 		let selected = reminders.availableRegions.filter(preferences.resetReminderRegions.contains)
 		switch selected.count {
-		case 0: return "None"
+		case 0:
+			return LocalizedStringResource(
+				"None",
+				comment: "Summary shown when no servers are selected for daily reset reminders."
+			)
 		case 1: return selected[0].localizedDisplayName
 		default: return "\(selected.count) servers"
 		}

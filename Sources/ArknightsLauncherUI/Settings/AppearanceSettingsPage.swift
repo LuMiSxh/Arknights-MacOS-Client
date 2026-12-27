@@ -136,7 +136,12 @@ struct AppearanceSettingsPage<HomeScreenGameRows: View>: View {
 
 	private func appearanceTitle(_ appearance: LauncherAppearance) -> LocalizedStringResource {
 		switch appearance {
-		case .system: "System"
+		case .system:
+			LocalizedStringResource(
+				"System",
+				comment:
+					"Appearance option that follows the macOS system light or dark setting."
+			)
 		case .light: "Light"
 		case .dark: "Dark"
 		}

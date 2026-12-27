@@ -96,22 +96,20 @@ package struct DiagnosticsEnvironment: Codable, Sendable, Equatable {
 
 	package struct Runtime: Codable, Sendable, Equatable {
 		package var selectedLane: String
-		package var name: String?
+		package var version: String?
 		package var installedVersions: [String: String]
-		package var metalFXSpatialUpscaling: String
-		/// The pinned prefix revision of the selected lane, when the pin is readable.
-		package var pinnedPrefixRevision: Int?
+		/// The prefix revision this launcher sets up.
+		package var pinnedPrefixRevision: Int
 		package var prefixMigrations: PrefixMigrations?
 
 		package init(
-			selectedLane: String, name: String?, installedVersions: [String: String],
-			metalFXSpatialUpscaling: String, pinnedPrefixRevision: Int?,
+			selectedLane: String, version: String?, installedVersions: [String: String],
+			pinnedPrefixRevision: Int,
 			prefixMigrations: PrefixMigrations?
 		) {
 			self.selectedLane = selectedLane
-			self.name = name
+			self.version = version
 			self.installedVersions = installedVersions
-			self.metalFXSpatialUpscaling = metalFXSpatialUpscaling
 			self.pinnedPrefixRevision = pinnedPrefixRevision
 			self.prefixMigrations = prefixMigrations
 		}

@@ -2,13 +2,31 @@
 
 import ArknightsCore
 import ArknightsRuntimeTestSupport
-import ArknightsTestSupport
 import Foundation
 import Testing
 
 @testable import ArknightsGameRuntime
 
 struct RuntimeConfigurationTests {
+	/// The app bundles this file, so a shape it cannot read would ship a launcher without a runtime.
+	@Test
+	func readsTheShippedConfiguration() throws {
+		let repositoryRoot = (0..<4).reduce(URL(filePath: #filePath)) { url, _ in
+			url.deletingLastPathComponent()
+		}
+		let configuration = try JSONDecoder().decode(
+			RuntimeConfiguration.self,
+			from: Data(
+				contentsOf: repositoryRoot.appending(path: "scripts/config/runtime.json")))
+
+		#expect(
+			try configuration.pinnedRuntime(for: .x86).url.lastPathComponent
+				== "runtime-x86_64.tar.xz")
+		#expect(
+			try configuration.pinnedRuntime(for: .arm).url.lastPathComponent
+				== "runtime-arm64.tar.xz")
+	}
+
 	@Test
 	func decodesBothLanePins() throws {
 		let configuration = try makeRuntimeConfiguration(
@@ -22,34 +40,26 @@ struct RuntimeConfigurationTests {
 		let x86 = try configuration.pinnedRuntime(for: .x86)
 		#expect(x86.lane == .x86)
 		#expect(x86.version == "1.0.0")
-		#expect(x86.url?.absoluteString == "https://example.test/runtime.tar.xz")
+		#expect(x86.url.absoluteString == "https://example.test/runtime.tar.xz")
 		#expect(x86.deltas.map(\.from) == ["0.9.0"])
 		#expect(x86.deltas.first?.asset.sizeBytes == 2)
 		#expect(x86.sizeBytes == 4)
 		#expect(x86.minimumMacOS.majorVersion == 15)
-		#expect(x86.prefixRevision == 2)
-		#expect(x86.interface.dxmt.payloadDirectory == "DXMT")
-		#expect(
-			x86.features
-				== RuntimeFeatures(
-					hardwareCursor: true, metalFXSpatialUpscaling: true, nativeFullscreenSpace: true
-				))
-		#expect(x86.isAvailable)
+		#expect(x86.components.wine.version == "11.17")
 
 		let arm = try configuration.pinnedRuntime(for: .arm)
 		#expect(arm.lane == .arm)
-		#expect(arm.version == "0.9.0+arm")
 		#expect(arm.minimumMacOS.majorVersion == 26)
-		#expect(!arm.isAvailable)
 		#expect(arm.deltas.isEmpty)
 	}
 
+	/// A schema 4 file has other lane keys, so the schema must be read before them.
 	@Test
-	func rejectsAnUnsupportedSchema() throws {
-		let configuration = try makeRuntimeConfiguration(schemaVersion: 2)
+	func rejectsAnotherSchema() {
+		let schema4 = Data(#"{"schemaVersion":4,"architecture":"x86","lanes":{}}"#.utf8)
 
-		#expect(throws: RuntimeConfigurationError.unsupportedSchema(2)) {
-			_ = try configuration.pinnedRuntime(for: .x86)
+		#expect(throws: RuntimeConfigurationError.unsupportedSchema(4)) {
+			_ = try JSONDecoder().decode(RuntimeConfiguration.self, from: schema4)
 		}
 	}
 
@@ -65,7 +75,7 @@ struct RuntimeConfigurationTests {
 	private enum InvalidLaneConfiguration: CaseIterable, Sendable {
 		case nonHTTPSArchiveURL
 		case malformedChecksum
-		case unsafeInterfacePath
+		case unsafeVersion
 		case nonHTTPSDeltaURL
 
 		func configuration() throws -> RuntimeConfiguration {
@@ -75,11 +85,8 @@ struct RuntimeConfigurationTests {
 					x86: makeRuntimeLane(url: "http://example.test/runtime.tar.xz"))
 			case .malformedChecksum:
 				return try makeRuntimeConfiguration(x86: makeRuntimeLane(sha256: "00"))
-			case .unsafeInterfacePath:
-				var unsafe = makeRuntimeInterface()
-				unsafe["requiredFiles"] = ["C:/evil"]
-				return try makeRuntimeConfiguration(
-					x86: makeRuntimeLane(interface: unsafe))
+			case .unsafeVersion:
+				return try makeRuntimeConfiguration(version: "../1.0.0")
 			case .nonHTTPSDeltaURL:
 				return try makeRuntimeConfiguration(
 					x86: makeRuntimeLane(deltas: [

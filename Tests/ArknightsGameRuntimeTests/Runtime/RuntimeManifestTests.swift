@@ -6,72 +6,73 @@ import Testing
 
 @testable import ArknightsGameRuntime
 
-private func manifestData(
-	architecture: String?,
-	macDriver: String = "lib/wine/aarch64-unix/winemac.so"
-) throws -> Data {
-	var root: [String: Any] = [
-		"prefixRevision": 2,
-		"runtime": [
-			"name": "Test Runtime",
-			"version": "1.0.0",
-			"sha256": String(repeating: "a", count: 64),
-			"sizeBytes": 4,
-		],
-		"interface": [
-			// Manifests installed before archive schema 3 still carry this key; decoding ignores it.
-			"archive": ["wineDirectory": "Wine", "dxmtDirectory": "DXMT"],
-			"executables": ["bin/wine64", "bin/wineserver"],
-			"features": [
-				"hardwareCursor": true,
-				"metalFXSpatialUpscaling": false,
-				"nativeFullscreenSpace": false,
-			],
-			"requiredFiles": ["lib/wine/aarch64-unix/winemac.so"],
-			"macDriver": macDriver,
-			"launcher": ["path": "bin/Arknights", "target": "wine64"],
-			"dxmt": [
-				"payloadDirectory": "DXMT",
-				"destinations": ["x64": "system32"],
-				"libraries": ["d3d11.dll"],
-			],
-		],
-	]
-	if let architecture {
-		root["architecture"] = architecture
+/// The complete x86 `RUNTIME.json` that launcher 1.0.x wrote for runtime 1.0.8.
+private let launcher10Record = #"""
+	{
+	  "architecture" : "x86",
+	  "components" : {
+	    "dxmt" : "0.80-438-g0060b56",
+	    "moltenvk" : "1.4.2",
+	    "wine" : "11.17"
+	  },
+	  "interface" : {
+	    "dxmt" : {
+	      "destinations" : {
+	        "x64" : "system32"
+	      },
+	      "libraries" : [
+	        "d3d10core.dll",
+	        "d3d11.dll",
+	        "dxgi.dll",
+	        "winemetal.dll"
+	      ],
+	      "payloadDirectory" : "DXMT"
+	    },
+	    "executables" : [
+	      "bin\/wine64",
+	      "bin\/wineserver"
+	    ],
+	    "features" : {
+	      "hardwareCursor" : true,
+	      "metalFXSpatialUpscaling" : true,
+	      "nativeFullscreenSpace" : true
+	    },
+	    "launcher" : {
+	      "path" : "bin\/Arknights",
+	      "target" : "wine64"
+	    },
+	    "macDriver" : "lib\/wine\/x86_64-unix\/winemac.so",
+	    "requiredFiles" : [
+	      "lib\/wine\/x86_64-unix\/winecoreaudio.so",
+	      "lib\/wine\/x86_64-unix\/winemac.so",
+	      "lib\/wine\/x86_64-windows\/winemetal.dll"
+	    ]
+	  },
+	  "prefixRevision" : 2,
+	  "provenance" : {
+	    "dxmtCommit" : "0060b56d03e841f345dd6c261342b43a8cf8ad4a",
+	    "wineCommit" : "a54b8240683e92bf4c15cb1ba6bf92a9539bd768"
+	  },
+	  "runtime" : {
+	    "name" : "Arknights macOS Runtime 1.0.8",
+	    "sha256" : "da05dc765976ac7cdd793c736a7e106a48cc12258bb0d2908d50bb6d5ef2712c",
+	    "sizeBytes" : 58149888,
+	    "version" : "1.0.8"
+	  }
 	}
-	// Installed manifests can still carry the Mesa pins; decoding ignores them.
-	root["components"] = ["wine": "11.22", "mesa": "27.0.0-devel-aef7195d"]
-	root["provenance"] = ["mesaCommit": "aef7195d4f0eb45087c1d3c2baa596595efe6d96"]
-	return try JSONSerialization.data(withJSONObject: root)
-}
+	"""#
 
 struct RuntimeManifestTests {
+	/// The prefix stores the revision, so it must not change for an installed archive.
 	@Test
-	func decodesTheExplicitArchitecture() throws {
-		let data = try manifestData(architecture: "arm")
-		let manifest = try JSONDecoder().decode(RuntimeManifest.self, from: data)
-
-		#expect(manifest.architecture == .arm)
-		#expect(manifest.revision == "\(String(repeating: "a", count: 64))-prefix-2")
-		#expect(manifest.interface.dxmt.payloadDirectory == "DXMT")
-		#expect(manifest.interface.dxmtPayloadFiles == ["DXMT/x64/d3d11.dll"])
-	}
-
-	@Test
-	func doesNotInferTheLaneFromTheDriverOrRuntimeName() {
-		#expect(throws: DecodingError.self) {
-			let data = try manifestData(architecture: nil)
-			_ = try JSONDecoder().decode(RuntimeManifest.self, from: data)
-		}
-	}
-
-	@Test
-	func aStaleDriverCannotOverrideTheDeclaredLane() throws {
-		let data = try manifestData(
-			architecture: "x86", macDriver: "lib/wine/aarch64-unix/winemac.so")
-		let manifest = try JSONDecoder().decode(RuntimeManifest.self, from: data)
+	func readsA10xInstallAndKeepsItsPrefixRevision() throws {
+		let manifest = try JSONDecoder().decode(
+			RuntimeManifest.self, from: Data(launcher10Record.utf8))
 
 		#expect(manifest.architecture == .x86)
+		#expect(manifest.runtime.version == "1.0.8")
+		#expect(
+			manifest.revision
+				== "da05dc765976ac7cdd793c736a7e106a48cc12258bb0d2908d50bb6d5ef2712c-prefix-2")
 	}
 }

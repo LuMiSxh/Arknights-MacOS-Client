@@ -116,7 +116,7 @@ fix target='all':
     {{ just }} format {{ quote(target) }}
     {{ just }} check {{ quote(target) }}
 
-# Regenerate the files built from scripts/config/support-codes.json and the license inventory.
+# Regenerate the files built from scripts/config/support-codes.toml and the license inventory.
 [group('Checks')]
 generate:
     {{ uv }} scripts/support_codes.py
@@ -197,7 +197,7 @@ swift-tests level filter='':
 [group('Checks')]
 ci: check integration build
 
-# Download the pinned runtime for a lane (--architecture), pin both lanes of a release with update, or verify the pin with check.
+# Download the pinned runtime for a lane (--architecture), pin a release with update TAG, or verify the pin with check.
 [group('Runtime')]
 runtime action='download' *arguments:
     #!/usr/bin/env bash
@@ -207,11 +207,7 @@ runtime action='download' *arguments:
     case "$action" in
         download) exec {{ uv }} scripts/download_runtime.py "$@" ;;
         check) exec {{ uv }} scripts/update_runtime.py --check ;;
-        update)
-            # Accept `just runtime update TAG` as well as the script's `--tag TAG`.
-            if [[ $# -gt 0 && $1 != -* ]]; then set -- --tag "$@"; fi
-            exec {{ uv }} scripts/update_runtime.py "$@"
-            ;;
+        update) exec {{ uv }} scripts/update_runtime.py "$@" ;;
         *) echo "unknown action: $action; use download, update, or check" >&2; exit 2 ;;
     esac
 

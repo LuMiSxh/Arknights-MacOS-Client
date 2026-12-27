@@ -1,0 +1,287 @@
+# Inventory of the third-party components and the origin of each license text.
+# just generate rebuilds the documents in docs/legal from this file.
+
+[textOrigins]
+"sparkle.txt" = "Sparkle 2.9.6 LICENSE (SwiftPM checkout)"
+"youtubeplayerkit.txt" = "YouTubePlayerKit 2.0.5 LICENSE (SwiftPM checkout)"
+"marked.txt" = "marked LICENSE file in node_modules (version in index)"
+"marked-gfm-heading-id.txt" = "marked-gfm-heading-id LICENSE file in node_modules (version in index)"
+"mermaid.txt" = "mermaid LICENSE file in node_modules (version in index)"
+"uplot.txt" = "uPlot LICENSE file in node_modules (version in index)"
+"oswald.txt" = "@fontsource/oswald LICENSE file in node_modules (version in index)"
+"oswald-app.txt" = "googlefonts/OswaldFont OFL.txt at commit 89795261ac9eeb9aa8cd99f43982c4e4b0e53261"
+"yaml.txt" = "yaml LICENSE file in node_modules (version in index)"
+"svelte.txt" = "svelte LICENSE file in node_modules (version in index)"
+"apache-2.0.txt" = "canonical text, earlier release"
+"lgpl-2.1.txt" = "canonical text, earlier release"
+"mit.txt" = "runtime repository LICENSES/runtime/MIT.txt (SPDX license-list-data v3.29.0)"
+"astro.txt" = "astro LICENSE file in node_modules (version in index)"
+"lucide-astro.txt" = "lucide-astro LICENSE file in node_modules (version in index)"
+
+[[components]]
+name = "Sparkle"
+version = "2.9.6"
+spdx = "MIT"
+source = "https://github.com/sparkle-project/Sparkle/tree/2.9.6"
+files = ["sparkle.txt"]
+status = "verified"
+basis = "license-file-in-source"
+scope = "app"
+ecosystem = "swiftpm"
+package = "sparkle"
+note = "(with bundled bsdiff, sais-lite, ed25519, and signature-verifier notices)"
+
+[[components]]
+name = "YouTubePlayerKit"
+version = "2.0.5"
+spdx = "MIT"
+source = "https://github.com/SvenTiigi/YouTubePlayerKit/tree/2.0.5"
+files = ["youtubeplayerkit.txt"]
+status = "verified"
+basis = "license-file-in-source"
+scope = "app"
+ecosystem = "swiftpm"
+package = "youtubeplayerkit"
+
+[[components]]
+name = "Application icon"
+version = "project"
+spdx = "LicenseRef-Commissioned-Artwork"
+source = "https://github.com/LuMiSxh/Arknights-MacOS-Client/tree/main/Resources"
+files = []
+status = "verified"
+basis = "commissioned-artwork"
+scope = "app"
+note = "(commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved; `just icon` generates it from `Resources/AppIcon.icon`)"
+
+[[components]]
+name = "Wallpaper tag data"
+version = "project"
+spdx = "MPL-2.0"
+source = "https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/WallpaperTags.json"
+files = []
+status = "verified"
+basis = "repository-authored"
+scope = "app"
+paths = ["WallpaperTags.json"]
+
+[[components]]
+name = "App icon tint source image"
+version = "project"
+spdx = "LicenseRef-Commissioned-Artwork"
+source = "https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/AppIconTintSource.png"
+files = []
+status = "verified"
+scope = "app"
+paths = ["AppIconTintSource.png"]
+basis = "commissioned-artwork"
+note = "(commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved)"
+
+[[components]]
+name = "Fallback Home artwork"
+version = "project"
+spdx = "LicenseRef-Commissioned-Artwork"
+files = []
+status = "verified"
+basis = "commissioned-artwork"
+source = "https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/FallbackArtwork.jpg"
+scope = "app"
+paths = ["FallbackArtwork.jpg"]
+note = "(commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved)"
+
+[[components]]
+name = "Game icon background image"
+version = "project"
+spdx = "MPL-2.0"
+source = "https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/GameIconBackground.png"
+files = []
+status = "verified"
+scope = "app"
+paths = ["GameIconBackground.png"]
+basis = "repository-authored"
+
+[[components]]
+name = "Operator icon frame graphic"
+version = "project"
+spdx = "MPL-2.0"
+source = "https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/OperatorIconFrame.svg"
+files = []
+status = "verified"
+scope = "app"
+paths = ["OperatorIconFrame.svg"]
+basis = "repository-authored"
+
+[[components]]
+name = "Oswald (app)"
+version = "4.103"
+spdx = "OFL-1.1"
+source = "https://github.com/googlefonts/OswaldFont/tree/89795261ac9eeb9aa8cd99f43982c4e4b0e53261"
+files = ["oswald-app.txt"]
+status = "verified"
+basis = "license-file-in-source"
+scope = "app"
+paths = ["Oswald-Medium.ttf"]
+
+[[components]]
+name = "marked"
+version = "18.2.0"
+spdx = "MIT"
+source = "https://github.com/markedjs/marked/tree/v18.2.0"
+files = ["marked.txt"]
+status = "verified"
+basis = "license-file-in-package"
+scope = "website"
+ecosystem = "npm"
+package = "marked"
+
+[[components]]
+name = "marked-gfm-heading-id"
+version = "4.1.4"
+spdx = "MIT"
+source = "https://github.com/markedjs/marked-gfm-heading-id/tree/v4.1.4"
+files = ["marked-gfm-heading-id.txt"]
+status = "verified"
+basis = "license-file-in-package"
+scope = "website"
+ecosystem = "npm"
+package = "marked-gfm-heading-id"
+
+[[components]]
+name = "mermaid"
+version = "12.3.0"
+spdx = "MIT"
+source = "https://github.com/mermaid-js/mermaid/tree/mermaid@12.3.0"
+files = ["mermaid.txt"]
+status = "verified"
+basis = "license-file-in-package"
+scope = "website"
+ecosystem = "npm"
+package = "mermaid"
+
+[[components]]
+name = "yaml"
+version = "2.9.1"
+spdx = "ISC"
+source = "https://github.com/eemeli/yaml/tree/v2.9.1"
+files = ["yaml.txt"]
+status = "verified"
+basis = "license-file-in-package"
+scope = "website"
+ecosystem = "npm"
+package = "yaml"
+
+[[components]]
+name = "svelte"
+version = "5.60.2"
+spdx = "MIT"
+source = "https://github.com/sveltejs/svelte/tree/svelte@5.60.2"
+files = ["svelte.txt"]
+status = "verified"
+basis = "license-file-in-package"
+scope = "website"
+ecosystem = "npm"
+package = "svelte"
+
+[[components]]
+name = "astro"
+version = "7.5.0"
+spdx = "MIT"
+source = "https://github.com/withastro/astro/tree/astro@7.5.0"
+files = ["astro.txt"]
+status = "verified"
+basis = "license-file-in-package"
+scope = "website"
+ecosystem = "npm"
+package = "astro"
+
+[[components]]
+name = "lucide-astro"
+version = "0.556.0"
+spdx = "MIT"
+source = "https://github.com/dzeiocom/lucide-astro/tree/0.556.0"
+files = ["lucide-astro.txt"]
+status = "verified"
+basis = "license-file-in-package"
+scope = "website"
+ecosystem = "npm"
+package = "lucide-astro"
+
+[[components]]
+name = "uPlot"
+version = "1.6.32"
+spdx = "MIT"
+source = "https://github.com/leeoniya/uPlot/tree/1.6.32"
+files = ["uplot.txt"]
+status = "verified"
+basis = "license-file-in-package"
+scope = "website"
+ecosystem = "npm"
+package = "uplot"
+
+[[components]]
+name = "Oswald (website)"
+version = "5.3.1"
+spdx = "OFL-1.1"
+source = "https://www.npmjs.com/package/@fontsource/oswald/v/5.3.1"
+files = ["oswald.txt"]
+status = "verified"
+basis = "license-file-in-package"
+scope = "website"
+ecosystem = "npm"
+package = "@fontsource/oswald"
+
+[[components]]
+name = "Website hero artwork"
+version = "project"
+spdx = "LicenseRef-Commissioned-Artwork"
+files = []
+status = "verified"
+basis = "commissioned-artwork"
+source = "https://github.com/LuMiSxh/Arknights-MacOS-Client/tree/main/web/public/artwork"
+scope = "website"
+note = "(commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved)"
+
+[[components]]
+name = "WineCX / Wine"
+runtimeComponent = "wine"
+spdx = "LGPL-2.1-or-later"
+files = ["lgpl-2.1.txt"]
+status = "verified"
+scope = "runtime-reference"
+basis = "runtime-archive-notice"
+
+[[components]]
+name = "DXMT"
+runtimeComponent = "dxmt"
+spdx = "LGPL-2.1-or-later"
+files = ["lgpl-2.1.txt"]
+status = "verified"
+scope = "runtime-reference"
+basis = "runtime-archive-notice"
+
+[[components]]
+name = "MoltenVK"
+runtimeComponent = "moltenvk"
+spdx = "Apache-2.0"
+files = ["apache-2.0.txt"]
+status = "verified"
+scope = "runtime-reference"
+basis = "runtime-archive-notice"
+
+[[components]]
+name = "FEX"
+runtimeComponent = "fex"
+spdx = "MIT"
+files = ["mit.txt"]
+status = "verified"
+scope = "runtime-reference"
+basis = "runtime-archive-notice"
+
+[[components]]
+name = "Mesa"
+runtimeComponent = "mesa"
+spdx = "MIT"
+files = ["mit.txt"]
+status = "verified"
+scope = "runtime-reference"
+basis = "runtime-archive-notice"

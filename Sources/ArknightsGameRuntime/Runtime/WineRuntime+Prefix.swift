@@ -98,7 +98,7 @@ extension WineRuntime {
 		runtimeRoot: URL,
 		fileManager: FileManager
 	) throws -> Bool {
-		let wineInf = runtimeRoot.appending(path: WinePrefixUpdateStamp.wineInfRelativePath)
+		let wineInf = runtimeRoot.appending(path: RuntimeLayout.wineInf)
 		guard fileManager.fileExists(atPath: wineInf.path),
 			let modified = try wineInf.resourceValues(forKeys: [.contentModificationDateKey])
 				.contentModificationDate
@@ -122,15 +122,12 @@ extension WineRuntime {
 		let hasSystemRegistry = fileManager.fileExists(atPath: systemRegistry.path)
 		let store = RuntimeMigrationStore(fileManager: fileManager)
 		let persistedState = try store.load(from: prefixDirectory)
-		let runtimeRoot = executableURL.deletingLastPathComponent().deletingLastPathComponent()
-		let dxmtPayload = runtimeRoot.appending(
-			path: dxmtPayloadDirectory, directoryHint: .isDirectory)
+		let dxmtPayload = dxmtPayloadDirectory
 		let dxmtCurrent = try Self.dxmtIsCurrent(
 			from: dxmtPayload,
 			in: prefixDirectory,
-			fileManager: fileManager,
-			destinations: dxmtPayloadDestinations,
-			libraries: dxmtPayloadLibraries
+			libraries: dxmtLibraries,
+			fileManager: fileManager
 		)
 		var invalidatedMigrations: Set<RuntimeMigration> =
 			dxmtCurrent ? [] : [.installDXMT]
@@ -166,7 +163,6 @@ extension WineRuntime {
 		spawnGate: WineProcessSpawnGate? = nil
 	) async throws {
 		let fileManager = FileManager.default
-		let runtimeRoot = executableURL.deletingLastPathComponent().deletingLastPathComponent()
 		let configurator = WinePrefixConfigurator()
 		try configurator.linkDrives(
 			prefixDirectory: prefixDirectory,
@@ -211,9 +207,8 @@ extension WineRuntime {
 				try Self.installDXMT(
 					from: dxmtPayload,
 					in: prefixDirectory,
-					fileManager: fileManager,
-					destinations: dxmtPayloadDestinations,
-					libraries: dxmtPayloadLibraries
+					libraries: dxmtLibraries,
+					fileManager: fileManager
 				)
 			case .configureRegistry:
 				let stepOffset = logURL.map { Self.runtimeLogOffset($0, log: log) }
@@ -279,11 +274,10 @@ extension WineRuntime {
 
 	// Clones are APFS-only and best effort: any failure keeps Wine's copies and never blocks launch.
 	private func shareRuntimeLibraries(prefixDirectory: URL, log: LauncherLog?) async throws {
-		let runtimeRoot = executableURL.deletingLastPathComponent().deletingLastPathComponent()
 		let report = await Self.deduplicateRuntimeLibraries(
 			prefixDirectory: prefixDirectory,
 			runtimeRoot: runtimeRoot,
-			libraries: dxmtPayloadLibraries,
+			libraries: dxmtLibraries,
 			lane: lane ?? .x86
 		)
 		try Task.checkCancellation()
@@ -381,69 +375,51 @@ extension WineRuntime {
 	static func installDXMT(
 		from payloadDirectory: URL,
 		in prefixDirectory: URL,
-		fileManager: FileManager = .default,
-		destinations: [DXMTDestination] = dxmtDestinations,
-		libraries: [String] = dxmtLibraryNames
+		libraries: [String],
+		fileManager: FileManager = .default
 	) throws {
-		let sources = destinations.flatMap { destination in
-			libraries.map {
-				payloadDirectory.appending(path: destination.architecture).appending(path: $0)
-			}
-		}
+		let sources = libraries.map { payloadDirectory.appending(path: $0) }
 		guard sources.allSatisfy({ fileManager.fileExists(atPath: $0.path) }) else {
 			throw GameRuntimeError.runtimeConfiguration("The bundled DXMT payload is incomplete.")
 		}
 
-		for destination in destinations {
-			let destinationDirectory =
-				prefixDirectory
-				.appending(path: "drive_c/windows", directoryHint: .isDirectory)
-				.appending(path: destination.windowsDirectory, directoryHint: .isDirectory)
-			try fileManager.createDirectory(
-				at: destinationDirectory,
-				withIntermediateDirectories: true
-			)
-			for library in libraries {
-				let source =
-					payloadDirectory
-					.appending(path: destination.architecture)
-					.appending(path: library)
-				let destination = destinationDirectory.appending(path: library)
-				if fileManager.fileExists(atPath: destination.path) {
-					if try filesMatch(source, destination) { continue }
-					try fileManager.removeItem(at: destination)
-				}
-				try fileManager.copyItem(at: source, to: destination)
+		let destinationDirectory = dxmtInstallDirectory(in: prefixDirectory)
+		try fileManager.createDirectory(
+			at: destinationDirectory,
+			withIntermediateDirectories: true
+		)
+		for library in libraries {
+			let source = payloadDirectory.appending(path: library)
+			let destination = destinationDirectory.appending(path: library)
+			if fileManager.fileExists(atPath: destination.path) {
+				if try filesMatch(source, destination) { continue }
+				try fileManager.removeItem(at: destination)
 			}
+			try fileManager.copyItem(at: source, to: destination)
 		}
 	}
 
 	static func dxmtIsCurrent(
 		from payloadDirectory: URL,
 		in prefixDirectory: URL,
-		fileManager: FileManager = .default,
-		destinations: [DXMTDestination] = dxmtDestinations,
-		libraries: [String] = dxmtLibraryNames
+		libraries: [String],
+		fileManager: FileManager = .default
 	) throws -> Bool {
-		for destination in destinations {
-			for library in libraries {
-				let source =
-					payloadDirectory
-					.appending(path: destination.architecture)
-					.appending(path: library)
-				let destination =
-					prefixDirectory
-					.appending(path: "drive_c/windows", directoryHint: .isDirectory)
-					.appending(path: destination.windowsDirectory, directoryHint: .isDirectory)
-					.appending(path: library)
-				guard fileManager.fileExists(atPath: destination.path),
-					try filesMatch(source, destination)
-				else {
-					return false
-				}
+		let destinationDirectory = dxmtInstallDirectory(in: prefixDirectory)
+		for library in libraries {
+			let source = payloadDirectory.appending(path: library)
+			let destination = destinationDirectory.appending(path: library)
+			guard fileManager.fileExists(atPath: destination.path),
+				try filesMatch(source, destination)
+			else {
+				return false
 			}
 		}
 		return true
+	}
+
+	private static func dxmtInstallDirectory(in prefixDirectory: URL) -> URL {
+		prefixDirectory.appending(path: "drive_c/windows/system32", directoryHint: .isDirectory)
 	}
 
 	private static func filesMatch(_ lhs: URL, _ rhs: URL) throws -> Bool {

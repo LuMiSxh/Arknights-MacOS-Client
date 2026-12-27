@@ -85,7 +85,19 @@ package struct MusicHUDPill: View {
 
 					MusicPlayerControlButton(
 						title:
-							controller.isPlaying ? "Pause" : "Play",
+							controller.isPlaying
+							? LocalizedStringResource(
+								"music.control.pause",
+								defaultValue: "Pause",
+								comment:
+									"VoiceOver label for the music HUD button that pauses background music playback."
+							)
+							: LocalizedStringResource(
+								"music.control.play",
+								defaultValue: "Play",
+								comment:
+									"VoiceOver label for the music HUD button that starts or resumes background music playback."
+							),
 						systemImage: controller.isPlaying ? "pause.fill" : "play.fill",
 						accentColor: accentColor,
 						isProminent: true,
@@ -130,6 +142,15 @@ package struct MusicHUDPill: View {
 		if controller.isSilencedForGame { return "Paused while the game is running" }
 		if controller.isUnavailable { return "Music unavailable" }
 		if controller.isChangingTrack { return "Changing track…" }
-		return controller.isPlaying ? "Playing" : "Paused"
+		return controller.isPlaying
+			? LocalizedStringResource(
+				"Playing",
+				comment: "Music HUD status label while background music is playing."
+			)
+			: LocalizedStringResource(
+				"music.status.paused",
+				defaultValue: "Paused",
+				comment: "Music HUD status label when background music playback is paused."
+			)
 	}
 }

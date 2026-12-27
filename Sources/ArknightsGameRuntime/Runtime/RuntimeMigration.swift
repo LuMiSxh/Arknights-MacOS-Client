@@ -95,7 +95,6 @@ struct RuntimeMigrationPlan: Sendable {
 // update that `initializePrefix` replays with the Mac driver disabled.
 enum WinePrefixUpdateStamp {
 	static let fileName = ".update-timestamp"
-	static let wineInfRelativePath = "share/wine/wine.inf"
 	// Wine skips the update when the stamp file starts with this text.
 	private static let disabledMarker = "disable"
 

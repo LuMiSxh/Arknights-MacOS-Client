@@ -17,7 +17,7 @@ struct RuntimeDiscoveryTests {
 		let paths = AppPaths(
 			applicationSupportDirectory: temporary.url,
 			runtimeSelection: RuntimeSelection(override: .x86))
-		let configuration = try makeRuntimeConfiguration(x86: makeRuntimeLane(version: "2.0.0"))
+		let configuration = try makeRuntimeConfiguration(version: "2.0.0")
 		try makeInstalledRuntime(version: "1.0.0", lane: .x86, paths: paths)
 
 		let directory = try GameSessionController.pinnedRuntimeVersionDirectory(
@@ -33,7 +33,7 @@ struct RuntimeDiscoveryTests {
 		let paths = AppPaths(
 			applicationSupportDirectory: temporary.url,
 			runtimeSelection: RuntimeSelection(override: .x86))
-		let configuration = try makeRuntimeConfiguration(x86: makeRuntimeLane(version: "2.0.0"))
+		let configuration = try makeRuntimeConfiguration(version: "2.0.0")
 		try makeInstalledRuntime(version: "1.0.0", lane: .x86, paths: paths)
 
 		do {
@@ -52,28 +52,33 @@ struct RuntimeDiscoveryTests {
 		}
 	}
 
-	@Test
-	func aRuntimeThatStillShipsTheEndfieldLoaderVerifiesOnlyTheArknightsBundle() throws {
+	/// Only the pinned archive has known builds; a re-published version has another checksum.
+	@Test(arguments: [("a", "11.17"), ("b", nil)])
+	func componentsComeFromThePinOnlyForThePinnedArchive(
+		installedDigit: String, expectedWine: String?
+	) throws {
 		let temporary = try TemporaryDirectory("RuntimeDiscoveryTests")
 		defer { temporary.remove() }
-		for name in ["Arknights.app", "Arknights Endfield.app"] {
-			try FileManager.default.createDirectory(
-				at: temporary.url.appending(path: "lib/wine/aarch64-unix/\(name)"),
-				withIntermediateDirectories: true)
-		}
-		let interface = makePin(archive: Data()).interface
-		let published = RuntimeManifest.Interface(
-			executables: ["bin/wine64", "bin/wineserver", "bin/Endfield"],
-			features: interface.features,
-			requiredFiles: [],
-			macDriver: "lib/wine/aarch64-unix/winemac.so",
-			launcher: interface.launcher,
-			dxmt: interface.dxmt
-		)
+		let paths = AppPaths(
+			applicationSupportDirectory: temporary.url,
+			runtimeSelection: RuntimeSelection(override: .x86))
+		let directory = paths.runtimeVersionDirectory(for: .x86, version: "1.0.0")
+		let bin = directory.appending(path: "bin", directoryHint: .isDirectory)
+		try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+		let launcher = bin.appending(path: "Arknights")
+		try Data("#!/bin/sh\n".utf8).write(to: launcher)
+		try FileManager.default.setAttributes(
+			[.posixPermissions: 0o755], ofItemAtPath: launcher.path)
+		let sha256 = String(repeating: installedDigit, count: 64)
+		try Data(
+			#"{"architecture":"x86","runtime":{"version":"1.0.0","sha256":"\#(sha256)"}}"#.utf8
+		).write(to: directory.appending(path: "RUNTIME.json"))
 
-		let bundle = try RuntimeInstaller.loaderBundleToVerify(
-			interface: published, at: temporary.url)
+		let runtime = try GameSessionController.discoverRuntime(
+			paths: paths, lane: .x86, configuration: try makeRuntimeConfiguration(),
+			compatibilityManager: GameCompatibilityManager())
 
-		#expect(bundle.lastPathComponent == "Arknights.app")
+		#expect(runtime.version == "1.0.0")
+		#expect(runtime.components?.wine.version == expectedWine)
 	}
 }

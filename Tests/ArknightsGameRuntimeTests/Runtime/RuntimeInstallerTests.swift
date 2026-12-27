@@ -10,22 +10,18 @@ import Testing
 
 @testable import ArknightsGameRuntime
 
-private func runtimeArchive() -> Data {
+private func runtimeArchive(launcherTarget: String = "wine64") -> Data {
 	var builder = TarBuilder()
 	builder.directory("Runtime")
 	builder.directory("Runtime/bin")
 	builder.append(name: "Runtime/bin/wine64", mode: 0o755, content: Data("wine64".utf8))
 	builder.append(
 		name: "Runtime/bin/wineserver", mode: 0o755, content: Data("wineserver".utf8))
-	builder.append(name: "Runtime/bin/Arknights", typeFlag: 0x32, linkName: "wine64")
-	builder.directory("Runtime/lib/wine/x86_64-unix")
-	builder.append(
-		name: "Runtime/lib/wine/x86_64-unix/winemac.so", content: Data("winemac".utf8))
-	builder.append(
-		name: "Runtime/lib/wine/x86_64-unix/winecoreaudio.so", content: Data("audio".utf8))
-	builder.append(
-		name: "Runtime/lib/wine/x86_64-windows/winemetal.dll", content: Data("winemetal".utf8))
-	builder.append(name: "Runtime/DXMT/x64/d3d11.dll", content: Data("dxmt".utf8))
+	builder.append(name: "Runtime/bin/Arknights", typeFlag: 0x32, linkName: launcherTarget)
+	builder.directory("Runtime/DXMT/x64")
+	for library in ["d3d10core.dll", "d3d11.dll", "dxgi.dll", "winemetal.dll"] {
+		builder.append(name: "Runtime/DXMT/x64/\(library)", content: Data("dxmt".utf8))
+	}
 	builder.append(name: "Runtime/NOTICE.md", content: Data("notice".utf8))
 	builder.append(name: "Runtime/Licenses/MIT.txt", content: Data("mit".utf8))
 	builder.finish()
@@ -79,13 +75,38 @@ struct RuntimeInstallerTests {
 		#expect(!FileManager.default.fileExists(atPath: legacyPart.path))
 		#expect(FileManager.default.fileExists(atPath: otherLanePart.path))
 
-		let manifest = try JSONDecoder().decode(
-			RuntimeManifest.self,
-			from: Data(contentsOf: installed.directory.appending(path: "RUNTIME.json")))
-		#expect(manifest.architecture == .x86)
-		#expect(manifest.prefixRevision == 2)
-		#expect(manifest.runtime.sha256 == sha256Hex(archive))
-		#expect(manifest.interface.features.hardwareCursor)
+		let record = try JSONSerialization.jsonObject(
+			with: Data(contentsOf: installed.directory.appending(path: "RUNTIME.json")))
+		#expect(
+			record as? NSDictionary == [
+				"architecture": "x86",
+				"runtime": ["version": "1.0.0", "sha256": sha256Hex(archive)],
+			])
+	}
+
+	/// The ARM lane needs a signed loader bundle, which this tree does not have.
+	@Test(arguments: [
+		(RuntimeLane.x86, "wineserver", "invalid launcher symlink"),
+		(.arm, "wine64", "missing loader bundle: lib/wine/aarch64-unix/Arknights.app"),
+	])
+	func rejectsATreeThatLacksTheLayout(
+		lane: RuntimeLane, launcherTarget: String, reason: String
+	) async throws {
+		let temporary = try TemporaryDirectory("RuntimeInstallerLayout")
+		defer { temporary.remove() }
+		let archive = runtimeArchive(launcherTarget: launcherTarget)
+		let route = StubURLProtocol.Route()
+		route.handler = { request in
+			(makeHTTPResponse(url: request.url!, status: 200), archive)
+		}
+		let installer = makeInstaller(
+			paths: makeInstallerPaths(temporary), route: route,
+			macOSVersion: OperatingSystemVersion(majorVersion: 26, minorVersion: 5, patchVersion: 0)
+		)
+
+		await #expect(throws: RuntimeInstallError.invalidLayout(reason)) {
+			try await installer.install(pin: makePin(archive: archive, lane: lane)) { _ in }
+		}
 	}
 
 	/// A held lease means another launcher process is installing that lane.

@@ -15,17 +15,17 @@ from lib.common import BUILD_DIR, PROJECT_DIR, fail, remove_path, run_main
 
 if TYPE_CHECKING:
     import httpx
-from lib.console import info, make_app, make_download_progress, success, warning
+from lib.console import info, make_app, make_download_progress, success
 from lib.extract_runtime import extract
 from lib.http import HttpError, download_file
 from lib.project_config import RUNTIME_CONFIG, load_project_configuration
 from runtime_config import (
+    DEFAULT_LANE,
     MAXIMUM_RUNTIME_ARCHIVE_BYTES,
     PREPARED_REVISION_FILE,
     RUNTIME_ARCHITECTURES,
-    RuntimeLayout,
+    RuntimeAsset,
     load_runtime_config,
-    runtime_is_valid,
 )
 
 
@@ -109,10 +109,7 @@ def download(
 
 
 def prepare_runtime(
-    url: str,
-    checksum: str,
-    size_bytes: int,
-    layout: RuntimeLayout,
+    pinned: RuntimeAsset,
     architecture: str,
     user_agent: str,
     *,
@@ -122,32 +119,32 @@ def prepare_runtime(
     revision_file = destination / PREPARED_REVISION_FILE
     if (
         revision_file.is_file()
-        and revision_file.read_text(encoding="utf-8").strip() == checksum
-        and runtime_is_valid(destination, layout)
+        and revision_file.read_text(encoding="utf-8").strip() == pinned.sha256
     ):
         info(f"The prepared {architecture} runtime is already current")
         return destination
 
     cache_dir = BUILD_DIR / "runtime-downloads"
     cache_dir.mkdir(parents=True, exist_ok=True)
-    archive = cache_dir / f"{checksum}.tar.xz"
-    download(url, archive, checksum, user_agent, size_bytes, transport=transport)
+    archive = cache_dir / f"{pinned.sha256}.tar.xz"
+    download(
+        pinned.url,
+        archive,
+        pinned.sha256,
+        user_agent,
+        pinned.size_bytes,
+        transport=transport,
+    )
 
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(
         prefix=".runtime-download.", dir=BUILD_DIR
     ) as name:
-        staging = Path(name)
         info("Extracting the verified runtime")
-        runtime = extract(archive, staging / "runtime-archive")
-        launcher = runtime / layout.launcher.path
-        launcher.parent.mkdir(parents=True, exist_ok=True)
-        if not launcher.exists() and not launcher.is_symlink():
-            warning("Runtime archive is missing the launcher alias; adding it")
-            launcher.symlink_to(layout.launcher.target)
-        if not runtime_is_valid(runtime, layout):
-            fail(f"runtime archive does not satisfy the {architecture} interface")
-        (runtime / PREPARED_REVISION_FILE).write_text(f"{checksum}\n", encoding="utf-8")
+        runtime = extract(archive, Path(name) / "runtime-archive")
+        (runtime / PREPARED_REVISION_FILE).write_text(
+            f"{pinned.sha256}\n", encoding="utf-8"
+        )
         remove_path(destination)
         runtime.replace(destination)
     success(f"The {architecture} runtime is ready")
@@ -165,20 +162,14 @@ def main(
             "--architecture",
             help=f"Runtime lane to download ({', '.join(RUNTIME_ARCHITECTURES)}).",
         ),
-    ],
+    ] = DEFAULT_LANE,
 ) -> None:
     project_configuration = load_project_configuration()
-    config = load_runtime_config(PROJECT_DIR / RUNTIME_CONFIG)
-    lane = config.lane(architecture)
-    if not lane.runtime.is_available:
-        fail(f"the {lane.name} runtime has no published pin yet")
+    manifest = load_runtime_config(PROJECT_DIR / RUNTIME_CONFIG)
     print(
         prepare_runtime(
-            lane.runtime.url,
-            lane.runtime.sha256,
-            lane.runtime.size_bytes,
-            lane.layout,
-            lane.name,
+            manifest.lane(architecture).archive,
+            architecture,
             f"{project_configuration.product.bundle_identifier}.build",
         )
     )

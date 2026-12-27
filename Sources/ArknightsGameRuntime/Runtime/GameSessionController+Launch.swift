@@ -22,8 +22,7 @@ extension GameSessionController {
 			executable: installation.installDirectory.appending(path: profile.executableName),
 			prefixDirectory: paths.winePrefix(for: region, lane: lane),
 			options: usesBatterySaver
-				? launchOptions.applyingBatterySaver(
-					metalFXSupported: metalFXSpatialUpscalingSupported ?? false)
+				? launchOptions.applyingBatterySaver()
 				: launchOptions,
 			frameRateCap: settings.arknights.launchOptions.frameRateCap(
 				batterySaverLimit: usesBatterySaver

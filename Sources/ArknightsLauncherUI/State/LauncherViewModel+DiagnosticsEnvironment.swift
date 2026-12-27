@@ -45,13 +45,9 @@ extension LauncherViewModel {
 				displays: GameScreenList.system().screens.map(\.diagnosticsDisplay)),
 			runtime: .init(
 				selectedLane: lane.rawValue,
-				name: arknights.gameSession.runtimeName,
+				version: arknights.gameSession.runtimeVersion,
 				installedVersions: installedVersions,
-				metalFXSpatialUpscaling: arknights.gameSession.metalFXSpatialUpscalingSupported.map
-				{
-					$0 ? "supported" : "unsupported"
-				} ?? "unknown",
-				pinnedPrefixRevision: runtimeSelection.pinnedRuntime(for: lane)?.prefixRevision,
+				pinnedPrefixRevision: AppConstants.Runtime.prefixRevision,
 				prefixMigrations: migrations),
 			game: .init(
 				server: region.rawValue,

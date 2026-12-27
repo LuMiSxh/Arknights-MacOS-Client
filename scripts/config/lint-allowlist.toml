@@ -1,0 +1,61 @@
+# Allowlist for the Swift lint scripts: design literals, real sleeps in tests, and silent try?.
+# Each entry allows the exact number of hits in one file. A count that differs from the scan fails
+# just check scripts: a higher count is a new violation, a lower count means the migration cleared one.
+# An entry that matches nothing must be removed. Every entry states its reason.
+# [[design-lint]] entries name a rule. [[sleep-lint]] and [[try-lint]] have one rule each and omit it.
+
+[[design-lint]]
+path = "Sources/ArknightsDesignSystem/Components/ExpandableHUDPill.swift"
+rule = "raw-color"
+count = 1
+reason = "Shared controls: HUD shadow and bottom fade over artwork; no theme role matches the alpha."
+
+[[design-lint]]
+path = "Sources/ArknightsCustomizationUI/Presets/PresetGalleryGrids.swift"
+rule = "raw-white-foreground"
+count = 1
+reason = "Preset gallery applying state: white text on a fixed dark scrim in both appearances."
+
+[[design-lint]]
+path = "Sources/ArknightsDesignSystem/LauncherMotion.swift"
+rule = "raw-animation"
+count = 9
+reason = "LauncherMotion defines the curves, so its spring and ease literals are the motion source."
+
+[[design-lint]]
+path = "Sources/ArknightsCustomizationUI/CustomizationController+Theme.swift"
+rule = "raw-hue"
+count = 1
+reason = "Artwork accent: an HSB color computed from wallpaper pixels, not a design literal."
+
+[[design-lint]]
+path = "Sources/ArknightsDesignSystem/Components/AdaptiveSegmentedControl.swift"
+rule = "off-grid-spacing"
+count = 1
+reason = "Segment label: a 6 pt icon gap in a small segmented control, which may use the 2 pt step."
+
+[[design-lint]]
+path = "Sources/ArknightsLauncherUI/Settings/PlaytimeStatisticsPage.swift"
+rule = "off-grid-spacing"
+count = 1
+reason = "Playtime metrics: a 10 pt vertical inset on each metric; not in the audit's fix list, so it waits for a design review."
+
+[[sleep-lint]]
+path = "Tests/ArknightsTestSupport/WaitForCondition.swift"
+count = 1
+reason = "Wall-clock timeout bounds: they stop a broken contract from hanging. A passing wait never reaches them."
+
+[[sleep-lint]]
+path = "Tests/ArknightsTestSupport/Signal.swift"
+count = 1
+reason = "Wall-clock timeout bounds: they stop a broken contract from hanging. A passing wait never reaches them."
+
+[[sleep-lint]]
+path = "Tests/ArknightsClientLiveContractTests/YostarContractProbe.swift"
+count = 1
+reason = "Live-contract probe: waits between retries against the real service, outside the offline suite."
+
+[[try-lint]]
+path = "Sources/ArknightsCustomization/Presets/Models/PresetCatalogModels.swift"
+count = 6
+reason = "Tolerant catalog decoders try each representation in turn, so a type mismatch means not this shape. In-memory decoding is not filesystem, process, or network work."

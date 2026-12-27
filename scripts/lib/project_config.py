@@ -41,14 +41,14 @@ RESOURCES_DIRECTORY = Path("Resources")
 INFO_PLIST = RESOURCES_DIRECTORY / "Info.plist"
 ASSET_CATALOG = RESOURCES_DIRECTORY / "Assets.car"
 # Support-code outputs, relative to the repository root. The catalog generates them.
-SUPPORT_CODE_CATALOG = Path("scripts/config/support-codes.json")
+SUPPORT_CODE_CATALOG = Path("scripts/config/support-codes.toml")
 # Pinned runtime configuration, relative to the repository root.
 RUNTIME_CONFIG = Path("scripts/config/runtime.json")
 SUPPORT_CODE_ARTICLES = Path("docs/help/errors")
 SUPPORT_CODE_SWIFT = Path("Sources/ArknightsCore/Shared/Support/SupportCode.swift")
 ISSUE_REPORT_TEMPLATE = Path(".github/ISSUE_TEMPLATE/problem-report.yml")
-# Design-literal lint: the Swift tree it scans, the token files that define the literals it
-# enforces, and its allowlist.
+# Design-literal lint: the Swift tree it scans and the token files that define the literals it
+# enforces.
 DESIGN_LINT_SOURCE_ROOT = Path("Sources")
 DESIGN_LINT_EXEMPT_FILES = (
     Path("Sources/ArknightsDesignSystem/LauncherTheme.swift"),
@@ -56,7 +56,8 @@ DESIGN_LINT_EXEMPT_FILES = (
     Path("Sources/ArknightsDesignSystem/LauncherTokens.swift"),
     Path("Sources/ArknightsDesignSystem/AdaptiveGlass.swift"),
 )
-DESIGN_LINT_ALLOWLIST = Path("scripts/config/design-lint-allowlist.txt")
+# Allowlist for the design-literal, real-sleep, and silent-try lints.
+LINT_ALLOWLIST = Path("scripts/config/lint-allowlist.toml")
 
 _IGNORE_EXTRA = ConfigDict(extra="ignore", frozen=True, populate_by_name=True)
 

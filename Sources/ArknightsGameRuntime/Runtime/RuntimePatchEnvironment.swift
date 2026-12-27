@@ -29,12 +29,11 @@ struct RuntimePatchEnvironment {
 		lane: RuntimeLane,
 		usesHardwareCursor: Bool,
 		displayMode: GameDisplayMode,
-		disabledPatches: Set<RuntimePatch> = [],
-		features: RuntimeFeatures = .conservative
+		disabledPatches: Set<RuntimePatch> = []
 	) -> [String: String] {
-		let hardwareCursor = features.hardwareCursor && usesHardwareCursor ? "1" : "0"
-		let nativeFullscreen =
-			features.usesNativeFullscreenSpace(for: displayMode) ? "1" : "0"
+		let hardwareCursor = usesHardwareCursor ? "1" : "0"
+		// Only fullscreen windows move into a native Space; windowed modes keep the normal window.
+		let nativeFullscreen = displayMode == .fullscreen ? "1" : "0"
 		var environment = PublisherRuntimeProfile.profile(for: region).patchEnvironment
 		environment.merge([
 			AppConstants.Runtime.fullscreenEnvironmentKey: nativeFullscreen,

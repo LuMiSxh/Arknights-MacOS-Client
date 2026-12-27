@@ -107,7 +107,7 @@ SUPPORT_SHARED_STRINGS: tuple[tuple[str, str, str], ...] = (
 
 
 def sync_support_articles_catalog(project: Path) -> int:
-    """Sync `Resources/Localization/SupportArticles.xcstrings` from `support-codes.json`."""
+    """Sync `Resources/Localization/SupportArticles.xcstrings` from `support-codes.toml`."""
     codes_path = project / SUPPORT_CODE_CATALOG
     catalog_path = project / SUPPORT_ARTICLES_CATALOG
     catalog = (

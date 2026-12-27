@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from lib.design_lint import check
-from lib.project_config import DESIGN_LINT_ALLOWLIST
+from lib.project_config import LINT_ALLOWLIST
 
 FEATURE = "Sources/ArknightsFeature/Feature.swift"
 
@@ -15,7 +15,7 @@ def write(path: Path, text: str) -> None:
 
 
 def write_allowlist(root: Path, *lines: str) -> None:
-    write(root / DESIGN_LINT_ALLOWLIST, "\n".join(lines) + "\n")
+    write(root / LINT_ALLOWLIST, "\n".join(lines) + "\n")
 
 
 @pytest.mark.parametrize(

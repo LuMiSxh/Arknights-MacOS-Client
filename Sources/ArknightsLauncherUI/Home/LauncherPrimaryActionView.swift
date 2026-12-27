@@ -116,7 +116,10 @@ struct LauncherPrimaryActionPresentation {
 			case .outdated: "Update Runtime"
 			case .notInstalled, .current: "Set Up Runtime"
 			}
-		case .play: "Play"
+		case .play:
+			LocalizedStringResource(
+				"Play", comment: "Primary Home button label to launch Arknights."
+			)
 		}
 	}
 

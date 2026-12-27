@@ -119,7 +119,7 @@ extension GameSessionController {
 				GameRuntimeError.gameNotInstalled(request.executable), request: request)
 			return nil
 		case .runtimeUnavailable(let error):
-			runtimeName = nil
+			runtimeVersion = nil
 			logDiscoveryFailure(error, lane: request.lane)
 			presentLaunchFailure(error, operation: .runtimeDiscovery, request: request)
 			return nil
@@ -258,30 +258,25 @@ extension GameSessionController {
 		try Task.checkCancellation()
 		guard activeGameSessionID == request.id else { return nil }
 		RuntimeLoaderIcon.apply(to: context.runtime, log: log, setIcon: applyLoaderIcon)
-		let features = context.runtime.features
 		let screen = GameScreenList.system().resolve(request.options.display)
 		if request.options.display != nil, screen?.isFallback == true {
 			log.info(.launch, "display-fallback", ["reason": "disconnected"])
 		}
 		let displayConfiguration = WineDisplayConfiguration.current(
 			renderingMode: request.options.renderingMode,
-			backingScaleFactor: screen?.screen.backingScaleFactor ?? 1,
-
-			metalFXSupported: features.metalFXSpatialUpscaling
+			backingScaleFactor: screen?.screen.backingScaleFactor ?? 1
 		)
 		let environment = RuntimePatchEnvironment.environment(
 			for: request.region,
 			lane: request.lane,
 			usesHardwareCursor: request.usesHardwareCursor,
 			displayMode: request.options.displayMode,
-			disabledPatches: request.disabledRuntimePatches,
-			features: features
+			disabledPatches: request.disabledRuntimePatches
 		)
 		return PreparedLaunch(
 			displayConfiguration: displayConfiguration,
 			environment: environment,
-			usesNativeFullscreenSpace: features.usesNativeFullscreenSpace(
-				for: request.options.displayMode),
+			usesNativeFullscreenSpace: request.options.displayMode == .fullscreen,
 			screen: screen
 		)
 	}

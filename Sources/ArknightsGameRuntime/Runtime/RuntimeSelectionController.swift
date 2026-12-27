@@ -30,7 +30,6 @@ enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 {
 	case busy
 	case laneNotAvailable(RuntimeLane)
-	case unavailablePin(RuntimeLane)
 	case configurationUnavailable(String)
 	case verificationFailed(RuntimeLane)
 	case installFailed(RuntimeLane, String)
@@ -43,10 +42,6 @@ enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 			String(localized: "Wait for the current operation to finish, then try again.")
 		case .laneNotAvailable:
 			String(localized: "This Mac cannot run the selected runtime.")
-		case .unavailablePin:
-			String(
-				localized:
-					"This launcher release does not include a download for the selected runtime.")
 		case .configurationUnavailable:
 			String(
 				localized:
@@ -76,8 +71,6 @@ enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 			"Runtime selection is busy."
 		case .laneNotAvailable(let lane):
 			"Runtime lane \(lane.rawValue) is not allowed on this macOS version."
-		case .unavailablePin(let lane):
-			"Runtime lane \(lane.rawValue) has no published pin."
 		case .configurationUnavailable(let detail):
 			"Runtime configuration is unavailable: \(detail)"
 		case .verificationFailed(let lane):
@@ -95,8 +88,6 @@ enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 		switch self {
 		case .busy, .laneNotAvailable:
 			nil
-		case .unavailablePin:
-			.runtimeNotInstalled
 		case .configurationUnavailable:
 			.bundledRuntimeDamaged
 		case .verificationFailed:
@@ -115,8 +106,7 @@ enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 		switch self {
 		case .installFailed, .insufficientDiskSpace, .verificationFailed:
 			true
-		case .busy, .laneNotAvailable, .unavailablePin, .configurationUnavailable,
-			.removeFailed:
+		case .busy, .laneNotAvailable, .configurationUnavailable, .removeFailed:
 			false
 		}
 	}
@@ -126,8 +116,6 @@ enum RuntimeSelectionError: LocalizedError, LauncherDiagnosticError,
 			switch error {
 			case .hashMismatch, .sizeMismatch, .signatureVerificationFailed:
 				return .verificationFailed(lane)
-			case .runtimeUnavailable:
-				return .unavailablePin(lane)
 			case .laneNotAllowed:
 				return .laneNotAvailable(lane)
 			case .insufficientDiskSpace:
@@ -275,12 +263,16 @@ package final class RuntimeSelectionController {
 				try await installer.install(pin: pin, progress: progress)
 			}
 
+		self.failure = nil
 		if let configurationFailure {
 			present(configurationFailure)
-		} else if self.availableLanes.isEmpty {
-			present(.unavailablePin(access.defaultLane))
-		} else {
-			self.failure = nil
+		} else if self.availableLanes.isEmpty, let resolvedConfiguration {
+			// Every macOS version allows a lane, so only invalid pins leave none to offer.
+			do {
+				_ = try resolvedConfiguration.pinnedRuntime(for: access.defaultLane)
+			} catch {
+				present(.configurationUnavailable(launcherDiagnosticDescription(for: error)))
+			}
 		}
 		logLaneAccess()
 	}
@@ -335,8 +327,7 @@ package final class RuntimeSelectionController {
 		return .outdated(installed: installed)
 	}
 
-	/// The pin used for size, version, and macOS requirement copy. A lane with an empty URL,
-	/// checksum, or size is not offered.
+	/// The pin used for size, version, and macOS requirement copy.
 	package func pinnedRuntime(for lane: RuntimeLane) -> PinnedRuntime? {
 		#if DEBUG
 			if savedRealState != nil { return Self.simulatedPin(for: lane) }
@@ -395,10 +386,6 @@ package final class RuntimeSelectionController {
 			pin = try configuration.pinnedRuntime(for: lane)
 		} catch {
 			present(.configurationUnavailable(launcherDiagnosticDescription(for: error)))
-			return false
-		}
-		guard pin.isAvailable else {
-			present(.unavailablePin(lane))
 			return false
 		}
 
@@ -643,7 +630,8 @@ package final class RuntimeSelectionController {
 		return RuntimeLane.allCases.filter { lane in
 			guard access.allows(lane) else { return false }
 			do {
-				return try configuration.pinnedRuntime(for: lane).isAvailable
+				_ = try configuration.pinnedRuntime(for: lane)
+				return true
 			} catch {
 				return false
 			}

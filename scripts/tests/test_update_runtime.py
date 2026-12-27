@@ -2,122 +2,48 @@
 
 import hashlib
 import json
-import re
 import shutil
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import licenses
 import pytest
 import update_runtime as runtime_update
-from conftest import runtime_manifest
+from conftest import RELEASES, runtime_manifest
 from lib import generated_blocks
 from lib.common import PROJECT_DIR, ScriptError
 from lib.project_config import RUNTIME_CONFIG
+from runtime_config import load_runtime_config
 
-NEW_TAG = "v99.0.0"
-RELEASE_URL = (
-    f"https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/download/{NEW_TAG}"
-)
-NEW_SOURCE_COMMIT = "2" * 40
-NEW_WINE_COMMIT = "1" * 40
-LANES = ("x86", "arm")
-ARCHIVE_DIGESTS = {"x86": "a" * 64, "arm": "c" * 64}
-ARCHIVE_SIZES = {"x86": 123_456, "arm": 234_567}
-FIXTURE_FILES = (
-    RUNTIME_CONFIG,
-    licenses.CLIENT_INDEX,
-    runtime_update.NOTICES_DOCUMENT,
+NEW_TAG = "v99.0.0-rc1"
+RELEASE_URL = f"{RELEASES}/{NEW_TAG}"
+DOCUMENTS = (
+    licenses.NOTICES_DOCUMENT,
+    licenses.SOURCE_DOCUMENT,
+    licenses.LICENSE_TEXTS_DOCUMENT,
 )
 
 
-def manifest_of(root: Path) -> dict[str, Any]:
-    return json.loads((root / RUNTIME_CONFIG).read_text(encoding="utf-8"))
+def release_bytes(manifest: dict[str, Any] | None = None) -> bytes:
+    """Serialize differently from the launcher so a rewrite would be visible."""
+    manifest = manifest or runtime_manifest(NEW_TAG.removeprefix("v"))
+    return json.dumps(manifest, indent=4).encode("utf-8")
 
 
-def current_tag(root: Path, architecture: str = "x86") -> str:
-    url = manifest_of(root)["lanes"][architecture]["runtime"]["url"]
-    return re.search(r"/download/(v[^/]+)/", url).group(1)
+def release_assets(body: bytes) -> dict[str, bytes]:
+    """Return one release: `runtime.json` and the `SHA256SUMS` of all assets."""
+    manifest = json.loads(body)
+    digests = {"runtime.json": hashlib.sha256(body).hexdigest()}
+    for lane in manifest["lanes"].values():
+        for asset in (lane["archive"], *lane["deltas"]):
+            digests[asset["url"].rsplit("/", 1)[1]] = asset["sha256"]
+    listing = "".join(f"{digest}  {name}\n" for name, digest in digests.items())
+    return {"runtime.json": body, "SHA256SUMS": listing.encode("utf-8")}
 
 
-def release_manifest(lane: str) -> dict[str, Any]:
-    """Return the runtime manifest that a release writes for one lane (manifest schema 1)."""
-    architecture = runtime_update.RELEASE_ARCHITECTURES[lane]
-    pinned = runtime_manifest()["lanes"][lane]
-    provenance = {
-        "buildRepository": "https://github.com/LuMiSxh/Arknights-MacOS-Runtime",
-        "buildCommit": NEW_SOURCE_COMMIT,
-        "wineRepository": "https://github.com/dappermint/winecx",
-        "wineCommit": NEW_WINE_COMMIT,
-        "dxmtRepository": "https://github.com/3Shain/dxmt",
-        "dxmtCommit": "5" * 40,
-    }
-    deltas: list[dict[str, Any]] = []
-    if lane == "x86":
-        provenance |= {
-            "moltenvkRepository": "https://github.com/KhronosGroup/MoltenVK",
-            "moltenvkCommit": "4" * 40,
-        }
-    else:
-        # Oldest first, as the release lists them; the pin sorts them newest first.
-        deltas = [
-            {
-                "from": "0.7.0",
-                "name": f"runtime-{architecture}-from-0.7.0.delta.tar.xz",
-                "sha256": "d" * 64,
-                "sizeBytes": 1_000,
-            },
-            {
-                "from": "0.8.0",
-                "name": f"runtime-{architecture}-from-0.8.0.delta.tar.xz",
-                "sha256": "e" * 64,
-                "sizeBytes": 2_000,
-            },
-        ]
-    return {
-        "schemaVersion": 1,
-        "arch": architecture,
-        "version": NEW_TAG.removeprefix("v"),
-        "minimumMacOS": pinned["minimumMacOS"],
-        "archive": {
-            "name": f"runtime-{architecture}.tar.xz",
-            "sha256": ARCHIVE_DIGESTS[lane],
-            "sizeBytes": ARCHIVE_SIZES[lane],
-        },
-        "deltas": deltas,
-        "interface": pinned["interface"],
-        "components": {"wine": "11.18", "dxmt": "0.81"},
-        "provenance": provenance,
-    }
-
-
-def release_assets(manifests: Mapping[str, Mapping[str, Any]]) -> dict[str, bytes]:
-    """Return one release: each lane manifest and the `SHA256SUMS` that lists all assets."""
-    assets: dict[str, bytes] = {}
-    digests: dict[str, str] = {}
-    for lane, manifest in manifests.items():
-        body = json.dumps(manifest).encode("utf-8")
-        name = f"runtime-{runtime_update.RELEASE_ARCHITECTURES[lane]}.json"
-        assets[name] = body
-        digests[name] = hashlib.sha256(body).hexdigest()
-        for asset in (manifest["archive"], *manifest["deltas"]):
-            digests[asset["name"]] = asset["sha256"]
-    listing = "".join(f"{digests[name]}  {name}\n" for name in sorted(digests))
-    assets[runtime_update.CHECKSUMS_ASSET] = listing.encode("utf-8")
-    return assets
-
-
-def release_fetch(
-    manifests: Mapping[str, Mapping[str, Any]] | None = None,
-    mutate: Callable[[dict[str, bytes]], None] | None = None,
-) -> Callable[[str], bytes]:
+def release_fetch(assets: dict[str, bytes]) -> Callable[[str], bytes]:
     """Serve the release assets from memory; fail on any other URL."""
-    if manifests is None:
-        manifests = {lane: release_manifest(lane) for lane in LANES}
-    assets = release_assets(manifests)
-    if mutate is not None:
-        mutate(assets)
     prefix = f"{RELEASE_URL}/"
 
     def fetch(url: str) -> bytes:
@@ -127,16 +53,21 @@ def release_fetch(
     return fetch
 
 
+def snapshot(root: Path) -> dict[Path, bytes]:
+    return {path: (root / path).read_bytes() for path in (RUNTIME_CONFIG, *DOCUMENTS)}
+
+
 @pytest.fixture
 def project(tmp_path: Path) -> Path:
-    for relative in FIXTURE_FILES:
-        (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(PROJECT_DIR / relative, tmp_path / relative)
+    shutil.copytree(PROJECT_DIR / "docs/legal", tmp_path / "docs/legal")
+    (tmp_path / RUNTIME_CONFIG).parent.mkdir(parents=True)
     (tmp_path / RUNTIME_CONFIG).write_text(
         json.dumps(runtime_manifest()), encoding="utf-8"
     )
+    licenses.regenerate(tmp_path)
+    manifest = load_runtime_config(tmp_path / RUNTIME_CONFIG)
     generated_blocks.write_documents(
-        tmp_path, runtime_update.render_documents(tmp_path)
+        tmp_path, runtime_update.render_documents(tmp_path, manifest)
     )
     return tmp_path
 
@@ -145,136 +76,108 @@ def test_project_runtime_pin_is_current() -> None:
     runtime_update.check(PROJECT_DIR)
 
 
-def test_update_pins_both_lanes_from_one_release(project: Path) -> None:
-    changed = runtime_update.update(project, NEW_TAG, release_fetch())
+def test_update_stores_the_release_manifest_unchanged(project: Path) -> None:
+    body = release_bytes()
 
-    lanes = manifest_of(project)["lanes"]
-    assert changed == [RUNTIME_CONFIG, runtime_update.NOTICES_DOCUMENT]
-    assert lanes["x86"]["runtime"] == {
-        "name": "Arknights macOS Runtime 99.0.0",
-        "version": "99.0.0",
-        "url": f"{RELEASE_URL}/runtime-x86_64.tar.xz",
-        "sha256": "a" * 64,
-        "sizeBytes": 123_456,
-        "deltas": [],
-    }
-    assert lanes["arm"]["runtime"] == {
-        "name": "Arknights macOS Runtime 99.0.0",
-        "version": "99.0.0",
-        "url": f"{RELEASE_URL}/runtime-arm64.tar.xz",
-        "sha256": "c" * 64,
-        "sizeBytes": 234_567,
-        "deltas": [
-            {
-                "from": "0.8.0",
-                "url": f"{RELEASE_URL}/runtime-arm64-from-0.8.0.delta.tar.xz",
-                "sha256": "e" * 64,
-                "sizeBytes": 2_000,
-            },
-            {
-                "from": "0.7.0",
-                "url": f"{RELEASE_URL}/runtime-arm64-from-0.7.0.delta.tar.xz",
-                "sha256": "d" * 64,
-                "sizeBytes": 1_000,
-            },
-        ],
-    }
-    assert lanes["x86"]["components"] == {
-        "wine": "11.18",
-        "dxmt": "0.81",
-        "moltenvk": "1.4.2",
-    }
-    assert lanes["x86"]["provenance"] == release_manifest("x86")["provenance"]
-    assert lanes["arm"]["interface"] == release_manifest("arm")["interface"]
-    notices = (project / runtime_update.NOTICES_DOCUMENT).read_text(encoding="utf-8")
-    assert f"releases/tag/{NEW_TAG}" in notices
-    runtime_update.check(project)
-
-
-@pytest.mark.parametrize("architecture", LANES)
-def test_update_pins_one_lane_and_keeps_the_other(
-    project: Path, architecture: str
-) -> None:
-    other = next(lane for lane in LANES if lane != architecture)
-    other_before = manifest_of(project)["lanes"][other]
-
-    runtime_update.update(
-        project, NEW_TAG, release_fetch(), architectures=(architecture,)
+    changed = runtime_update.update(
+        project, NEW_TAG, release_fetch(release_assets(body))
     )
 
-    manifest = manifest_of(project)
-    assert manifest["lanes"][architecture]["runtime"]["version"] == "99.0.0"
-    assert manifest["lanes"][other] == other_before
+    assert changed == [
+        RUNTIME_CONFIG,
+        licenses.NOTICES_DOCUMENT,
+        licenses.SOURCE_DOCUMENT,
+    ]
+    assert (project / RUNTIME_CONFIG).read_bytes() == body
+    notices = (project / licenses.NOTICES_DOCUMENT).read_text(encoding="utf-8")
+    assert (
+        f"| x86 | [v99.0.0-rc1](https://github.com/LuMiSxh/Arknights-MacOS-Runtime/"
+        f"releases/tag/v99.0.0-rc1) | `{'a' * 64}` | 400000000 bytes |\n"
+    ) in notices
+    assert (
+        f"| arm | WineCX / Wine | 11.18, `{'6' * 40}` | LGPL-2.1-or-later "
+        f"| [wine/wine commit](https://gitlab.winehq.org/wine/wine/-/tree/{'6' * 40}) |\n"
+    ) in notices
     runtime_update.check(project)
 
 
-@pytest.mark.parametrize(
-    ("key", "value", "message"),
-    [
-        ("version", "98.0.0", "does not describe"),
-        ("arch", "x86_64", "does not describe"),
-        ("schemaVersion", 2, "is not runtime manifest schema 1"),
-    ],
-)
-def test_manifest_must_describe_its_lane_and_release(
-    project: Path, key: str, value: object, message: str
-) -> None:
-    manifests = {lane: release_manifest(lane) for lane in LANES}
-    manifests["arm"][key] = value
+def _edited(edit: Callable[[dict[str, Any]], object]) -> dict[str, bytes]:
+    manifest = runtime_manifest(NEW_TAG.removeprefix("v"))
+    edit(manifest)
+    return release_assets(release_bytes(manifest))
 
-    with pytest.raises(ScriptError, match=message):
-        runtime_update.update(project, NEW_TAG, release_fetch(manifests=manifests))
+
+def _relisted(name: str, replacement: str) -> dict[str, bytes]:
+    assets = release_assets(release_bytes())
+    lines = assets["SHA256SUMS"].decode("utf-8").splitlines(keepends=True)
+    assets["SHA256SUMS"] = "".join(
+        replacement if line.endswith(f"  {name}\n") else line for line in lines
+    ).encode("utf-8")
+    return assets
 
 
 @pytest.mark.parametrize(
-    ("name", "replacement", "message"),
+    ("assets", "message"),
     [
         pytest.param(
-            "runtime-x86_64.json",
-            f"{'f' * 64}  runtime-x86_64.json\n",
-            "for runtime-x86_64.json",
+            _relisted("runtime.json", ""),
+            "release v99.0.0-rc1 has no runtime.json",
+            id="release-without-manifest",
+        ),
+        pytest.param(
+            _relisted("runtime.json", f"{'f' * 64}  runtime.json\n"),
+            f"SHA256SUMS lists {'f' * 64} for runtime.json",
             id="manifest-differs",
         ),
         pytest.param(
-            "runtime-x86_64.tar.xz",
-            f"{'f' * 64}  runtime-x86_64.tar.xz\n",
-            "for runtime-x86_64.tar.xz",
-            id="archive-differs",
+            _relisted(
+                "runtime-arm64-from-0.7.0.delta.tar.xz",
+                f"{'f' * 64}  runtime-arm64-from-0.7.0.delta.tar.xz\n",
+            ),
+            f"SHA256SUMS lists {'f' * 64} for runtime-arm64-from-0.7.0",
+            id="delta-differs",
         ),
         pytest.param(
-            "runtime-x86_64.tar.xz",
-            "",
-            "does not list runtime-x86_64.tar.xz",
+            _relisted("runtime-x86_64.tar.xz", ""),
+            "SHA256SUMS does not list runtime-x86_64.tar.xz",
             id="archive-unlisted",
+        ),
+        pytest.param(
+            release_assets(release_bytes(runtime_manifest("98.0.0"))),
+            "describes version 98.0.0",
+            id="other-release",
+        ),
+        pytest.param(
+            _edited(lambda m: m.update(interface={})),
+            "invalid runtime manifest",
+            id="unknown-key",
         ),
     ],
 )
-def test_sha256sums_must_list_the_manifest_and_its_archive(
-    project: Path, name: str, replacement: str, message: str
+def test_update_writes_nothing_when_a_check_fails(
+    project: Path, assets: dict[str, bytes], message: str
 ) -> None:
-    before = (project / RUNTIME_CONFIG).read_text(encoding="utf-8")
+    before = snapshot(project)
 
-    def mutate(assets: dict[str, bytes]) -> None:
-        text = assets["SHA256SUMS"].decode("utf-8")
-        line = rf"^[0-9a-f]+  {re.escape(name)}\n"
-        assets["SHA256SUMS"] = re.sub(
-            line, replacement, text, flags=re.MULTILINE
-        ).encode()
+    with pytest.raises(ScriptError, match=message):
+        runtime_update.update(project, NEW_TAG, release_fetch(assets))
 
-    with pytest.raises(ScriptError, match=re.escape(message)):
-        runtime_update.update(project, NEW_TAG, release_fetch(mutate=mutate))
-    assert (project / RUNTIME_CONFIG).read_text(encoding="utf-8") == before
+    assert snapshot(project) == before
 
 
-def test_changed_moltenvk_commit_needs_a_version(project: Path) -> None:
-    manifests = {lane: release_manifest(lane) for lane in LANES}
-    manifests["x86"]["provenance"]["moltenvkCommit"] = "6" * 40
+def test_update_writes_nothing_when_a_document_cannot_be_rendered(
+    project: Path,
+) -> None:
+    source = project / licenses.SOURCE_DOCUMENT
+    source.write_text("# Source code\n", encoding="utf-8")
+    before = snapshot(project)
 
-    with pytest.raises(ScriptError, match="--moltenvk-version"):
-        runtime_update.update(project, NEW_TAG, release_fetch(manifests=manifests))
+    with pytest.raises(ScriptError, match="generated block not found"):
+        runtime_update.update(
+            project, NEW_TAG, release_fetch(release_assets(release_bytes()))
+        )
 
-    runtime_update.update(project, NEW_TAG, release_fetch(manifests=manifests), "1.4.3")
-    assert manifest_of(project)["lanes"]["x86"]["components"]["moltenvk"] == "1.4.3"
+    assert snapshot(project) == before
 
 
 def releases_fetch(releases: list[dict[str, object]]) -> Callable[[str], bytes]:
@@ -315,21 +218,13 @@ def test_normalize_tag_accepts_semver_and_rejects_traversal() -> None:
         runtime_update.normalize_tag("../latest")
 
 
-def test_check_detects_stale_blocks_and_manifest_drift(project: Path) -> None:
+def test_check_detects_stale_blocks(project: Path) -> None:
     runtime_update.check(project)
-    notices = project / runtime_update.NOTICES_DOCUMENT
-    original_notices = notices.read_text(encoding="utf-8")
+    notices = project / licenses.NOTICES_DOCUMENT
     notices.write_text(
-        original_notices.replace(current_tag(project), "v0.0.0"), encoding="utf-8"
+        notices.read_text(encoding="utf-8").replace("/tag/v0.8.0", "/tag/v0.0.0"),
+        encoding="utf-8",
     )
-    with pytest.raises(ScriptError, match="runtime blocks are stale"):
-        runtime_update.check(project)
-    notices.write_text(original_notices, encoding="utf-8")
 
-    manifest = manifest_of(project)
-    manifest["lanes"]["arm"]["runtime"]["url"] = manifest["lanes"]["arm"]["runtime"][
-        "url"
-    ].replace("/v0.8.0/", "/v0.7.0/")
-    (project / RUNTIME_CONFIG).write_text(json.dumps(manifest), encoding="utf-8")
-    with pytest.raises(ScriptError, match=r"arm runtime\.version"):
+    with pytest.raises(ScriptError, match="just runtime update v0.8.0"):
         runtime_update.check(project)

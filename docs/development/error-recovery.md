@@ -34,7 +34,7 @@ flowchart LR
 
 ## Code catalog
 
-`scripts/config/support-codes.json` is the only hand-written source. `scripts/support_codes.py` generates the help pages, the registry, the issue-form dropdown, and `SupportCode.swift`. Run `uv run --locked scripts/support_codes.py` after a change; `just check scripts` runs it with `--check`.
+`scripts/config/support-codes.toml` is the only hand-written source. `scripts/support_codes.py` generates the help pages, the registry, the issue-form dropdown, and `SupportCode.swift`. Run `uv run --locked scripts/support_codes.py` after a change; `just check scripts` runs it with `--check`.
 
 The first two letters of a code name the domain that owns the recovery path, not the failing API. A filesystem failure while clearing game data stays in `installation`.
 

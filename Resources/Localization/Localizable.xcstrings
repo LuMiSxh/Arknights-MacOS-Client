@@ -465,17 +465,6 @@
         }
       }
     },
-    "Advertised" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Advertised"
-          }
-        }
-      }
-    },
     "After launching" : {
       "comment" : "Area: ArknightsLauncherUI / GeneralSettingsPage.swift, ArknightsOnboarding / OnboardingPreferencesView.swift",
       "localizations" : {
@@ -2535,7 +2524,7 @@
       }
     },
     "Free" : {
-      "comment" : "Area: ArknightsLauncherUI / GameWindowMeasureView.swift",
+      "comment" : "Aspect ratio option allowing free window resizing without locking proportions.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2799,7 +2788,7 @@
       }
     },
     "H" : {
-      "comment" : "Area: ArknightsLauncherUI / GameWindowSizeRow.swift",
+      "comment" : "Single-letter prefix for the custom window height input field.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2816,17 +2805,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Handles CPU instructions that Rosetta lacks and the anti-cheat module uses. Turning it off can crash the game."
-          }
-        }
-      }
-    },
-    "Hardware cursor" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hardware cursor"
           }
         }
       }
@@ -3722,28 +3700,6 @@
         }
       }
     },
-    "MetalFX (unavailable)" : {
-      "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MetalFX (unavailable)"
-          }
-        }
-      }
-    },
-    "MetalFX spatial upscaling" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MetalFX spatial upscaling"
-          }
-        }
-      }
-    },
     "MetalFX upscales it to fit your screen." : {
       "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
       "localizations" : {
@@ -3899,23 +3855,12 @@
       }
     },
     "Native" : {
-      "comment" : "Area: ArknightsLauncherUI / GameFullscreenResolutionRow.swift",
+      "comment" : "Fullscreen resolution option matching the display's native resolution.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Native"
-          }
-        }
-      }
-    },
-    "Native fullscreen Space" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Native fullscreen Space"
           }
         }
       }
@@ -4031,23 +3976,12 @@
       }
     },
     "None" : {
-      "comment" : "Area: ArknightsLauncherUI / ArknightsSettingsSlots.swift",
+      "comment" : "Summary shown when no servers are selected for daily reset reminders.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "None"
-          }
-        }
-      }
-    },
-    "Not advertised" : {
-      "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not advertised"
           }
         }
       }
@@ -4493,7 +4427,7 @@
       }
     },
     "Play" : {
-      "comment" : "Area: ArknightsClient / ArknightsClientApp.swift, ArknightsLauncherUI / LauncherPrimaryActionView.swift",
+      "comment" : "Primary Home button label to launch Arknights.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4537,7 +4471,7 @@
       }
     },
     "Playing" : {
-      "comment" : "Area: ArknightsAudio / MusicHUDPill.swift",
+      "comment" : "Music HUD status label while background music is playing.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4999,7 +4933,7 @@
       }
     },
     "Refresh" : {
-      "comment" : "Area: ArknightsLauncherUI / StorageOverviewPage.swift",
+      "comment" : "Button on the Storage page that re-measures disk usage.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5494,7 +5428,7 @@
       }
     },
     "Return" : {
-      "comment" : "Area: ArknightsCore / ScreenshotShortcut.swift",
+      "comment" : "Keyboard key name for the Return key in a screenshot shortcut.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6054,13 +5988,13 @@
         }
       }
     },
-    "Sets whether the game shows the macOS pointer or its own cursor. Older runtimes keep the game cursor." : {
+    "Sets whether the game shows the macOS pointer or its own cursor." : {
       "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sets whether the game shows the macOS pointer or its own cursor. Older runtimes keep the game cursor."
+            "value" : "Sets whether the game shows the macOS pointer or its own cursor."
           }
         }
       }
@@ -6462,7 +6396,7 @@
       }
     },
     "Space" : {
-      "comment" : "Area: ArknightsCore / ScreenshotShortcut.swift",
+      "comment" : "Keyboard key name for the Space bar in a screenshot shortcut.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6484,7 +6418,7 @@
       }
     },
     "Standard" : {
-      "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
+      "comment" : "Rendering mode option with the lowest GPU load, alongside Retina and MetalFX.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6748,7 +6682,7 @@
       }
     },
     "System" : {
-      "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
+      "comment" : "Appearance option that follows the macOS system light or dark setting.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6770,7 +6704,7 @@
       }
     },
     "Tab" : {
-      "comment" : "Area: ArknightsCore / ScreenshotShortcut.swift",
+      "comment" : "Keyboard key name for the Tab key in a screenshot shortcut.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7484,28 +7418,6 @@
         }
       }
     },
-    "This launcher release does not include a download for the selected runtime." : {
-      "comment" : "Area: ArknightsGameRuntime / RuntimeSelectionController.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This launcher release does not include a download for the selected runtime."
-          }
-        }
-      }
-    },
-    "This runtime has no MetalFX. The game uses Standard rendering." : {
-      "comment" : "Area: ArknightsLauncherUI / GameDisplaySettingsPanel.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This runtime has no MetalFX. The game uses Standard rendering."
-          }
-        }
-      }
-    },
     "This signs you out of every login saved in the sign-in window. Game files are untouched." : {
       "comment" : "Area: ArknightsLauncherUI / InstallationConfirmation.swift",
       "localizations" : {
@@ -8211,7 +8123,7 @@
       }
     },
     "W" : {
-      "comment" : "Area: ArknightsLauncherUI / GameWindowSizeRow.swift",
+      "comment" : "Single-letter prefix for the custom window width input field.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -8639,6 +8551,18 @@
         }
       }
     },
+    "display.cursor.game" : {
+      "comment" : "Cursor setting option using the game's built-in cursor instead of the macOS pointer.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Game"
+          }
+        }
+      }
+    },
     "macOS 28 and later cannot run the x86_64 runtime. Set Runtime choice to Automatic in the Danger zone of Settings → Runtime." : {
       "comment" : "Area: ArknightsOnboarding / OnboardingRosettaPanel.swift",
       "localizations" : {
@@ -8727,6 +8651,66 @@
         }
       }
     },
+    "music.control.pause" : {
+      "comment" : "VoiceOver label for the music HUD button that pauses background music playback.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
+    "music.control.play" : {
+      "comment" : "VoiceOver label for the music HUD button that starts or resumes background music playback.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Play"
+          }
+        }
+      }
+    },
+    "music.status.paused" : {
+      "comment" : "Music HUD status label when background music playback is paused.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paused"
+          }
+        }
+      }
+    },
+    "onboarding.panel.download" : {
+      "comment" : "Section heading in Setup for the runtime download progress panel.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Download"
+          }
+        }
+      }
+    },
+    "onboarding.step.install" : {
+      "comment" : "Setup assistant sidebar step title for installing the runtime and game.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Install"
+          }
+        }
+      }
+    },
     "reset details" : {
       "comment" : "Area: ArknightsLauncherUI / StatusHUDPill.swift",
       "localizations" : {
@@ -8734,6 +8718,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "reset details"
+          }
+        }
+      }
+    },
+    "storage.usage.none" : {
+      "comment" : "Disk usage value on the Storage page when a folder or cache does not exist on disk.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "None"
           }
         }
       }

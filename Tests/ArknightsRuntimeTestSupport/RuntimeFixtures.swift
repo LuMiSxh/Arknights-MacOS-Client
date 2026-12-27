@@ -4,79 +4,36 @@ import ArknightsCore
 import ArknightsGameRuntime
 import Foundation
 
-/// A runtime manifest interface for runtime configuration tests.
-package func makeRuntimeInterface(
-	macDriver: String = "lib/wine/x86_64-unix/winemac.so",
-	features: [String: Bool] = [
-		"hardwareCursor": true,
-		"metalFXSpatialUpscaling": true,
-		"nativeFullscreenSpace": true,
-	]
-) -> [String: Any] {
-	[
-		"executables": ["bin/wine64", "bin/wineserver"],
-		"features": features,
-		"requiredFiles": ["lib/wine/x86_64-unix/winemac.so"],
-		"macDriver": macDriver,
-		"launcher": ["path": "bin/Arknights", "target": "wine64"],
-		"dxmt": [
-			"payloadDirectory": "DXMT",
-			"destinations": ["x64": "system32"],
-			"libraries": ["d3d11.dll"],
-		],
-	]
-}
-
-/// One runtime lane pin for runtime configuration tests.
+/// One lane of a contract 5 runtime configuration.
 package func makeRuntimeLane(
-	version: String = "1.0.0",
 	url: String = "https://example.test/runtime.tar.xz",
 	sha256: String = String(repeating: "a", count: 64),
 	sizeBytes: Int = 4,
 	minimumMacOS: String = "15.0",
-	prefixRevision: Int = 2,
-	interface: [String: Any] = makeRuntimeInterface(),
-	deltas: [[String: Any]]? = nil
+	deltas: [[String: Any]] = []
 ) -> [String: Any] {
-	var runtime: [String: Any] = [
-		"name": "Test Runtime",
-		"version": version,
-		"url": url,
-		"sha256": sha256,
-		"sizeBytes": sizeBytes,
+	let component: [String: Any] = [
+		"version": "11.17", "repository": "https://example.test/wine",
+		"commit": "e0aa380780b73e20fabcfe78fd42713b94929a53",
 	]
-	if let deltas { runtime["deltas"] = deltas }
 	return [
 		"minimumMacOS": minimumMacOS,
-		"prefixRevision": prefixRevision,
-		"runtime": runtime,
-		"interface": interface,
-		"components": ["wine": "11.17", "dxmt": "0.80"],
-		"provenance": ["wineCommit": "e0aa380780b73e20fabcfe78fd42713b94929a53"],
+		"archive": ["url": url, "sha256": sha256, "sizeBytes": sizeBytes],
+		"deltas": deltas,
+		"components": ["wine": component, "dxmt": component],
 	]
 }
 
-/// A decoded runtime configuration with the published x86 lane and an unpublished ARM lane.
+/// A decoded contract 5 runtime configuration with both lanes.
 package func makeRuntimeConfiguration(
-	schemaVersion: Int = 4,
-	x86: [String: Any]? = makeRuntimeLane(),
-	arm: [String: Any]? = makeRuntimeLane(
-		version: "0.9.0+arm",
-		url: "",
-		sha256: "",
-		sizeBytes: 0,
-		minimumMacOS: "26.0",
-		interface: makeRuntimeInterface(macDriver: "lib/wine/aarch64-unix/winemac.so")
-	)
+	version: String = "1.0.0",
+	x86: [String: Any] = makeRuntimeLane(),
+	arm: [String: Any] = makeRuntimeLane(minimumMacOS: "26.0")
 ) throws -> RuntimeConfiguration {
-	var lanes: [String: Any] = [:]
-	if let x86 { lanes["x86"] = x86 }
-	if let arm { lanes["arm"] = arm }
 	let root: [String: Any] = [
-		"schemaVersion": schemaVersion,
-		"architecture": "x86",
-		"prefixRevision": 2,
-		"lanes": lanes,
+		"schemaVersion": 5,
+		"version": version,
+		"lanes": ["x86_64": x86, "arm64": arm],
 	]
 	return try JSONDecoder().decode(
 		RuntimeConfiguration.self, from: JSONSerialization.data(withJSONObject: root))
