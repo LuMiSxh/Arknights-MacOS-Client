@@ -10,14 +10,14 @@ import Testing
 
 @testable import ArknightsGameRuntime
 
-private func runtimeArchive() -> Data {
+private func runtimeArchive(launcherTarget: String = "wine64") -> Data {
 	var builder = TarBuilder()
 	builder.directory("Runtime")
 	builder.directory("Runtime/bin")
 	builder.append(name: "Runtime/bin/wine64", mode: 0o755, content: Data("wine64".utf8))
 	builder.append(
 		name: "Runtime/bin/wineserver", mode: 0o755, content: Data("wineserver".utf8))
-	builder.append(name: "Runtime/bin/Arknights", typeFlag: 0x32, linkName: "wine64")
+	builder.append(name: "Runtime/bin/Arknights", typeFlag: 0x32, linkName: launcherTarget)
 	builder.directory("Runtime/DXMT/x64")
 	for library in ["d3d10core.dll", "d3d11.dll", "dxgi.dll", "winemetal.dll"] {
 		builder.append(name: "Runtime/DXMT/x64/\(library)", content: Data("dxmt".utf8))
@@ -82,6 +82,31 @@ struct RuntimeInstallerTests {
 				"architecture": "x86",
 				"runtime": ["version": "1.0.0", "sha256": sha256Hex(archive)],
 			])
+	}
+
+	/// The ARM lane needs a signed loader bundle, which this tree does not have.
+	@Test(arguments: [
+		(RuntimeLane.x86, "wineserver", "invalid launcher symlink"),
+		(.arm, "wine64", "missing loader bundle: lib/wine/aarch64-unix/Arknights.app"),
+	])
+	func rejectsATreeThatLacksTheLayout(
+		lane: RuntimeLane, launcherTarget: String, reason: String
+	) async throws {
+		let temporary = try TemporaryDirectory("RuntimeInstallerLayout")
+		defer { temporary.remove() }
+		let archive = runtimeArchive(launcherTarget: launcherTarget)
+		let route = StubURLProtocol.Route()
+		route.handler = { request in
+			(makeHTTPResponse(url: request.url!, status: 200), archive)
+		}
+		let installer = makeInstaller(
+			paths: makeInstallerPaths(temporary), route: route,
+			macOSVersion: OperatingSystemVersion(majorVersion: 26, minorVersion: 5, patchVersion: 0)
+		)
+
+		await #expect(throws: RuntimeInstallError.invalidLayout(reason)) {
+			try await installer.install(pin: makePin(archive: archive, lane: lane)) { _ in }
+		}
 	}
 
 	/// A held lease means another launcher process is installing that lane.

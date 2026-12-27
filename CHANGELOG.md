@@ -60,7 +60,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Removed
 
 - The launcher no longer moves data from versions 0.6 and 0.7, or offers **Delete Data Folder** for older data. To keep your 0.6 or 0.7 data, open version 1.0.9 once before you update. Otherwise, the launcher starts a fresh setup.
-- **Settings → Runtime** no longer lists **Hardware cursor**, **MetalFX spatial upscaling**, and **Native fullscreen Space**. Every supported runtime has these features and are patch-gated.
+- **Settings → Runtime** no longer lists **Hardware cursor**, **MetalFX spatial upscaling**, and **Native fullscreen Space**. Every supported runtime has these features.
 
 ## [1.0.9] - 2026-12-17
 

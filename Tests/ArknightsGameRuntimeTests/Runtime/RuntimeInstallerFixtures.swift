@@ -13,12 +13,13 @@ func sha256Hex(_ data: Data) -> String {
 
 func makePin(
 	archive: Data,
+	lane: RuntimeLane = .x86,
 	sha256: String? = nil,
 	version: String = "1.0.0",
 	deltas: [PinnedRuntimeDelta] = []
 ) -> PinnedRuntime {
 	PinnedRuntime(
-		lane: .x86,
+		lane: lane,
 		version: version,
 		url: URL(string: "https://download.test/runtime.tar.xz")!,
 		sha256: sha256 ?? sha256Hex(archive),
@@ -41,14 +42,14 @@ func makeInstallerPaths(_ temporary: TemporaryDirectory) -> AppPaths {
 func makeInstaller(
 	paths: AppPaths,
 	route: StubURLProtocol.Route,
+	macOSVersion: OperatingSystemVersion = OperatingSystemVersion(
+		majorVersion: 26, minorVersion: 0, patchVersion: 0),
 	clock: any Clock<Duration> = ContinuousClock()
 ) -> RuntimeInstaller {
 	RuntimeInstaller(
 		paths: paths,
 		selectionStore: RuntimeSelectionStore(fileURL: paths.runtimeSelectionFile),
-		access: RuntimeAccess(
-			macOSVersion: OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0)
-		),
+		access: RuntimeAccess(macOSVersion: macOSVersion),
 		session: route.session,
 		clock: clock
 	)
