@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 
+import Foundation
 import Testing
 
 @testable import ArknightsGameInstallation
@@ -20,9 +21,19 @@ struct DownloadProgressFormattingTests {
 		remaining: Int64, rate: Double, expected: String
 	) {
 		let status = DownloadProgressFormatting.transferStatus(
-			bytesPerSecond: rate, isStalled: false, remainingBytes: remaining)
+			bytesPerSecond: rate, isStalled: false, remainingBytes: remaining,
+			locale: Locale(identifier: "en_US_POSIX"))
 
 		#expect(status == expected)
+	}
+
+	@Test
+	func remainingTimeFollowsTheInterfaceLanguage() {
+		let status = DownloadProgressFormatting.transferStatus(
+			bytesPerSecond: 1_000_000, isStalled: false, remainingBytes: 3_720_000_000,
+			locale: Locale(identifier: "zh-Hans"))
+
+		#expect(status == "1 MB/s · 1小时2分钟 left")
 	}
 
 	@Test

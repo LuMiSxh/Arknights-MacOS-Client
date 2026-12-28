@@ -52,7 +52,8 @@ package enum DownloadProgressFormatting {
 	package static func transferStatus(
 		bytesPerSecond: Double?,
 		isStalled: Bool,
-		remainingBytes: Int64
+		remainingBytes: Int64,
+		locale: Locale = .current
 	) -> String? {
 		guard let bytesPerSecond else {
 			return isStalled ? String(localized: "Waiting for network…") : nil
@@ -62,7 +63,7 @@ package enum DownloadProgressFormatting {
 			let remaining = remainingTime(
 				remainingBytes: remainingBytes, bytesPerSecond: bytesPerSecond)
 		else { return rate }
-		let remainingText = remaining.formatted(remainingTimeStyle)
+		let remainingText = remaining.formatted(remainingTimeStyle.locale(locale))
 		return String(
 			localized: "\(rate) · \(remainingText) left",
 			comment:
@@ -78,7 +79,7 @@ package enum DownloadProgressFormatting {
 			allowedUnits: [.days, .hours, .minutes, .seconds],
 			width: .abbreviated,
 			maximumUnitCount: 2
-		).locale(Locale(identifier: "en_US_POSIX"))
+		)
 	}
 }
 

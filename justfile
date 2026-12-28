@@ -40,7 +40,8 @@ preview *args:
         esac
         shift || true
     done
-    "$binary_dir/$({{ uv }} scripts/project_cli.py executable-name)" --developer-preview ${extra[@]+"${extra[@]}"} ${pass[@]+"${pass[@]}"}
+    # AppKit reads `--developer-preview -AppleLanguages` as one key and value, so the language comes first.
+    "$binary_dir/$({{ uv }} scripts/project_cli.py executable-name)" ${extra[@]+"${extra[@]}"} --developer-preview ${pass[@]+"${pass[@]}"}
 
 # Manage localization catalogs: extract, export LANG, import LANG FILE, status, or check.
 [group('Development')]
