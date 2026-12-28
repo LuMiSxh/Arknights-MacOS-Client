@@ -42,7 +42,7 @@ struct WallpaperCategoryFilter: View {
 				}
 			}
 		)
-		.accessibilityLabel(Text("Wallpaper type"))
+		.accessibilityLabel(Text("Artwork type"))
 	}
 
 	private var options: [(value: WallpaperCategory?, title: String)] {

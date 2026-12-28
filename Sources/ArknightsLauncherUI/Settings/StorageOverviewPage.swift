@@ -83,7 +83,7 @@ package struct StorageOverviewPage: View {
 					usageRow(
 						usage,
 						title: "Preset gallery",
-						detail: "Cached preset metadata, avatars, and wallpapers."
+						detail: "Cached preset metadata, avatars, and artwork."
 					)
 				}
 				SettingsActionRow(
@@ -101,7 +101,7 @@ package struct StorageOverviewPage: View {
 				SettingsActionRow(
 					title: "Downloaded artwork",
 					detail:
-						"Removes the cached preset data and all downloaded avatars and wallpapers."
+						"Removes the cached preset data and all downloaded avatars and artwork."
 				) {
 					CapsuleActionButton(
 						title: "Clear Gallery Cache",

@@ -33,7 +33,7 @@ package enum PresetGalleryDestination: String, Identifiable, Sendable {
 
 	package var loadingText: LocalizedStringResource {
 		switch self {
-		case .artwork: "Loading official wallpapers…"
+		case .artwork: "Loading official artwork…"
 		case .operatorIcons: "Loading operators…"
 		}
 	}

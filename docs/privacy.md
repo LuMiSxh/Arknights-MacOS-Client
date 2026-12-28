@@ -45,9 +45,9 @@ The app connects to the hosts below when you use the matching feature. Each host
 | Game package downloads for China and China (Bilibili) | `*.hycdn.cn` |
 | Launcher logos and artwork | `webusstatic.yo-star.com` |
 | Community wiki logo for China, China (Bilibili), and Taiwan | `zh.wikifur.com` |
-| Wallpaper gallery for artwork presets | `www.arknights.global` |
+| Gallery for artwork presets | `www.arknights.global` |
 | Character data and avatar images for artwork presets | `cdn.jsdelivr.net` |
-| Fallback character data, fallback avatar images, and the wallpaper tag list for artwork presets | `raw.githubusercontent.com` |
+| Fallback character data, fallback avatar images, and the tag list for artwork presets | `raw.githubusercontent.com` |
 | Launcher announcements | `api.github.com` |
 | Launcher update checks | `lumisxh.github.io` |
 | Launcher update downloads and the download of the pinned runtime for your Mac | `github.com` |

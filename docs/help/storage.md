@@ -76,7 +76,7 @@ Try **Clear Caches** and **Rebuild…** before **Delete Environment…**.
 | Action                  | Where                             | Removes                                                         | Keeps                                      |
 | ----------------------- | --------------------------------- | --------------------------------------------------------------- | ------------------------------------------ |
 | **Clear Caches**        | **Settings → Storage** | Graphics and sign-in window caches (the next start is slower)   | Games, sign-ins, settings                  |
-| **Clear Gallery Cache** | **Settings → Storage** | Cached preset data, avatars, and wallpapers                     | Your current artwork, games, settings      |
+| **Clear Gallery Cache** | **Settings → Storage** | Cached preset data, avatars, and artwork                        | Your current artwork, games, settings      |
 | **Rebuild…**            | **Settings → Help → Troubleshooting** | Nothing; sets up the game environment again on the next start   | Everything                                 |
 | **Delete Environment…** | **Settings → Help → Danger zone** | The publisher's game environment: sign-ins and Windows settings | All game files and launcher settings       |
 | **Reset All Settings…** | **Settings → Help → Danger zone** | Launcher preferences and launch options                         | Server, installation locations, game files |

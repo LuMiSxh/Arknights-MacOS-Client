@@ -873,6 +873,17 @@
         }
       }
     },
+    "Artwork %@" : {
+      "comment" : "Area: ArknightsCustomization / PresetCatalogModels.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artwork %@"
+          }
+        }
+      }
+    },
     "Artwork Gallery" : {
       "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
       "localizations" : {
@@ -880,6 +891,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Artwork Gallery"
+          }
+        }
+      }
+    },
+    "Artwork type" : {
+      "comment" : "Area: ArknightsCustomizationUI / WallpaperCategoryFilter.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artwork type"
           }
         }
       }
@@ -1082,13 +1104,13 @@
         }
       }
     },
-    "Cached preset metadata, avatars, and wallpapers." : {
+    "Cached preset metadata, avatars, and artwork." : {
       "comment" : "Area: ArknightsLauncherUI / StorageOverviewPage.swift",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cached preset metadata, avatars, and wallpapers."
+            "value" : "Cached preset metadata, avatars, and artwork."
           }
         }
       }
@@ -3491,13 +3513,13 @@
         }
       }
     },
-    "Loading official wallpapers…" : {
+    "Loading official artwork…" : {
       "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading official wallpapers…"
+            "value" : "Loading official artwork…"
           }
         }
       }
@@ -5108,13 +5130,13 @@
         }
       }
     },
-    "Removes the cached preset data and all downloaded avatars and wallpapers." : {
+    "Removes the cached preset data and all downloaded avatars and artwork." : {
       "comment" : "Area: ArknightsLauncherUI / StorageOverviewPage.swift",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removes the cached preset data and all downloaded avatars and wallpapers."
+            "value" : "Removes the cached preset data and all downloaded avatars and artwork."
           }
         }
       }
@@ -8283,28 +8305,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waiting to check"
-          }
-        }
-      }
-    },
-    "Wallpaper %@" : {
-      "comment" : "Area: ArknightsCustomization / PresetCatalogModels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wallpaper %@"
-          }
-        }
-      }
-    },
-    "Wallpaper type" : {
-      "comment" : "Area: ArknightsCustomizationUI / WallpaperCategoryFilter.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wallpaper type"
           }
         }
       }
