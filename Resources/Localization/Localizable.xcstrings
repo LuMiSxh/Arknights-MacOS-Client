@@ -339,6 +339,12 @@
             "state" : "translated",
             "value" : "120 FPS"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "120 FPS"
+          }
         }
       }
     },
@@ -384,6 +390,12 @@
             "state" : "translated",
             "value" : "30 FPS"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 FPS"
+          }
         }
       }
     },
@@ -399,7 +411,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 天"
+            "value" : "30 天内"
           }
         }
       }
@@ -429,6 +441,12 @@
             "state" : "translated",
             "value" : "60 FPS"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 FPS"
+          }
         }
       }
     },
@@ -444,7 +462,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 天"
+            "value" : "7 天内"
           }
         }
       }
@@ -529,7 +547,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ACE Anti-Cheat 客户端"
+            "value" : "ACE 反作弊客户端"
           }
         }
       }
@@ -538,6 +556,12 @@
       "comment" : "Area: ArknightsLauncherUI / RuntimeSettingsPage+Panels.swift, ArknightsOnboarding / OnboardingInstallView.swift",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ARM64 (Apple Silicon)"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ARM64 (Apple Silicon)"
@@ -659,7 +683,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "地址排序"
+            "value" : "地址列表排序"
           }
         }
       }
@@ -744,7 +768,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "全部时间"
+            "value" : "总计"
           }
         }
       }
@@ -880,7 +904,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "反作弊计时"
+            "value" : "反作弊计时等待"
           }
         }
       }
@@ -999,7 +1023,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开启后始终生效。启用覆盖时，会限制帧率、关闭游戏模式并降低渲染质量。"
+            "value" : "开启后始终生效：限制帧率并关闭游戏模式；开启“覆盖游戏内显示设置”时，还会降低“渲染”设置。"
           }
         }
       }
@@ -1067,7 +1091,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "明日方舟（%1$@）已在 %2$@ 就绪。"
+            "value" : "明日方舟 %1$@ 已安装到 %2$@。"
           }
         }
       }
@@ -1098,6 +1122,12 @@
             "state" : "translated",
             "value" : "Arknights Client"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights Client"
+          }
         }
       }
     },
@@ -1113,7 +1143,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arknights Client 是非官方社区启动器。每个服务器均有各自的游戏文件和账号，由其发行商运营。部分服务器使用 ACE Anti-Cheat，可能会在 Mac 上阻止或标记游戏。"
+            "value" : "Arknights Client 是非官方的社区启动器。每个服务器均有各自的游戏文件和账号，由其发行商运营。部分服务器使用 ACE 反作弊，可能会在 Mac 上阻止游戏运行或将其标记。"
           }
         }
       }
@@ -1198,7 +1228,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "明日方舟（%@）已可开始游玩。"
+            "value" : "明日方舟 %@ 已可开始游玩。"
           }
         }
       }
@@ -1215,7 +1245,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "明日方舟需要约 %1$@ 可用空间，但当前仅有 %2$@。请释放空间后重试。"
+            "value" : "明日方舟需要约 %1$@ 的可用空间，但当前仅有 %2$@ 可用。请释放空间后重试。"
           }
         }
       }
@@ -1305,6 +1335,17 @@
         }
       }
     },
+    "Artwork %@" : {
+      "comment" : "Area: ArknightsCustomization / PresetCatalogModels.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artwork %@"
+          }
+        }
+      }
+    },
     "Artwork Gallery" : {
       "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
       "localizations" : {
@@ -1318,6 +1359,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "插画图库"
+          }
+        }
+      }
+    },
+    "Artwork type" : {
+      "comment" : "Area: ArknightsCustomizationUI / WallpaperCategoryFilter.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artwork type"
           }
         }
       }
@@ -1521,7 +1573,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "品牌标识"
+            "value" : "游戏标题"
           }
         }
       }
@@ -1538,7 +1590,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "品牌配色"
+            "value" : "标题配色"
           }
         }
       }
@@ -1555,7 +1607,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "浏览现成插画。"
+            "value" : "浏览官方插画。"
           }
         }
       }
@@ -1589,7 +1641,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用于运行游戏的内置文件，只读。"
+            "value" : "随运行环境附带的文件，只读。"
           }
         }
       }
@@ -1606,7 +1658,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "CPU 标志位传递"
+            "value" : "CPU 标志位保留"
           }
         }
       }
@@ -1628,19 +1680,13 @@
         }
       }
     },
-    "Cached preset metadata, avatars, and wallpapers." : {
+    "Cached preset metadata, avatars, and artwork." : {
       "comment" : "Area: ArknightsLauncherUI / StorageOverviewPage.swift",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cached preset metadata, avatars, and wallpapers."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已缓存的预设元数据、头像和壁纸。"
+            "value" : "Cached preset metadata, avatars, and artwork."
           }
         }
       }
@@ -1652,6 +1698,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Canary"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测试版"
           }
         }
       }
@@ -1668,7 +1720,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Canary 会接收可能存在缺陷的早期构建。切换回稳定版不会降级。"
+            "value" : "测试版会接收可能存在缺陷的早期构建。切换回稳定版不会降级。"
           }
         }
       }
@@ -1719,7 +1771,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将帧率限制在此上限或“帧率上限”中较低的一方。"
+            "value" : "将帧率限制在此上限与“帧率上限”中较低的一方。"
           }
         }
       }
@@ -1736,7 +1788,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将帧率限制在此上限。关闭覆盖时，“帧率上限”不会生效。"
+            "value" : "将帧率限制在此上限。关闭“覆盖游戏内显示设置”时，“帧率上限”不会生效。"
           }
         }
       }
@@ -1889,7 +1941,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "检查游戏文件，并重新下载任何缺失或损坏的文件。"
+            "value" : "检查游戏文件，并重新下载缺失或损坏的文件。"
           }
         }
       }
@@ -2195,7 +2247,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择应用图标"
+            "value" : "选择启动器图标"
           }
         }
       }
@@ -2518,7 +2570,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "联系发行商支持…"
+            "value" : "联系发行商以获取支持…"
           }
         }
       }
@@ -5345,19 +5397,13 @@
         }
       }
     },
-    "Loading official wallpapers…" : {
+    "Loading official artwork…" : {
       "comment" : "Area: ArknightsCustomization / PresetGalleryDestination.swift",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading official wallpapers…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在加载官方壁纸…"
+            "value" : "Loading official artwork…"
           }
         }
       }
@@ -5658,6 +5704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Metal Performance HUD"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metal 性能 HUD"
           }
         }
       }
@@ -6792,6 +6844,12 @@
             "state" : "translated",
             "value" : "Play"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始游戏"
+          }
         }
       }
     },
@@ -7832,19 +7890,13 @@
         }
       }
     },
-    "Removes the cached preset data and all downloaded avatars and wallpapers." : {
+    "Removes the cached preset data and all downloaded avatars and artwork." : {
       "comment" : "Area: ArknightsLauncherUI / StorageOverviewPage.swift",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removes the cached preset data and all downloaded avatars and wallpapers."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移除已缓存的预设数据以及所有已下载的头像和壁纸。"
+            "value" : "Removes the cached preset data and all downloaded avatars and artwork."
           }
         }
       }
@@ -9200,6 +9252,12 @@
             "state" : "translated",
             "value" : "Sets whether the game shows the macOS pointer or its own cursor."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置游戏使用 macOS 指针还是游戏内的光标。"
+          }
         }
       }
     },
@@ -10299,6 +10357,12 @@
             "state" : "translated",
             "value" : "Tab"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab"
+          }
         }
       }
     },
@@ -11300,7 +11364,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此客户端使用 ACE Anti-Cheat。在此 Mac 上运行属于非官方行为，可能导致兼容性问题，或对你的账号及服务造成影响。继续操作即表示你自行承担风险。"
+            "value" : "此客户端使用 ACE 反作弊。在此 Mac 上运行属于非官方行为，可能导致兼容性问题，或对你的账号及服务造成影响。继续操作即表示你自行承担风险。"
           }
         }
       }
@@ -12733,40 +12797,6 @@
         }
       }
     },
-    "Wallpaper %@" : {
-      "comment" : "Area: ArknightsCustomization / PresetCatalogModels.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wallpaper %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "壁纸 %@"
-          }
-        }
-      }
-    },
-    "Wallpaper type" : {
-      "comment" : "Area: ArknightsCustomizationUI / WallpaperCategoryFilter.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wallpaper type"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "壁纸类型"
-          }
-        }
-      }
-    },
     "Welcome to Arknights Client. Choose your server to begin setup." : {
       "comment" : "Area: ArknightsOnboarding / OnboardingRegionView.swift",
       "localizations" : {
@@ -13150,6 +13180,12 @@
             "state" : "new",
             "value" : "Game"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏光标"
+          }
         }
       }
     },
@@ -13298,6 +13334,12 @@
             "state" : "new",
             "value" : "Pause"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂停"
+          }
         }
       }
     },
@@ -13309,6 +13351,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Play"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "播放"
           }
         }
       }
@@ -13322,6 +13370,12 @@
             "state" : "new",
             "value" : "Paused"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停"
+          }
         }
       }
     },
@@ -13334,6 +13388,12 @@
             "state" : "new",
             "value" : "Download"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载"
+          }
         }
       }
     },
@@ -13345,6 +13405,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Install"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装"
           }
         }
       }
@@ -13374,6 +13440,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "None"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
           }
         }
       }
