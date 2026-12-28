@@ -157,7 +157,7 @@ struct LauncherPrimaryActionPresentation {
 
 	var help: String {
 		switch kind {
-		case .stop: return String(localized: "Stop Arknights")
+		case .stop: return String(localized: "Stop Game")
 		case .pause: return String(localized: "Pause the download. You can resume it later.")
 		case .install:
 			if hasPartialDownload {
