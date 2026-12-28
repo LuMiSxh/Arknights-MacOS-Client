@@ -11,9 +11,13 @@ from lib.common import ScriptError
 if TYPE_CHECKING:
     import pytest
 from release_statistics import (
+    RepositorySummary,
     RuntimeReleaseStats,
+    TrafficPath,
     TrafficViewsSummary,
     estimate_active_users,
+    fetch_repository_summary,
+    fetch_traffic_paths,
     fetch_traffic_referrers,
     fetch_traffic_views,
     release_downloads,
@@ -106,7 +110,53 @@ def test_estimates_active_users_from_mature_stable_windows() -> None:
     estimate = estimate_active_users(release_windows(pages, display_name=NAME, now=now))
     assert estimate is not None
     assert estimate.sample_versions == ("1.0.5", "1.0.3")
-    assert (estimate.low, estimate.high) == (142, 248)
+    assert estimate.latest_version == "1.0.5"
+    assert (estimate.low, estimate.high) == (145, 200)
+    assert estimate.dmg_per_day == 6.8
+
+
+def test_active_user_estimate_tracks_growth_and_caps_long_lived_dmg() -> None:
+    now = datetime(2026, 12, 28, 12, 0, tzinfo=UTC)
+    growing = [
+        [
+            _release(
+                "v1.0.9",
+                {"Arknights.Client.dmg": 96, "Arknights.Client.tar.xz": 229},
+                published_at="2026-12-17T12:00:00Z",
+            ),
+            _release(
+                "v1.0.5",
+                {"Arknights.Client.dmg": 55, "Arknights.Client.tar.xz": 146},
+                published_at="2026-12-11T12:00:00Z",
+            ),
+            _release(
+                "v1.0.4",
+                {"Arknights.Client.dmg": 26, "Arknights.Client.tar.xz": 109},
+                published_at="2026-12-08T12:00:00Z",
+            ),
+        ]
+    ]
+    growth_est = estimate_active_users(
+        release_windows(growing, display_name=NAME, now=now)
+    )
+    assert growth_est is not None
+    assert (growth_est.low, growth_est.high) == (229, 325)
+    assert growth_est.dmg_per_day == 8.8
+
+    long_lived = [
+        [
+            _release(
+                "v0.7.1",
+                {"Arknights.Client.dmg": 388, "Arknights.Client.tar.xz": 221},
+                published_at="2026-11-26T12:00:00Z",
+            )
+        ]
+    ]
+    long_est = estimate_active_users(
+        release_windows(long_lived, display_name=NAME, now=now)
+    )
+    assert long_est is not None
+    assert (long_est.low, long_est.high) == (221, 391)
 
 
 def test_runtime_downloads_splits_lanes_and_ignores_sources_and_prereleases() -> None:
@@ -148,3 +198,37 @@ def test_traffic_endpoints_parse_and_fall_back_when_gh_fails(
     monkeypatch.setattr("release_statistics.output", gh_fails)
     assert fetch_traffic_views("owner/repo") is None
     assert fetch_traffic_referrers("owner/repo") is None
+    assert fetch_traffic_paths("owner/repo") is None
+    assert fetch_repository_summary("owner/repo") is None
+
+
+def test_repository_summary_and_popular_paths_parse(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo_payload = json.dumps(
+        {"stargazers_count": 60, "forks_count": 4, "open_issues_count": 1}
+    )
+    monkeypatch.setattr("release_statistics.output", lambda _: repo_payload)
+    assert fetch_repository_summary("owner/repo") == RepositorySummary(
+        stars=60, forks=4, open_issues=1
+    )
+
+    paths_payload = json.dumps(
+        [
+            {
+                "path": "/owner/repo/releases/tag/v1.0.9",
+                "title": "Release v1.0.9",
+                "count": 90,
+                "uniques": 63,
+            }
+        ]
+    )
+    monkeypatch.setattr("release_statistics.output", lambda _: paths_payload)
+    assert fetch_traffic_paths("owner/repo") == [
+        TrafficPath(
+            path="/owner/repo/releases/tag/v1.0.9",
+            title="Release v1.0.9",
+            views=90,
+            uniques=63,
+        )
+    ]
