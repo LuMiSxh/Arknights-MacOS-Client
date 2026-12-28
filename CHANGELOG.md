@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+> [!IMPORTANT]
+> Huge thanks to earph0n3 for providing this client with a Simplified Chinese translation!
+
 ### Added
 
 - **Game → Play** (⌘R) and **Game → Stop Game** (⇧⌘.) start and stop the game from the menu bar.
@@ -26,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Rebuild game environment** in **Settings → Help → Troubleshooting** now uses the warning color, because it keeps game files and logins.
 - Messages about game service, gallery service, and damaged download failures now say what to check and when to try again.
 - Preset gallery, artwork, and app icon failures now show a support code with **Open Troubleshooting**.
+- The preset gallery and **Settings → Storage** now say "artwork" everywhere instead of mixing it with "wallpaper".
 - The support code **Copy** button now announces "Copied" to VoiceOver.
 - Titles in **Settings**, in setup, and in the launcher's own dialogs now use the Oswald typeface.
 - The website was rebuilt and has a new **Servers** page. It lists publishers, game sizes, and publisher support.
