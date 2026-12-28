@@ -20,17 +20,21 @@ struct DownloadStatusLine: View {
 				HStack(
 					alignment: .firstTextBaseline, spacing: LauncherTokens.Spacing.content
 				) {
+					// The title takes the spare width, so the details sit beside the actions.
 					percentageLabel
-					progressDetail
-					transferDetail
+						.frame(maxWidth: .infinity, alignment: .leading)
+					progressDetail(alignment: .trailing)
+					transferDetail(alignment: .trailing)
 				}
 				VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
 					percentageLabel
-					HStack(
-						alignment: .firstTextBaseline, spacing: LauncherTokens.Spacing.control
-					) {
-						progressDetail
-						transferDetail
+					if detail != nil || rate != nil {
+						HStack(
+							alignment: .firstTextBaseline, spacing: LauncherTokens.Spacing.control
+						) {
+							progressDetail(alignment: .leading)
+							transferDetail(alignment: .leading)
+						}
 					}
 				}
 			}
@@ -60,28 +64,30 @@ struct DownloadStatusLine: View {
 		.fixedSize(horizontal: true, vertical: false)
 	}
 
-	private var progressDetail: some View {
-		Text(detail ?? "")
-			.font(.caption)
-			.foregroundStyle(.secondary)
-			.monospacedDigit()
-			.frame(
-				minWidth: AppConstants.HUD.downloadProgressDetailMinWidth,
-				alignment: .leading
-			)
-			.fixedSize(horizontal: false, vertical: true)
-			.layoutPriority(1)
-			.accessibilityLabel(Text(detail ?? ""))
+	@ViewBuilder
+	private func progressDetail(alignment: Alignment) -> some View {
+		if let detail {
+			Text(detail)
+				.font(.caption)
+				.foregroundStyle(.secondary)
+				.monospacedDigit()
+				.frame(
+					minWidth: AppConstants.HUD.downloadProgressDetailMinWidth,
+					alignment: alignment
+				)
+				.fixedSize(horizontal: false, vertical: true)
+				.layoutPriority(1)
+		}
 	}
 
 	@ViewBuilder
-	private var transferDetail: some View {
+	private func transferDetail(alignment: Alignment) -> some View {
 		if let rate {
 			Text(rate)
 				.monospacedDigit()
 				.frame(
 					minWidth: AppConstants.HUD.downloadSpeedDetailMinWidth,
-					alignment: .leading
+					alignment: alignment
 				)
 				.font(.caption)
 				.foregroundStyle(.secondary)

@@ -6538,17 +6538,6 @@
         }
       }
     },
-    "Stop Arknights" : {
-      "comment" : "Area: ArknightsLauncherUI / LauncherPrimaryActionView.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop Arknights"
-          }
-        }
-      }
-    },
     "Stop Game" : {
       "comment" : "Area: ArknightsClient / ArknightsClientApp.swift",
       "localizations" : {

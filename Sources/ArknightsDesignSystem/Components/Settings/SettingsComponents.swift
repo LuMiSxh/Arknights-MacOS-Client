@@ -38,8 +38,7 @@ package struct SectionPageHeader: View {
 
 	package var body: some View {
 		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.control) {
-			Text(title)
-				.font(LauncherTokens.Typography.pageTitle)
+			PageTitle(title)
 				.foregroundStyle(theme.textPrimary)
 			Text(subtitle)
 				.font(.body)

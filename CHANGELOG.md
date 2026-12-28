@@ -24,7 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- Quitting Arknights Client while the game runs now asks you to choose **Quit** or **Cancel**. Logging out, restarting, or shutting down the Mac never asks.
+- On Home, the downloaded size, speed, and time left now sit next to the action buttons.- Quitting Arknights Client while the game runs now asks you to choose **Quit** or **Cancel**. Logging out, restarting, or shutting down the Mac never asks.
 - **Cancel** is now the default button in dialogs that confirm a deletion, a reset, or another risky change.
 - **Rebuild game environment** in **Settings → Help → Troubleshooting** now uses the warning color, because it keeps game files and logins.
 - Messages about game service, gallery service, and damaged download failures now say what to check and when to try again.

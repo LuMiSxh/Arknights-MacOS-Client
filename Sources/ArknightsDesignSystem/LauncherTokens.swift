@@ -134,8 +134,9 @@ package enum LauncherTokens {
 	}
 
 	package enum Typography {
-		/// Titles of Settings pages, setup pages, and the launcher's own dialogs.
-		package static let pageTitle = displayTitle(size: 22)
+		/// Use `PageTitle` instead of these fonts, because it also styles Chinese characters.
+		static let pageTitle = displayTitle(size: pageTitleSize)
+		private static let pageTitleSize: CGFloat = 22
 		package static let metricValue = Font.title3.monospacedDigit().weight(.semibold)
 		/// Tracking for the digits inside a metric value.
 		package static let digitTracking: CGFloat = -0.4
@@ -166,6 +167,20 @@ package enum LauncherTokens {
 				.cascadeList: fallbacks as? [NSFontDescriptor] ?? []
 			])
 			return Font((NSFont(descriptor: descriptor, size: size) ?? display) as CTFont)
+		}
+
+		/// Chinese characters in a page title, or nil when the interface is not in Chinese.
+		/// This is the semibold system font at 90% width, to sit closer to the narrow display font.
+		/// The cascade list of the display font cannot do this: Core Text ignores a matrix there.
+		static func pageTitleChinese(for locale: Locale) -> Font? {
+			guard locale.language.languageCode == .chinese else { return nil }
+			let language = locale.language.minimalIdentifier
+			let system = NSFont.systemFont(ofSize: pageTitleSize, weight: .semibold) as CTFont
+			let sample = "\u{6C49}" as CFString
+			let chinese = CTFontCreateForStringWithLanguage(
+				system, sample, CFRange(location: 0, length: 1), language as CFString)
+			var condensed = CGAffineTransform(scaleX: 0.9, y: 1)
+			return Font(CTFontCreateCopyWithAttributes(chinese, pageTitleSize, &condensed, nil))
 		}
 
 		private static let iconButtonGlyphMinimumSize: CGFloat = 15

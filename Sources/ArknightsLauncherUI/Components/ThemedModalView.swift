@@ -5,7 +5,7 @@ import ArknightsDesignSystem
 import SwiftUI
 
 struct ThemedModalView<Content: View, Actions: View>: View {
-	private let titleText: Text
+	private let pageTitle: PageTitle
 	private let subtitleText: Text?
 
 	let width: CGFloat
@@ -32,7 +32,7 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 		@ViewBuilder content: () -> Content,
 		@ViewBuilder actions: () -> Actions
 	) {
-		titleText = Text(title)
+		pageTitle = PageTitle(title)
 		subtitleText = verbatimSubtitle.map(Text.init(verbatim:))
 
 		self.width = width
@@ -53,7 +53,7 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 		@ViewBuilder content: () -> Content,
 		@ViewBuilder actions: () -> Actions
 	) {
-		titleText = Text(verbatim: verbatimTitle)
+		pageTitle = PageTitle(verbatim: verbatimTitle)
 		subtitleText = verbatimSubtitle.map(Text.init(verbatim:))
 
 		self.width = width
@@ -69,8 +69,7 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 	var body: some View {
 		VStack(spacing: 0) {
 			VStack(alignment: .leading, spacing: LauncherTokens.Spacing.control) {
-				titleText
-					.font(LauncherTokens.Typography.pageTitle)
+				pageTitle
 				if let subtitleText {
 					subtitleText
 						.font(.body)
