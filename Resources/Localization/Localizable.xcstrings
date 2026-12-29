@@ -1343,6 +1343,12 @@
             "state" : "translated",
             "value" : "Artwork %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插画 %@"
+          }
         }
       }
     },
@@ -1370,6 +1376,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Artwork type"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插画类型"
           }
         }
       }
@@ -1687,6 +1699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cached preset metadata, avatars, and artwork."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缓存的预设元数据、干员头像和插画。"
           }
         }
       }
@@ -3488,7 +3506,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下载适用于此 Mac 的运行环境。启动明日方舟需要它。"
+            "value" : "下载适用于此 Mac 的运行环境。明日方舟需要它才能启动。"
           }
         }
       }
@@ -4015,7 +4033,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "游戏显示"
+            "value" : "游戏显示器"
           }
         }
       }
@@ -4270,7 +4288,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新完成首次运行引导问题。"
+            "value" : "重新过一遍首次设置流程。"
           }
         }
       }
@@ -4695,7 +4713,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先安装游戏，再卸载。"
+            "value" : "需要安装游戏，才能卸载。"
           }
         }
       }
@@ -4712,7 +4730,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先安装游戏，再验证或修复。"
+            "value" : "需要安装游戏，才能校验或修复。"
           }
         }
       }
@@ -4729,7 +4747,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安装游戏后即可在访达中显示其文件。"
+            "value" : "需要安装游戏，才能在访达中显示其文件。"
           }
         }
       }
@@ -4763,7 +4781,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先安装运行环境，再移除。"
+            "value" : "需要安装运行环境，才能移除。"
           }
         }
       }
@@ -5035,7 +5053,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "语言、启动、窗口行为、音乐与设置"
+            "value" : "语言、启动、窗口行为、音乐与设置引导"
           }
         }
       }
@@ -5341,7 +5359,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在游戏背后保持启动器打开。"
+            "value" : "让启动器在游戏后方保持打开。"
           }
         }
       }
@@ -5404,6 +5422,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading official artwork…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在加载官方插画…"
           }
         }
       }
@@ -7898,6 +7922,12 @@
             "state" : "translated",
             "value" : "Removes the cached preset data and all downloaded avatars and artwork."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除缓存的预设数据以及所有已下载的干员头像和插画。"
+          }
         }
       }
     },
@@ -10056,23 +10086,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止"
-          }
-        }
-      }
-    },
-    "Stop Arknights" : {
-      "comment" : "Area: ArknightsLauncherUI / LauncherPrimaryActionView.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop Arknights"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "停止明日方舟"
           }
         }
       }
@@ -12350,7 +12363,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "验证文件"
+            "value" : "校验文件"
           }
         }
       }
@@ -12367,7 +12380,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在验证文件…"
+            "value" : "正在校验文件…"
           }
         }
       }
@@ -12401,7 +12414,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在验证 · %lld%%"
+            "value" : "正在校验 · %lld%%"
           }
         }
       }
@@ -12418,7 +12431,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在验证…"
+            "value" : "正在校验…"
           }
         }
       }
