@@ -1598,7 +1598,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不要将未经验证包中的 Wine 或 DXMT 文件添加到应用包内。"
+            "value" : "不要将未经校验的包中的 Wine 或 DXMT 文件添加到应用包内。"
           }
         }
       }
