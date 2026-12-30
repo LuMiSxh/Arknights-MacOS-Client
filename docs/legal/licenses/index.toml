@@ -10,6 +10,7 @@
 "uplot.txt" = "uPlot LICENSE file in node_modules (version in index)"
 "oswald.txt" = "@fontsource/oswald LICENSE file in node_modules (version in index)"
 "oswald-app.txt" = "googlefonts/OswaldFont OFL.txt at commit 89795261ac9eeb9aa8cd99f43982c4e4b0e53261"
+"glow-sans-app.txt" = "welai/glow-sans OFL.txt at commit 715f35148a9e023568839b9740908fe1feccbd19"
 "yaml.txt" = "yaml LICENSE file in node_modules (version in index)"
 "svelte.txt" = "svelte LICENSE file in node_modules (version in index)"
 "apache-2.0.txt" = "canonical text, earlier release"
@@ -121,6 +122,17 @@ status = "verified"
 basis = "license-file-in-source"
 scope = "app"
 paths = ["Oswald-Medium.ttf"]
+
+[[components]]
+name = "Glow Sans SC Condensed (app)"
+version = "0.93"
+spdx = "OFL-1.1"
+source = "https://github.com/welai/glow-sans/tree/715f35148a9e023568839b9740908fe1feccbd19"
+files = ["glow-sans-app.txt"]
+status = "verified"
+basis = "license-file-in-source"
+scope = "app"
+paths = ["GlowSansSC-Condensed-Bold.otf"]
 
 [[components]]
 name = "marked"

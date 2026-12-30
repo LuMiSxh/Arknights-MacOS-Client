@@ -163,24 +163,27 @@ package enum LauncherTokens {
 			}
 			let fallbacks = CTFontCopyDefaultCascadeListForLanguages(
 				system as CTFont, Locale.preferredLanguages as CFArray)
-			let descriptor = display.fontDescriptor.addingAttributes([
-				.cascadeList: fallbacks as? [NSFontDescriptor] ?? []
-			])
-			return Font((NSFont(descriptor: descriptor, size: size) ?? display) as CTFont)
+			return cascading(display, to: fallbacks as? [NSFontDescriptor] ?? [], size: size)
 		}
 
-		/// Chinese characters in a page title, or nil when the interface is not in Chinese.
-		/// This is the semibold system font at 90% width, to sit closer to the narrow display font.
-		/// The cascade list of the display font cannot do this: Core Text ignores a matrix there.
+		/// Chinese characters in a page title, or nil when the interface is not in Chinese or the
+		/// title font did not register. The subset holds the characters of the Chinese strings, and
+		/// the semibold system font draws any other character through the cascade list.
 		static func pageTitleChinese(for locale: Locale) -> Font? {
-			guard locale.language.languageCode == .chinese else { return nil }
-			let language = locale.language.minimalIdentifier
-			let system = NSFont.systemFont(ofSize: pageTitleSize, weight: .semibold) as CTFont
-			let sample = "\u{6C49}" as CFString
-			let chinese = CTFontCreateForStringWithLanguage(
-				system, sample, CFRange(location: 0, length: 1), language as CFString)
-			var condensed = CGAffineTransform(scaleX: 0.9, y: 1)
-			return Font(CTFontCreateCopyWithAttributes(chinese, pageTitleSize, &condensed, nil))
+			guard locale.language.languageCode == .chinese,
+				let title = NSFont(name: "GlowSansSC-Condensed-Bold", size: pageTitleSize)
+			else { return nil }
+			let system = NSFont.systemFont(ofSize: pageTitleSize, weight: .semibold)
+			return cascading(title, to: [system.fontDescriptor], size: pageTitleSize)
+		}
+
+		/// Returns `font` at `size` with `fallbacks` as its cascade list. Core Text draws a
+		/// character that `font` lacks in the first fallback that has it.
+		private static func cascading(
+			_ font: NSFont, to fallbacks: [NSFontDescriptor], size: CGFloat
+		) -> Font {
+			let descriptor = font.fontDescriptor.addingAttributes([.cascadeList: fallbacks])
+			return Font((NSFont(descriptor: descriptor, size: size) ?? font) as CTFont)
 		}
 
 		private static let iconButtonGlyphMinimumSize: CGFloat = 15

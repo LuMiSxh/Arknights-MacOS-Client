@@ -98,16 +98,26 @@ extension BundledResource {
 }
 
 extension BundledResource {
-	/// Makes the Settings title font available to this process. A failure is logged, and titles
+	/// Makes the bundled display fonts available to this process. A failure is logged, and titles
 	/// then use the system font.
-	package static func registerDisplayFont(log: LauncherLog) {
-		log.attempt(.app, "register-display-font") {
-			var failure: Unmanaged<CFError>?
-			let url = try displayFont.url() as CFURL
-			guard !CTFontManagerRegisterFontsForURL(url, .process, &failure) else { return }
-			throw failure.map { $0.takeRetainedValue() as any Error }
-				?? BundledResourceError.corrupt(
-					path: displayFont.path, reason: "CoreText rejected the font.")
+	package static func registerDisplayFonts(log: LauncherLog) {
+		log.attempt(.app, "register-display-font") { try registerFont(displayFont) }
+		log.attempt(.app, "register-title-font") {
+			do {
+				try registerFont(titleFont)
+			} catch BundledResourceError.missing {
+				// Only a build with Chinese translations stages the title font.
+			}
 		}
+	}
+
+	/// Registers one bundled font file for this process.
+	private static func registerFont(_ font: BundledResource) throws {
+		var failure: Unmanaged<CFError>?
+		let url = try font.url() as CFURL
+		guard !CTFontManagerRegisterFontsForURL(url, .process, &failure) else { return }
+		throw failure.map { $0.takeRetainedValue() as any Error }
+			?? BundledResourceError.corrupt(
+				path: font.path, reason: "CoreText rejected the font.")
 	}
 }

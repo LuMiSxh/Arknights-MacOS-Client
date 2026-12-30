@@ -24,14 +24,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- On Home, the downloaded size, speed, and time left now sit next to the action buttons.- Quitting Arknights Client while the game runs now asks you to choose **Quit** or **Cancel**. Logging out, restarting, or shutting down the Mac never asks.
+- On Home, the downloaded size, speed, and time left now sit next to the action buttons.
+- Quitting Arknights Client while the game runs now asks you to choose **Quit** or **Cancel**. Logging out, restarting, or shutting down the Mac never asks.
 - **Cancel** is now the default button in dialogs that confirm a deletion, a reset, or another risky change.
 - **Rebuild game environment** in **Settings → Help → Troubleshooting** now uses the warning color, because it keeps game files and logins.
 - Messages about game service, gallery service, and damaged download failures now say what to check and when to try again.
 - Preset gallery, artwork, and app icon failures now show a support code with **Open Troubleshooting**.
 - The preset gallery and **Settings → Storage** now say "artwork" everywhere instead of mixing it with "wallpaper".
 - The support code **Copy** button now announces "Copied" to VoiceOver.
-- Titles in **Settings**, in setup, and in the launcher's own dialogs now use the Oswald typeface.
+- Titles in **Settings**, in setup, and in the launcher's own dialogs now use the Oswald typeface. In a Chinese interface, Chinese titles use Glow Sans SC Condensed.
 - The website was rebuilt and has a new **Servers** page. It lists publishers, game sizes, and publisher support.
 - **Version** in **Settings → Runtime** now shows the runtime version number, also for an outdated runtime.
 

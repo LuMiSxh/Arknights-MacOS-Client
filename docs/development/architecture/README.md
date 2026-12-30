@@ -80,7 +80,7 @@ Direction rules:
 
 ## Bundled resources
 
-`BundledResource.swift` is the only place that names a file or directory in the app bundle. `scripts/lib/bundled_resources.py` lists the same resources, and `just check scripts` fails when the two differ.
+`BundledResource.swift` is the only place that names a file or directory in the app bundle. `scripts/lib/bundled_resources.py` lists the same resources, and `just check scripts` fails when the two differ. The build subsets `GlowSansSC-Condensed-Bold.otf` to the Chinese characters of the zh-Hans strings (`scripts/lib/title_font.py`), and it stages the subset only when such strings exist.
 
 ## Platform boundary
 

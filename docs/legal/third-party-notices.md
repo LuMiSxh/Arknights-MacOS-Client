@@ -63,6 +63,7 @@ These components ship inside the app. `Not yet verified` means that the project 
 | [Game icon background image](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/GameIconBackground.png) | project | `MPL-2.0` | Verified | None |
 | [Operator icon frame graphic](https://github.com/LuMiSxh/Arknights-MacOS-Client/blob/main/Sources/ArknightsCore/Resources/OperatorIconFrame.svg) | project | `MPL-2.0` | Verified | None |
 | [Oswald (app)](https://github.com/googlefonts/OswaldFont/tree/89795261ac9eeb9aa8cd99f43982c4e4b0e53261) | 4.103 | `OFL-1.1` | Verified | [`oswald-app.txt`](licenses/oswald-app.txt) |
+| [Glow Sans SC Condensed (app)](https://github.com/welai/glow-sans/tree/715f35148a9e023568839b9740908fe1feccbd19) | 0.93 | `OFL-1.1` | Verified | [`glow-sans-app.txt`](licenses/glow-sans-app.txt) |
 <!-- licenses:end launcher -->
 
 <!-- licenses:begin website -->

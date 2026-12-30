@@ -128,10 +128,13 @@ def test_new_website_dependency_and_resource_fail(project: Path) -> None:
         encoding="utf-8",
     )
     (project / "Sources/ArknightsCore/Resources/New.svg").touch()
+    (project / "Resources/Fonts").mkdir(parents=True)
+    (project / "Resources/Fonts/New.otf").touch()
     with pytest.raises(ScriptError) as error:
         licenses.check_all(project)
     assert "other has no index entry" in str(error.value)
     assert "New.svg: bundled resource has no index entry" in str(error.value)
+    assert "New.otf: bundled resource has no index entry" in str(error.value)
 
 
 def make_runtime(root: Path, status: str = "verified") -> Path:

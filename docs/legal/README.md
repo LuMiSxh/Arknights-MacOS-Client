@@ -25,6 +25,7 @@ Arknights Client is a community project. It is not affiliated with Yostar, Gryph
 | x86_64 and ARM64 runtimes    | Downloaded on first use. Each component has its own license. See [Third-party notices](third-party-notices.md) |
 | Sparkle and YouTubePlayerKit | Their own licenses. See [License texts](license-texts.md)                                                |
 | Oswald font                  | SIL Open Font License 1.1. The launcher uses it for the titles of Settings pages, setup pages, and its own dialogs, and the website for headings. See [License texts](license-texts.md) |
+| Glow Sans font               | SIL Open Font License 1.1. The launcher uses a subset of it for the Chinese titles of a Chinese interface. See [License texts](license-texts.md) |
 | Arknights game files         | Not included. Downloaded from the publisher after you choose a server                                    |
 | Artwork                      | Only the commissioned fallback artwork and app icon. The app downloads official wallpapers and keeps them in its cache |
 
