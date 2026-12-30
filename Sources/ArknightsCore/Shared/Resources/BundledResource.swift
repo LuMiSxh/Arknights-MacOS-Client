@@ -66,6 +66,8 @@ extension BundledResource {
 	package static let runtimeConfiguration = BundledResource(file: "RUNTIME.json", origin: .app)
 	static let supportArticles = BundledResource(directory: "SupportArticles", origin: .app)
 	package static let compatibility = BundledResource(directory: "Compatibility", origin: .app)
+	static let displayFont = BundledResource(file: "Oswald-Medium.ttf", origin: .app)
+	static let titleFont = BundledResource(file: "GlowSansSC-Condensed-Bold.otf", origin: .app)
 
 	package static let wallpaperTags = BundledResource(file: "WallpaperTags.json", origin: .package)
 	package static let appIconTintSource = BundledResource(
@@ -76,5 +78,4 @@ extension BundledResource {
 		file: "GameIconBackground.png", origin: .package)
 	package static let operatorIconFrame = BundledResource(
 		file: "OperatorIconFrame.svg", origin: .package)
-	static let displayFont = BundledResource(file: "Oswald-Medium.ttf", origin: .package)
 }

@@ -3,6 +3,7 @@
 *.dmg binary
 *.car binary
 *.icns binary
+*.otf binary
 *.jpg binary
 *.jpeg binary
 *.png binary

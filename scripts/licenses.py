@@ -19,7 +19,11 @@ import typer
 from lib.common import PROJECT_DIR, fail, run_main, safe_relative_path
 from lib.console import info, make_app, success, warning
 from lib.generated_blocks import render_documents, stale_documents, write_documents
-from lib.project_config import RUNTIME_CONFIG, load_project_configuration
+from lib.project_config import (
+    FONT_DIRECTORY,
+    RUNTIME_CONFIG,
+    load_project_configuration,
+)
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -311,15 +315,19 @@ def check_inventory(root: Path, components: tuple[Component, ...]) -> list[str]:
     resource_directory = (
         configuration.package.resource_target_path / RESOURCE_SUBDIRECTORY
     )
-    resources = root / resource_directory
+    bundled = [
+        path
+        for directory in (resource_directory, FONT_DIRECTORY)
+        for path in sorted((root / directory).glob("*"))
+    ]
     problems.extend(
-        f"{resource_directory}/{path.name}: bundled resource has no index entry"
-        for path in sorted(resources.iterdir())
+        f"{path.relative_to(root)}: bundled resource has no index entry"
+        for path in bundled
         if path.name not in covered
     )
     problems.extend(
-        f"{CLIENT_INDEX}: {name} is not in {resource_directory}"
-        for name in sorted(covered - {path.name for path in resources.iterdir()})
+        f"{CLIENT_INDEX}: {name} is not in {resource_directory} or {FONT_DIRECTORY}"
+        for name in sorted(covered - {path.name for path in bundled})
     )
 
     directory = root / LICENSE_DIRECTORY

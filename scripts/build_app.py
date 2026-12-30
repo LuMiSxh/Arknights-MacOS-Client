@@ -42,6 +42,7 @@ from lib.project_config import (
     dev_name,
     load_project_configuration,
 )
+from lib.title_font import stage_title_font
 from licenses import stage_bundle
 from swift_build import run_swift_build
 
@@ -309,6 +310,9 @@ def build(
             project,
             resources,
             include_pseudo=(profile == "dev"),
+        )
+        stage_title_font(
+            project, resources, project / BUILD_DIR.relative_to(PROJECT_DIR)
         )
         stage_localized_support_articles(project, resources / "SupportArticles")
         configure_info_plist(

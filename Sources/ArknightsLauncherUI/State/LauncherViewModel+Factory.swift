@@ -43,7 +43,7 @@ extension LauncherViewModel {
 				if let cleanupError {
 					model.log.error(.app, "preview-cleanup-failed", error: cleanupError)
 				}
-				BundledResource.registerDisplayFont(log: model.log)
+				BundledResource.registerDisplayFonts(log: model.log)
 				return model
 			}
 		#endif
@@ -55,7 +55,7 @@ extension LauncherViewModel {
 			arguments: arguments,
 			isOptionKeyPressed: NSEvent.modifierFlags.contains(.option)
 		)
-		BundledResource.registerDisplayFont(log: model.log)
+		BundledResource.registerDisplayFonts(log: model.log)
 		return model
 	}
 }

@@ -40,6 +40,7 @@ APPCAST_FILE = "appcast.xml"
 RESOURCES_DIRECTORY = Path("Resources")
 INFO_PLIST = RESOURCES_DIRECTORY / "Info.plist"
 ASSET_CATALOG = RESOURCES_DIRECTORY / "Assets.car"
+FONT_DIRECTORY = RESOURCES_DIRECTORY / "Fonts"
 # Support-code outputs, relative to the repository root. The catalog generates them.
 SUPPORT_CODE_CATALOG = Path("scripts/config/support-codes.toml")
 # Pinned runtime configuration, relative to the repository root.
