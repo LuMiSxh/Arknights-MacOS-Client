@@ -67,8 +67,6 @@ struct LauncherHUDView: View {
 				installation: arknights.installation,
 				runtimeSelection: runtimeSelection
 			)
-			.id(arknights.installation.isDownloading ? "download-progress" : "launcher-status")
-			.transition(.opacity)
 			.frame(maxWidth: .infinity, alignment: .leading)
 
 			HStack(spacing: LauncherTokens.Spacing.control) {

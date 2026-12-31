@@ -67,25 +67,18 @@ struct RuntimePauseButton: View {
 	}
 }
 
-/// Home status line for a runtime install. Only this leaf reads the per-tick progress, so the
-/// parent views do not re-render on every update.
-struct RuntimeDownloadStatusLabel: View {
-	let controller: RuntimeSelectionController
-
-	var body: some View {
-		let progress = controller.installProgress
-		DownloadStatusLine(
-			title: RuntimeInstallPresentation.title(for: progress),
-			widestTitle: RuntimeInstallPresentation.widestTitle(for: progress),
-			detail: RuntimeInstallPresentation.detail(for: progress),
-			rate: RuntimeInstallPresentation.transferDetail(for: progress),
-			accessibilityValue: RuntimeInstallPresentation.accessibilityValue(for: progress)
-		)
-	}
-}
-
 /// Copy and progress for a runtime install, matching the game download line.
 enum RuntimeInstallPresentation {
+	/// The Home status line.
+	static func status(for progress: RuntimeInstallProgress?) -> DownloadStatus {
+		DownloadStatus(
+			title: title(for: progress),
+			widestTitle: widestTitle(for: progress),
+			detail: detail(for: progress),
+			rate: transferDetail(for: progress),
+			accessibilityValue: accessibilityValue(for: progress))
+	}
+
 	static func phaseTitle(for progress: RuntimeInstallProgress?) -> String {
 		guard let progress else { return String(localized: "Preparing runtime…") }
 		return switch progress.phase {

@@ -24,6 +24,7 @@ struct CachedPresetImage: View {
 	@State private var image: NSImage?
 	@State private var hasFailed = false
 	@Environment(\.launcherTheme) private var theme
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
 	var body: some View {
 		Group {
@@ -57,6 +58,7 @@ struct CachedPresetImage: View {
 			image = nil
 			hasFailed = false
 			do {
+				let isDownload = await !catalog.hasCachedImage(for: cacheKey)
 				let data = try await catalog.imageData(
 					for: url,
 					cacheKey: cacheKey
@@ -72,7 +74,16 @@ struct CachedPresetImage: View {
 					throw CustomizationError.invalidPresetImage(url)
 				}
 				guard !Task.isCancelled, cacheIdentity == taskIdentity else { return }
-				image = NSImage(cgImage: thumbnail, size: .zero)
+				// Only a downloaded picture fades in. Cached ones appear at once, so scrolling back
+				// never replays the fade.
+				var transaction = Transaction()
+				if isDownload {
+					transaction.animation = LauncherMotion.animation(
+						for: .state, reduceMotion: reduceMotion)
+				}
+				withTransaction(transaction) {
+					image = NSImage(cgImage: thumbnail, size: .zero)
+				}
 				hasFailed = false
 			} catch is CancellationError {
 				return

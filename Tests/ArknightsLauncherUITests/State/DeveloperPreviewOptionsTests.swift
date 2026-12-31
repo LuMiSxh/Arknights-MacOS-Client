@@ -18,6 +18,11 @@ import Testing
 			#expect(!options.listsOptions)
 		}
 
+		@Test @MainActor
+		func setupStateOpensSetup() {
+			#expect(DeveloperScenario.setup.simulation.onboardingPreview)
+		}
+
 		@Test
 		func rejectsAnUnknownStateAndNamesTheValidOnes() {
 			do {

@@ -19,7 +19,7 @@ package enum LauncherMotion {
 		case morph
 		/// Modals, popovers, and onboarding entering and leaving.
 		case present, dismiss
-		/// The black startup cover leaving over Home.
+		/// A full-window surface fading over Home: the black startup cover, and setup.
 		case reveal
 
 		/// `hops` applies to `select` only: each skipped item adds 40 ms, capped at 0.36 s.
@@ -104,6 +104,39 @@ package enum LauncherMotion {
 		package static let fadeDuration = LauncherMotion.reducedFadeDuration
 		/// Frames per second of baked transitions, which matches the fastest Mac displays.
 		package static let framesPerSecond = 120.0
+	}
+
+	/// Content replaced in place, see `ContentSwap`. The old content is gone, or nearly gone for a
+	/// page, before the new one appears, so two texts never read as one.
+	package enum Swap {
+		case text, page
+
+		package static let departureDuration: TimeInterval = 0.08
+		/// Points a setup page travels sideways while it appears.
+		package static let setupPageShift: CGFloat = 12
+		/// Points a Settings page travels up or down while it appears.
+		package static let settingsPageShift: CGFloat = 6
+
+		/// A page starts just before the old one is gone. An empty page in between reads as a blink.
+		var arrivalDelay: TimeInterval {
+			switch self {
+			case .text: Self.departureDuration
+			case .page: 0.06
+			}
+		}
+
+		var arrivalDuration: TimeInterval {
+			switch self {
+			case .text: 0.12
+			case .page: 0.24
+			}
+		}
+
+		static var departure: Animation { .easeOut(duration: departureDuration) }
+
+		var arrival: Animation {
+			.easeOut(duration: arrivalDuration).delay(arrivalDelay)
+		}
 	}
 
 	static let staggerStep = 0.045

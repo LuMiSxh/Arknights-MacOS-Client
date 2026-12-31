@@ -50,9 +50,12 @@ struct HUDPillSurface<Content: View>: View {
 
 }
 
-private nonisolated struct HUDPillShape: Shape {
+nonisolated struct HUDPillShape: Shape {
 	var expansion: CGFloat
 	let expandedCornerRadius: CGFloat
+	/// How far the shape reaches past the pill at rest. A clip that uses it cuts the content at
+	/// the pill's edge while the pill grows or shrinks, but leaves room for a focus ring at rest.
+	var restOutset: CGFloat = 0
 
 	var animatableData: CGFloat {
 		get { expansion }
@@ -60,6 +63,10 @@ private nonisolated struct HUDPillShape: Shape {
 	}
 
 	func path(in rect: CGRect) -> Path {
+		let distanceFromMiddle = min(abs(2 * expansion - 1), 1)
+		let rect = rect.insetBy(
+			dx: -restOutset * pow(distanceFromMiddle, 8),
+			dy: -restOutset * pow(distanceFromMiddle, 8))
 		let capsuleRadius = min(rect.width, rect.height) / 2
 
 		let interpolatedRadius =

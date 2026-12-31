@@ -12,42 +12,62 @@ struct LauncherActivityStatusView: View {
 	let runtimeSelection: RuntimeSelectionController
 
 	var body: some View {
-		Group {
-			if runtimeSelection.isInstalling {
-				RuntimeDownloadStatusLabel(controller: runtimeSelection)
-			} else if lifecycle.activity == .idle, !installation.isDownloading,
-				!runtimeSelection.isSelectedLaneInstalled,
-				runtimeSelection.failure != nil
-			{
-				PlainStatusText(title: "Needs attention")
-			} else if lifecycle.activity == .idle, !installation.isDownloading,
-				case .outdated = runtimeSelection.selectedLaneState
-			{
-				PlainStatusText(title: "Runtime update required")
-			} else if lifecycle.activity == .idle, !installation.isDownloading,
-				installation.isInstalled, !installation.isGameUpdateAvailable,
-				!runtimeSelection.isSelectedLaneInstalled,
-				lifecycle.state.presentation.failure == nil
-			{
-				PlainStatusText(title: "Runtime setup required")
-			} else if showsDownloadLayout {
-				DownloadStatusLabel(
-					lifecycle: lifecycle,
-					installation: installation,
-					isPausedDownload: isPausedDownload
-				)
-			} else {
-				PlainStatusText(verbatimTitle: statusTitle)
+		let status = currentStatus
+		ContentSwap(id: status, .text, alignment: .leading) {
+			switch status {
+			case .runtimeInstall:
+				TransferStatusLabel {
+					currentStatus == status
+						? .line(
+							RuntimeInstallPresentation.status(for: runtimeSelection.installProgress)
+						)
+						: nil
+				}
+			case .gameDownload:
+				TransferStatusLabel { currentStatus == status ? gameDownloadStatus : nil }
+			case .needsAttention:
+				PlainStatusText(title: Text("Needs attention"))
+			case .runtimeUpdateRequired:
+				PlainStatusText(title: Text("Runtime update required"))
+			case .runtimeSetupRequired:
+				PlainStatusText(title: Text("Runtime setup required"))
+			case .message(let message):
+				PlainStatusText(title: Text(verbatim: message))
 			}
 		}
-		.launcherAnimation(.state, value: lifecycle.state.presentation.status)
 	}
 
-	private var statusTitle: String {
-		if lifecycle.state.presentation.failure?.blocksGameLaunch == true {
-			return String(localized: "Needs attention")
+	/// Which text shows. Decided by state only, so this view does not re-render on each tick.
+	private enum Status: Hashable {
+		case runtimeInstall
+		case gameDownload
+		case needsAttention
+		case runtimeUpdateRequired
+		case runtimeSetupRequired
+		case message(String)
+	}
+
+	private var currentStatus: Status {
+		if runtimeSelection.isInstalling { return .runtimeInstall }
+		let failure = lifecycle.state.presentation.failure
+		if lifecycle.activity == .idle, !installation.isDownloading {
+			if !runtimeSelection.isSelectedLaneInstalled, runtimeSelection.failure != nil {
+				return .needsAttention
+			}
+			if case .outdated = runtimeSelection.selectedLaneState { return .runtimeUpdateRequired }
+			if installation.isInstalled, !installation.isGameUpdateAvailable,
+				!runtimeSelection.isSelectedLaneInstalled, failure == nil
+			{
+				return .runtimeSetupRequired
+			}
 		}
-		return lifecycle.state.presentation.status.message
+		let status = lifecycle.state.presentation.status
+		if failure == nil,
+			status == .downloading || status == .verifyingInstallation || isPausedDownload
+		{
+			return .gameDownload
+		}
+		return failure?.blocksGameLaunch == true ? .needsAttention : .message(status.message)
 	}
 
 	private var isPausedDownload: Bool {
@@ -56,98 +76,71 @@ struct LauncherActivityStatusView: View {
 			&& lifecycle.state.presentation.failure == nil
 	}
 
-	// Decided by state only so the parent does not re-render on each progress tick.
-	private var showsDownloadLayout: Bool {
-		guard lifecycle.state.presentation.failure == nil else { return false }
-		return lifecycle.state.presentation.status == .downloading
-			|| lifecycle.state.presentation.status == .verifyingInstallation
-			|| isPausedDownload
+	// Reads per-tick progress, so only `TransferStatusLabel` may call it.
+	private var gameDownloadStatus: TransferStatusLabel.Status {
+		let progress = installation.progress
+		let status = lifecycle.state.presentation.status
+		let isPaused = isPausedDownload
+		let showsSnapshot =
+			status == .downloading
+			|| (status == .verifyingInstallation && progress?.isVerifying == true)
+			|| (isPaused
+				&& LauncherDownloadProgressPresentation.fraction(
+					for: progress, isActive: false, isPaused: true) != nil)
+		guard showsSnapshot else { return .message(status.message) }
+		let detail = progress.flatMap { $0.totalBytes > 0 ? $0.transferSummary : nil }
+		return .line(
+			DownloadStatus(
+				title: LauncherDownloadProgressPresentation.title(for: progress, isPaused: isPaused)
+					?? status.message,
+				widestTitle: LauncherDownloadProgressPresentation.widestTitle(
+					isVerifying: progress?.isVerifying == true, isPaused: isPaused),
+				detail: detail,
+				rate: LauncherDownloadProgressPresentation.transferDetail(
+					for: progress, isPaused: isPaused),
+				accessibilityValue: LauncherDownloadProgressPresentation.accessibilityValue(
+					for: progress, detail: detail, isPaused: isPaused)))
 	}
 }
 
 private struct PlainStatusText: View {
-	private let title: Text
-
-	init(title: LocalizedStringResource) {
-		self.title = Text(title)
-	}
-
-	init(verbatimTitle: String) {
-		title = Text(verbatim: verbatimTitle)
-	}
+	let title: Text
 
 	var body: some View {
-		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
-			title
-				.font(LauncherTokens.Typography.statusTitle)
-				.contentTransition(.opacity)
-		}
+		title.font(LauncherTokens.Typography.statusTitle)
 	}
 }
 
-// Only this leaf reads per-tick progress, so the parent does not re-render on each update.
-private struct DownloadStatusLabel: View {
-	let lifecycle: LauncherLifecycleStore
-	let installation: InstallationController
-	let isPausedDownload: Bool
+/// The status of a running transfer. Only this leaf reads per-tick progress, so the parent does
+/// not re-render on each update.
+private struct TransferStatusLabel: View {
+	enum Status: Equatable {
+		case message(String)
+		case line(DownloadStatus)
+
+		/// The line is one identity for every percentage, so a tick never restarts the swap.
+		var message: String? {
+			if case .message(let message) = self { message } else { nil }
+		}
+	}
+
+	/// Returns nil once Home shows something else. The label then keeps its last text while it
+	/// fades out.
+	let current: () -> Status?
+	@State private var lastStatus: Status?
 
 	var body: some View {
-		if showsDownloadSnapshot {
-			DownloadStatusLine(
-				title: statusTitle,
-				widestTitle: LauncherDownloadProgressPresentation.widestTitle(
-					isVerifying: installation.progress?.isVerifying == true,
-					isPaused: isPausedDownload
-				),
-				detail: statusDetail,
-				rate: LauncherDownloadProgressPresentation.transferDetail(
-					for: installation.progress,
-					isPaused: isPausedDownload
-				),
-				accessibilityValue: accessibilityProgressValue
-			)
-		} else {
-			PlainStatusText(verbatimTitle: statusTitle)
+		let current = current()
+		let status = current ?? lastStatus
+		ContentSwap(id: status?.message, .text, alignment: .leading) {
+			switch status {
+			case .message(let message): PlainStatusText(title: Text(verbatim: message))
+			case .line(let status): DownloadStatusLine(status: status)
+			case nil: EmptyView()
+			}
+		}
+		.onChange(of: current, initial: true) {
+			if let current { lastStatus = current }
 		}
 	}
-
-	private var statusTitle: String {
-		if showsDownloadSnapshot,
-			let title = LauncherDownloadProgressPresentation.title(
-				for: installation.progress,
-				isPaused: isPausedDownload
-			)
-		{
-			return title
-		}
-		return lifecycle.state.presentation.status.message
-	}
-
-	private var statusDetail: String? {
-		if let progress = installation.progress, progress.totalBytes > 0 {
-			return progress.transferSummary
-		}
-		return nil
-	}
-
-	private var accessibilityProgressValue: String {
-		LauncherDownloadProgressPresentation.accessibilityValue(
-			for: installation.progress,
-			detail: statusDetail,
-			isPaused: isPausedDownload
-		)
-	}
-
-	private var showsDownloadSnapshot: Bool {
-		lifecycle.state.presentation.status == .downloading
-			|| (lifecycle.state.presentation.status == .verifyingInstallation
-				&& installation.progress?.isVerifying == true)
-			|| (isPausedDownload
-				&& LauncherDownloadProgressPresentation.fraction(
-					for: installation.progress,
-					isActive: false,
-					isPaused: true
-				) != nil)
-	}
-
 }

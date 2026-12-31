@@ -233,24 +233,28 @@ private enum ActionSurfaceMetrics {
 extension View {
 	/// Theme surface for an action tone. Neutral is a matte fill with a hover wash; accent,
 	/// danger, and warning are chromatic glass with a matching stroke.
+	/// - Parameter changesTone: The tone changes while the control is on screen. The surface then
+	///   lies behind the label, so only the surface cross-fades and the label is not drawn twice.
 	package func themedActionSurface<ControlShape: Shape>(
 		_ tone: CapsuleActionTone,
-		in shape: ControlShape
+		in shape: ControlShape,
+		changesTone: Bool = false
 	) -> some View {
-		modifier(ThemedActionSurfaceModifier(tone: tone, shape: shape))
+		modifier(ThemedActionSurfaceModifier(tone: tone, shape: shape, changesTone: changesTone))
 	}
 }
 
 private struct ThemedActionSurfaceModifier<ShapeType: Shape>: ViewModifier {
 	let tone: CapsuleActionTone
 	let shape: ShapeType
+	let changesTone: Bool
 	@Environment(\.launcherTheme) private var theme
 	@Environment(\.isEnabled) private var isEnabled
 	@Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 	@State private var isHovering = false
 
 	func body(content: Content) -> some View {
-		surface(content)
+		placedSurface(content)
 			.overlay {
 				if case .neutral = tone {
 					shape
@@ -270,7 +274,24 @@ private struct ThemedActionSurfaceModifier<ShapeType: Shape>: ViewModifier {
 	}
 
 	@ViewBuilder
-	private func surface(_ content: Content) -> some View {
+	private func placedSurface(_ content: Content) -> some View {
+		if changesTone {
+			// Both surfaces stay in place, so they grow and shrink together with the label.
+			let isNeutral = tone == .neutral
+			content.background {
+				ZStack {
+					surface(Color.clear, tone: .neutral).opacity(isNeutral ? 1 : 0)
+					surface(Color.clear, tone: isNeutral ? .accent : tone).opacity(
+						isNeutral ? 0 : 1)
+				}
+			}
+		} else {
+			surface(content, tone: tone)
+		}
+	}
+
+	@ViewBuilder
+	private func surface(_ content: some View, tone: CapsuleActionTone) -> some View {
 		switch tone {
 		case .neutral:
 			if reduceTransparency {
@@ -282,11 +303,11 @@ private struct ThemedActionSurfaceModifier<ShapeType: Shape>: ViewModifier {
 			}
 		case .accent, .danger, .warning:
 			content.adaptiveGlassEffect(
-				tint: tint, in: shape, showsBorder: false, isInteractive: true)
+				tint: tint(for: tone), in: shape, showsBorder: false, isInteractive: true)
 		}
 	}
 
-	private var tint: Color {
+	private func tint(for tone: CapsuleActionTone) -> Color {
 		switch tone {
 		case .accent: theme.accentGlassTint
 		case .danger: theme.dangerGlassTint

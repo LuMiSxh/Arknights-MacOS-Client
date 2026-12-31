@@ -30,6 +30,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Cancel** is now the default button in dialogs that confirm a deletion, a reset, or another risky change. **Rebuild game environment** in **Settings → Help → Troubleshooting** now uses the warning color, because it keeps game files and logins.
 - On Home, the downloaded size, speed, and time left now sit next to the action buttons.
 - New artwork now melts in over the old one, and the Arknights logo morphs into the logo of the next server when you switch servers. The server name in plain text appears only when the logo cannot be loaded.
+- Setup, the **Launcher Update** window, and a change of **Settings → Appearance → Appearance** now fade instead of switching at once.
+- Status text and buttons on Home, pages in **Settings**, and steps in setup now fade one after the other, so old and new text no longer overlap.
+- New pictures in the preset gallery now fade in when they have loaded.
 - **Repair** in **Settings → Installation** now asks before it starts, because it may download a lot of data.
 - Titles in **Settings**, in setup, and in the launcher's own dialogs now use the Oswald typeface. In a Chinese interface, Chinese titles use Glow Sans SC Condensed.
 - Messages about game service, gallery service, and damaged download failures now say what to check before you try again. More preset gallery, artwork, and app icon failures now show a support code and **Get Help**.
@@ -54,6 +57,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Reset reminders now stop after you uninstall the last game, and an empty **Servers** selection stays empty.
 - **Run Setup Again…** now keeps your **Override in-game display settings** choice.
 - Home no longer stutters for up to a second when you change the artwork or switch servers.
+- On Home, the details of the music and version controls no longer spill over the edge while they open or close.
+- On Home, a long song title now stops scrolling while the music is paused, and continues when you play it again.
 - A new background video with the same first frame as the old one now appears without a relaunch.
 - A gallery download that fails halfway no longer replaces the saved gallery, and a failed artwork import no longer blocks the official artwork.
 - **Help → Save Diagnostics…** now includes crash reports of Wine and the game, and keeps the end of a large log instead of the start. It also redacts tokens and IDs inside escaped text.

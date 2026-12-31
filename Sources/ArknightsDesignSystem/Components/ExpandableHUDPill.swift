@@ -94,6 +94,12 @@ package struct ExpandableHUDPill<Title: View, Detail: View>: View {
 			maxWidth: expanded ? sizing.expandedMaxWidth : sizing.collapsedMaxWidth
 		)
 		.fixedSize(horizontal: sizing.fixesWidthWhenExpanded || !expanded, vertical: false)
+		.clipShape(
+			HUDPillShape(
+				expansion: expanded ? 1 : 0,
+				expandedCornerRadius: LauncherTokens.Radius.hudPill,
+				restOutset: LauncherTokens.Spacing.control)
+		)
 		.hudPillSurface(isExpanded: expanded)
 		.shadow(
 			color: Color.black.opacity(expanded ? 0.35 : 0),

@@ -75,7 +75,7 @@ struct ArknightsClientApp: App {
 			)
 			.frame(minWidth: 880, minHeight: 560)
 			.onChange(of: model.settings.launcherAppearance, initial: true) { _, appearance in
-				NSApp?.appearance = appearance.nsAppearance
+				NSApp?.fadeAppearance(to: appearance)
 			}
 			.onAppear {
 				registerWindowActions()

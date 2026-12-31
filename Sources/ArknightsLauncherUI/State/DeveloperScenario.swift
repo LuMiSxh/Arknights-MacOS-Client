@@ -62,7 +62,7 @@
 			case .rosettaMissing:
 				state.rosettaMissing = true
 			case .setup:
-				state.onboardingRequired = true
+				state.onboardingPreview = true
 			case .announcement:
 				state.announcement = true
 			case .launcherUpdate:

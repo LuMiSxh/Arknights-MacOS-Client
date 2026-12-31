@@ -5,10 +5,13 @@ import ArknightsDesignSystem
 import SwiftUI
 
 /// Keeps short song titles still and scrolls only when the title exceeds its available width.
+/// While `isPlaying` is false, a scrolling title stops where it is.
 struct OverflowingMusicTitle: View {
 	let title: String
+	let isPlaying: Bool
 
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Environment(\.decorativeMotionEnabled) private var decorativeMotionEnabled
 	@State private var availableWidth: Double = 0
 	@State private var textWidth: Double = 0
 	@State private var isScrollingReady = false
@@ -31,6 +34,8 @@ struct OverflowingMusicTitle: View {
 						ContinuousMotion(cycle: scrollCycleDuration, framesPerSecond: 30) { phase in
 							marqueeContent(phase: phase)
 						}
+						.environment(
+							\.decorativeMotionEnabled, decorativeMotionEnabled && isPlaying)
 					} else {
 						marqueeContent(phase: 0)
 					}

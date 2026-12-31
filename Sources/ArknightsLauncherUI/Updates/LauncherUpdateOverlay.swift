@@ -16,7 +16,7 @@ enum LauncherUpdateOverlayPresentation {
 struct LauncherUpdateOverlay: View {
 	@Environment(\.launcherTheme) private var theme
 	let driver: LauncherUpdateUserDriver
-
+	let phase: LauncherUpdatePhase
 	let reduceTransparency: Bool
 	let checkForUpdates: () -> Void
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -45,7 +45,7 @@ struct LauncherUpdateOverlay: View {
 	private var updateDialog: some View {
 		LauncherUpdateView(
 			driver: driver,
-
+			phase: phase,
 			checkForUpdates: checkForUpdates
 		)
 		.scaleEffect(isVisible ? 1 : initialDialogScale)

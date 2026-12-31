@@ -63,6 +63,11 @@ extension PresetCatalogService {
 		throw finalError
 	}
 
+	/// Whether `imageData` can answer from the disk cache.
+	package func hasCachedImage(for cacheKey: String) -> Bool {
+		FileManager.default.fileExists(atPath: cacheFileURL(for: cacheKey).path)
+	}
+
 	func cacheFileURL(for cacheKey: String) -> URL {
 		cacheDirectory.appending(path: Self.cacheFilename(for: cacheKey))
 	}
