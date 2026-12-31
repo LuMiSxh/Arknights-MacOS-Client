@@ -40,6 +40,10 @@ The launcher opens instead of starting the game when something needs you:
 
 To open the launcher on any startup, hold **Option** while you open Arknights Client.
 
+## Start the game from a script
+
+Run `open -a "Arknights Client" --args --launch` from Shortcuts, Raycast, or a script to start the last selected server. The command works only when the launcher is not running yet. The launcher still shows its warnings, such as the ACE Anti-Cheat confirmation, and does not start the game while one needs you.
+
 ## Control the game from the menu bar
 
 While the launcher window is hidden or not open, the Arknights Client icon appears in the macOS menu bar. Click it to see the game status or choose:

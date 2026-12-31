@@ -226,6 +226,7 @@ package struct ContentView: View {
 				}
 			}
 			.task { await startOnboardingIfNeeded() }
+			.task { openDeveloperPreviewRequests() }
 			.overlay { initialArtworkCover }
 			// Keep this last so every sheet and overlay inherits the visibility gate.
 			.environment(\.decorativeMotionEnabled, decorativeMotionVisibility.isEnabled)
@@ -426,7 +427,7 @@ package struct ContentView: View {
 		presentation.dismissCurrent()
 	}
 
-	private var canPresentSettings: Bool {
+	var canPresentSettings: Bool {
 		!onboarding.isPresented && !model.communication.launcherUpdateUserDriver.isPresented
 			&& model.communication.popup == nil && presentation.current == nil
 	}

@@ -55,6 +55,21 @@ import ArknightsGameRuntime
 			if simulation.announcement { enqueueDeveloperAnnouncement() }
 		}
 
+		/// Applies the preview's scenario and keeps its window requests for the first window.
+		package func startDeveloperPreview(_ options: DeveloperPreviewOptions) {
+			guard developerSimulation != nil else { return }
+			if let scenario = options.scenario {
+				applyDeveloperSimulation(scenario.simulation)
+			}
+			pendingDeveloperPreviewRequest = options
+		}
+
+		/// Hands the window requests out once, when the first window appears.
+		func takeDeveloperPreviewRequest() -> DeveloperPreviewOptions? {
+			defer { pendingDeveloperPreviewRequest = nil }
+			return pendingDeveloperPreviewRequest
+		}
+
 		func applyDeveloperTranslationCheck(_ simulation: DeveloperSimulationState) {
 			intelTranslation.applyAvailabilityCheck(
 				IntelTranslationCheck(

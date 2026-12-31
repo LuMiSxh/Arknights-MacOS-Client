@@ -43,6 +43,7 @@ package final class LauncherViewModel {
 	#if DEBUG
 		package var developerAccessibilityMusicTitle: String?
 		var developerSimulation: DeveloperSimulationState?
+		@ObservationIgnored var pendingDeveloperPreviewRequest: DeveloperPreviewOptions?
 	#endif
 	package internal(set) var isSavingDiagnostics = false
 	let paths: AppPaths

@@ -11,7 +11,7 @@ just := quote(just_executable()) + " --justfile " + quote(justfile())
 default:
     @just --list
 
-# Run the focused isolated debug simulator for safe launcher UI states. Pass `--lang CODE` (e.g. `zh-Hans` or `pseudo`) to test a locale.
+# Run the isolated debug simulator for launcher UI states. Pass `--state=NAME` for a state, `--page=NAME` to open a Settings page, `--lang CODE` (e.g. `zh-Hans` or `pseudo`) for a locale, or `--list` to print the names. Example: `just preview --state=downloading --page=about`.
 [group('Development')]
 [positional-arguments]
 preview *args:
@@ -239,7 +239,7 @@ app *arguments:
         open "dist/$({{ uv }} scripts/project_cli.py "$field")"
     fi
 
-# Build or publish a development build: dmg (default), app, run, publish, list, or prune.
+# Build or publish a development build: dmg (default), publish, list, or prune.
 [group('Packaging')]
 [positional-arguments]
 dev action='dmg' *arguments:
@@ -251,18 +251,11 @@ dev action='dmg' *arguments:
         dmg)
             exec {{ uv_packaging }} scripts/build_dmg.py --profile dev "$@"
             ;;
-        app)
-            exec {{ uv_packaging }} scripts/build_app.py --profile dev "$@"
-            ;;
-        run)
-            {{ uv_packaging }} scripts/build_app.py --profile dev "$@"
-            open "dist/$({{ uv }} scripts/project_cli.py dev-app-bundle-name)"
-            ;;
         publish|list|prune)
             exec {{ uv_packaging }} scripts/publish_dev.py "$action" "$@"
             ;;
         *)
-            echo "unknown dev action: $action; use dmg, app, run, publish, list, or prune" >&2
+            echo "unknown dev action: $action; use dmg, publish, list, or prune" >&2
             exit 2
             ;;
     esac

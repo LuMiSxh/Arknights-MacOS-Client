@@ -22,8 +22,15 @@ struct ArknightsClientApp: App {
 
 	init() {
 		StartupTimeline.shared.mark("app entry")
+		#if DEBUG
+			let developerPreview = Self.developerPreviewOptions(
+				arguments: ProcessInfo.processInfo.arguments)
+		#endif
 		let model = LauncherViewModel.makeDefault()
 		StartupTimeline.shared.mark("composition done")
+		#if DEBUG
+			model.startDeveloperPreview(developerPreview)
+		#endif
 		AppDelegate.bootstrapModel = model
 		_model = State(wrappedValue: model)
 		#if DEBUG
@@ -186,6 +193,25 @@ struct ArknightsClientApp: App {
 		.defaultLaunchBehavior(.suppressed)
 		.restorationBehavior(.disabled)
 	}
+
+	#if DEBUG
+		/// Prints for --list and rejects bad preview options before any model or window exists.
+		private static func developerPreviewOptions(
+			arguments: [String]
+		) -> DeveloperPreviewOptions {
+			do {
+				let options = try DeveloperPreviewOptions(arguments: arguments)
+				if options.listsOptions {
+					FileHandle.standardOutput.write(Data(DeveloperPreviewOptions.listing.utf8))
+					exit(0)
+				}
+				return options
+			} catch {
+				FileHandle.standardError.write(Data((error.message + "\n").utf8))
+				exit(2)
+			}
+		}
+	#endif
 
 	private static func menuBarIcon(from source: NSImage) -> NSImage {
 		// Trim most of the macOS app icon's transparent squircle margin so the visible squircle

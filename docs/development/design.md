@@ -66,6 +66,8 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 - Titles of Settings pages, setup pages, and the launcher's own dialogs use the bundled Oswald Medium. Characters that Oswald lacks, such as CJK, use the medium system fallback. In a Chinese interface, `PageTitle` draws Chinese characters in Glow Sans SC Condensed Bold, and the semibold system font draws any character outside that subset. macOS draws alert and confirmation titles. Everything else uses the system font.
 - Only the digits inside a large playtime value have tighter tracking. Units and other scripts keep the default.
 - Animate with `.launcherAnimation(_:value:)`, which applies Reduce Motion itself.
+- New artwork fades in over the old one, which stays opaque until the fade ends. Nothing scales or moves.
+- A server switch reveals the wordmark with one hard-edged wipe from the leading edge, after the old wordmark fades out.
 - Springs bounce at most 0.15. A hovered control changes its surface or opacity, never its scale or position.
 - Use the `.replace` symbol effect, never `.magic`.
 
@@ -79,9 +81,9 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 
 ## Checking a UI change
 
-Run `just preview`, open **Settings**, and choose **Developer** to simulate launcher states.
+Run `just preview --state=NAME --page=NAME` to open a simulated launcher state on a Settings page. Run `just preview --list` to print the state and page names. Without `--state`, the preview starts ready. To change states while it runs, open **Settings** and choose **Developer**.
 
-1. Check no installed game, an installed game, an active operation, and a failure with its recovery action.
+1. Check the `install`, `ready`, `downloading`, and `failure` states, with the recovery action of the failure.
 2. Repeat in light and dark appearance, and with long text from `just preview --lang pseudo`.
 3. Repeat with the keyboard only, VoiceOver, Reduce Motion, Reduce Transparency, and Increase Contrast.
 
