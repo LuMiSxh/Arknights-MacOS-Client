@@ -51,16 +51,6 @@ package actor ArtworkCache {
 		return cacheKey.isEmpty ? nil : cacheKey
 	}
 
-	package nonisolated func cachedOfficialLogoData(for region: GameRegion) throws -> Data? {
-		let cacheURL = officialLogoCacheURL(for: region)
-		guard FileManager.default.fileExists(atPath: cacheURL.path) else { return nil }
-		let data = try BoundedFileReader.readRegularFile(
-			at: cacheURL,
-			maximumBytes: AppConstants.Artwork.officialLogoMaximumBytes
-		)
-		return data.isEmpty ? nil : data
-	}
-
 	package func imageData(for branding: LauncherBranding, region: GameRegion) async throws -> Data?
 	{
 		let requestID = UUID()
@@ -125,9 +115,7 @@ package actor ArtworkCache {
 		let data = try await downloadData(
 			from: sourceURL,
 			policy: HTTPFetchPolicy(
-				maximumBytes: AppConstants.Artwork.officialLogoMaximumBytes,
-				attemptsPerCandidate: AppConstants.Network.maxDownloadAttempts,
-				backoffStep: AppConstants.Network.retryBackoffStep
+				maximumBytes: AppConstants.Artwork.officialLogoMaximumBytes
 			),
 			region: region
 		)
@@ -184,11 +172,16 @@ package actor ArtworkCache {
 			} catch let error where Self.isTransient(error) {
 				guard retries < AppConstants.Artwork.transientRetryLimit else { throw error }
 				retries += 1
-				let delay = AppConstants.Artwork.transientRetryBaseDelay * (1 << (retries - 1))
+				let delay = Self.retryDelay(retries)
 				try await clock.sleep(for: delay, tolerance: delay / 10)
 				guard isCurrentImageRequest(requestID, region: region) else { return nil }
 			}
 		}
+	}
+
+	/// The wait before the given retry, where 1 is the first.
+	nonisolated static func retryDelay(_ retry: Int) -> Duration {
+		AppConstants.Artwork.transientRetryBaseDelay * (1 << (retry - 1))
 	}
 
 	/// Connectivity, timeout, and server failures can succeed on a later attempt. A rejected

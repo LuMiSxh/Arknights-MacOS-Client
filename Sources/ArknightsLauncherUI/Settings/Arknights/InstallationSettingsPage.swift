@@ -14,6 +14,7 @@ struct InstallationSettingsPage: View {
 	let actions: any LauncherInstallationActions
 	let maintenance: any LauncherSettingsActions
 	@State private var confirmation: InstallationConfirmation?
+	@State private var isConfirmingRepair = false
 
 	var body: some View {
 		SettingsPage(
@@ -58,7 +59,7 @@ struct InstallationSettingsPage: View {
 						locateExistingInstallation: actions.locateExistingInstallation
 					)
 				}
-				if !installation.isInstalled {
+				if isKnownNotInstalled {
 					SettingsFootnote("Install the game to show its files in Finder.")
 				}
 			}
@@ -73,8 +74,8 @@ struct InstallationSettingsPage: View {
 					CapsuleActionButton(
 						title: "Repair",
 						systemImage: "wrench.and.screwdriver",
-						tone: .neutral,
-						action: actions.repairGame
+						tone: .warning,
+						action: { isConfirmingRepair = true }
 					)
 					.disabled(!installation.isInstalled || !installation.canInstall)
 				}
@@ -96,17 +97,20 @@ struct InstallationSettingsPage: View {
 							CapsuleActionButton(
 								title: "Repair",
 								systemImage: "wrench.and.screwdriver",
-								tone: .neutral,
-								action: actions.repairGame
+								tone: .warning,
+								action: { isConfirmingRepair = true }
 							)
 							.disabled(!installation.canInstall)
 						}
 					}
 				}
-				if !installation.isInstalled {
+				if isKnownNotInstalled {
 					SettingsFootnote("Install the game before you verify or repair it.")
 				}
 			}
+			.repairGameConfirmation(
+				$isConfirmingRepair, confirm: actions.repairGame, cancel: {}
+			)
 
 			DangerZonePanel {
 				InstallationConfirmationRow(
@@ -121,12 +125,16 @@ struct InstallationSettingsPage: View {
 					confirming: .uninstallGame(installation.region),
 					confirmation: $confirmation
 				)
-				if !installation.isInstalled && !installation.hasPartialDownload {
+				if isKnownNotInstalled && !installation.hasPartialDownload {
 					SettingsFootnote("Install the game before you uninstall it.")
 				}
 			}
 			.installationConfirmation($confirmation, game: game, actions: maintenance)
 		}
+	}
+
+	private var isKnownNotInstalled: Bool {
+		!installation.isAwaitingInstalledState && !installation.isInstalled
 	}
 
 	private var regionBinding: Binding<GameRegion> {
@@ -158,6 +166,7 @@ struct InstallationSettingsPage: View {
 			return String(localized: "Verifying files…")
 		}
 		if installation.isDownloading { return String(localized: "Downloading") }
+		if installation.isAwaitingInstalledState { return String(localized: "Checking…") }
 		return LauncherDownloadProgressPresentation.gameStatus(
 			isDownloading: false,
 			progress: nil,

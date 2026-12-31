@@ -1,10 +1,10 @@
-#!/usr/bin/env -S uv run --locked --no-dev --group packaging
+#!/usr/bin/env -S uv run --locked --no-dev
 # SPDX-License-Identifier: MPL-2.0
 
 """Build the game compatibility components bundled with the launcher."""
 
+import hashlib
 import struct
-import sys
 import tempfile
 import tomllib
 from pathlib import Path
@@ -16,15 +16,17 @@ from lib.common import (
     PROJECT_DIR,
     fail,
     output,
-    remove_path,
+    require_file,
     run,
     run_main,
+    sha256_file,
 )
-from lib.console import child_output, make_app, success
+from lib.console import child_output, info, make_app, success
+from lib.project_config import load_project_configuration
 
-BuildResult = tuple[Path, ...]
 SUPPORT_ROOT = PROJECT_DIR / "RuntimeSupport"
 MANIFEST = SUPPORT_ROOT / "support.toml"
+CACHE_DIRECTORY_NAME = "compatibility"
 
 type ArtifactKind = Literal["windows-executable", "macos-library"]
 
@@ -46,7 +48,14 @@ class Component(TypedDict):
 def compile_windows(source: Path, destination: Path, *arguments: str) -> None:
     run(
         [
-            sys.executable,
+            # Only a compile needs Zig, so `just check shim` skips its download on a cache hit.
+            "uv",
+            "run",
+            "--locked",
+            "--no-dev",
+            "--group",
+            "packaging",
+            "python",
             "-m",
             "ziglang",
             "cc",
@@ -91,7 +100,9 @@ def load_components() -> list[Component]:
         fail(f"unable to read compatibility manifest: {error}")
 
 
-def compile_artifact(source: Path, destination: Path, artifact: Artifact) -> None:
+def compile_artifact(
+    source: Path, destination: Path, artifact: Artifact, macos_version: str
+) -> None:
     kind = artifact["kind"]
     arguments = artifact.get("arguments", [])
     match kind:
@@ -116,6 +127,7 @@ def compile_artifact(source: Path, destination: Path, artifact: Artifact) -> Non
                     "arm64",
                     "-O2",
                     "-dynamiclib",
+                    f"-mmacosx-version-min={macos_version}",
                     *arguments,
                     *frameworks,
                     source,
@@ -128,42 +140,59 @@ def compile_artifact(source: Path, destination: Path, artifact: Artifact) -> Non
             fail(f"unknown compatibility artifact kind: {kind}")
 
 
-def build_component(output_root: Path, component: Component) -> BuildResult:
-    directory = component["directory"]
-    source_directory = SUPPORT_ROOT / directory
-    destination = output_root / directory
-    remove_path(destination)
-    destination.mkdir(parents=True, exist_ok=True)
-    built: list[Path] = []
-    with tempfile.TemporaryDirectory(
-        prefix=f".{component['name']}-build.", dir=destination
-    ) as name:
-        temporary = Path(name)
-        staged: list[tuple[Path, Path]] = []
-        for artifact in component["artifacts"]:
-            source = source_directory / artifact["source"]
-            output_path = destination / artifact["output"]
-            temporary_output = temporary / output_path.name
-            if not source.is_file():
-                fail(f"compatibility source not found: {source}")
-            child_output(f"Compiling {artifact['output']}")
-            compile_artifact(source, temporary_output, artifact)
-            staged.append((temporary_output, output_path))
-            built.append(output_path)
-        for temporary_output, output_path in staged:
-            remove_path(output_path)
-            temporary_output.replace(output_path)
-    return tuple(built)
+def compiler_versions() -> tuple[str, ...]:
+    """Return the versions of the compilers and the SDK that shape the components."""
+    with (PROJECT_DIR / "uv.lock").open("rb") as file:
+        packages = tomllib.load(file)["package"]
+    zig = next(
+        package["version"] for package in packages if package["name"] == "ziglang"
+    )
+    return (
+        zig,
+        output(["xcrun", "--sdk", "macosx", "clang", "--version"]),
+        output(["xcrun", "--sdk", "macosx", "--show-sdk-build-version"]),
+    )
 
 
-def build(output_root: Path, components: tuple[str, ...] | None = None) -> BuildResult:
-    output_root = output_root.resolve()
-    output_root.mkdir(parents=True, exist_ok=True)
-    available = {component["name"]: component for component in load_components()}
-    built: list[Path] = []
-    for name in tuple(available) if components is None else components:
-        built.extend(build_component(output_root, available[name]))
-    return tuple(built)
+def components_key(compilers: tuple[str, ...], macos_version: str) -> str:
+    """Return the cache name for the current sources, this script, `compilers`, and the minimum macOS version."""
+    sources = sorted(path for path in SUPPORT_ROOT.rglob("*") if path.is_file())
+    inputs = (
+        sha256_file(Path(__file__)),
+        *(f"{path.relative_to(SUPPORT_ROOT)} {sha256_file(path)}" for path in sources),
+        *compilers,
+        f"macos-version {macos_version}",
+    )
+    return hashlib.sha256("\n".join(inputs).encode()).hexdigest()
+
+
+def build(build_directory: Path, macos_version: str) -> Path:
+    """Return the directory with the compiled components.
+
+    They are compiled only when a source, this script, a compiler, the SDK, or the minimum macOS version changed.
+    """
+    cache = build_directory.resolve() / CACHE_DIRECTORY_NAME
+    destination = cache / components_key(compiler_versions(), macos_version)
+    if destination.is_dir():
+        info("Using the game compatibility components from the local cache")
+        return destination
+    info("Building the game compatibility components")
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".build.", dir=cache) as name:
+        scratch = Path(name)
+        staged = scratch / "staged"
+        for component in load_components():
+            directory = component["directory"]
+            (staged / directory).mkdir(parents=True, exist_ok=True)
+            for artifact in component["artifacts"]:
+                source = require_file(SUPPORT_ROOT / directory / artifact["source"])
+                # Zig writes a .pdb file next to its output, and only the artifact may reach the app.
+                compiled = scratch / artifact["output"]
+                child_output(f"Compiling {artifact['output']}")
+                compile_artifact(source, compiled, artifact, macos_version)
+                compiled.replace(staged / directory / artifact["output"])
+        staged.replace(destination)
+    return destination
 
 
 app = make_app(__doc__)
@@ -171,24 +200,17 @@ app = make_app(__doc__)
 
 @app.command()
 def main(
-    components: Annotated[
-        list[str] | None,
-        typer.Option(
-            "--component",
-            help="Build one component; repeat for multiple components (default: all).",
-        ),
-    ] = None,
-    output_dir: Annotated[
-        Path, typer.Option("--output", help="Output directory.")
-    ] = BUILD_DIR / "helpers",
+    show_key: Annotated[
+        bool,
+        typer.Option("--show-key", help="Print the cache key without building."),
+    ] = False,
 ) -> None:
-    available = {c["name"] for c in load_components()}
-    if components:
-        unknown = [name for name in components if name not in available]
-        if unknown:
-            fail(f"unknown compatibility component(s): {', '.join(unknown)}")
-    for path in build(output_dir, tuple(components) if components else None):
-        success(f"Built {path}")
+    configuration = load_project_configuration()
+    macos_version = configuration.package.macos_version
+    if show_key:
+        print(components_key(compiler_versions(), macos_version))
+        return
+    success(f"Components are ready in {build(BUILD_DIR, macos_version)}")
 
 
 if __name__ == "__main__":

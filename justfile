@@ -11,7 +11,7 @@ just := quote(just_executable()) + " --justfile " + quote(justfile())
 default:
     @just --list
 
-# Run the focused isolated debug simulator for safe launcher UI states. Pass `--lang CODE` (e.g. `zh-Hans` or `pseudo`) to test a locale.
+# Run the isolated debug simulator for launcher UI states. Pass `--state=NAME` for a state, `--page=NAME` to open a Settings page, `--lang CODE` (e.g. `zh-Hans` or `pseudo`) for a locale, or `--list` to print the names. Example: `just preview --state=downloading --page=about`.
 [group('Development')]
 [positional-arguments]
 preview *args:
@@ -43,11 +43,11 @@ preview *args:
     # AppKit reads `--developer-preview -AppleLanguages` as one key and value, so the language comes first.
     "$binary_dir/$({{ uv }} scripts/project_cli.py executable-name)" ${extra[@]+"${extra[@]}"} --developer-preview ${pass[@]+"${pass[@]}"}
 
-# Manage localization catalogs: extract, export LANG, import LANG FILE, status, or check.
+# Manage localization catalogs: extract, status, or check.
 [group('Development')]
 [positional-arguments]
 l10n *args:
-    {{ uv_dev }} scripts/l10n.py "$@"
+    {{ uv }} scripts/l10n.py "$@"
 
 # Start the local documentation website.
 [group('Development')]
@@ -71,11 +71,7 @@ check target='all':
     }
     check_shim() {
         find RuntimeSupport \( -name '*.c' -o -name '*.h' -o -name '*.m' \) -print0 | xargs -0 xcrun clang-format --dry-run --Werror
-        (
-            scratch="$(mktemp -d "${TMPDIR:-/tmp}/arknights-shims-XXXXXX")"
-            trap 'rm -rf "$scratch"' EXIT
-            {{ uv_packaging }} scripts/build_compatibility.py --output "$scratch"
-        )
+        {{ uv }} scripts/build_compatibility.py
     }
     check_web() {
         (cd web && pnpm check && pnpm format:check)
@@ -243,7 +239,7 @@ app *arguments:
         open "dist/$({{ uv }} scripts/project_cli.py "$field")"
     fi
 
-# Build or publish a development build: dmg (default), app, run, publish, list, or prune.
+# Build or publish a development build: dmg (default), publish, list, or prune.
 [group('Packaging')]
 [positional-arguments]
 dev action='dmg' *arguments:
@@ -255,18 +251,11 @@ dev action='dmg' *arguments:
         dmg)
             exec {{ uv_packaging }} scripts/build_dmg.py --profile dev "$@"
             ;;
-        app)
-            exec {{ uv_packaging }} scripts/build_app.py --profile dev "$@"
-            ;;
-        run)
-            {{ uv_packaging }} scripts/build_app.py --profile dev "$@"
-            open "dist/$({{ uv }} scripts/project_cli.py dev-app-bundle-name)"
-            ;;
         publish|list|prune)
             exec {{ uv_packaging }} scripts/publish_dev.py "$action" "$@"
             ;;
         *)
-            echo "unknown dev action: $action; use dmg, app, run, publish, list, or prune" >&2
+            echo "unknown dev action: $action; use dmg, publish, list, or prune" >&2
             exit 2
             ;;
     esac

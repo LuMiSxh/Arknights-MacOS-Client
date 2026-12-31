@@ -58,4 +58,4 @@ Turn on **Discord presence** in **Settings → Integration**. While the game run
 
 The launcher sends this data only to the Discord app on your Mac. It does not read your Discord account or send playtime totals.
 
-Open Discord before you start the game. If Discord starts later, start the game again.
+You can open or restart Discord at any time. While the game runs, the status appears within about 10 seconds.

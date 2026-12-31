@@ -8,7 +8,7 @@ import Testing
 
 @MainActor
 @Test
-func appLanguageControllerPersistsAppleLanguagesAndTracksRelaunch() {
+func appLanguageControllerPersistsAppleLanguagesAndKeepsLaunchSelection() {
 	let suiteName = "com.lumisxh.arknights-client.l10n.\(UUID().uuidString)"
 	guard let defaults = UserDefaults(suiteName: suiteName) else {
 		fatalError("Failed to create isolated UserDefaults suite")
@@ -19,7 +19,6 @@ func appLanguageControllerPersistsAppleLanguagesAndTracksRelaunch() {
 	let controller = AppLanguageController(defaults: defaults, domainName: suiteName)
 	#expect(controller.launchSelection == .system)
 	#expect(controller.selectedOption == .system)
-	#expect(!controller.requiresRelaunch)
 
 	controller.select(.language(code: "zh-Hans"))
 	#expect(controller.selectedOption == .language(code: "zh-Hans"))
@@ -27,7 +26,7 @@ func appLanguageControllerPersistsAppleLanguagesAndTracksRelaunch() {
 		defaults.persistentDomain(forName: suiteName)?[AppLanguageController.appleLanguagesKey]
 			as? [String] == ["zh-Hans"]
 	)
-	#expect(controller.requiresRelaunch)
+	#expect(controller.launchSelection == .system)
 
 	controller.select(.system)
 	#expect(controller.selectedOption == .system)
@@ -35,7 +34,6 @@ func appLanguageControllerPersistsAppleLanguagesAndTracksRelaunch() {
 		defaults.persistentDomain(forName: suiteName)?[AppLanguageController.appleLanguagesKey]
 			== nil
 	)
-	#expect(!controller.requiresRelaunch)
 }
 
 @Test

@@ -159,32 +159,8 @@ extension CustomizationController {
 			usedCache = await restoreInitialOfficialArtwork(for: region, token: token)
 		}
 		// The wordmark is not part of the startup cover, so it loads while the cover goes away.
-		restoreOfficialLogo(for: region)
+		officialLogo.load(for: region)
 		StartupTimeline.shared.artworkVisible(cached: usedCache)
-	}
-
-	// Clears any previous region's wordmark before a refresh can load the selected region's asset.
-	@discardableResult
-	package func restoreOfficialLogo(for region: GameRegion) -> Task<Void, Never> {
-		officialLogoLoad.invalidate()
-		officialLogo = nil
-		let artworkCache = self.artworkCache
-		return officialLogoLoad.replace { [weak self, log] token in
-			do {
-				let logo = try await Self.cachedOfficialLogo(in: artworkCache, for: region)
-				guard
-					let self,
-					self.officialLogoLoad.owns(token),
-					self.region() == region
-				else { return }
-				self.officialLogo = logo.map { NSImage(cgImage: $0, size: .zero) }
-			} catch {
-				guard self?.officialLogoLoad.owns(token) == true else { return }
-				log.warning(
-					.customization, "cached-logo-load-failed",
-					["server": region.rawValue], error: error)
-			}
-		}
 	}
 
 	private func restoreInitialOfficialArtwork(
@@ -210,15 +186,6 @@ extension CustomizationController {
 				["server": region.rawValue], error: error)
 			return false
 		}
-	}
-
-	@concurrent
-	private static func cachedOfficialLogo(
-		in artworkCache: ArtworkCache,
-		for region: GameRegion
-	) async throws -> CGImage? {
-		guard let data = try artworkCache.cachedOfficialLogoData(for: region) else { return nil }
-		return await CustomizationImageIO.decodeImage(data)
 	}
 
 	@concurrent

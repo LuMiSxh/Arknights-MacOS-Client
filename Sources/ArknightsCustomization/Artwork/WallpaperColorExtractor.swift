@@ -10,21 +10,21 @@ package struct ExtractedAccent: Sendable {
 	package let brightness: Double
 }
 
-// The thumbnail is drawn on the main actor because AppKit drawing is not thread-safe.
-// The pixel scan runs off the main actor so synchronous image work stays off the UI.
+// The main actor only hands over the CGImage. Scaling large artwork to a thumbnail takes tens of
+// milliseconds, so it runs off the main actor with the pixel scan.
 @MainActor
 enum WallpaperColorExtractor {
 	// Returns nil when no sampled pixel has a real hue (grayscale or near-black artwork).
 	// Callers then use the fixed cyan. Otherwise the accent keeps the artwork's dominant hue,
 	// with saturation and brightness clamped so dark, pale, and neon artwork all stay legible.
 	static func extractAccent(from image: NSImage) async -> ExtractedAccent? {
-		guard
-			let pixels = samplePixels(from: image, side: AppConstants.Theme.wallpaperSampleSide)
+		guard let source = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
 		else { return nil }
-		return await bestAccentColor(in: pixels)
+		return await bestAccentColor(in: source)
 	}
 
-	private static func samplePixels(from image: NSImage, side: Int) -> [UInt8]? {
+	nonisolated fileprivate static func samplePixels(from source: CGImage, side: Int) -> [UInt8]? {
+		let image = NSImage(cgImage: source, size: .zero)
 		let bounds = NSRect(x: 0, y: 0, width: side, height: side)
 		guard
 			let bitmap = RGBABitmap.render(
@@ -40,27 +40,28 @@ enum WallpaperColorExtractor {
 	}
 }
 
-// Home controls follow the artwork's composition. The pixel sampling stays on the main actor;
-// the scoring runs off it.
+// Home controls follow the artwork's composition.
 extension WallpaperColorExtractor {
 	// Returns nil when the artwork cannot be sampled.
 	static func homeLuminance(from image: NSImage) async -> Double? {
-		let side = AppConstants.Theme.artworkLuminanceSampleSide
-		guard let pixels = samplePixels(from: image, side: side) else { return nil }
-		return await scoreHomeLuminance(pixels: pixels, side: side)
+		guard let source = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+		else { return nil }
+		return await scoreHomeLuminance(of: source)
 	}
 }
 
-// Pure pixel math with no AppKit dependency; `@concurrent` keeps the scan off the main actor.
 @concurrent
-private func scoreHomeLuminance(pixels: [UInt8], side: Int) async -> Double? {
-	HomeLuminance.score(pixels: pixels, side: side)
+private func scoreHomeLuminance(of source: CGImage) async -> Double? {
+	let side = AppConstants.Theme.artworkLuminanceSampleSide
+	return WallpaperColorExtractor.samplePixels(from: source, side: side)
+		.flatMap { HomeLuminance.score(pixels: $0, side: side) }
 }
 
-// Pure pixel math with no AppKit dependency; `@concurrent` keeps the scan off the main actor.
 @concurrent
-private func bestAccentColor(in pixels: [UInt8]) async -> ExtractedAccent? {
+private func bestAccentColor(in source: CGImage) async -> ExtractedAccent? {
 	let side = AppConstants.Theme.wallpaperSampleSide
+	guard let pixels = WallpaperColorExtractor.samplePixels(from: source, side: side)
+	else { return nil }
 	let bucketCount = AppConstants.Theme.accentHueBuckets
 	var buckets = [HueBucket](repeating: HueBucket(), count: bucketCount)
 

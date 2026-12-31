@@ -54,7 +54,7 @@ package struct MusicHUDPill: View {
 				isExpanded: $isExpanded
 			) {
 				VStack(alignment: .leading, spacing: Self.titleStackSpacing) {
-					OverflowingMusicTitle(title: musicTitle)
+					OverflowingMusicTitle(title: musicTitle, isPlaying: controller.isPlaying)
 						.font(.caption.monospaced().weight(.medium))
 						.foregroundStyle(theme.textSecondary)
 						.frame(height: titleLineHeight, alignment: .leading)
@@ -64,11 +64,14 @@ package struct MusicHUDPill: View {
 								: AppConstants.Music.collapsedTitleMaxWidth,
 							alignment: .leading
 						)
+						// The scrolling text redraws on its own, so without a group it would leave
+						// its moving clip while the pill opens or closes.
+						.geometryGroup()
 					if isExpanded {
 						Text(playbackStatus)
 							.font(.caption)
 							.adaptiveControlForeground(theme.accentInk)
-							.transition(.opacity)
+							.transition(.swap(.text))
 					}
 				}
 			} detail: {

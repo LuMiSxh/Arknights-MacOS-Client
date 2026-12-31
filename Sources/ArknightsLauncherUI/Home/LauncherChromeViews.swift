@@ -1,44 +1,31 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsCustomization
 import ArknightsDesignSystem
 import ArknightsGameInstallation
 import SwiftUI
 
+/// The official logo of a server, or the server name in text when the logo does not load.
 struct ArknightsWordmark: View {
-	let logo: NSImage?
+	let logo: OfficialLogoStore.State
 	let region: GameRegion
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.colorScheme) private var colorScheme
 
 	var body: some View {
-		ZStack(alignment: .leading) {
-			if let logo {
-				officialLogo(logo)
-					.id(wordmarkIdentity)
-					.transition(wordmarkTransition)
-			} else {
-				Text(wordmarkFallback)
-					.font(LauncherTokens.Typography.wordmark)
-					.minimumScaleFactor(0.7)
-					.lineLimit(1)
-					.id(wordmarkIdentity)
-					.transition(wordmarkTransition)
-			}
-		}
+		WordmarkLayerHost(
+			wordmark: WordmarkLayerView.Wordmark(
+				region: region, logo: logo, text: fallbackText,
+				ink: colorScheme == .light ? .black : .white),
+			reduceMotion: reduceMotion
+		)
 		.frame(
 			width: LauncherTokens.Layout.wordmarkWidth,
-			height: LauncherTokens.Layout.wordmarkHeight,
-			alignment: .leading
-		)
-		.shadow(
-			color: LauncherVisuals.Shade.wordmarkShadow,
-			radius: LauncherTokens.Layout.wordmarkShadowRadius,
-			y: LauncherTokens.Layout.wordmarkShadowYOffset
+			height: LauncherTokens.Layout.wordmarkHeight
 		)
 		.padding(.trailing, LauncherTokens.Spacing.page)
-		.animation(wordmarkAnimation, value: wordmarkIdentity)
-		.accessibilityElement(children: .ignore)
+		.accessibilityElement()
 		.accessibilityLabel(
 			Text(
 				"Arknights \(region.displayName) macOS client",
@@ -48,21 +35,7 @@ struct ArknightsWordmark: View {
 		)
 	}
 
-	private var isLightScheme: Bool { colorScheme == .light }
-
-	/// The logo source color depends on the publisher. Invert it when that color differs from the
-	/// home scheme's foreground: white on the dark home, black on the light home.
-	@ViewBuilder
-	private func officialLogo(_ logo: NSImage) -> some View {
-		let image = Image(nsImage: logo).resizable().scaledToFit()
-		if (region.publisher != .yostar) != isLightScheme {
-			image.colorInvert()
-		} else {
-			image
-		}
-	}
-
-	private var wordmarkFallback: String {
+	private var fallbackText: String {
 		switch region {
 		case .global: "ARKNIGHTS · GLOBAL"
 		case .japan: "ARKNIGHTS · JAPAN"
@@ -72,17 +45,22 @@ struct ArknightsWordmark: View {
 		case .chinaBilibili: "ARKNIGHTS · CHINA · BILIBILI"
 		}
 	}
+}
 
-	private var wordmarkIdentity: String {
-		"\(region.rawValue).\(logo == nil ? "fallback" : "official").\(isLightScheme ? "light" : "dark")"
+private struct WordmarkLayerHost: NSViewRepresentable {
+	let wordmark: WordmarkLayerView.Wordmark
+	let reduceMotion: Bool
+
+	func makeNSView(context: Context) -> WordmarkLayerView {
+		WordmarkLayerView()
 	}
 
-	private var wordmarkAnimation: Animation? {
-		LauncherMotion.animation(.crossfade, reduceMotion: reduceMotion)
+	func updateNSView(_ view: WordmarkLayerView, context: Context) {
+		view.show(wordmark, reduceMotion: reduceMotion)
 	}
 
-	private var wordmarkTransition: AnyTransition {
-		.materialize(reduceMotion: reduceMotion, scale: 0.98)
+	static func dismantleNSView(_ view: WordmarkLayerView, coordinator: Void) {
+		view.stop()
 	}
 }
 

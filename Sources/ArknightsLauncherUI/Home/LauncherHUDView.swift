@@ -53,6 +53,8 @@ struct LauncherHUDView: View {
 		.animation(stateAnimation, value: arknights.installation.isDownloading)
 		.animation(stateAnimation, value: communication.shouldShowLauncherUpdateButton)
 		.animation(stateAnimation, value: lifecycle.state.presentation.failure?.id)
+		.animation(stateAnimation, value: runtimeSelection.isInstalling)
+		.animation(stateAnimation, value: lifecycle.state.presentation.status)
 		.launcherTheme(accent: accentColor)
 		.environment(\.colorScheme, homeColorScheme)
 		.launcherAnimation(.state, value: homeColorScheme)
@@ -65,8 +67,6 @@ struct LauncherHUDView: View {
 				installation: arknights.installation,
 				runtimeSelection: runtimeSelection
 			)
-			.id(arknights.installation.isDownloading ? "download-progress" : "launcher-status")
-			.transition(.opacity)
 			.frame(maxWidth: .infinity, alignment: .leading)
 
 			HStack(spacing: LauncherTokens.Spacing.control) {

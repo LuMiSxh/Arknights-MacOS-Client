@@ -160,6 +160,7 @@ let package = Package(
 			name: "ArknightsLauncherUITests",
 			dependencies: [
 				"ArknightsLauncherUI",
+				"ArknightsDesignSystem",
 				"ArknightsTestSupport",
 				"ArknightsRuntimeTestSupport",
 				"ArknightsGameRuntime",

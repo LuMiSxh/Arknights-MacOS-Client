@@ -2,6 +2,7 @@
 
 import AppKit
 import ArknightsCore
+import ArknightsInfrastructure
 import CryptoKit
 import Foundation
 import ImageIO
@@ -63,7 +64,7 @@ package enum CustomizationImageIO {
 	static func prepareArtwork(_ data: Data, source: URL) async throws -> String {
 		try validate(data, source: source)
 		let digest = SHA256.hash(data: data)
-		return "custom.\(digest.map { String(format: "%02x", $0) }.joined())"
+		return "custom.\(digest.hexString)"
 	}
 
 	@concurrent

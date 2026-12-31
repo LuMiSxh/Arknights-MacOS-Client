@@ -23,17 +23,6 @@ extension View {
 			)
 		)
 	}
-
-	/// Keeps a chromatic foreground readable on macOS 27 while preserving the same hue.
-	@ViewBuilder
-	func adaptiveTintForeground(_ tint: Color) -> some View {
-		if #available(macOS 27, *) {
-			foregroundStyle(LauncherVisuals.contrastTint(tint))
-		} else {
-			foregroundStyle(tint)
-		}
-	}
-
 }
 
 /// Visual role of a launcher surface. Each role owns its default shape, fill, and edge.

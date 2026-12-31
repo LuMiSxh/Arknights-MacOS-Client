@@ -7,7 +7,7 @@ Read `web/AGENTS.md` before you change `web/` or write text that users see. Some
 ## Ask first
 
 - Do not install, launch, download, uninstall, or alter the user's game/runtime unless explicitly requested.
-- Run anything that opens the app or a preview only with user approval: `just preview`, `just app run`, `just dev run`, `just dmg run`, and Xcode/SwiftUI previews. The same applies to `just runtime`, which downloads a full runtime by default.
+- Run anything that opens the app or a preview only with user approval: `just preview`, `just app run`, `just dmg run`, and Xcode/SwiftUI previews. The same applies to `just runtime`, which downloads a full runtime by default.
 - Commit, push, release, or publish only with explicit consent. That includes `just release`, `just dev publish`, and `just dev prune --apply`.
 - Never commit secrets, game/runtime binaries, downloaded artwork, or `dist/`. The commissioned artwork is the only artwork exception: `web/public/artwork/`, `Sources/ArknightsCore/Resources/FallbackArtwork.jpg`, and `Resources/AppIcon.icon`. Commit downscaled exports, never the originals. Regenerate shipping icons only with `just icon`.
 

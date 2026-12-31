@@ -43,7 +43,7 @@ package struct LauncherTheme: Equatable, Sendable {
 	package let danger: Color
 	/// Label on a danger button: near-white pink in dark mode, so it stays readable on the red glass.
 	let dangerInk: Color
-	/// Danger text on neutral surfaces. Light mode uses the darkened `dangerInk` red.
+	/// Danger text on neutral surfaces. Light mode darkens the hue to 4.5:1 on the danger button.
 	package let dangerText: Color
 	/// Solid fill for destructive HUD and icon controls.
 	let dangerSurface: Color
@@ -131,11 +131,12 @@ package struct LauncherTheme: Equatable, Sendable {
 		accentFill = fill
 		accentInk =
 			isDark
-			? fill
-			: tone(
-				hue: hue, saturation: saturation,
-				brightness: Self.lightInkBrightness(
-					hue: hue, saturation: saturation, from: brightness))
+			? Self.darkInk(from: fill, on: fill)
+			: Self.legibleInk(
+				fill,
+				on: Self.tintedSurfaceLuminance(
+					of: fill, isDark: false, share: Self.accentGlassShare),
+				lightening: false)
 		accentGlassTint = fill.opacity(Glass.tintOpacity)
 		accentGlassStroke = fill.opacity(Glass.strokeOpacity)
 		footerGlassTint = isDark ? fill.opacity(Glass.tintOpacity) : Color.white.opacity(0.80)
@@ -143,17 +144,28 @@ package struct LauncherTheme: Equatable, Sendable {
 		self.danger = danger
 		dangerInk =
 			isDark ? tone(hue: Self.dangerHue, saturation: 0.22, brightness: 1) : danger
+		let dangerGlassShare = isDark ? 0.36 : 0.40
 		// Red reads darker than the accents on the glass backplate, so it needs a stronger tint.
 		dangerText =
 			isDark
-			? (increasedContrast ? Self.dangerForegroundHighContrast : Self.dangerForeground)
-			: danger
+			? Self.darkInk(
+				from: increasedContrast
+					? Self.dangerForegroundHighContrast : Self.dangerForeground,
+				on: danger)
+			: Self.legibleInk(
+				danger,
+				on: Self.tintedSurfaceLuminance(
+					of: danger, isDark: false, share: dangerGlassShare),
+				lightening: false)
 		dangerSurface = Self.dangerSurfaceRGB
-		dangerGlassTint = danger.opacity(isDark ? 0.36 : 0.40)
+		dangerGlassTint = danger.opacity(dangerGlassShare)
 		dangerGlassStroke = danger.opacity(Glass.strokeOpacity)
-		// Warning and success keep their brand values in dark mode. Light mode darkens only the ink.
+		// Warning and success surfaces keep their brand values. Only the ink adapts to the mode.
 		warning = Self.warningRGB
-		warningInk = isDark ? Self.warningRGB : Self.lightInk(from: Self.warningRGB)
+		warningInk =
+			isDark
+			? Self.darkInk(from: Self.warningRGB, on: Self.warningRGB)
+			: Self.lightInk(from: Self.warningRGB)
 		warningGlassTint = Self.warningRGB.opacity(
 			LauncherVisuals.Control.enabledChromaticSurfaceOpacity)
 		warningGlassStroke = Self.warningRGB.opacity(
@@ -166,47 +178,80 @@ package struct LauncherTheme: Equatable, Sendable {
 	) -> (
 		hue: Double, saturation: Double, brightness: Double
 	) {
-		let resolved = color.resolve(in: EnvironmentValues())
-		// `Color.Resolved` reports linear light, so encode each channel before reading HSB.
-		let red = encodedSRGB(Double(resolved.linearRed))
-		let green = encodedSRGB(Double(resolved.linearGreen))
-		let blue = encodedSRGB(Double(resolved.linearBlue))
-		let maximum = max(red, green, blue)
-		let delta = maximum - min(red, green, blue)
+		let rgb = encodedRGB(of: color)
+		let maximum = rgb.max()
+		let delta = maximum - rgb.min()
 		let saturation = maximum == 0 ? 0 : delta / maximum
 		var hue = 0.0
 		if delta > 0 {
 			// Each sector spans a sixth of the wheel; `hue` is in turns.
-			if maximum == red {
-				hue = ((green - blue) / delta / 6 + 1).truncatingRemainder(dividingBy: 1)
-			} else if maximum == green {
-				hue = ((blue - red) / delta + 2) / 6
+			if maximum == rgb.x {
+				hue = ((rgb.y - rgb.z) / delta / 6 + 1).truncatingRemainder(dividingBy: 1)
+			} else if maximum == rgb.y {
+				hue = ((rgb.z - rgb.x) / delta + 2) / 6
 			} else {
-				hue = ((red - green) / delta + 4) / 6
+				hue = ((rgb.x - rgb.y) / delta + 4) / 6
 			}
 		}
 		return (hue, saturation, maximum)
 	}
 
-	/// Darkens the accent only as far as needed for 4.5:1 text contrast on the light sheet, so
-	/// blues stay vivid while yellows darken more.
-	private static func lightInkBrightness(
-		hue: Double, saturation: Double, from start: Double
-	)
-		-> Double
-	{
-		let sheetLuminance = 0.955
-		var brightness = start
-		while brightness > 0.3 {
-			let resolved = Color(hue: hue, saturation: saturation, brightness: brightness)
-				.resolve(in: EnvironmentValues())
-			let luminance =
-				0.2126 * Double(resolved.linearRed) + 0.7152 * Double(resolved.linearGreen)
-				+ 0.0722 * Double(resolved.linearBlue)
-			if (sheetLuminance + 0.05) / (luminance + 0.05) >= 4.5 { break }
-			brightness -= 0.03
+	/// The sRGB-encoded channels of a color.
+	private static func encodedRGB(of color: Color) -> SIMD3<Double> {
+		let resolved = color.resolve(in: EnvironmentValues())
+		// `Color.Resolved` reports linear light, so encode each channel.
+		return SIMD3(
+			encodedSRGB(Double(resolved.linearRed)),
+			encodedSRGB(Double(resolved.linearGreen)),
+			encodedSRGB(Double(resolved.linearBlue)))
+	}
+
+	private static func color(_ rgb: SIMD3<Double>) -> Color {
+		Color(.sRGB, red: rgb.x, green: rgb.y, blue: rgb.z)
+	}
+
+	private static func luminance(of color: Color) -> Double {
+		let resolved = color.resolve(in: EnvironmentValues())
+		return 0.2126 * Double(resolved.linearRed) + 0.7152 * Double(resolved.linearGreen)
+			+ 0.0722 * Double(resolved.linearBlue)
+	}
+
+	/// Accent share of the control surface. Matches macOS 27 glass, where accent rgb(88,92,214)
+	/// measures rgb(54,56,100) in dark mode and about 3.4:1 against itself in light mode.
+	private static let accentGlassShare = 0.365
+
+	/// Luminance of a control surface: the mode's neutral base mixed with the fill at `share`.
+	private static func tintedSurfaceLuminance(
+		of fill: Color, isDark: Bool, share: Double
+	) -> Double {
+		let base = encodedRGB(of: hex(isDark ? 0x232323 : 0xF9F9FC))
+		return luminance(of: color(base + (encodedRGB(of: fill) - base) * share))
+	}
+
+	/// Moves a color towards white, or lowers its brightness, only as far as needed for
+	/// readable text, keeping the hue. A color that already passes stays unchanged.
+	private static func legibleInk(
+		_ ink: Color, on surfaceLuminance: Double, lightening: Bool
+	) -> Color {
+		// WCAG asks for 4.5:1. Real glass measures slightly below the modelled surface.
+		let target = 4.7
+		func passes(_ candidate: Color) -> Bool {
+			let inkLuminance = luminance(of: candidate)
+			return (max(inkLuminance, surfaceLuminance) + 0.05)
+				/ (min(inkLuminance, surfaceLuminance) + 0.05) >= target
 		}
-		return brightness
+		let rgb = encodedRGB(of: ink)
+		var candidate = ink
+		var step = 0.0
+		while !passes(candidate), step < 1 {
+			step = min(step + 0.03, 1)
+			// Scaling every channel lowers HSB brightness and keeps hue and saturation.
+			candidate = color(
+				lightening
+					? rgb + (SIMD3(repeating: 1) - rgb) * step
+					: rgb * max(1 - step / max(rgb.max(), step), 0))
+		}
+		return candidate
 	}
 
 	/// Encodes one linear-light channel as sRGB.
@@ -215,12 +260,17 @@ package struct LauncherTheme: Equatable, Sendable {
 		return clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * pow(clamped, 1 / 2.4) - 0.055
 	}
 
-	/// Keeps the hue and saturation of a semantic color and darkens it for light-mode text.
+	/// Lightens a color for dark-mode text on a control surface tinted with `fill`.
+	private static func darkInk(from color: Color, on fill: Color) -> Color {
+		legibleInk(
+			color,
+			on: tintedSurfaceLuminance(of: fill, isDark: true, share: accentGlassShare),
+			lightening: true)
+	}
+
+	/// Darkens a semantic color for text on the light sheet.
 	private static func lightInk(from color: Color) -> Color {
-		let (hue, saturation, brightness) = hsb(of: color)
-		return Color(
-			hue: hue, saturation: saturation,
-			brightness: lightInkBrightness(hue: hue, saturation: saturation, from: brightness))
+		legibleInk(color, on: 0.955, lightening: false)
 	}
 
 	private static func hex(_ value: UInt32) -> Color {

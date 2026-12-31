@@ -24,6 +24,7 @@ import ArknightsGameRuntime
 
 			communication.resetPopupQueueForDeveloper()
 			arknights.installation.cancelInstalledStateRefresh()
+			arknights.installation.isAwaitingInstalledState = false
 			arknights.installation.configuration = Self.developerConfiguration
 			arknights.installation.progress = simulation.downloadProgress
 			if let version = simulation.installedVersion {
@@ -54,6 +55,21 @@ import ArknightsGameRuntime
 			if simulation.announcement { enqueueDeveloperAnnouncement() }
 		}
 
+		/// Applies the preview's scenario and keeps its window requests for the first window.
+		package func startDeveloperPreview(_ options: DeveloperPreviewOptions) {
+			guard developerSimulation != nil else { return }
+			if let scenario = options.scenario {
+				applyDeveloperSimulation(scenario.simulation)
+			}
+			pendingDeveloperPreviewRequest = options
+		}
+
+		/// Hands the window requests out once, when the first window appears.
+		func takeDeveloperPreviewRequest() -> DeveloperPreviewOptions? {
+			defer { pendingDeveloperPreviewRequest = nil }
+			return pendingDeveloperPreviewRequest
+		}
+
 		func applyDeveloperTranslationCheck(_ simulation: DeveloperSimulationState) {
 			intelTranslation.applyAvailabilityCheck(
 				IntelTranslationCheck(
@@ -71,21 +87,13 @@ import ArknightsGameRuntime
 
 		func loadDeveloperArtwork() async {
 			let region = arknights.installation.region
+			customization.officialLogo.load(for: region)
 			if await customization.loadCustomArtwork() { return }
 			let artworkCache = customization.artworkCache
 			do {
 				let currentBranding = try await api.branding(region: region)
 				guard isDeveloperMode, arknights.installation.region == region else { return }
 				refreshController.branding = currentBranding
-				do {
-					let logoData = try await artworkCache.officialLogoData(for: region)
-					var logo: CGImage?
-					if let logoData { logo = await CustomizationImageIO.decodeImage(logoData) }
-					guard arknights.installation.region == region else { return }
-					customization.officialLogo = logo.map { NSImage(cgImage: $0, size: .zero) }
-				} catch {
-					log.warning(.customization, "developer-logo-load-failed", error: error)
-				}
 				do {
 					if let imageData = try await artworkCache.imageData(
 						for: currentBranding,

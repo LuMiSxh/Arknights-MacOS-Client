@@ -76,7 +76,14 @@ package struct OnboardingView: View {
 
 			ZStack(alignment: .bottom) {
 				ScrollView {
-					Group {
+					ContentSwap(
+						id: coordinator.step, .page, alignment: .topLeading,
+						arrivalOffset: CGSize(
+							width: coordinator.direction == .forward
+								? LauncherMotion.Swap.setupPageShift
+								: -LauncherMotion.Swap.setupPageShift,
+							height: 0)
+					) {
 						switch coordinator.step {
 						case .server:
 							OnboardingRegionView(
@@ -112,8 +119,6 @@ package struct OnboardingView: View {
 							)
 						}
 					}
-					.id(coordinator.step)
-					.transition(stepTransition)
 					.padding(.horizontal, LauncherTokens.Spacing.page)
 					.padding(.top, LauncherTokens.Spacing.page)
 					.padding(.bottom, 96)
@@ -201,18 +206,6 @@ package struct OnboardingView: View {
 				destination: destination
 			)
 		}
-	}
-
-	// The new page enters from the side it travels toward and the old page fades out. SwiftUI reads
-	// a leaving view's transition from its last render, so only the entering page can follow the
-	// direction. Reduce Motion keeps the fade alone.
-	private var stepTransition: AnyTransition {
-		guard !reduceMotion else { return .opacity }
-		let edge: Edge = coordinator.direction == .forward ? .trailing : .leading
-		return .asymmetric(
-			insertion: .move(edge: edge).combined(with: .opacity),
-			removal: .opacity
-		)
 	}
 
 	private var primaryTitle: LocalizedStringResource {

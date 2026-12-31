@@ -63,17 +63,17 @@ extension PresetCatalogService {
 		throw finalError
 	}
 
+	/// Whether `imageData` can answer from the disk cache.
+	package func hasCachedImage(for cacheKey: String) -> Bool {
+		FileManager.default.fileExists(atPath: cacheFileURL(for: cacheKey).path)
+	}
+
 	func cacheFileURL(for cacheKey: String) -> URL {
 		cacheDirectory.appending(path: Self.cacheFilename(for: cacheKey))
 	}
 
 	static func cacheFilename(for cacheKey: String) -> String {
-		let digest = SHA256.hash(data: Data(cacheKey.utf8))
-		let alphabet = Array("0123456789abcdef")
-		let characters = digest.flatMap { byte in
-			[alphabet[Int(byte >> 4)], alphabet[Int(byte & 0x0F)]]
-		}
-		return String(characters) + ".cache"
+		SHA256.hash(data: Data(cacheKey.utf8)).hexString + ".cache"
 	}
 
 	/// Maps preset download failures to typed errors so each resolves to a support code.

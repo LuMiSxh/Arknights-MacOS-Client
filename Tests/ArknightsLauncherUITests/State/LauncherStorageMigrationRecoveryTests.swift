@@ -24,6 +24,7 @@ struct LauncherStorageMigrationRecoveryTests {
 		#expect(await model.waitForStartup() == false)
 
 		#expect(model.lifecycle.activity == .idle)
+		#expect(!model.arknights.installation.isAwaitingInstalledState)
 		let failure = try #require(model.lifecycle.state.presentation.failure)
 		#expect(failure.code == .dataMigrationFailed)
 		#expect(failure.blocksGameLaunch)

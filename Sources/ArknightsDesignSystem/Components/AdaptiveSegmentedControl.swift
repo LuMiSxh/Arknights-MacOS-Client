@@ -115,7 +115,11 @@ package struct AdaptiveSegmentedControl<Option: Hashable & Sendable, Label: View
 		.buttonStyle(SegmentPressStyle())
 		.keyboardFocusIndicator(in: Capsule())
 		.background {
-			if isSelected {
+			if reduceMotion {
+				selectedThumb
+					.opacity(isSelected ? 1 : 0)
+					.launcherAnimation(.state, value: isSelected)
+			} else if isSelected {
 				selectedThumb.matchedGeometryEffect(id: "thumb", in: thumbNamespace)
 			}
 		}
@@ -147,13 +151,29 @@ private struct SegmentLabelStyle: LabelStyle {
 	}
 }
 
-/// Scales only the segment label on press. The thumb stays still.
+/// Scales only the segment label on press. The thumb stays still. Reduce Motion drops the
+/// scale and keeps only the opacity dip, as `ActionPressStyle` does.
 private struct SegmentPressStyle: ButtonStyle {
 	func makeBody(configuration: Configuration) -> some View {
+		SegmentPressBody(configuration: configuration)
+	}
+}
+
+private struct SegmentPressBody: View {
+	let configuration: ButtonStyleConfiguration
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+	var body: some View {
 		configuration.label
-			.scaleEffect(configuration.isPressed ? LauncherMotion.subtlePressedScale : 1)
+			.opacity(reduceMotion && configuration.isPressed ? 0.86 : 1)
+			.scaleEffect(scale)
 			.launcherAnimation(
 				configuration.isPressed ? .press : .release, value: configuration.isPressed)
+	}
+
+	private var scale: CGFloat {
+		guard !reduceMotion, configuration.isPressed else { return 1 }
+		return LauncherMotion.subtlePressedScale
 	}
 }
 

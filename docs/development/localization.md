@@ -1,6 +1,6 @@
 ---
 title: Localization
-description: String catalogs, translation workbooks, the pseudo-language, and text that stays English
+description: String catalogs, Crowdin translations, the pseudo-language, and text that stays English
 order: 22
 audience: developers
 ---
@@ -30,15 +30,17 @@ In `Localizable`, the English text is usually the key. When the same English tex
 
 ## Translate
 
-1. Run `just l10n export ja`. It writes a workbook with a guide and a glossary to `.build/l10n/`.
-2. Send the workbook to the translator, who needs neither Git nor Xcode.
-3. Run `just l10n import ja FILE` with the finished workbook. It changes nothing when a placeholder or a key does not match.
-4. Run `just l10n check`. `just l10n status` shows the coverage of each language.
-5. Look at the result with `just preview --lang ja`.
+Translators work in the open [Crowdin project](https://crowdin.com/project/arknights-macos-client). They need neither Git nor Xcode.
 
-Text without a translation appears in English. One translated text in `Localizable` or `InfoPlist` is enough to list a language, so commit a language only when it is ready for users.
+`crowdin.yml` maps the three catalogs for Crowdin's GitHub integration. Crowdin sends translations as the pull request "New Crowdin updates" from the `l10n` branch to `main`.
 
-`crowdin.yml` maps the catalogs for Crowdin. No command or workflow uses it.
+Review that pull request as a maintainer:
+
+1. Run `just l10n check` to validate the catalogs.
+2. Run `just l10n status` to see the coverage of each language.
+3. Run `just preview --lang ja` to look at the result in that language.
+
+Text without a translation appears in English. One translated text in `Localizable` or `InfoPlist` is enough to list a language. Merge a language only when it is ready for users.
 
 ## Pseudo-language
 

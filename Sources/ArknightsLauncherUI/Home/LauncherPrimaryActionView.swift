@@ -39,6 +39,7 @@ struct LauncherPrimaryActionPresentation {
 	enum Kind: CaseIterable {
 		case stop
 		case pause
+		case checking
 		case install
 		case update
 		case runtime
@@ -98,6 +99,7 @@ struct LauncherPrimaryActionPresentation {
 	var action: () -> Void {
 		switch kind {
 		case .stop: stopGame
+		case .checking: {}
 		case .pause: cancelDownload
 		case .install, .update: installOrUpdate
 		case .runtime: installRuntime
@@ -109,6 +111,7 @@ struct LauncherPrimaryActionPresentation {
 		switch kind {
 		case .stop: "Stop"
 		case .pause: "Pause"
+		case .checking: "Checking…"
 		case .install: hasPartialDownload ? "Resume" : "Install"
 		case .update: "Update"
 		case .runtime:
@@ -127,6 +130,7 @@ struct LauncherPrimaryActionPresentation {
 		switch kind {
 		case .stop: "stop.fill"
 		case .pause: "pause.fill"
+		case .checking: "arrow.trianglehead.2.clockwise"
 		case .install: hasPartialDownload ? "arrow.clockwise" : "arrow.down"
 		case .update: "arrow.down"
 		case .runtime:
@@ -140,7 +144,7 @@ struct LauncherPrimaryActionPresentation {
 
 	var tone: CapsuleActionTone {
 		switch kind {
-		case .stop, .pause: .neutral
+		case .stop, .pause, .checking: .neutral
 		case .install, .update, .runtime, .play: .accent
 		}
 	}
@@ -149,6 +153,7 @@ struct LauncherPrimaryActionPresentation {
 		switch kind {
 		case .stop: !canStopGame
 		case .pause: false
+		case .checking: true
 		case .install, .update: !canInstall
 		case .runtime: runtimeIsInstalling || !isIdle
 		case .play: !canLaunch
@@ -159,6 +164,7 @@ struct LauncherPrimaryActionPresentation {
 		switch kind {
 		case .stop: return String(localized: "Stop Game")
 		case .pause: return String(localized: "Pause the download. You can resume it later.")
+		case .checking: return String(localized: "Checking…")
 		case .install:
 			if hasPartialDownload {
 				return String(localized: "Resume the download")
@@ -186,6 +192,7 @@ struct LauncherPrimaryActionPresentation {
 	) -> Kind {
 		if gameSession.isGameActive { return .stop }
 		if installation.isDownloading { return .pause }
+		if installation.isAwaitingInstalledState { return .checking }
 		if installation.hasPartialDownload { return .install }
 		if !installation.isInstalled { return .install }
 		if installation.isGameUpdateAvailable { return .update }

@@ -17,12 +17,14 @@ package struct ContentView: View {
 	/// Runs a queued sheet promotion after the current run loop turn. SwiftUI must finish
 	/// dismissing the previous sheet before the presentation item becomes non-nil again.
 	let scheduleSheetPromotion: @MainActor (@escaping @MainActor () -> Void) -> Void
-	@Environment(\.accessibilityReduceMotion) private var reduceMotion
-	@Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+	@Environment(\.accessibilityReduceMotion) var reduceMotion
+	@Environment(\.accessibilityReduceTransparency) var reduceTransparency
 	@Environment(\.locale) private var systemLocale
 	@State var presentation = LauncherPresentationArbiter()
 	@State var confirmation: LauncherConfirmation?
 	@State var decorativeMotionVisibility = DecorativeMotionVisibility()
+	/// Setup and launcher update windows on screen, including those that still fade out.
+	@State var visibleCoverCount = 0
 	@State private var isTerminating = false
 	@State private var windowInstanceID = UUID()
 	@State var windowSize = CGSize.zero
@@ -93,9 +95,10 @@ package struct ContentView: View {
 			}
 			.environment(\.decorativeMotionEnabled, homeLayerMotionEnabled)
 		}
-		.disabled(updateOverlayIsPresented)
-		.allowsHitTesting(!updateOverlayIsPresented)
-		.accessibilityHidden(updateOverlayIsPresented)
+		// The overlays attach below this container, so they stay live while Home is inert.
+		.disabled(isHomeInert)
+		.allowsHitTesting(!isHomeInert && visibleCoverCount == 0)
+		.accessibilityHidden(isHomeInert || visibleCoverCount > 0)
 		.background(LauncherVisuals.opaqueDim)
 		// Home artwork stays dark. The wordmark and its scrim follow brandingColorScheme; the HUD
 		// pills and the settings button follow homeColorScheme.
@@ -110,37 +113,7 @@ package struct ContentView: View {
 			guard title != nil else { return }
 			musicController.currentMusicTitle = title
 		}
-		.overlay {
-			if onboardingIsPresentable {
-				OnboardingView(
-					preferences: model.settings,
-					gamePreferences: model.arknights.preferences,
-					customization: model.customization,
-					installation: model.arknights.installation,
-					runtimeSelection: model.runtimeSelection,
-					lifecycle: model.lifecycle,
-					presetCatalog: model.presetCatalog,
-					canSwitchRegion: model.refreshController.canSwitchRegion,
-					coordinator: onboarding,
-					actions: OnboardingActions(
-						selectRegion: { model.actions.selectRegion($0) },
-						resetArtwork: { model.actions.resetArtwork() },
-						installOrUpdate: { model.actions.installOrUpdate() },
-						pauseDownload: { model.actions.cancelDownload() },
-						chooseInstallDirectory: { model.actions.chooseInstallDirectory() },
-						locateExistingInstallation: { model.actions.locateExistingInstallation() },
-						installRuntime: { lane in await model.actions.installRuntime(lane) },
-						pauseRuntime: { model.actions.pauseRuntimeDownload() },
-						openLauncherUpdate: { model.actions.openLauncherUpdate() },
-						retryIntelTranslation: {
-							await model.actions.refreshIntelTranslationForUI(force: true)
-						},
-						installRosetta: { await model.actions.installRosetta() }),
-					retryUpdateCheck: retryOnboardingUpdateCheck
-				)
-				.launcherTheme(accent: model.customization.accentColor)
-			}
-		}
+		.overlay { setupCover }
 		// Artwork layers ignore the top safe area and inflate `size`; the sheet fits inside it.
 		.onGeometryChange(for: CGSize.self) { proxy in
 			let insets = proxy.safeAreaInsets
@@ -154,7 +127,7 @@ package struct ContentView: View {
 			sheetContent(for: $0)
 				.launcherTheme(accent: model.customization.accentColor)
 		}
-		.overlay { updateOverlay }
+		.overlay { launcherUpdateCover }
 		.environment(\.launcherWindowSize, windowSize)
 	}
 
@@ -163,18 +136,9 @@ package struct ContentView: View {
 			.confirmsRosettaInstallation(
 				isPresented: rosettaConfirmationBinding, install: installRosetta
 			)
-			.confirmationDialog(
-				"Repair game files?",
-				isPresented: repairConfirmationBinding,
-				titleVisibility: .visible
-			) {
-				Button("Start Repair", action: confirmRepair)
-				Button("Cancel", role: .cancel, action: cancelRepair)
-			} message: {
-				Text(
-					"Every game file for this server will be checked. Missing or damaged files will be downloaded again and may use substantial data. Launcher settings and the game environment stay as they are."
-				)
-			}
+			.repairGameConfirmation(
+				repairConfirmationBinding, confirm: confirmRepair, cancel: cancelRepair
+			)
 			.aceWarningConfirmation(model: model)
 			.installDirectoryConfirmation(model.arknights.installation)
 			.onAppear {
@@ -234,6 +198,7 @@ package struct ContentView: View {
 				}
 			}
 			.task { await startOnboardingIfNeeded() }
+			.task { openDeveloperPreviewRequests() }
 			.overlay { initialArtworkCover }
 			// Keep this last so every sheet and overlay inherits the visibility gate.
 			.environment(\.decorativeMotionEnabled, decorativeMotionVisibility.isEnabled)
@@ -250,24 +215,14 @@ package struct ContentView: View {
 		#endif
 	}
 
-	// Split out of `body`: the full modifier chain exceeds the type checker's budget.
-	@ViewBuilder
-	private var updateOverlay: some View {
-		if updateOverlayIsPresented {
-			LauncherUpdateOverlay(
-				driver: model.communication.launcherUpdateUserDriver,
-				reduceTransparency: reduceTransparency,
-				checkForUpdates: { model.actions.openLauncherUpdate() }
-			)
-			.launcherTheme(accent: model.customization.accentColor)
-		}
-	}
-
-	@ViewBuilder
 	private var initialArtworkCover: some View {
-		if !model.customization.hasCompletedInitialArtworkLoad {
-			LauncherVisuals.opaqueDim.ignoresSafeArea()
-		}
+		let isCovered = model.customization.isInitialArtworkPending
+		return LauncherVisuals.opaqueDim
+			.ignoresSafeArea()
+			.opacity(isCovered ? 1 : 0)
+			.allowsHitTesting(isCovered)
+			.accessibilityHidden(true)
+			.launcherAnimation(.reveal, value: isCovered)
 	}
 
 	var sheetPresentation: Binding<LauncherPresentationDestination?> {
@@ -300,6 +255,9 @@ package struct ContentView: View {
 			get: { isRepairConfirmationPending },
 			set: { if !$0 { confirmation = nil } })
 	}
+	var isHomeInert: Bool {
+		updateOverlayIsPresented || onboardingIsPresentable
+	}
 	var onboardingIsPresentable: Bool {
 		presentation.showsOnboarding(isOnboardingPresented: onboarding.isPresented)
 	}
@@ -324,12 +282,11 @@ package struct ContentView: View {
 	private var topBar: some View {
 		HStack(alignment: .top) {
 			if model.settings.showsBranding {
+				let region = model.arknights.installation.region
 				ArknightsWordmark(
-					logo: model.customization.officialLogo,
-					region: model.arknights.installation.region
+					logo: model.customization.officialLogo.state(for: region), region: region
 				).padding(.top, LauncherTokens.Layout.homeTopBarTopPadding)
 					.environment(\.colorScheme, brandingColorScheme)
-					.launcherAnimation(.state, value: brandingColorScheme)
 			}
 			Spacer()
 			HStack(alignment: .center, spacing: LauncherTokens.Spacing.control) {
@@ -350,7 +307,6 @@ package struct ContentView: View {
 					minWidth: LauncherTokens.Control.minimumHitTarget,
 					minHeight: LauncherTokens.Control.minimumHitTarget
 				)
-				.keyboardShortcut(",", modifiers: .command)
 				.accessibilityHint(Text("Open launcher settings"))
 				.help("Open launcher settings")
 			}
@@ -429,7 +385,7 @@ package struct ContentView: View {
 		presentation.dismissCurrent()
 	}
 
-	private var canPresentSettings: Bool {
+	var canPresentSettings: Bool {
 		!onboarding.isPresented && !model.communication.launcherUpdateUserDriver.isPresented
 			&& model.communication.popup == nil && presentation.current == nil
 	}
@@ -543,7 +499,7 @@ package struct ContentView: View {
 			}
 		}
 	}
-	private func retryOnboardingUpdateCheck() {
+	func retryOnboardingUpdateCheck() {
 		Task {
 			await onboarding.retryUpdateCheck(
 				{ await model.actions.launcherUpdateCheckForOnboarding() },

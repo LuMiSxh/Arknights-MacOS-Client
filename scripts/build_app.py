@@ -298,6 +298,7 @@ def build(
     dist = project / DIST_DIR.relative_to(PROJECT_DIR)
     app_bundle = dist / bundle_name
     dist.mkdir(parents=True, exist_ok=True)
+    build_directory = project / BUILD_DIR.relative_to(PROJECT_DIR)
     with tempfile.TemporaryDirectory(prefix=".app-build.", dir=dist) as name:
         staged_app = Path(name) / bundle_name
         macos = staged_app / "Contents/MacOS"
@@ -311,9 +312,7 @@ def build(
             resources,
             include_pseudo=(profile == "dev"),
         )
-        stage_title_font(
-            project, resources, project / BUILD_DIR.relative_to(PROJECT_DIR)
-        )
+        stage_title_font(project, resources, build_directory)
         stage_localized_support_articles(project, resources / "SupportArticles")
         configure_info_plist(
             project / INFO_PLIST,
@@ -324,12 +323,13 @@ def build(
             localizations=compiled_locales,
         )
 
-        helper_root = project / BUILD_DIR.relative_to(PROJECT_DIR) / "helpers"
-        remove_path(helper_root)
-        info("Building the game compatibility components")
-        build_compatibility(helper_root)
         compatibility = resources / "Compatibility"
-        helpers = copy_compatibility_helpers(helper_root, compatibility)
+        helpers = copy_compatibility_helpers(
+            build_compatibility(
+                build_directory, project_configuration.package.macos_version
+            ),
+            compatibility,
+        )
         for helper in (path for path in helpers if path.suffix == ".dylib"):
             sign_code(helper)
         run(["plutil", "-lint", staged_app / "Contents/Info.plist"], capture=True)

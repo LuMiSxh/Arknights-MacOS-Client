@@ -85,26 +85,4 @@ package enum LauncherVisuals {
 
 	/// Accent focus ring around the focused control.
 	static let focusStrokeOpacity = 0.9
-
-	// Raises the contrast of a chromatic foreground while retaining its hue. macOS 27's
-	// Liquid Glass can blend a tint into the surface until the original accent is too close
-	// to the fill, so controls use this only for their foreground and keep the raw tint on
-	// their surface and border.
-	static func contrastTint(_ color: Color) -> Color {
-		let resolved = color.resolve(in: EnvironmentValues())
-		let red = Double(resolved.red)
-		let green = Double(resolved.green)
-		let blue = Double(resolved.blue)
-		let chroma = max(red, green, blue) - min(red, green, blue)
-		guard chroma > 0.08 else { return color }
-
-		let whiteMix = 0.28
-		return Color(
-			.sRGB,
-			red: red + (1 - red) * whiteMix,
-			green: green + (1 - green) * whiteMix,
-			blue: blue + (1 - blue) * whiteMix,
-			opacity: 1
-		)
-	}
 }

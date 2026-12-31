@@ -125,9 +125,13 @@ package struct CapsuleActionButton: View {
 						icon
 					}
 				}
-				titleText
-					.contentTransition(titleContentTransition)
-					.animation(labelAnimation, value: titleIdentity)
+				if labelMotion == .primary {
+					ContentSwap(id: titleIdentity, .text, alignment: .leading) {
+						titleText.fixedSize()
+					}
+				} else {
+					titleText
+				}
 			}
 			.accessibilityLabel(titleText)
 			.fontWeight(.medium)
@@ -138,7 +142,8 @@ package struct CapsuleActionButton: View {
 					disabledForeground: tone.disabledColor(for: contrast, theme: theme),
 					surfaceTint: surfaceTint,
 					presentation: presentation,
-					controlSize: controlSize
+					controlSize: controlSize,
+					changesTone: labelMotion == .primary
 				)
 			)
 		}
@@ -158,10 +163,6 @@ package struct CapsuleActionButton: View {
 	}
 
 	@Environment(\.launcherTheme) private var theme
-
-	private var titleContentTransition: ContentTransition {
-		labelMotion == .primary ? .opacity : .identity
-	}
 
 	private var foregroundTint: Color {
 		guard presentation == .hud else { return tone.ink(in: theme) }
@@ -188,6 +189,7 @@ private struct CapsuleActionLabelModifier: ViewModifier {
 	let surfaceTint: Color
 	let presentation: CapsuleActionPresentation
 	let controlSize: ControlSize
+	let changesTone: Bool
 
 	@ViewBuilder
 	func body(content: Content) -> some View {
@@ -211,8 +213,10 @@ private struct CapsuleActionLabelModifier: ViewModifier {
 			.foregroundStyle(foreground)
 			.padding(.horizontal, standardHorizontalPadding)
 			.padding(.vertical, standardVerticalPadding)
+			// Keeps a swapped title inside a capsule that still grows to fit it.
+			.clipShape(Capsule())
 			.contentShape(Capsule())
-			.themedActionSurface(tone, in: Capsule())
+			.themedActionSurface(tone, in: Capsule(), changesTone: changesTone)
 	}
 
 	private var standardHorizontalPadding: CGFloat {

@@ -59,15 +59,17 @@ jobs:
           version="$(xcrun swift --version | sed -nE 's/.*Swift version ([0-9.]+).*/\1/p' | head -n 1)"
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          sdk="$(xcrun --sdk macosx --show-sdk-build-version)"
+          test -n "$sdk"
+          echo "sdk=$sdk" >> "$GITHUB_OUTPUT"
 
       - name: Restore the SwiftPM build directory
         uses: actions/cache@v6.1.0
         with:
           path: ${{ github.workspace }}/.build
-          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.swift', 'Package.resolved', 'Sources/**', 'Tests/**') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-debug-${{ steps.swift.outputs.version }}-${{ steps.swift.outputs.sdk }}-${{ hashFiles('Package.swift', 'Package.resolved', 'Sources/**', 'Tests/**') }}
           restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-
-            ${{ runner.os }}-${{ runner.arch }}-swiftpm-
+            ${{ runner.os }}-${{ runner.arch }}-swiftpm-debug-${{ steps.swift.outputs.version }}-${{ steps.swift.outputs.sdk }}-
 
       - name: Restore the SwiftPM cache
         uses: actions/cache@v6.1.0
@@ -85,20 +87,28 @@ jobs:
           prune-cache: true
           cache-dependency-glob: uv.lock
 
+      # A checkout gives every file a new modification time, which would make SwiftPM rebuild the restored .build.
+      - name: Stamp source modification times
+        run: uv run --locked --no-dev scripts/stamp_sources.py
+
       - name: Set up just
         uses: extractions/setup-just@v4.0.0
 
-      - name: Restore the Zig cache
+      - name: Resolve the compatibility component key
+        id: compatibility
+        run: |
+          set -euo pipefail
+          key="$(uv run --locked --no-dev scripts/build_compatibility.py --show-key)"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      # The release job needs these components without the debug build directory, so they keep their own entry.
+      - name: Restore the compatibility components
         uses: actions/cache@v6.1.0
         with:
-          path: ${{ runner.temp }}/zig-cache
-          key: ${{ runner.os }}-${{ runner.arch }}-zig-${{ hashFiles('uv.lock') }}-${{ hashFiles('RuntimeSupport/**', 'scripts/build_compatibility.py') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-zig-${{ hashFiles('uv.lock') }}-
+          path: ${{ github.workspace }}/.build/compatibility
+          key: ${{ runner.os }}-${{ runner.arch }}-compatibility-${{ steps.compatibility.outputs.key }}
 
       - name: Check shims, Swift tests, and integration tests
-        env:
-          ZIG_GLOBAL_CACHE_DIR: ${{ runner.temp }}/zig-cache
         run: |
           just check shim
           just check swift
@@ -121,15 +131,6 @@ jobs:
           version="$(xcrun swift --version | sed -nE 's/.*Swift version ([0-9.]+).*/\1/p' | head -n 1)"
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the SwiftPM build directory
-        uses: actions/cache@v6.1.0
-        with:
-          path: ${{ github.workspace }}/.build
-          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.swift', 'Package.resolved', 'Sources/**', 'Tests/**') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-
-            ${{ runner.os }}-${{ runner.arch }}-swiftpm-
 
       - name: Restore the SwiftPM cache
         uses: actions/cache@v6.1.0

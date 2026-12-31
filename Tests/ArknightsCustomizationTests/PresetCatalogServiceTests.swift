@@ -134,6 +134,11 @@ struct PresetCatalogServiceTests {
 
 		let cacheURL = await service.cacheFileURL(for: "epoch")
 		#expect(!FileManager.default.fileExists(atPath: cacheURL.path))
+
+		// Only the first request waits at the gate, so this one completes and is kept.
+		#expect(await !service.hasCachedImage(for: "epoch"))
+		_ = try await service.imageData(for: url, cacheKey: "epoch")
+		#expect(await service.hasCachedImage(for: "epoch"))
 	}
 }
 

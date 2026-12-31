@@ -52,6 +52,8 @@ extension LauncherViewModel {
 		// The hero and theme restore overlaps the window composition instead of waiting behind
 		// the rest of startup.
 		let artworkRestore = layout.map { startInitialArtworkRestore() }
+		// A failed storage check never reads the installed state, so nothing is pending then.
+		arknights.installation.isAwaitingInstalledState = (try? layout.get()) != nil
 		startupTask = Task {
 			let initialArtwork: Task<Void, Never>
 			switch artworkRestore {
@@ -81,12 +83,15 @@ extension LauncherViewModel {
 		}
 	}
 
+	// The restore lifts the startup cover itself: the startup work behind it waits for the game
+	// drive, which can take long to wake up.
 	private func startInitialArtworkRestore() -> Task<Void, Never> {
 		StartupTimeline.shared.beginStep("initial artwork")
 		let region = arknights.installation.region
 		return Task { [customization] in
 			await customization.restoreInitialArtwork(for: region)
 			StartupTimeline.shared.endStep("initial artwork")
+			customization.markInitialArtworkLoadComplete()
 		}
 	}
 
@@ -124,7 +129,6 @@ extension LauncherViewModel {
 
 	private func runStartupWork(initialArtwork: Task<Void, Never>) async -> Bool {
 		await initialArtwork.value
-		customization.markInitialArtworkLoadComplete()
 
 		StartupTimeline.shared.beginStep("custom app icon")
 		_ = await customization.loadCustomAppIcon()

@@ -101,7 +101,6 @@ struct StatusHUDPill: View {
 					in: RoundedRectangle(cornerRadius: LauncherTokens.Radius.control)
 				)
 				.disabled(!canSwitchRegion)
-				.accessibilityElement(children: .ignore)
 				.accessibilityLabel(Text(region.displayName))
 				.accessibilityValue(Text(countdown))
 				.accessibilityAddTraits(

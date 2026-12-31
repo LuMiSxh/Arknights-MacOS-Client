@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsTestSupport
-import Darwin
 import Foundation
+import Synchronization
 import Testing
 
 @testable import ArknightsInfrastructure
@@ -10,15 +10,13 @@ import Testing
 struct DiscordIPCConnectionTests {
 	@Test
 	func handshakeTimeoutFiresThroughTheInjectedClock() async throws {
-		let pair = try ConnectedSocketPair()
-		defer { pair.closePeer() }
+		let stream = MemoryStream()
 		let clock = RecordingClock()
-		let descriptor = pair.clientDescriptor
 		let connection = DiscordIPCConnection(
 			maximumPayloadBytes: 4_096,
 			handshakeTimeout: .seconds(30),
 			clock: clock,
-			openSocket: { descriptor }
+			openStream: { stream }
 		)
 
 		await expectConnectError(connection) { error in
@@ -30,10 +28,9 @@ struct DiscordIPCConnectionTests {
 
 	@Test
 	func errorDuringTheHandshakeFailsConnectWithTheDiscordError() async throws {
-		let pair = try ConnectedSocketPair()
-		defer { pair.closePeer() }
-		let connection = Self.connection(on: pair)
-		try pair.send(.frame, json: #"{"evt":"ERROR","data":{"code":4000,"message":"bad id"}}"#)
+		let stream = MemoryStream()
+		let connection = Self.connection(on: stream)
+		try stream.send(.frame, json: #"{"evt":"ERROR","data":{"code":4000,"message":"bad id"}}"#)
 
 		await expectConnectError(connection) { error in
 			guard case .discordError(let code, let message) = error else { return false }
@@ -43,14 +40,14 @@ struct DiscordIPCConnectionTests {
 
 	@Test
 	func peerEndOfFileResumesDisconnectWaiters() async throws {
-		let pair = try ConnectedSocketPair()
-		try pair.send(.frame, json: #"{"evt":"READY"}"#)
-		let connection = Self.connection(on: pair)
+		let stream = MemoryStream()
+		try stream.send(.frame, json: #"{"evt":"READY"}"#)
+		let connection = Self.connection(on: stream)
 		try await connection.connect(clientID: Self.clientID)
 
 		async let first: Void = connection.waitForDisconnect()
 		async let second: Void = connection.waitForDisconnect()
-		pair.closePeer()
+		stream.closePeer()
 		_ = await (first, second)
 		await connection.waitForDisconnect()
 	}
@@ -63,29 +60,27 @@ struct DiscordIPCConnectionTests {
 		#"{"evt":"ERROR","data":{"code":"x","message":3}}"#,
 	])
 	func unexpectedPayloadShapesKeepTheConnectionOpen(payload: String) async throws {
-		let pair = try ConnectedSocketPair()
-		defer { pair.closePeer() }
-		try pair.send(.frame, json: #"{"evt":"READY"}"#)
-		let connection = Self.connection(on: pair)
+		let stream = MemoryStream()
+		try stream.send(.frame, json: #"{"evt":"READY"}"#)
+		let connection = Self.connection(on: stream)
 		try await connection.connect(clientID: Self.clientID)
 
-		try pair.send(.frame, json: payload)
-		try pair.send(.ping, json: "{}")
+		try stream.send(.frame, json: payload)
+		try stream.send(.ping, json: "{}")
 
 		// A pong after the odd payload shows the connection processed it and stayed open.
-		#expect(try await pair.readFrame(opcode: .pong) != nil)
+		#expect(try await stream.readFrame(opcode: .pong) != nil)
 		await connection.disconnect()
 	}
 
 	@Test
 	func cancellingTheConnectingTaskThrowsCancellationError() async throws {
-		let pair = try ConnectedSocketPair()
-		defer { pair.closePeer() }
-		let connection = Self.connection(on: pair, clock: ParkedClock())
+		let stream = MemoryStream()
+		let connection = Self.connection(on: stream, clock: ParkedClock())
 		let attempt = Task { try await connection.connect(clientID: Self.clientID) }
 
 		// The peer sees the handshake once the connection waits for READY.
-		#expect(try await pair.readFrame(opcode: .handshake) != nil)
+		#expect(try await stream.readFrame(opcode: .handshake) != nil)
 		attempt.cancel()
 
 		do {
@@ -96,16 +91,33 @@ struct DiscordIPCConnectionTests {
 		await connection.waitForDisconnect()
 	}
 
+	// Without the stall timer this send never returns, so the time limit turns a hang into a failure.
+	@Test(.timeLimit(.minutes(1)))
+	func stalledWriteTimesOutAndClosesTheConnection() async throws {
+		let stream = MemoryStream()
+		try stream.send(.frame, json: #"{"evt":"READY"}"#)
+		let connection = Self.connection(on: stream, clock: ExpiringWriteClock())
+		try await connection.connect(clientID: Self.clientID)
+		stream.stallSends()
+
+		do {
+			try await connection.setActivity(nil, pid: 42)
+			Issue.record("setActivity returned although the frame was never written.")
+		} catch DiscordIPCError.writeFailed(let code) {
+			#expect(code == ETIMEDOUT)
+		}
+		await connection.waitForDisconnect()
+	}
+
 	private static func connection(
-		on pair: ConnectedSocketPair,
+		on stream: MemoryStream,
 		clock: any Clock<Duration> = ParkedClock()
 	) -> DiscordIPCConnection {
-		let descriptor = pair.clientDescriptor
-		return DiscordIPCConnection(
+		DiscordIPCConnection(
 			maximumPayloadBytes: 4_096,
 			handshakeTimeout: .seconds(30),
 			clock: clock,
-			openSocket: { descriptor }
+			openStream: { stream }
 		)
 	}
 
@@ -126,90 +138,122 @@ struct DiscordIPCConnectionTests {
 	private static let clientID = "1539589207381770261"
 }
 
-private enum SocketPairError: Error {
-	case posix(Int32)
+/// Expires the one-second write bound at once and parks the longer handshake timer.
+private struct ExpiringWriteClock: Clock {
+	typealias Instant = ParkedClock.Instant
+
+	var now: Instant { ParkedClock().now }
+	var minimumResolution: Duration { ParkedClock().minimumResolution }
+
+	func sleep(until deadline: Instant, tolerance: Duration?) async throws {
+		if now.duration(to: deadline) > .seconds(1) {
+			try await ParkedClock().sleep(until: deadline, tolerance: tolerance)
+		}
+	}
 }
 
-/// Two connected AF_UNIX descriptors. The connection end is non-blocking, as a real socket is.
-/// The test body uses it from one task at a time.
-private final class ConnectedSocketPair: @unchecked Sendable {
-	let clientDescriptor: Int32
-	let peerDescriptor: Int32
-	private var received = Data()
+/// An in-memory stream. The test plays Discord's end of it.
+private final class MemoryStream: DiscordIPCStream {
+	private let toConnection = Channel()
+	private let toPeer = Channel()
+	/// Never carries data; finishing it releases a stalled send.
+	private let cancellation = Channel()
+	private let state = Mutex((isStalled: false, received: Data()))
 
-	init() throws {
-		var descriptors: [Int32] = [-1, -1]
-		guard socketpair(AF_UNIX, SOCK_STREAM, 0, &descriptors) == 0 else {
-			throw SocketPairError.posix(errno)
+	func receive() async -> Data? {
+		await toConnection.next()
+	}
+
+	nonisolated(nonsending) func send(_ data: Data) async throws {
+		if state.withLock({ $0.isStalled }) {
+			_ = await cancellation.next()
+			throw DiscordIPCError.writeFailed(ECANCELED)
 		}
-		clientDescriptor = descriptors[0]
-		peerDescriptor = descriptors[1]
-		var noSignal: Int32 = 1
-		_ = setsockopt(
-			clientDescriptor,
-			SOL_SOCKET,
-			SO_NOSIGPIPE,
-			&noSignal,
-			socklen_t(MemoryLayout<Int32>.size)
-		)
-		_ = setsockopt(
-			peerDescriptor,
-			SOL_SOCKET,
-			SO_NOSIGPIPE,
-			&noSignal,
-			socklen_t(MemoryLayout<Int32>.size)
-		)
-		let flags = fcntl(clientDescriptor, F_GETFL)
-		guard flags >= 0, fcntl(clientDescriptor, F_SETFL, flags | O_NONBLOCK) == 0 else {
-			let code = errno
-			close(clientDescriptor)
-			close(peerDescriptor)
-			throw SocketPairError.posix(code)
-		}
+		toPeer.push(data)
+	}
+
+	func cancel() {
+		toConnection.finish()
+		toPeer.finish()
+		cancellation.finish()
+	}
+
+	func stallSends() {
+		state.withLock { $0.isStalled = true }
 	}
 
 	func closePeer() {
-		close(peerDescriptor)
+		toConnection.finish()
 	}
 
 	func send(_ opcode: DiscordIPCOpcode, json: String) throws {
-		let frame = try DiscordIPCFrameCodec.encode(
-			DiscordIPCFrame(opcode: opcode, payload: Data(json.utf8)),
-			maximumPayloadBytes: 4_096
-		)
-		try frame.withUnsafeBytes { bytes in
-			var offset = 0
-			while offset < bytes.count {
-				let count = write(peerDescriptor, bytes.baseAddress! + offset, bytes.count - offset)
-				guard count > 0 else { throw SocketPairError.posix(errno) }
-				offset += count
-			}
-		}
+		toConnection.push(
+			try DiscordIPCFrameCodec.encode(
+				DiscordIPCFrame(opcode: opcode, payload: Data(json.utf8)),
+				maximumPayloadBytes: 4_096
+			))
 	}
 
-	/// Waits for a frame with `opcode`, skipping others. Returns nil on end of file.
-	/// The blocking read runs on a dispatch thread. A cooperative thread would starve the connection's
-	/// own tasks on a runner with few cores, because parallel tests would all park in `read`.
+	/// Waits for a frame with `opcode`, skipping others. Returns nil after the connection closes.
 	func readFrame(opcode: DiscordIPCOpcode) async throws -> DiscordIPCFrame? {
-		try await withCheckedThrowingContinuation { continuation in
-			DispatchQueue.global().async {
-				continuation.resume(with: Result { try self.blockingReadFrame(opcode: opcode) })
-			}
-		}
-	}
-
-	private func blockingReadFrame(opcode: DiscordIPCOpcode) throws -> DiscordIPCFrame? {
 		while true {
-			while let frame = try DiscordIPCFrameCodec.decode(
-				from: &received, maximumPayloadBytes: 4_096)
-			{
+			while let frame = try state.withLock({
+				try DiscordIPCFrameCodec.decode(from: &$0.received, maximumPayloadBytes: 4_096)
+			}) {
 				if frame.opcode == opcode { return frame }
 			}
-			var chunk = [UInt8](repeating: 0, count: 1_024)
-			let count = read(peerDescriptor, &chunk, chunk.count)
-			if count == 0 { return nil }
-			guard count > 0 else { throw SocketPairError.posix(errno) }
-			received.append(contentsOf: chunk.prefix(count))
+			guard let chunk = await toPeer.next() else { return nil }
+			state.withLock { $0.received.append(chunk) }
+		}
+	}
+}
+
+/// A one-reader queue of chunks that returns nil once finished and drained.
+private final class Channel: Sendable {
+	private struct State {
+		var chunks: [Data] = []
+		var isFinished = false
+		var reader: CheckedContinuation<Data?, Never>?
+	}
+
+	private let state = Mutex(State())
+
+	func push(_ chunk: Data) {
+		let reader = state.withLock { state in
+			let reader = state.reader
+			state.reader = nil
+			if reader == nil { state.chunks.append(chunk) }
+			return reader
+		}
+		reader?.resume(returning: chunk)
+	}
+
+	func finish() {
+		let reader = state.withLock { state in
+			let reader = state.reader
+			state.reader = nil
+			state.isFinished = true
+			return reader
+		}
+		reader?.resume(returning: nil)
+	}
+
+	func next() async -> Data? {
+		// Cancellation finishes the channel, so a test time limit can end a stuck wait.
+		await withTaskCancellationHandler {
+			await withCheckedContinuation { continuation in
+				state.withLock { state in
+					if !state.chunks.isEmpty {
+						continuation.resume(returning: state.chunks.removeFirst())
+					} else if state.isFinished {
+						continuation.resume(returning: nil)
+					} else {
+						state.reader = continuation
+					}
+				}
+			}
+		} onCancel: {
+			finish()
 		}
 	}
 }

@@ -90,6 +90,9 @@ actor ControllableInstaller: GameInstalling {
 	private var regions: [GameRegion] = []
 	private var verificationModes: [Bool] = []
 	private var cleanedDirectories: [URL] = []
+	private let holdsCleanup: Bool
+	private var heldCleanup: CheckedContinuation<Void, Never>?
+	private var cleanupStartWaiters: [CheckedContinuation<Void, Never>] = []
 	private var installationStarted = false
 	private var cancellationRequested = false
 	private var installationStartWaiters: [CheckedContinuation<Void, Never>] = []
@@ -98,6 +101,10 @@ actor ControllableInstaller: GameInstalling {
 		[(count: Int, continuation: CheckedContinuation<Void, Never>)] = []
 	private var installationResponse: CheckedContinuation<InstallResult, Error>?
 	private var progress: (@Sendable (DownloadProgress) async -> Void)?
+	init(holdsCleanup: Bool = false) {
+		self.holdsCleanup = holdsCleanup
+	}
+
 	func uninstall(
 		from installDirectory: URL, scope: UninstallScope
 	) async throws
@@ -115,7 +122,26 @@ actor ControllableInstaller: GameInstalling {
 	}
 	func cleanObsoleteFiles(in installDirectory: URL) async throws -> ObsoleteFileRemoval? {
 		cleanedDirectories.append(installDirectory)
+		if holdsCleanup {
+			await withCheckedContinuation { continuation in
+				heldCleanup = continuation
+				for waiter in cleanupStartWaiters {
+					waiter.resume()
+				}
+				cleanupStartWaiters.removeAll()
+			}
+		}
 		return nil
+	}
+
+	func waitForHeldCleanup() async {
+		guard heldCleanup == nil else { return }
+		await withCheckedContinuation { cleanupStartWaiters.append($0) }
+	}
+
+	func releaseCleanup() {
+		heldCleanup?.resume()
+		heldCleanup = nil
 	}
 	func requestedCleanupDirectories() -> [URL] { cleanedDirectories }
 	func install(

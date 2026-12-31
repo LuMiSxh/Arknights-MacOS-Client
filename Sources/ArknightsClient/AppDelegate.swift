@@ -59,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 	func applicationWillTerminate(_ notification: Notification) {
 		termination.applicationWillTerminate()
+		model?.launcherIconManager.finishBundleWrites()
 	}
 
 	// ApplicationTerminationCoordinator applies presentation policy before asking AppKit to terminate.

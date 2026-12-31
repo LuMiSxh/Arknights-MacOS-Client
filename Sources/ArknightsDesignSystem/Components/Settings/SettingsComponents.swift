@@ -362,6 +362,8 @@ package struct SettingsActionRow<Actions: View>: View {
 		.padding(.horizontal, isInSettingsPanel ? 0 : 12)
 		.padding(.vertical, isInSettingsPanel ? 0 : 10)
 		.frame(minHeight: 40)
+		.accessibilityElement(children: .contain)
+		.accessibilityLabel(titleText)
 	}
 
 	@ViewBuilder

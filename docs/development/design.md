@@ -66,6 +66,14 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 - Titles of Settings pages, setup pages, and the launcher's own dialogs use the bundled Oswald Medium. Characters that Oswald lacks, such as CJK, use the medium system fallback. In a Chinese interface, `PageTitle` draws Chinese characters in Glow Sans SC Condensed Bold, and the semibold system font draws any character outside that subset. macOS draws alert and confirmation titles. Everything else uses the system font.
 - Only the digits inside a large playtime value have tighter tracking. Units and other scripts keep the default.
 - Animate with `.launcherAnimation(_:value:)`, which applies Reduce Motion itself.
+- New artwork melts in over the old one: the old picture blurs, and the new one appears out of the blur. The old one stays opaque until the end. Nothing scales or moves.
+- A server switch morphs the old wordmark into the new one, once. At startup and with Reduce Motion, the wordmark only fades. The server name appears in its place only after loading the logo failed.
+- Text or a page that changes in place uses `ContentSwap`: the old content fades out, then the new one fades in. Two texts never read as one. A setup page also travels a few points in the direction of **Continue** or **Back**, and a Settings page in the direction of the selection.
+- Do not disable content that fades out. Disabled controls turn gray, and a disabled scroll view hides its scroll bar, which moves the page.
+- Setup and the **Launcher Update** window fade over Home. Home takes no input until they are gone.
+- A HUD pill clips its details to its edge while it grows or shrinks. At rest, focus rings may reach past the edge.
+- A long song title scrolls only while the music plays.
+- A downloaded gallery picture fades in. A cached one appears at once.
 - Springs bounce at most 0.15. A hovered control changes its surface or opacity, never its scale or position.
 - Use the `.replace` symbol effect, never `.magic`.
 
@@ -79,9 +87,9 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 
 ## Checking a UI change
 
-Run `just preview`, open **Settings**, and choose **Developer** to simulate launcher states.
+Run `just preview --state=NAME --page=NAME` to open a simulated launcher state on a Settings page. Run `just preview --list` to print the state and page names. Without `--state`, the preview starts ready. To change states while it runs, open **Settings** and choose **Developer**.
 
-1. Check no installed game, an installed game, an active operation, and a failure with its recovery action.
+1. Check the `install`, `ready`, `downloading`, and `failure` states, with the recovery action of the failure.
 2. Repeat in light and dark appearance, and with long text from `just preview --lang pseudo`.
 3. Repeat with the keyboard only, VoiceOver, Reduce Motion, Reduce Transparency, and Increase Contrast.
 

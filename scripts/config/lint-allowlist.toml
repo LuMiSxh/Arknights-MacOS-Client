@@ -19,7 +19,7 @@ reason = "Preset gallery applying state: white text on a fixed dark scrim in bot
 [[design-lint]]
 path = "Sources/ArknightsDesignSystem/LauncherMotion.swift"
 rule = "raw-animation"
-count = 9
+count = 12
 reason = "LauncherMotion defines the curves, so its spring and ease literals are the motion source."
 
 [[design-lint]]

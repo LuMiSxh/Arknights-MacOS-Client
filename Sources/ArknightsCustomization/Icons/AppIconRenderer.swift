@@ -27,7 +27,8 @@ enum AppIconRenderer {
 		} ?? image
 	}
 
-	static func tintedDefaultIcon(for targetHue: Double, log: LauncherLog) -> NSImage? {
+	@concurrent
+	static func tintedDefaultIcon(for targetHue: Double, log: LauncherLog) async -> RenderedIcon? {
 		guard let baseIcon = bundledImage(.appIconTintSource, log: log),
 			let tiffData = baseIcon.tiffRepresentation,
 			let ciImage = CIImage(data: tiffData)
@@ -47,7 +48,7 @@ enum AppIconRenderer {
 			cgImage: cgImage,
 			size: NSSize(width: outputCI.extent.width, height: outputCI.extent.height)
 		)
-		return padToAppleGrid(image: rawTintedImage)
+		return RenderedIcon(padToAppleGrid(image: rawTintedImage))
 	}
 
 	// The 1024-pixel render produced by `just icon`; the compiled ICNS tops out at 256 pixels.

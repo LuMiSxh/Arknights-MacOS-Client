@@ -23,7 +23,7 @@ Run `just dmg` for a local DMG. The build needs no runtime.
 
 [`release.yml`](../../.github/workflows/release.yml) validates the inputs, runs the [CI workflow](../../.github/workflows/ci.yml) as a gate, builds and signs everything, and creates a draft release. It publishes no runtime binary and never changes the live feed.
 
-CI compiles the compatibility shims on every run. CI and release runs share a cache of Zig build files, and a cache miss only adds time.
+`scripts/build_compatibility.py` keeps the compiled compatibility shims in `.build/compatibility`. It compiles them again only when a source, the script, a compiler, the macOS SDK, or the app's minimum macOS version changed. CI and release runs share this folder through the GitHub Actions cache, and a cache miss only adds time.
 
 ### Pipeline
 

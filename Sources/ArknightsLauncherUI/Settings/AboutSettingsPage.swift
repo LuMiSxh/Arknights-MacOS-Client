@@ -43,13 +43,8 @@ struct AboutSettingsPage: View {
 			}
 
 			SettingsPanel(title: "Documents") {
-				ViewThatFits(in: .horizontal) {
-					HStack(spacing: LauncherTokens.Spacing.control) {
-						documentLinks(isInline: true)
-					}
-					VStack(spacing: 0) {
-						documentLinks(isInline: false)
-					}
+				VStack(spacing: 0) {
+					documentLinks
 				}
 				HStack(spacing: LauncherTokens.Spacing.panel) {
 					QuietLink(title: "View online", destination: SupportLinks.thirdPartyNotices)
@@ -165,27 +160,23 @@ struct AboutSettingsPage: View {
 		}
 	}
 
-	/// Lists the documents once for both layouts. The inline row fills its width; the
-	/// stacked list separates rows with hairlines.
+	/// Lists the documents as a stacked list; hairlines separate the rows.
 	@ViewBuilder
-	private func documentLinks(isInline: Bool) -> some View {
+	private var documentLinks: some View {
 		documentLink(
 			.changelog,
 			systemImage: "clock.arrow.circlepath"
 		)
-		.frame(maxWidth: isInline ? .infinity : nil)
-		if !isInline { SettingsHairline() }
+		SettingsHairline()
 		documentLink(
 			.projectLicense,
 			systemImage: "checkmark.seal"
 		)
-		.frame(maxWidth: isInline ? .infinity : nil)
-		if !isInline { SettingsHairline() }
+		SettingsHairline()
 		documentLink(
 			.thirdPartyNotices,
 			systemImage: "doc.on.doc"
 		)
-		.frame(maxWidth: isInline ? .infinity : nil)
 	}
 
 	@ViewBuilder

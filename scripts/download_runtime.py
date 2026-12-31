@@ -5,13 +5,12 @@
 
 from __future__ import annotations
 
-import hashlib
 import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
 import typer
-from lib.common import BUILD_DIR, PROJECT_DIR, fail, remove_path, run_main
+from lib.common import BUILD_DIR, PROJECT_DIR, fail, remove_path, run_main, sha256_file
 
 if TYPE_CHECKING:
     import httpx
@@ -29,14 +28,6 @@ from runtime_config import (
 )
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as file:
-        while chunk := file.read(1024 * 1024):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def download(
     url: str,
     output: Path,
@@ -49,7 +40,7 @@ def download(
     """Fetch `url` with a resumable HTTPS transfer, verify it, and rename it into place."""
     if (
         output.is_file()
-        and sha256(output) == expected_sha256
+        and sha256_file(output) == expected_sha256
         and (expected_size is None or output.stat().st_size == expected_size)
     ):
         info("Using the verified runtime archive from the local cache")
@@ -64,7 +55,7 @@ def download(
     ):
         if (
             partial.stat().st_size == expected_size
-            and sha256(partial) == expected_sha256
+            and sha256_file(partial) == expected_sha256
         ):
             partial.replace(output)
             return
@@ -98,7 +89,7 @@ def download(
             "downloaded runtime failed size verification "
             f"(expected {expected_size} bytes, got {actual_size})"
         )
-    actual_sha256 = sha256(partial)
+    actual_sha256 = sha256_file(partial)
     if actual_sha256 != expected_sha256:
         partial.unlink(missing_ok=True)
         fail(

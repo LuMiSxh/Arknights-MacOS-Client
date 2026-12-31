@@ -11,15 +11,15 @@ struct LauncherUpdateView: View {
 	private static let installingTitle: LocalizedStringResource = "Finishing update…"
 
 	let driver: LauncherUpdateUserDriver
-
+	/// Passed in rather than read from `driver`, so the text stays while the window fades out.
+	let phase: LauncherUpdatePhase
 	let checkForUpdates: () -> Void
 	@State private var fittingHeight: CGFloat = 0
 
 	var body: some View {
 		ThemedModalView(
 			title: "Launcher Update",
-
-			width: modalWidth,
+			width: LauncherTokens.Layout.popupWidth,
 			height: modalHeight
 		) {
 			VStack(alignment: .leading, spacing: LauncherTokens.Spacing.panel) {
@@ -56,7 +56,7 @@ struct LauncherUpdateView: View {
 
 	@ViewBuilder
 	private var content: some View {
-		switch driver.phase {
+		switch phase {
 		case .hidden:
 			EmptyView()
 		case .checking:
@@ -158,7 +158,7 @@ struct LauncherUpdateView: View {
 
 	@ViewBuilder
 	private var actions: some View {
-		switch driver.phase {
+		switch phase {
 		case .checking:
 			CapsuleActionButton(
 				title: "Cancel",
@@ -262,7 +262,7 @@ struct LauncherUpdateView: View {
 	}
 
 	private var statusText: LocalizedStringResource {
-		switch driver.phase {
+		switch phase {
 		case .hidden: ""
 		case .checking: "Checking for updates…"
 		case .available: availableStatusText
@@ -285,7 +285,7 @@ struct LauncherUpdateView: View {
 	}
 
 	private var statusColor: Color {
-		switch driver.phase {
+		switch phase {
 		case .failed: theme.danger
 		case .installed: theme.successInk
 		default: theme.textSecondary
@@ -307,16 +307,14 @@ struct LauncherUpdateView: View {
 		"\(Int(driver.extractionProgress * 100))%"
 	}
 
-	private var modalWidth: CGFloat {
-		driver.phase == .available ? 700 : 620
-	}
-
 	private var modalHeight: CGFloat {
-		guard fittingHeight > 0 else { return driver.phase == .available ? 520 : 320 }
-		return min(max(fittingHeight, 320), driver.phase == .available ? 600 : 430)
+		guard fittingHeight > 0 else { return phase == .available ? 520 : 320 }
+		return min(max(fittingHeight, 320), phase == .available ? 600 : 430)
 	}
 
 	private func retryUpdate() {
+		// A second click finds the phase already hidden, so the check starts once.
+		guard driver.phase == phase else { return }
 		driver.acknowledge()
 		Task { @MainActor in
 			await Task.yield()

@@ -66,4 +66,4 @@ Run `just --list` for all commands. [`runtime.json`](scripts/config/runtime.json
 
 Arknights Client is licensed under the [Mozilla Public License 2.0](LICENSE).
 
-Copyright © 2026 LuMiSxh. Arknights and its artwork belong to their respective owners.
+Copyright © 2027 LuMiSxh. Arknights and its artwork belong to their respective owners.

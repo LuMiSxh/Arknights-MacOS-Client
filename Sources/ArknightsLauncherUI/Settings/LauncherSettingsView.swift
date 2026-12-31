@@ -26,6 +26,7 @@ struct LauncherSettingsView: View {
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Binding var selectedSection: SettingsSection
+	@State private var pageShift: CGFloat = 0
 	@State private var presentedDocument: BundledDocument?
 	@Namespace private var railSelection
 
@@ -43,18 +44,21 @@ struct LauncherSettingsView: View {
 	var body: some View {
 		HStack(spacing: 0) {
 			SettingsNavigationRail(
-				selection: $selectedSection,
-				isDeveloperMode: isDeveloperMode,
+				sections: sections,
+				selection: selectedSection,
 				lifecycle: dependencies.lifecycle,
 				game: dependencies.game,
 				runtimeSelection: dependencies.runtimeSelection,
-				selectionNamespace: railSelection
+				selectionNamespace: railSelection,
+				select: select
 			)
 			Divider()
 				.overlay(theme.hairline)
 
 			ZStack(alignment: .bottomTrailing) {
-				Group {
+				ContentSwap(
+					id: selectedSection, .page, arrivalOffset: CGSize(width: 0, height: pageShift)
+				) {
 					switch selectedSection {
 					case .arknights(let section):
 						arknightsPage(section)
@@ -129,7 +133,6 @@ struct LauncherSettingsView: View {
 					#endif
 					}
 				}
-				.id(selectedSection)
 				.environment(\.simulatesMissingXcode, simulatesMissingXcode)
 				.environment(\.simulatedGameScreens, simulatedGameScreens)
 				.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -174,6 +177,23 @@ struct LauncherSettingsView: View {
 				document: document,
 				accentColor: dependencies.customization.accentColor
 			)
+		}
+	}
+
+	private var sections: [SettingsSection] {
+		SettingsSection.rail(isDeveloperMode: isDeveloperMode)
+	}
+
+	/// Moves the selection. The motion grows with the number of rows the indicator crosses, and the
+	/// page arrives from the side to which the indicator moves.
+	private func select(_ section: SettingsSection) {
+		let previous = sections.firstIndex(of: selectedSection) ?? 0
+		let next = sections.firstIndex(of: section) ?? 0
+		pageShift =
+			next < previous
+			? -LauncherMotion.Swap.settingsPageShift : LauncherMotion.Swap.settingsPageShift
+		withLauncherAnimation(.select, reduceMotion: reduceMotion, hops: abs(next - previous)) {
+			selectedSection = section
 		}
 	}
 
@@ -260,25 +280,25 @@ struct LauncherSettingsView: View {
 
 private struct SettingsNavigationRail: View {
 	@Environment(\.launcherTheme) private var theme
-	@Environment(\.accessibilityReduceMotion) private var reduceMotion
-	@Binding var selection: SettingsSection
-	let isDeveloperMode: Bool
+	let sections: [SettingsSection]
+	let selection: SettingsSection
 	let lifecycle: LauncherLifecycleStore
 	let game: (any ActiveGameContext)?
 	let runtimeSelection: RuntimeSelectionController
 	let selectionNamespace: Namespace.ID
+	let select: (SettingsSection) -> Void
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 0) {
 			// Group captions title the rail, so it has no caption of its own.
 			VStack(spacing: LauncherTokens.Spacing.panel) {
 				ForEach(SettingsGroup.allCases, id: \.self) { group in
-					let sections = visibleSections.filter { $0.group == group }
-					if !sections.isEmpty {
+					let groupSections = sections.filter { $0.group == group }
+					if !groupSections.isEmpty {
 						VStack(alignment: .leading, spacing: 2) {
 							NavigationRailCaption(text: group.caption)
 								.padding(.horizontal, LauncherTokens.Spacing.control)
-							ForEach(sections) { section in
+							ForEach(groupSections) { section in
 								NavigationRailRow(
 									title: section.title,
 									systemImage: section.systemImage,
@@ -307,19 +327,5 @@ private struct SettingsNavigationRail: View {
 		}
 		.frame(width: LauncherTokens.Layout.railWidth)
 		.background(theme.footerFill)
-	}
-
-	/// Moves the selection. The motion grows with the number of rows the indicator crosses.
-	private func select(_ section: SettingsSection) {
-		let sections = visibleSections
-		let previous = sections.firstIndex(of: selection) ?? 0
-		let next = sections.firstIndex(of: section) ?? 0
-		withLauncherAnimation(.select, reduceMotion: reduceMotion, hops: abs(next - previous)) {
-			selection = section
-		}
-	}
-
-	private var visibleSections: [SettingsSection] {
-		SettingsSection.rail(isDeveloperMode: isDeveloperMode)
 	}
 }

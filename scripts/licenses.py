@@ -7,9 +7,10 @@ from __future__ import annotations
 
 import json
 import re
+import textwrap
 import tomllib
 import zlib
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -68,6 +69,8 @@ RUNTIME_LICENSE_DIRECTORY = "Licenses"
 RUNTIME_NOTICE_FILE = "NOTICE.md"
 
 GITLAB_HOSTS = frozenset({"gitlab.winehq.org", "gitlab.freedesktop.org"})
+COMMISSIONED_BASIS = "commissioned-artwork"
+REPOSITORY_BASIS = "repository-authored"
 
 
 class Component(BaseModel):
@@ -577,54 +580,108 @@ def check_all(
     return warnings
 
 
-def _text_id(spdx: str, taken: Iterable[str]) -> str:
-    base = re.sub(r"[^A-Za-z0-9.+-]+", "-", spdx).strip("-") or "license"
-    used = set(taken)
-    candidate, number = base, 2
-    while candidate in used:
-        candidate, number = f"{base}-{number}", number + 1
-    return candidate
+def _plain(markdown: str) -> str:
+    """Reduce the inline Markdown of the index to plain text."""
+    return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1 (\2)", markdown).replace("`", "")
+
+
+def _plain_name(component: Component) -> str:
+    """Return the name without the (app) marker, which only the website table needs."""
+    return component.name.removesuffix(" (app)")
+
+
+def _plain_entry(component: Component) -> str:
+    version = "" if component.version in ("", "project") else f" {component.version}"
+    entry = (
+        f"{_plain_name(component)}{version}\n"
+        f"  License: {_plain(_license_cell(component))}\n"
+        f"  Source: {component.source}"
+    )
+    if component.note:
+        # The website shows a note in parentheses after the name. Here it is a sentence.
+        note = _plain(component.note).removeprefix("(").removesuffix(")").strip()
+        if note:
+            sentence = f"{note[0].upper()}{note[1:]}".rstrip(".") + "."
+            entry += "\n" + textwrap.fill(
+                sentence,
+                width=88,  # The app shows 90 columns.
+                initial_indent="  ",
+                subsequent_indent="  ",
+                break_long_words=False,
+                break_on_hyphens=False,
+            )
+    return entry
+
+
+def _license_block(root: Path, component: Component) -> str:
+    """Return the component's license texts, indented under its metadata."""
+    texts = [
+        (root / LICENSE_DIRECTORY / file).read_text(encoding="utf-8")
+        for file in component.files
+    ]
+    body = "\n\n".join(
+        text.replace("\r\n", "\n").replace("\r", "\n").strip("\n") for text in texts
+    )
+    return textwrap.indent(body, "  ")
+
+
+def _app_groups(
+    components: Iterable[Component],
+) -> tuple[tuple[str, list[Component]], ...]:
+    """Split the app components by origin, in the order the notices list them."""
+    shipped = [component for component in components if component.scope == APP_SCOPE]
+    return (
+        (
+            "Third-party components",
+            [
+                component
+                for component in shipped
+                if component.basis not in (COMMISSIONED_BASIS, REPOSITORY_BASIS)
+            ],
+        ),
+        (
+            "Commissioned artwork",
+            [c for c in shipped if c.basis == COMMISSIONED_BASIS],
+        ),
+        ("Project assets", [c for c in shipped if c.basis == REPOSITORY_BASIS]),
+    )
+
+
+def _app_section(root: Path, title: str, components: Sequence[Component]) -> str:
+    """Return a heading and its components, each followed by its license text."""
+    entries = []
+    for component in components:
+        entry = _plain_entry(component)
+        if component.files:
+            entry += "\n\n" + _license_block(root, component)
+        entries.append(entry)
+    # Components with license texts need more space between them than metadata-only lines.
+    separator = "\n\n\n" if any(c.files for c in components) else "\n\n"
+    return f"{title}\n{'-' * len(title)}\n\n" + separator.join(entries)
 
 
 def render_compiled_notices(
     root: Path, components: tuple[Component, ...], site_url: str
 ) -> str:
-    directory = root / LICENSE_DIRECTORY
-    ids_by_text: dict[str, str] = {}
-    bodies: dict[str, str] = {}
+    """Return the app's notices as plain text in the layout of the LICENSE file."""
+    header = f"""\
+Third-Party Notices
+===================
 
-    def reference(component: Component, file: str) -> str:
-        text = (directory / file).read_text(encoding="utf-8").replace("\r\n", "\n")
-        if text not in ids_by_text:
-            identifier = _text_id(component.spdx, bodies)
-            ids_by_text[text] = identifier
-            bodies[identifier] = text
-        return ids_by_text[text]
+This file lists the third-party components, commissioned artwork, and
+project assets bundled with the app. Each third-party component is followed
+by its license text. The app does not contain a runtime. Each installed
+runtime carries its own notices.
 
-    rows = []
-    for component in (c for c in components if c.scope == APP_SCOPE):
-        references = ", ".join(
-            f"`{reference(component, file)}`" for file in component.files
-        )
-        label = f"[{component.name}]({component.source})"
-        if component.note:
-            label += f" {component.note}"
-        rows.append(
-            f"| {label} | {component.version} | {_license_cell(component)} | {references or 'None'} |"
-        )
-    text = (
-        "# Third-party notices\n\n"
-        "This file lists the third-party components of the app and holds each license "
-        f"text once. The same content is on the website: {site_url}legal/third-party-notices/ "
-        f"and {site_url}legal/license-texts/. The source offer is at "
-        f"{site_url}legal/source-code/. The app does not ship a runtime; the installed "
-        "runtime archive carries its own notices.\n\n"
-        "## Launcher components\n\n| Component | Version | License | Text |\n"
-        "| --- | --- | --- | --- |\n" + "\n".join(rows) + "\n\n## License texts\n\n"
-    )
-    for identifier, body in bodies.items():
-        text += f"### {identifier}\n\n{_fenced(body)}\n"
-    return text.rstrip("\n") + "\n"
+Website: {site_url}legal/third-party-notices/
+License texts: {site_url}legal/license-texts/
+Source offer: {site_url}legal/source-code/"""
+    sections = [
+        _app_section(root, title, group)
+        for title, group in _app_groups(components)
+        if group
+    ]
+    return "\n\n\n".join([header, *sections]) + "\n"
 
 
 def compress_notices(text: str) -> bytes:

@@ -20,7 +20,7 @@ package struct DevelopmentBuildBadge: View {
 				.font(.caption2.weight(.semibold))
 				.tracking(0.6)
 		}
-		.adaptiveTintForeground(theme.warningInk)
+		.foregroundStyle(theme.warningInk)
 		.padding(.horizontal, LauncherTokens.Spacing.control)
 		.padding(.vertical, LauncherTokens.Spacing.compact)
 		.adaptiveGlassEffect(

@@ -19,6 +19,8 @@ package enum LauncherMotion {
 		case morph
 		/// Modals, popovers, and onboarding entering and leaving.
 		case present, dismiss
+		/// A full-window surface fading over Home: the black startup cover, and setup.
+		case reveal
 
 		/// `hops` applies to `select` only: each skipped item adds 40 ms, capped at 0.36 s.
 		package func animation(hops: Int = 1) -> Animation {
@@ -32,7 +34,8 @@ package enum LauncherMotion {
 				.spring(duration: min(0.24 + 0.04 * Double(max(hops, 1) - 1), 0.36), bounce: 0)
 			case .morph: .spring(duration: 0.44, bounce: 0.08)
 			case .present: .spring(duration: 0.34, bounce: 0)
-			case .dismiss: .timingCurve(0.4, 0, 1, 1, duration: 0.16)
+			case .dismiss: .timingCurve(0.4, 0, 1, 1, duration: LauncherMotion.dismissDuration)
+			case .reveal: .easeInOut(duration: 0.25)
 			}
 		}
 	}
@@ -86,7 +89,59 @@ package enum LauncherMotion {
 		static let indeterminateGlintLength = 0.14
 	}
 
+	/// Transitions that Core Animation plays. SwiftUI steps its animations on the main actor, so
+	/// they stop while it is busy; these keep moving.
+	package enum LayerTransition {
+		/// The old artwork softens, the new one appears soft, then sharp. Each step is a range of
+		/// the whole duration, and the steps overlap so the picture never rests on a blur.
+		package static let artworkDuration: TimeInterval = 0.50
+		package static let artworkSoftening = 0.0...0.40
+		package static let artworkBlending = 0.10...0.75
+		package static let artworkSharpening = 0.40...1.0
+		/// The letters of one server logo flowing into the next.
+		package static let wordmarkDuration: TimeInterval = 0.45
+		/// Plain fade for Reduce Motion and for changes that are not a switch.
+		package static let fadeDuration = LauncherMotion.reducedFadeDuration
+		/// Frames per second of baked transitions, which matches the fastest Mac displays.
+		package static let framesPerSecond = 120.0
+	}
+
+	/// Content replaced in place, see `ContentSwap`. The old content is gone, or nearly gone for a
+	/// page, before the new one appears, so two texts never read as one.
+	package enum Swap {
+		case text, page
+
+		package static let departureDuration: TimeInterval = 0.08
+		/// Points a setup page travels sideways while it appears.
+		package static let setupPageShift: CGFloat = 12
+		/// Points a Settings page travels up or down while it appears.
+		package static let settingsPageShift: CGFloat = 6
+
+		/// A page starts just before the old one is gone. An empty page in between reads as a blink.
+		var arrivalDelay: TimeInterval {
+			switch self {
+			case .text: Self.departureDuration
+			case .page: 0.06
+			}
+		}
+
+		var arrivalDuration: TimeInterval {
+			switch self {
+			case .text: 0.12
+			case .page: 0.24
+			}
+		}
+
+		static var departure: Animation { .easeOut(duration: departureDuration) }
+
+		var arrival: Animation {
+			.easeOut(duration: arrivalDuration).delay(arrivalDelay)
+		}
+	}
+
 	static let staggerStep = 0.045
+	private static let dismissDuration: TimeInterval = 0.16
+	private static let reducedFadeDuration: TimeInterval = 0.20
 	static let expandedContentDelay: TimeInterval = 0.06
 	package static let modalEntranceDelay: TimeInterval = 0.08
 	package static let overlayEntranceScale: CGFloat = 0.96
@@ -98,7 +153,7 @@ package enum LauncherMotion {
 
 	/// Resolves a role for the Reduce Motion setting. Reduce Motion swaps every role for one short fade.
 	package static func animation(for role: Role, reduceMotion: Bool, hops: Int = 1) -> Animation {
-		reduceMotion ? .easeOut(duration: 0.20) : role.animation(hops: hops)
+		reduceMotion ? .easeOut(duration: reducedFadeDuration) : role.animation(hops: hops)
 	}
 
 	package static func fade(reduceMotion: Bool) -> Animation {

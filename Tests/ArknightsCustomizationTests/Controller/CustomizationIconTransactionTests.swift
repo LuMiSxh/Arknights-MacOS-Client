@@ -4,6 +4,7 @@ import AppKit
 import ArknightsCore
 import ArknightsTestSupport
 import Foundation
+import Synchronization
 import Testing
 
 @testable import ArknightsCustomization
@@ -17,7 +18,7 @@ struct CustomizationIconTransactionTests {
 		passive: Bool
 	) async throws {
 		let failedDestination = failedStage == 2 ? "game-icon" : "operator-avatar-source"
-		var bundleIconApplyCount = 0
+		let bundleIconApplyCount = Mutex(0)
 		var runningIconApplyCount = 0
 		let fixture = try makeCustomizationController(
 			iconCommitter: { staged, destination in
@@ -38,7 +39,7 @@ struct CustomizationIconTransactionTests {
 				throw CocoaError(.fileWriteUnknown)
 			},
 			setBundleIcon: { _ in
-				bundleIconApplyCount += 1
+				bundleIconApplyCount.withLock { $0 += 1 }
 				return true
 			},
 			setRunningIcon: { _ in runningIconApplyCount += 1 }
@@ -74,7 +75,7 @@ struct CustomizationIconTransactionTests {
 		}
 		#expect(fixture.controller.hasCustomAppIcon)
 		#expect(fixture.controller.hasCustomGameIcon)
-		#expect(bundleIconApplyCount == 0)
+		#expect(bundleIconApplyCount.withLock { $0 } == 0)
 		#expect(runningIconApplyCount == 0)
 		let files = try FileManager.default.contentsOfDirectory(
 			atPath: fixture.paths.customAppIcon.deletingLastPathComponent().path)
