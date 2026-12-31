@@ -13,18 +13,9 @@ struct ArknightsWordmark: View {
 
 	var body: some View {
 		ZStack(alignment: .leading) {
-			if let logo {
-				officialLogo(logo)
-					.id(wordmarkIdentity)
-					.transition(wordmarkTransition)
-			} else {
-				Text(wordmarkFallback)
-					.font(LauncherTokens.Typography.wordmark)
-					.minimumScaleFactor(0.7)
-					.lineLimit(1)
-					.id(wordmarkIdentity)
-					.transition(wordmarkTransition)
-			}
+			wordmark
+				.id(region)
+				.transition(regionTransition)
 		}
 		.frame(
 			width: LauncherTokens.Layout.wordmarkWidth,
@@ -37,7 +28,8 @@ struct ArknightsWordmark: View {
 			y: LauncherTokens.Layout.wordmarkShadowYOffset
 		)
 		.padding(.trailing, LauncherTokens.Spacing.page)
-		.animation(wordmarkAnimation, value: wordmarkIdentity)
+		.launcherAnimation(.present, value: region)
+		.launcherAnimation(.state, value: logo != nil)
 		.accessibilityElement(children: .ignore)
 		.accessibilityLabel(
 			Text(
@@ -73,16 +65,48 @@ struct ArknightsWordmark: View {
 		}
 	}
 
-	private var wordmarkIdentity: String {
-		"\(region.rawValue).\(logo == nil ? "fallback" : "official").\(isLightScheme ? "light" : "dark")"
+	@ViewBuilder
+	private var wordmark: some View {
+		if let logo {
+			officialLogo(logo)
+		} else {
+			Text(wordmarkFallback)
+				.font(LauncherTokens.Typography.wordmark)
+				.minimumScaleFactor(0.7)
+				.lineLimit(1)
+		}
 	}
 
-	private var wordmarkAnimation: Animation? {
-		LauncherMotion.animation(.crossfade, reduceMotion: reduceMotion)
+	/// A new server is revealed by one wipe once the old wordmark has faded out. Reduce Motion
+	/// keeps only the fades.
+	private var regionTransition: AnyTransition {
+		let reveal = LauncherMotion.animation(for: .present, reduceMotion: reduceMotion)
+			.delay(LauncherMotion.leaveDuration(reduceMotion: reduceMotion))
+		let entrance: AnyTransition =
+			reduceMotion
+			? .opacity
+			: .modifier(active: LeadingWipe(progress: 0), identity: LeadingWipe(progress: 1))
+		return .asymmetric(
+			insertion: entrance.animation(reveal),
+			removal: .opacity.animation(
+				LauncherMotion.animation(for: .dismiss, reduceMotion: reduceMotion))
+		)
+	}
+}
+
+/// Reveals content from its leading edge through a hard edge. `progress` is the revealed fraction.
+private struct LeadingWipe: ViewModifier, Animatable {
+	var progress: CGFloat
+
+	var animatableData: CGFloat {
+		get { progress }
+		set { progress = newValue }
 	}
 
-	private var wordmarkTransition: AnyTransition {
-		.materialize(reduceMotion: reduceMotion, scale: 0.98)
+	func body(content: Content) -> some View {
+		content.mask(alignment: .leading) {
+			Rectangle().scaleEffect(x: progress, anchor: .leading)
+		}
 	}
 }
 

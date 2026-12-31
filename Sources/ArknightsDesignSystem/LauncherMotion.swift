@@ -19,6 +19,8 @@ package enum LauncherMotion {
 		case morph
 		/// Modals, popovers, and onboarding entering and leaving.
 		case present, dismiss
+		/// Artwork fading in over the previous artwork, which stays opaque until the fade ends.
+		case artwork
 
 		/// `hops` applies to `select` only: each skipped item adds 40 ms, capped at 0.36 s.
 		package func animation(hops: Int = 1) -> Animation {
@@ -32,7 +34,8 @@ package enum LauncherMotion {
 				.spring(duration: min(0.24 + 0.04 * Double(max(hops, 1) - 1), 0.36), bounce: 0)
 			case .morph: .spring(duration: 0.44, bounce: 0.08)
 			case .present: .spring(duration: 0.34, bounce: 0)
-			case .dismiss: .timingCurve(0.4, 0, 1, 1, duration: 0.16)
+			case .dismiss: .timingCurve(0.4, 0, 1, 1, duration: LauncherMotion.dismissDuration)
+			case .artwork: .easeInOut(duration: 0.35)
 			}
 		}
 	}
@@ -87,6 +90,8 @@ package enum LauncherMotion {
 	}
 
 	static let staggerStep = 0.045
+	private static let dismissDuration: TimeInterval = 0.16
+	private static let reducedFadeDuration: TimeInterval = 0.20
 	static let expandedContentDelay: TimeInterval = 0.06
 	package static let modalEntranceDelay: TimeInterval = 0.08
 	package static let overlayEntranceScale: CGFloat = 0.96
@@ -96,9 +101,15 @@ package enum LauncherMotion {
 		reduceMotion ? nil : curve.animation
 	}
 
+	/// Length of the quick fade that a view leaves with. A view that replaces it waits this long,
+	/// so the two are never readable together.
+	package static func leaveDuration(reduceMotion: Bool) -> TimeInterval {
+		reduceMotion ? reducedFadeDuration : dismissDuration
+	}
+
 	/// Resolves a role for the Reduce Motion setting. Reduce Motion swaps every role for one short fade.
 	package static func animation(for role: Role, reduceMotion: Bool, hops: Int = 1) -> Animation {
-		reduceMotion ? .easeOut(duration: 0.20) : role.animation(hops: hops)
+		reduceMotion ? .easeOut(duration: reducedFadeDuration) : role.animation(hops: hops)
 	}
 
 	package static func fade(reduceMotion: Bool) -> Animation {
