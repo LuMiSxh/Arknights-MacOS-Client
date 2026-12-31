@@ -144,7 +144,6 @@ package enum AppConstants {
 		/// handshake and is not a secret.
 		package static let discordApplicationID = "1539589207381770261"
 		package static let messageMaximumBytes = 64 * 1_024
-		package static let connectionAttempts = 3
 		package static let initialRetryBackoff: Duration = .seconds(1)
 		package static let maximumRetryBackoff: Duration = .seconds(10)
 		package static let handshakeTimeout: Duration = .seconds(3)

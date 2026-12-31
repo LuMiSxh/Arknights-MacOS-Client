@@ -45,7 +45,6 @@ actor DiscordPresenceSession {
 	private let log: LauncherLog
 	private let clock: any Clock<Duration>
 	private let makeTransport: @Sendable () -> any DiscordIPCTransport
-	private let connectionAttempts: Int
 	private let initialBackoff: Duration
 	private let maximumBackoff: Duration
 
@@ -59,7 +58,6 @@ actor DiscordPresenceSession {
 		processIdentifier: Int32 = ProcessInfo.processInfo.processIdentifier,
 		log: LauncherLog,
 		clock: any Clock<Duration> = ContinuousClock(),
-		connectionAttempts: Int = AppConstants.Presence.connectionAttempts,
 		initialBackoff: Duration = AppConstants.Presence.initialRetryBackoff,
 		maximumBackoff: Duration = AppConstants.Presence.maximumRetryBackoff,
 		makeTransport: @escaping @Sendable () -> any DiscordIPCTransport
@@ -68,7 +66,6 @@ actor DiscordPresenceSession {
 		self.processIdentifier = processIdentifier
 		self.log = log
 		self.clock = clock
-		self.connectionAttempts = connectionAttempts
 		self.initialBackoff = initialBackoff
 		self.maximumBackoff = maximumBackoff
 		self.makeTransport = makeTransport
@@ -92,28 +89,21 @@ actor DiscordPresenceSession {
 		case .playing(let request):
 			desired = request
 			if let connection {
-				await present(request, over: connection, token: token)
+				if await present(request, over: connection, token: token) { return }
+				await keepConnecting(token: token, after: initialBackoff)
 			} else {
 				state = .connecting
-				guard let transport = await connectedTransport(token: token) else {
-					if token == generation { state = .idle }
-					return
-				}
-				guard token == generation, desired != nil else {
-					await transport.disconnect()
-					return
-				}
-				connection = transport
-				await present(request, over: transport, token: token)
+				await keepConnecting(token: token, after: nil)
 			}
 		}
 	}
 
+	/// Returns whether Discord took the activity.
 	private func present(
 		_ request: DiscordPresenceRequest,
 		over connection: any DiscordIPCTransport,
 		token: UInt64
-	) async {
+	) async -> Bool {
 		let activity = DiscordIPCActivity(
 			details: "Playing Arknights",
 			state: request.regionName,
@@ -135,15 +125,18 @@ actor DiscordPresenceSession {
 		)
 		do {
 			try await connection.setActivity(activity, pid: processIdentifier)
-			guard token == generation else { return }
-			state = .active(sessionID: request.sessionID)
-			monitor(connection, token: token)
+			if token == generation {
+				state = .active(sessionID: request.sessionID)
+				monitor(connection, token: token)
+			}
+			return true
 		} catch {
 			log.warning(.presence, "update-failed", error: error)
-			guard token == generation else { return }
+			guard token == generation else { return false }
 			self.connection = nil
+			state = .reconnecting
 			await connection.disconnect()
-			await reconnect(token: token)
+			return false
 		}
 	}
 
@@ -162,38 +155,46 @@ actor DiscordPresenceSession {
 		state = endingState
 	}
 
-	private func connectedTransport(token: UInt64) async -> (any DiscordIPCTransport)? {
-		var backoff = initialBackoff
-		for attempt in 1...connectionAttempts {
-			guard token == generation, !Task.isCancelled else { return nil }
+	// Retries without a limit: Discord sends no event when it starts, and its own RPC library
+	// retries the same way. A nil `delay` makes the first attempt at once.
+	private func keepConnecting(token: UInt64, after delay: Duration?) async {
+		var delay = delay
+		var attempt = 0
+		while token == generation, !Task.isCancelled, let request = desired {
+			if let delay {
+				do {
+					try await clock.sleep(for: delay, tolerance: delay / 10)
+				} catch {
+					break
+				}
+				guard token == generation, !Task.isCancelled else { break }
+			}
+			delay = delay.map { min($0 * 2, maximumBackoff) } ?? initialBackoff
+			attempt += 1
 			let transport = makeTransport()
 			do {
 				try await transport.connect(clientID: clientID)
-				guard token == generation, !Task.isCancelled else {
-					await transport.disconnect()
-					return nil
-				}
-				return transport
 			} catch {
 				await transport.disconnect()
 				log.debug(
 					.presence, "connect-failed",
 					["attempt": attempt, "error": logFields(for: error).id])
-				if attempt == connectionAttempts, token == generation, !Task.isCancelled {
-					log.warning(
-						.presence, "unavailable", ["attempt": attempt], error: error)
+				if attempt == 1, token == generation, !Task.isCancelled {
+					log.warning(.presence, "unavailable", error: error)
 				}
-				guard attempt < connectionAttempts, token == generation, !Task.isCancelled
-				else { return nil }
-				do {
-					try await clock.sleep(for: backoff, tolerance: backoff / 10)
-				} catch {
-					return nil
-				}
-				backoff = min(backoff * 2, maximumBackoff)
+				continue
+			}
+			guard token == generation, !Task.isCancelled else {
+				await transport.disconnect()
+				break
+			}
+			connection = transport
+			if await present(request, over: transport, token: token) {
+				log.info(.presence, "connected")
+				return
 			}
 		}
-		return nil
+		if token == generation { state = .idle }
 	}
 
 	private func monitor(_ connection: any DiscordIPCTransport, token: UInt64) {
@@ -206,22 +207,8 @@ actor DiscordPresenceSession {
 	private func connectionDidClose(token: UInt64) async {
 		guard token == generation, connection != nil else { return }
 		connection = nil
-		await reconnect(token: token)
-	}
-
-	private func reconnect(token: UInt64) async {
-		guard token == generation, let request = desired else { return }
 		state = .reconnecting
-		guard let transport = await connectedTransport(token: token) else {
-			guard token == generation else { return }
-			state = .idle
-			return
-		}
-		guard token == generation, desired != nil else {
-			await transport.disconnect()
-			return
-		}
-		connection = transport
-		await present(request, over: transport, token: token)
+		log.info(.presence, "disconnected")
+		await keepConnecting(token: token, after: initialBackoff)
 	}
 }

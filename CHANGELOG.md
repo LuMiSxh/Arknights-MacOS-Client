@@ -45,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - With **Skip launcher on startup** on, clicking a **Screenshot saved** notification or its **Show in Finder** button after quitting no longer starts the game.
 - After a failed **Stop**, **Show Details** reopens the failure so you can try again.
 - A failure or a launcher update prompt is no longer lost when both appear together.
+- **Discord presence** now also appears when you open or restart Discord while the game runs.
 - Pausing a game download now keeps the received data. Resuming an interrupted update no longer downloads already updated files again.
 - Startup cleanup no longer deletes files of an unfinished download.
 - **Verify Files** now shows a support code when it finds a symbolic link.
