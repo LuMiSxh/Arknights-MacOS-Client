@@ -24,7 +24,7 @@ For a new resource file, add its name to `paths` of an entry, and mark the entry
 
 `just check scripts` runs `--check`. An `unverified` component is a warning, and `--strict` makes warnings errors. To merge a runtime's license index into the published page, run `uv run --locked scripts/licenses.py --runtime .build/runtime-x86` and commit the result.
 
-`scripts/build_app.py` writes `ThirdPartyNotices.deflate` into the app for **Settings → About → Third-Party Notices**. It holds only app components. The repository keeps no copy.
+`scripts/build_app.py` writes `ThirdPartyNotices.deflate` into the app for **Settings → About → Third-Party Notices**. The file is plain text in the layout of the repository's `LICENSE` file. It groups the app components by origin, and each license text follows its component. The app makes `https` addresses clickable. The repository keeps no copy.
 
 ## Generated blocks
 

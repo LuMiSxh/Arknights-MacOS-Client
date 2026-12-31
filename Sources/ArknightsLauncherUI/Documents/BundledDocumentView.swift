@@ -19,7 +19,7 @@ enum BundledDocument: String, Identifiable {
 		}
 	}
 
-	var resource: BundledResource {
+	nonisolated var resource: BundledResource {
 		switch self {
 		case .changelog: .changelog
 		case .projectLicense: .projectLicense
@@ -28,16 +28,25 @@ enum BundledDocument: String, Identifiable {
 	}
 
 	func loadAndParse(bundle: Bundle? = nil) async throws -> ParsedMarkdownDocument {
-		try await Self.readAndParse(resource, bundle: bundle)
+		try await Self.readAndParse(self, bundle: bundle)
 	}
 
 	// Reading and parsing run on the concurrent executor, so the main actor only awaits the result.
 	@concurrent
 	private static func readAndParse(
-		_ resource: BundledResource,
+		_ document: BundledDocument,
 		bundle: Bundle?
 	) async throws -> ParsedMarkdownDocument {
-		ParsedMarkdownDocument(source: try resource.text(in: bundle))
+		// The license files are plain text. A Markdown parser would turn their underlines
+		// and asterisk boxes into headings and lists.
+		switch document {
+		case .projectLicense, .thirdPartyNotices:
+			try ParsedMarkdownDocument(blocks: [
+				.plainText(MarkdownParser.linkifiedPlainText(document.resource.text(in: bundle)))
+			])
+		case .changelog:
+			try ParsedMarkdownDocument(source: document.resource.text(in: bundle))
+		}
 	}
 }
 
@@ -232,15 +241,23 @@ private struct MarkdownBlockView: View {
 			MarkdownTable(rows: rows, columnWidths: columnWidths)
 				.padding(.vertical, LauncherTokens.Spacing.compact)
 		case .code(let source):
-			Text(source)
-				.font(.system(.callout, design: .monospaced))
-				.padding(LauncherTokens.Spacing.content)
-				.frame(maxWidth: .infinity, alignment: .leading)
-				.background(
-					theme.controlFill, in: .rect(cornerRadius: LauncherTokens.Radius.control))
+			monospacedBlock(Text(source))
+		case .plainText(let text):
+			monospacedBlock(Text(text))
 		case .divider:
 			Divider().padding(.vertical, LauncherTokens.Spacing.compact)
 		}
+	}
+
+	private func monospacedBlock(_ text: Text) -> some View {
+		text
+			.font(.system(.callout, design: .monospaced))
+			// "zxx" means no language. Otherwise macOS adds a hyphen where a long address or command wraps.
+			.typesettingLanguage(Locale.Language(identifier: "zxx"))
+			.padding(LauncherTokens.Spacing.content)
+			.frame(maxWidth: .infinity, alignment: .leading)
+			.background(
+				theme.controlFill, in: .rect(cornerRadius: LauncherTokens.Radius.control))
 	}
 
 	@ViewBuilder

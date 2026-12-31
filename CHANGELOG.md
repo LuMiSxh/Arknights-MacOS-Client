@@ -37,6 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Version** in **Settings → Runtime** now shows the runtime version number, also for an outdated runtime.
 - Search in the preset gallery now responds faster.
 - The changelog, release notes, and announcements now show nested lists. Each version heading in the changelog links to its release.
+- **MPL-2.0 License** and **Third-Party Notices** now appear as plain, fixed-width text. The notices group the components by origin, with clickable links and each license text right after its component.
 
 ### Fixed
 

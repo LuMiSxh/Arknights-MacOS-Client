@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 
 import json
+import textwrap
 from pathlib import Path
 
 import licenses
@@ -217,3 +218,131 @@ def test_runtime_components_take_version_and_source_from_the_first_lane(
     offer = (project / licenses.SOURCE_DOCUMENT).read_text(encoding="utf-8")
     release = "https://github.com/LuMiSxh/Arknights-MacOS-Runtime/releases/tag/v0.8.0"
     assert f"- The arm runtime release page: [{release}]({release}).\n" in offer
+
+
+def test_compiled_notices_group_components_by_origin(project: Path) -> None:
+    (project / "docs/legal/licenses/example.txt").write_bytes(
+        b"MIT text\r\n\r\nSecond line\r\n"
+    )
+    components = (
+        licenses.Component.model_validate(
+            component(
+                name="Art",
+                version="project",
+                spdx="LicenseRef-Art",
+                source="https://example.com/art",
+                files=[],
+                basis="repository-authored",
+                scope="app",
+            )
+        ),
+        licenses.Component.model_validate(
+            component(
+                name="Application icon",
+                version="",
+                spdx="LicenseRef-Commissioned-Artwork",
+                source="https://example.com/artwork",
+                files=[],
+                basis="commissioned-artwork",
+                note="(Commissioned artwork by Example Artist.)",
+                scope="app",
+            )
+        ),
+        licenses.Component.model_validate(
+            component(
+                name="Web library",
+                version="2.0.0",
+                ecosystem="npm",
+                package="web",
+                scope="website",
+            )
+        ),
+        licenses.Component.model_validate(
+            component(
+                name="Wallpaper tags",
+                version="",
+                spdx="MPL-2.0",
+                source="https://example.com/tags",
+                files=[],
+                basis="repository-authored",
+                scope="app",
+            )
+        ),
+        licenses.Component.model_validate(
+            component(
+                name="Oswald (app)",
+                version="",
+                spdx="OFL-1.1",
+                source="https://example.com/oswald",
+                files=[],
+                scope="app",
+            )
+        ),
+        licenses.Component.model_validate(
+            component(
+                name="Example",
+                version="1.0.0",
+                spdx="MIT",
+                source="https://example.com/example",
+                note="(with a [patch](https://example.com/patch) and `bsdiff` notices)",
+                scope="app",
+            )
+        ),
+    )
+
+    text = licenses.render_compiled_notices(project, components, "https://example.com/")
+
+    assert text == textwrap.dedent(
+        """\
+        Third-Party Notices
+        ===================
+
+        This file lists the third-party components, commissioned artwork, and
+        project assets bundled with the app. Each third-party component is followed
+        by its license text. The app does not contain a runtime. Each installed
+        runtime carries its own notices.
+
+        Website: https://example.com/legal/third-party-notices/
+        License texts: https://example.com/legal/license-texts/
+        Source offer: https://example.com/legal/source-code/
+
+
+        Third-party components
+        ----------------------
+
+        Oswald
+          License: OFL-1.1
+          Source: https://example.com/oswald
+
+
+        Example 1.0.0
+          License: MIT
+          Source: https://example.com/example
+          With a patch (https://example.com/patch) and bsdiff notices.
+
+          MIT text
+
+          Second line
+
+
+        Commissioned artwork
+        --------------------
+
+        Application icon
+          License: LicenseRef-Commissioned-Artwork
+          Source: https://example.com/artwork
+          Commissioned artwork by Example Artist.
+
+
+        Project assets
+        --------------
+
+        Art
+          License: LicenseRef-Art
+          Source: https://example.com/art
+
+        Wallpaper tags
+          License: MPL-2.0
+          Source: https://example.com/tags
+        """
+    )

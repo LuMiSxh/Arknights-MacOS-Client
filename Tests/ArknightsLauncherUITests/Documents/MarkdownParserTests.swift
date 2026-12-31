@@ -75,4 +75,31 @@ struct MarkdownParserTests {
 				.divider,
 			])
 	}
+
+	@Test func plainTextLinksOnlyHTTPSAddresses() {
+		let source =
+			"Kornel Lesiński https://example.com/a (https://example.org/b) <https://example.net/c>: http://example.com/d mail@example.com NOTICE.md example.com/e"
+
+		let text = MarkdownParser.linkifiedPlainText(source)
+
+		#expect(String(text.characters) == source)
+		let linkedText = text.runs.compactMap { run -> String? in
+			guard run.link != nil else { return nil }
+			return String(text[run.range].characters)
+		}
+		#expect(
+			linkedText == [
+				"https://example.com/a",
+				"https://example.org/b",
+				"https://example.net/c",
+			]
+		)
+		#expect(
+			text.runs.compactMap { $0.link?.absoluteString } == [
+				"https://example.com/a",
+				"https://example.org/b",
+				"https://example.net/c",
+			]
+		)
+	}
 }

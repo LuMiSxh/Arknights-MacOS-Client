@@ -14,6 +14,8 @@ nonisolated enum MarkdownBlock: Equatable, Sendable {
 	case listItem(marker: ListMarker?, depth: Int, AttributedString)
 	case table([[AttributedString]])
 	case code(String)
+	/// Text that is not Markdown. Its links are set by `MarkdownParser.linkifiedPlainText`.
+	case plainText(AttributedString)
 	case divider
 }
 
@@ -68,12 +70,39 @@ nonisolated struct MarkdownParser: Sendable {
 	private static func removeUnsafeLinks(from document: inout AttributedString) {
 		let unsafeRanges = document.runs[\.link].compactMap { link, range in
 			guard let link else { return nil as Range<AttributedString.Index>? }
-			let isSafe = link.scheme?.lowercased() == "https" && !(link.host ?? "").isEmpty
-			return isSafe ? nil : range
+			return isSafeLink(link) ? nil : range
 		}
 		for range in unsafeRanges {
 			document[range].link = nil
 		}
+	}
+
+	private static func isSafeLink(_ url: URL) -> Bool {
+		url.scheme?.lowercased() == "https" && !(url.host ?? "").isEmpty
+	}
+
+	/// Links the https addresses in plain text. The text itself is unchanged.
+	static func linkifiedPlainText(_ source: String) -> AttributedString {
+		var result = AttributedString(source)
+		let detector: NSDataDetector
+		do {
+			detector = try NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+		} catch {
+			return result
+		}
+		let matches = detector.matches(
+			in: source, range: NSRange(source.startIndex..<source.endIndex, in: source)
+		)
+		for match in matches {
+			// The detector also reports bare domains such as example.com, so the source must say https.
+			guard let url = match.url, isSafeLink(url),
+				let stringRange = Range(match.range, in: source),
+				source[stringRange].lowercased().hasPrefix("https://"),
+				let attributedRange = Range(stringRange, in: result)
+			else { continue }
+			result[attributedRange].link = url
+		}
+		return result
 	}
 }
 

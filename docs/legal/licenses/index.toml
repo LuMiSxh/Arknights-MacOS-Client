@@ -53,7 +53,7 @@ files = []
 status = "verified"
 basis = "commissioned-artwork"
 scope = "app"
-note = "(commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved; `just icon` generates it from `Resources/AppIcon.icon`)"
+note = "(commissioned artwork by [Yuri ne](https://x.com/0yuri__ne0), all rights reserved)"
 
 [[components]]
 name = "Wallpaper tag data"
