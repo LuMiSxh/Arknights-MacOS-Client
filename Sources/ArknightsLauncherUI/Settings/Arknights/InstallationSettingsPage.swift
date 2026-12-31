@@ -58,7 +58,7 @@ struct InstallationSettingsPage: View {
 						locateExistingInstallation: actions.locateExistingInstallation
 					)
 				}
-				if !installation.isInstalled {
+				if isKnownNotInstalled {
 					SettingsFootnote("Install the game to show its files in Finder.")
 				}
 			}
@@ -103,7 +103,7 @@ struct InstallationSettingsPage: View {
 						}
 					}
 				}
-				if !installation.isInstalled {
+				if isKnownNotInstalled {
 					SettingsFootnote("Install the game before you verify or repair it.")
 				}
 			}
@@ -121,12 +121,16 @@ struct InstallationSettingsPage: View {
 					confirming: .uninstallGame(installation.region),
 					confirmation: $confirmation
 				)
-				if !installation.isInstalled && !installation.hasPartialDownload {
+				if isKnownNotInstalled && !installation.hasPartialDownload {
 					SettingsFootnote("Install the game before you uninstall it.")
 				}
 			}
 			.installationConfirmation($confirmation, game: game, actions: maintenance)
 		}
+	}
+
+	private var isKnownNotInstalled: Bool {
+		!installation.isAwaitingInstalledState && !installation.isInstalled
 	}
 
 	private var regionBinding: Binding<GameRegion> {
@@ -158,6 +162,7 @@ struct InstallationSettingsPage: View {
 			return String(localized: "Verifying files…")
 		}
 		if installation.isDownloading { return String(localized: "Downloading") }
+		if installation.isAwaitingInstalledState { return String(localized: "Checking…") }
 		return LauncherDownloadProgressPresentation.gameStatus(
 			isDownloading: false,
 			progress: nil,

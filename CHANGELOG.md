@@ -39,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- The launcher window no longer stays black at startup while the drive with the game files wakes up. Until the game files are checked, Home shows **Checking…** instead of **Install**.
 - The **Install** step now shows the space each server really needs. Japan and Korea showed about 3 GB instead of 27 GB, and Taiwan and China showed too much.
 - In-game notices now use the GPU, so they scroll and fade smoothly. Their window no longer blinks behind the game on your first click, or flashes black when it opens.
 - Pausing a game download now keeps the received data, and startup cleanup no longer deletes the files of an unfinished download. Resuming an interrupted update no longer downloads already updated files again.

@@ -25,6 +25,9 @@ package final class InstallationController {
 			if installedRegions != oldValue { onInstalledRegionsChanged?() }
 		}
 	}
+	/// True until the first read of the installed state ends, also a failed one, or cannot happen.
+	/// Until then an `.absent` presence says nothing about the game files.
+	package var isAwaitingInstalledState = true
 	@ObservationIgnored package var onInstalledRegionsChanged: (() -> Void)?
 	@ObservationIgnored var progressSequence: UInt64 = 0
 
@@ -156,6 +159,7 @@ package final class InstallationController {
 				guard let self, self.ownsStateRefresh(token, request: request) else {
 					return
 				}
+				self.isAwaitingInstalledState = false
 				self.installPresence = snapshot.installPresence
 				let isFirstLoad = !self.hasLoadedInstalledRegions
 				self.hasLoadedInstalledRegions = true
@@ -173,6 +177,7 @@ package final class InstallationController {
 				guard let self, self.ownsStateRefresh(token, request: request) else {
 					return
 				}
+				self.isAwaitingInstalledState = false
 				log.warning(
 					.install, "state-inspection-failed",
 					["server": request.selectedRegion.rawValue], error: error)

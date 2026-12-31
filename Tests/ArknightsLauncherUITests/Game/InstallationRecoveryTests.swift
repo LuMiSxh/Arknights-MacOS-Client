@@ -97,6 +97,19 @@ struct InstallationRecoveryTests {
 	}
 
 	@Test
+	func aFailedFirstStateReadStopsAwaitingTheInstalledState() async throws {
+		let fixture = try makeInstallationFixture(
+			region: .global,
+			stateLoader: { _ in throw CocoaError(.fileReadUnknown) })
+		defer { fixture.storage.remove() }
+		#expect(fixture.controller.isAwaitingInstalledState)
+
+		await fixture.controller.updateInstalledState().value
+
+		#expect(!fixture.controller.isAwaitingInstalledState)
+	}
+
+	@Test
 	func theFirstLoadWithoutServersNotifiesTheObserverOnce() async throws {
 		let fixture = try makeInstallationFixture(
 			region: .global,

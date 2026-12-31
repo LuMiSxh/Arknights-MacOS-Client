@@ -24,6 +24,7 @@ import ArknightsGameRuntime
 
 			communication.resetPopupQueueForDeveloper()
 			arknights.installation.cancelInstalledStateRefresh()
+			arknights.installation.isAwaitingInstalledState = false
 			arknights.installation.configuration = Self.developerConfiguration
 			arknights.installation.progress = simulation.downloadProgress
 			if let version = simulation.installedVersion {
