@@ -43,11 +43,11 @@ preview *args:
     # AppKit reads `--developer-preview -AppleLanguages` as one key and value, so the language comes first.
     "$binary_dir/$({{ uv }} scripts/project_cli.py executable-name)" ${extra[@]+"${extra[@]}"} --developer-preview ${pass[@]+"${pass[@]}"}
 
-# Manage localization catalogs: extract, export LANG, import LANG FILE, status, or check.
+# Manage localization catalogs: extract, status, or check.
 [group('Development')]
 [positional-arguments]
 l10n *args:
-    {{ uv_dev }} scripts/l10n.py "$@"
+    {{ uv }} scripts/l10n.py "$@"
 
 # Start the local documentation website.
 [group('Development')]

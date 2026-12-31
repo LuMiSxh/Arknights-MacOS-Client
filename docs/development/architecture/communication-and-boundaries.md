@@ -36,7 +36,7 @@ The launcher fetches [`announcements.json`](../../../announcements.json) from `m
 - Review the file, run `just check`, and commit it to `main`. GitHub can briefly cache the response.
 - `manage_announcements.py` enforces the field rules, and `LauncherAnnouncement` repeats the safety checks before display. A failed fetch logs and never blocks installation or launch.
 
-The popup uses the launcher's native Markdown parser, not the website renderer, so advanced Markdown can appear as plain text.
+The popup uses Foundation's Markdown parser, not the website renderer. A single line break stays a line break, raw HTML appears as plain text, and an image shows only its alternative text.
 
 > [!WARNING]
 > Remote Markdown renders as text and formatting only. It cannot execute HTML, JavaScript, shell commands, or native code. A popup or notice is not an authorization boundary. If a feed needs more than text and an HTTPS action, define and review a separate contract.

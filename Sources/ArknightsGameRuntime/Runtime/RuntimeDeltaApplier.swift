@@ -2,6 +2,7 @@
 
 import ArknightsCore
 import ArknightsGameInstallation
+import ArknightsInfrastructure
 import CryptoKit
 import Darwin
 import Foundation
@@ -101,7 +102,7 @@ enum RuntimeDeltaApplier {
 		case .patch(let sourceSHA256, let data):
 			let old = try MappedFile(
 				path: path, maximumBytes: AppConstants.Runtime.deltaFileMaximumBytes)
-			guard sha256Hex(old.bytes) == sourceSHA256 else {
+			guard SHA256.hash(data: old.bytes).hexString == sourceSHA256 else {
 				throw RuntimeDeltaError.sourceMismatch(name)
 			}
 			let patch = try mapDeltaFile(data, in: deltaRoot)
@@ -131,7 +132,7 @@ enum RuntimeDeltaApplier {
 		_ bytes: UnsafeRawBufferPointer, to path: String, name: String, size: Int,
 		sha256: String, executable: Bool
 	) throws {
-		guard bytes.count == size, sha256Hex(bytes) == sha256 else {
+		guard bytes.count == size, SHA256.hash(data: bytes).hexString == sha256 else {
 			throw RuntimeDeltaError.resultMismatch(name)
 		}
 		let temporary = path + ".\(UUID().uuidString).part"
@@ -246,12 +247,6 @@ enum RuntimeDeltaApplier {
 			throw RuntimeDeltaError.sourceMismatch(path)
 		}
 		return descriptor
-	}
-
-	private static func sha256Hex(_ bytes: UnsafeRawBufferPointer) -> String {
-		var hasher = SHA256()
-		hasher.update(bufferPointer: bytes)
-		return hasher.finalize().hexString
 	}
 
 	/// A read-only memory map of a regular file, which `O_NOFOLLOW` guarantees is not a symlink.

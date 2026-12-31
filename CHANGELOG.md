@@ -35,6 +35,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Titles in **Settings**, in setup, and in the launcher's own dialogs now use the Oswald typeface. In a Chinese interface, Chinese titles use Glow Sans SC Condensed.
 - The website was rebuilt and has a new **Servers** page. It lists publishers, game sizes, and publisher support.
 - **Version** in **Settings → Runtime** now shows the runtime version number, also for an outdated runtime.
+- Search in the preset gallery now responds faster.
+- The changelog, release notes, and announcements now show nested lists. Each version heading in the changelog links to its release.
 
 ### Fixed
 

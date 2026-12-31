@@ -63,13 +63,13 @@ nonisolated struct ParsedMarkdownDocument: Sendable {
 		}
 	}
 
-	private static func widths(for rows: [[String]]) -> [CGFloat] {
+	private static func widths(for rows: [[AttributedString]]) -> [CGFloat] {
 		let columnCount = rows.map(\.count).max() ?? 0
 		return (0..<columnCount).map { columnIndex in
 			let longestCell =
 				rows
 				.compactMap { row in row.indices.contains(columnIndex) ? row[columnIndex] : nil }
-				.map(\.count)
+				.map { $0.characters.count }
 				.max() ?? 0
 			return min(max(CGFloat(longestCell) * 7.5 + 24, 112), 320)
 		}
@@ -209,8 +209,8 @@ private struct MarkdownBlockView: View {
 	@ViewBuilder
 	var body: some View {
 		switch block {
-		case .heading(let level, let source):
-			Text(markdownInline(source))
+		case .heading(let level, let text):
+			Text(text)
 				.font(headingFont(level: level))
 				.foregroundStyle(style == .compact ? theme.textSecondary : theme.textPrimary)
 				.padding(
@@ -218,26 +218,16 @@ private struct MarkdownBlockView: View {
 					level == 1 ? 0 : (style == .compact ? LauncherTokens.Spacing.control : 12)
 				)
 				.accessibilityHeading(level == 1 ? .h1 : level == 2 ? .h2 : .h3)
-		case .paragraph(let source):
-			Text(markdownInline(source))
+		case .paragraph(let text):
+			Text(text)
 				.font(.body)
 				.lineSpacing(4)
-		case .bullet(let source):
+		case .listItem(let marker, let depth, let text):
 			HStack(alignment: .firstTextBaseline, spacing: LauncherTokens.Spacing.control) {
-				Circle()
-					.fill(theme.accentFill)
-					.frame(width: 4, height: 4)
-				Text(markdownInline(source))
+				listMarker(marker)
+				Text(text)
 			}
-			.padding(.leading, LauncherTokens.Spacing.control)
-		case .numbered(let number, let source):
-			HStack(alignment: .firstTextBaseline, spacing: LauncherTokens.Spacing.control) {
-				Text(verbatim: "\(number).")
-					.foregroundStyle(theme.accentInk)
-					.monospacedDigit()
-				Text(markdownInline(source))
-			}
-			.padding(.leading, LauncherTokens.Spacing.control)
+			.padding(.leading, LauncherTokens.Spacing.control * CGFloat(depth))
 		case .table(let rows):
 			MarkdownTable(rows: rows, columnWidths: columnWidths)
 				.padding(.vertical, LauncherTokens.Spacing.compact)
@@ -250,6 +240,22 @@ private struct MarkdownBlockView: View {
 					theme.controlFill, in: .rect(cornerRadius: LauncherTokens.Radius.control))
 		case .divider:
 			Divider().padding(.vertical, LauncherTokens.Spacing.compact)
+		}
+	}
+
+	@ViewBuilder
+	private func listMarker(_ marker: MarkdownBlock.ListMarker?) -> some View {
+		switch marker {
+		case .bullet?:
+			Circle()
+				.fill(theme.accentFill)
+				.frame(width: 4, height: 4)
+		case .number(let number)?:
+			Text(verbatim: "\(number).")
+				.foregroundStyle(theme.accentInk)
+				.monospacedDigit()
+		case nil:
+			Color.clear.frame(width: 4, height: 4)
 		}
 	}
 
@@ -269,7 +275,7 @@ private struct MarkdownBlockView: View {
 
 private struct MarkdownTable: View {
 	@Environment(\.launcherTheme) private var theme
-	let rows: [[String]]
+	let rows: [[AttributedString]]
 	let columnWidths: [CGFloat]
 
 	var body: some View {
@@ -279,7 +285,7 @@ private struct MarkdownTable: View {
 					HStack(alignment: .top, spacing: 0) {
 						ForEach(entry.element.indices, id: \.self) { columnIndex in
 							MarkdownTableCell(
-								source: entry.element[columnIndex],
+								text: entry.element[columnIndex],
 								width: columnWidths[columnIndex],
 								isHeader: entry.offset == 0
 							)
@@ -301,7 +307,7 @@ private struct MarkdownTable: View {
 
 private struct MarkdownTableCell: View {
 	@Environment(\.launcherTheme) private var theme
-	let source: String
+	let text: AttributedString
 	let width: CGFloat
 	let isHeader: Bool
 
@@ -315,32 +321,11 @@ private struct MarkdownTableCell: View {
 	}
 
 	var body: some View {
-		Text(markdownInline(source))
+		Text(text)
 			.font(font)
 			.frame(width: width, alignment: .leading)
 			.padding(LauncherTokens.Spacing.control)
 			.background(fill)
 			.overlay(alignment: .trailing) { Divider() }
-	}
-}
-
-private func markdownInline(_ source: String) -> AttributedString {
-	let options = AttributedString.MarkdownParsingOptions(
-		interpretedSyntax: .inlineOnlyPreservingWhitespace
-	)
-	do {
-		var rendered = try AttributedString(markdown: source, options: options)
-		let disallowedLinkRanges = rendered.runs.compactMap {
-			run -> Range<AttributedString.Index>? in
-			guard let link = run.link else { return nil }
-			let isAllowed = link.scheme?.lowercased() == "https" && !(link.host ?? "").isEmpty
-			return isAllowed ? nil : run.range
-		}
-		for range in disallowedLinkRanges {
-			rendered[range].link = nil
-		}
-		return rendered
-	} catch {
-		return AttributedString(source)
 	}
 }

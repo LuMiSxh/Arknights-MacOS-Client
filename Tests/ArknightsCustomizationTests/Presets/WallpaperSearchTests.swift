@@ -8,6 +8,28 @@ import Testing
 @Suite("WallpaperSearch matching")
 struct WallpaperSearchTests {
 
+	@Test(
+		"avatar search forgives one typo anywhere in a name",
+		arguments: [
+			("angelena", ["Angelina"]),
+			("angelna", ["Angelina"]),
+			("angellina", ["Angelina"]),
+			("angalena", []),
+			("guord", ["Amiya the Guard"]),
+			("gu", ["Amiya the Guard"]),
+			("gx", []),
+		]
+	)
+	func avatarSearchForgivesOneTypo(query: String, expected: [String]) async throws {
+		let avatars = ["Angelina", "Amiya the Guard"].map {
+			PresetAvatar(id: "0", name: $0, filename: "", rarity: nil)
+		}
+
+		let matches = try await PresetSearch.avatars(matching: query, in: avatars)
+
+		#expect(matches.map(\.name) == expected)
+	}
+
 	@Test("gallery result publication rejects stale and cancelled requests")
 	func galleryResultsPublishOnlyForTheCurrentRequest() {
 		let current = PresetGallerySearchQuery(

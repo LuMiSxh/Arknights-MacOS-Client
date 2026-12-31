@@ -81,10 +81,6 @@ package struct AppLanguageController {
 		Self.readSelection(from: defaults, domainName: domainName)
 	}
 
-	package var requiresRelaunch: Bool {
-		selectedOption != launchSelection
-	}
-
 	package func select(_ option: AppLanguageOption) {
 		switch option {
 		case .system:

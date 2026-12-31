@@ -2,6 +2,7 @@
 
 """Shared paths, diagnostics, and process helpers for repository scripts."""
 
+import hashlib
 import re
 import shutil
 import subprocess
@@ -93,6 +94,12 @@ def run(
 
 def output(command: Sequence[str | Path], *, cwd: Path | None = None) -> str:
     return run(command, cwd=cwd, capture=True).stdout.strip()
+
+
+def sha256_file(path: Path) -> str:
+    """Return the lowercase hexadecimal SHA-256 digest of the file at `path`."""
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def remove_path(path: Path) -> None:

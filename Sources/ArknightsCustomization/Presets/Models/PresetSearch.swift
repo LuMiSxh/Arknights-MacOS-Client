@@ -269,7 +269,7 @@ package enum PresetSearch {
 			if normalizedValue == query { return index }
 			if normalizedValue.hasPrefix(query) { return 100 + index }
 			if value.localizedStandardContains(query) { return 200 + index }
-			guard let distance = try boundedDistance(query, to: normalizedValue) else { continue }
+			guard let distance = boundedDistance(query, to: normalizedValue) else { continue }
 			scores.append(300 + distance * 10 + index)
 		}
 		return scores.min()
@@ -279,48 +279,27 @@ package enum PresetSearch {
 		value.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
 	}
 
-	// Allows one insertion, deletion, or substitution against a field or one of its windows.
-	private static func boundedDistance(_ query: String, to value: String) throws -> Int? {
-		let queryCharacters = Array(query)
-		let valueCharacters = Array(value)
-		guard queryCharacters.count >= 3 else { return nil }
-		let windowLengths = [
-			queryCharacters.count - 1, queryCharacters.count, queryCharacters.count + 1,
-		]
-		var best: Int?
-		for length in windowLengths where length > 0 && length <= valueCharacters.count {
-			for start in 0...(valueCharacters.count - length) {
-				try Task.checkCancellation()
-				let window = Array(valueCharacters[start..<(start + length)])
-				guard let distance = try levenshtein(queryCharacters, window, limit: 1) else {
-					continue
-				}
-				best = min(best ?? distance, distance)
-				if best == 0 { return 0 }
+	// Fewest edits (0 or 1) that turn `query` into some part of `value`, or nil when one is not enough.
+	// `distances[n]` is the cost of the first `n` query characters against text that ends at the
+	// current character. The first entry stays 0, so a match can start anywhere in `value`.
+	private static func boundedDistance(_ query: String, to value: String) -> Int? {
+		let query = Array(query)
+		guard query.count >= 3 else { return nil }
+		var distances = Array(0...query.count)
+		var best = query.count
+		for character in value {
+			var diagonal = distances[0]
+			for index in query.indices {
+				let previous = distances[index + 1]
+				distances[index + 1] =
+					query[index] == character
+					? diagonal
+					: min(diagonal, previous, distances[index]) + 1
+				diagonal = previous
 			}
+			best = min(best, distances[query.count])
 		}
-		return best
-	}
-
-	private static func levenshtein(
-		_ lhs: [Character], _ rhs: [Character], limit: Int
-	) throws -> Int? {
-		var previous = Array(0...rhs.count)
-		for (row, lhsCharacter) in lhs.enumerated() {
-			try Task.checkCancellation()
-			var current = [row + 1]
-			for (column, rhsCharacter) in rhs.enumerated() {
-				current.append(
-					lhsCharacter == rhsCharacter
-						? previous[column]
-						: min(previous[column], current[column], previous[column + 1]) + 1
-				)
-			}
-			if current.min() ?? limit + 1 > limit { return nil }
-			previous = current
-		}
-		let distance = previous.last ?? limit + 1
-		return distance <= limit ? distance : nil
+		return best <= 1 ? best : nil
 	}
 
 	package static func shouldPublishResults(

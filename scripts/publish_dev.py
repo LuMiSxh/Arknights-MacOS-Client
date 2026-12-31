@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import os
 import re
 import secrets
@@ -27,6 +26,7 @@ from lib.common import (
     require_file,
     run,
     run_main,
+    sha256_file,
 )
 from lib.console import info, make_app, stdout, success, warning
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
@@ -131,15 +131,6 @@ def load_publish_config(
         return PublishConfig.model_validate(raw)
     except ValidationError as error:
         fail(f"invalid publish configuration: {_describe_errors(error)}")
-
-
-def sha256_file(path: Path) -> str:
-    """Compute the lowercase hexadecimal SHA-256 digest of `path`."""
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def build_subpath(

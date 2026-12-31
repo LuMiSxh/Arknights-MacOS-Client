@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
 
-import Darwin
-import Dispatch
 import Foundation
 
 enum DiscordIPCError: Error, Sendable {
@@ -84,34 +82,21 @@ package struct DiscordIPCButton: Encodable, Equatable, Sendable {
 /// Opens Discord's local IPC socket, performs the handshake, and sends activity updates.
 ///
 /// One instance owns one socket. The caller creates a new connection for each attempt. The actor
-/// confines the socket state machine; a dispatch source delivers reads and blocking socket work
-/// runs on concurrent helpers.
+/// confines the protocol state; a `DiscordIPCStream` owns the socket.
 package actor DiscordIPCConnection {
 	private let maximumPayloadBytes: Int
 	private let handshakeTimeout: Duration
 	private let clock: any Clock<Duration>
 	private let reportProtocolError: @Sendable (String) -> Void
-	private let openSocket: @Sendable () throws -> Int32
-	private let sourceQueue = DispatchQueue(
-		label: "com.lumisxh.arknights-client.discord-ipc.events")
-	private var descriptor: Int32 = -1
-	private var readSource: DispatchSourceRead?
-	private var isReadSourceSuspended = false
+	private let openStream: @Sendable () async throws -> any DiscordIPCStream
+	private var stream: (any DiscordIPCStream)?
 	private var handshakeTimer: Task<Void, Never>?
 	private var buffer = Data()
 	private var handshakeContinuation: CheckedContinuation<Void, any Error>?
 	private var disconnectContinuations: [CheckedContinuation<Void, Never>] = []
-	private var pendingWrites: [PendingWrite] = []
-	private var isDrainingWrites = false
-	private var isWritingToDescriptor = false
-	private var isClosePending = false
-	private var isClosed = false
+	private var closeReason: (any Error)?
 	private var isReady = false
-
-	private struct PendingWrite {
-		let data: Data
-		let continuation: CheckedContinuation<Void, any Error>
-	}
+	private var isClosed: Bool { closeReason != nil }
 
 	// Actors cannot have convenience initializers, so both initializers set the stored properties.
 	package init(
@@ -126,33 +111,31 @@ package actor DiscordIPCConnection {
 		self.handshakeTimeout = handshakeTimeout
 		self.clock = clock
 		self.reportProtocolError = reportProtocolError
-		self.openSocket = { try Self.openSocket(at: urls) }
+		self.openStream = { try await DiscordIPCSocketStream.open(firstOf: urls) }
 	}
 
-	// Tests supply a socketpair descriptor because the test harness denies bind(2).
+	// Tests supply an in-memory stream because the test harness denies sockets.
 	init(
 		maximumPayloadBytes: Int,
 		handshakeTimeout: Duration,
 		clock: any Clock<Duration> = ContinuousClock(),
 		reportProtocolError: @escaping @Sendable (String) -> Void = { _ in },
-		openSocket: @escaping @Sendable () throws -> Int32
+		openStream: @escaping @Sendable () async throws -> any DiscordIPCStream
 	) {
 		self.maximumPayloadBytes = maximumPayloadBytes
 		self.handshakeTimeout = handshakeTimeout
 		self.clock = clock
 		self.reportProtocolError = reportProtocolError
-		self.openSocket = openSocket
+		self.openStream = openStream
 	}
 
 	deinit {
 		handshakeTimer?.cancel()
-		if let readSource {
-			Self.cancel(readSource, wasSuspended: isReadSourceSuspended)
-		}
+		stream?.cancel()
 	}
 
-	/// Longest wait for a full socket buffer to drain before a write fails.
-	private static let writeStallTimeoutMilliseconds: Int32 = 1_000
+	/// Longest wait for Discord to accept a frame before the connection closes.
+	private static let writeStallTimeout: Duration = .seconds(1)
 
 	/// Connects and returns after Discord sends the `READY` dispatch.
 	package func connect(clientID: String) async throws {
@@ -165,24 +148,24 @@ package actor DiscordIPCConnection {
 
 	private func beginConnect(_ handshake: Data) async throws {
 		guard !isClosed else { throw DiscordIPCError.connectionClosed }
-		let socketDescriptor: Int32
+		let stream: any DiscordIPCStream
 		do {
-			socketDescriptor = try await Self.openedDescriptor(by: openSocket)
+			stream = try await openStream()
 		} catch {
 			close(error: error)
 			throw error
 		}
 		guard !isClosed else {
-			Darwin.close(socketDescriptor)
+			stream.cancel()
 			throw DiscordIPCError.connectionClosed
 		}
 		if Task.isCancelled {
-			Darwin.close(socketDescriptor)
+			stream.cancel()
 			close(error: CancellationError())
 			throw CancellationError()
 		}
-		descriptor = socketDescriptor
-		installReadSource(descriptor: socketDescriptor)
+		self.stream = stream
+		startReading(stream)
 		// Every resumption nils `handshakeContinuation` first, so the READY, timeout, close, and
 		// cancellation paths cannot resume it twice. The cancel hop runs on the actor after the
 		// continuation is stored, because the body below stores it without suspending.
@@ -205,7 +188,8 @@ package actor DiscordIPCConnection {
 
 	private func sendHandshake(_ frame: Data) async {
 		do {
-			try await writeFrame(frame)
+			// The handshake timeout bounds this write.
+			try await stream?.send(frame)
 		} catch {
 			close(error: error)
 		}
@@ -219,12 +203,7 @@ package actor DiscordIPCConnection {
 			maximumPayloadBytes: maximumPayloadBytes
 		)
 		guard !isClosed, isReady else { throw DiscordIPCError.connectionClosed }
-		do {
-			try await writeFrame(frame)
-		} catch {
-			close(error: error)
-			throw error
-		}
+		try await send(frame)
 	}
 
 	/// Returns when Discord closes the socket or the caller disconnects.
@@ -242,51 +221,38 @@ package actor DiscordIPCConnection {
 		close(error: nil)
 	}
 
-	private func installReadSource(descriptor fd: Int32) {
-		let source = DispatchSource.makeReadSource(fileDescriptor: fd, queue: sourceQueue)
-		source.setEventHandler { [weak self] in
-			guard let self else { return }
-			Task { await self.readAvailable() }
+	// The task holds the actor only while it handles a chunk, so an abandoned connection can
+	// deinit and cancel the stream.
+	private func startReading(_ stream: any DiscordIPCStream) {
+		Task { [weak self] in
+			do {
+				while let chunk = try await stream.receive() {
+					guard await self?.consume(chunk) == true else { return }
+				}
+				await self?.close(error: DiscordIPCError.connectionClosed)
+			} catch {
+				await self?.close(error: error)
+			}
 		}
-		// Dispatch requires the descriptor to stay open until cancellation completes, so the
-		// source owns the only close.
-		source.setCancelHandler { Darwin.close(fd) }
-		readSource = source
-		source.resume()
 	}
 
-	/// Drains the non-blocking socket; the source delivers readiness and hops into the actor.
-	private func readAvailable() async {
-		while !isClosed {
-			var chunk = Data(count: 4_096)
-			let count = chunk.withUnsafeMutableBytes { bytes in
-				Darwin.read(descriptor, bytes.baseAddress, bytes.count)
+	/// Handles every complete frame and returns false once the connection is closed.
+	private func consume(_ chunk: Data) async -> Bool {
+		guard !isClosed else { return false }
+		buffer.append(chunk)
+		do {
+			while !isClosed,
+				let frame = try DiscordIPCFrameCodec.decode(
+					from: &buffer,
+					maximumPayloadBytes: maximumPayloadBytes
+				)
+			{
+				await handle(frame)
 			}
-			if count > 0 {
-				buffer.append(chunk.prefix(count))
-				do {
-					while let frame = try DiscordIPCFrameCodec.decode(
-						from: &buffer,
-						maximumPayloadBytes: maximumPayloadBytes
-					) {
-						await handle(frame)
-						if isClosed { return }
-					}
-				} catch {
-					close(error: error)
-					return
-				}
-				continue
-			}
-			if count == 0 {
-				close(error: DiscordIPCError.connectionClosed)
-				return
-			}
-			if errno == EINTR { continue }
-			if errno == EAGAIN || errno == EWOULDBLOCK { return }
-			close(error: DiscordIPCError.readFailed(errno))
-			return
+		} catch {
+			close(error: error)
 		}
+		return !isClosed
 	}
 
 	private func handle(_ frame: DiscordIPCFrame) async {
@@ -299,7 +265,7 @@ package actor DiscordIPCConnection {
 					DiscordIPCFrame(opcode: .pong, payload: frame.payload),
 					maximumPayloadBytes: maximumPayloadBytes
 				)
-				try await writeFrame(pong)
+				try await send(pong)
 			} catch {
 				close(error: error)
 			}
@@ -365,110 +331,31 @@ package actor DiscordIPCConnection {
 		close(error: DiscordIPCError.handshakeTimedOut)
 	}
 
-	/// Opens the socket off the cooperative pool because `connect(2)` may block.
-	@concurrent
-	private static func openedDescriptor(
-		by openSocket: @Sendable () throws -> Int32
-	) async throws -> Int32 {
-		try openSocket()
-	}
-
-	/// Writes every byte off the cooperative pool, polling when the full socket buffer drains.
-	@concurrent
-	private static func writeAll(_ frame: Data, to descriptor: Int32) async throws {
-		try frame.withUnsafeBytes { bytes in
-			guard let baseAddress = bytes.baseAddress else { return }
-			var offset = 0
-			while offset < bytes.count {
-				let count = Darwin.write(
-					descriptor,
-					baseAddress.advanced(by: offset),
-					bytes.count - offset
-				)
-				if count < 0 {
-					if errno == EINTR { continue }
-					if errno == EAGAIN || errno == EWOULDBLOCK {
-						try waitUntilWritable(descriptor)
-						continue
-					}
-					throw DiscordIPCError.writeFailed(errno)
-				}
-				guard count > 0 else { throw DiscordIPCError.writeFailed(EIO) }
-				offset += count
-			}
-		}
-	}
-
-	/// Blocks the writing helper until the socket accepts more bytes, for at most the stall bound.
-	private static func waitUntilWritable(_ descriptor: Int32) throws {
-		var pollDescriptor = pollfd(fd: descriptor, events: Int16(POLLOUT), revents: 0)
-		while true {
-			let ready = poll(&pollDescriptor, 1, writeStallTimeoutMilliseconds)
-			if ready > 0 { return }
-			if ready == 0 { throw DiscordIPCError.writeFailed(ETIMEDOUT) }
-			if errno != EINTR { throw DiscordIPCError.writeFailed(errno) }
-		}
-	}
-
-	/// Queues a frame so writes reach the socket one at a time.
-	private func writeFrame(_ frame: Data) async throws {
-		try await withCheckedThrowingContinuation {
-			(continuation: CheckedContinuation<Void, any Error>) in
-			guard !isClosed else {
-				continuation.resume(throwing: DiscordIPCError.connectionClosed)
-				return
-			}
-			pendingWrites.append(PendingWrite(data: frame, continuation: continuation))
-			guard !isDrainingWrites else { return }
-			isDrainingWrites = true
-			Task { await self.drainWrites() }
-		}
-	}
-
-	private func drainWrites() async {
-		while let write = pendingWrites.first {
-			pendingWrites.removeFirst()
-			guard !isClosed, descriptor >= 0 else {
-				let error = DiscordIPCError.connectionClosed
-				write.continuation.resume(throwing: error)
-				failPendingWrites(with: error)
-				isDrainingWrites = false
-				return
-			}
-			isWritingToDescriptor = true
+	/// Sends a frame after the handshake and closes the connection if Discord stops reading.
+	private func send(_ frame: Data) async throws {
+		guard !isClosed, let stream else { throw DiscordIPCError.connectionClosed }
+		let stallTimer = Task { [weak self, clock] in
 			do {
-				try await Self.writeAll(write.data, to: descriptor)
+				try await clock.sleep(for: Self.writeStallTimeout)
 			} catch {
-				isWritingToDescriptor = false
-				if isClosePending {
-					closeDescriptor()
-				}
-				close(error: error)
-				write.continuation.resume(throwing: error)
-				failPendingWrites(with: error)
-				isDrainingWrites = false
 				return
 			}
-			isWritingToDescriptor = false
-			write.continuation.resume()
-			if isClosePending {
-				closeDescriptor()
-			}
+			await self?.close(error: DiscordIPCError.writeFailed(ETIMEDOUT))
 		}
-		isDrainingWrites = false
-	}
-
-	private func failPendingWrites(with error: any Error) {
-		let pending = pendingWrites
-		pendingWrites.removeAll()
-		for write in pending {
-			write.continuation.resume(throwing: error)
+		defer { stallTimer.cancel() }
+		do {
+			try await stream.send(frame)
+		} catch {
+			close(error: error)
+			// The reason the connection closed explains more than the cancelled write does.
+			throw closeReason ?? error
 		}
 	}
 
 	private func close(error: (any Error)?) {
 		guard !isClosed else { return }
-		isClosed = true
+		let reason = error ?? DiscordIPCError.connectionClosed
+		closeReason = reason
 		isReady = false
 		handshakeTimer?.cancel()
 		handshakeTimer = nil
@@ -476,7 +363,7 @@ package actor DiscordIPCConnection {
 
 		let handshake = handshakeContinuation
 		handshakeContinuation = nil
-		handshake?.resume(throwing: error ?? DiscordIPCError.connectionClosed)
+		handshake?.resume(throwing: reason)
 
 		let waiters = disconnectContinuations
 		disconnectContinuations.removeAll()
@@ -484,81 +371,8 @@ package actor DiscordIPCConnection {
 			waiter.resume()
 		}
 
-		// Keep the descriptor open until the offloaded write returns, so it never targets a reused fd.
-		// Suspending the source meanwhile stops level-triggered read events from queueing hops.
-		if isWritingToDescriptor {
-			isClosePending = true
-			if let readSource, !isReadSourceSuspended {
-				readSource.suspend()
-				isReadSourceSuspended = true
-			}
-		} else {
-			closeDescriptor()
-		}
-	}
-
-	/// Retires the read source; its cancel handler closes the descriptor.
-	private func closeDescriptor() {
-		isClosePending = false
-		if let readSource {
-			Self.cancel(readSource, wasSuspended: isReadSourceSuspended)
-			self.readSource = nil
-			isReadSourceSuspended = false
-		}
-		descriptor = -1
-	}
-
-	/// A suspended source runs its cancel handler only after a matching resume.
-	private static func cancel(_ source: DispatchSourceRead, wasSuspended: Bool) {
-		source.cancel()
-		if wasSuspended {
-			source.resume()
-		}
-	}
-
-	private static func openSocket(at urls: [URL]) throws -> Int32 {
-		for url in urls {
-			if let fd = openSocket(to: url) { return fd }
-		}
-		throw DiscordIPCError.socketUnavailable
-	}
-
-	/// Returns a connected, non-blocking socket, or nil when `url` does not accept one.
-	private static func openSocket(to url: URL) -> Int32? {
-		let path = Array(url.path.utf8)
-		let pathCapacity = MemoryLayout.size(ofValue: sockaddr_un().sun_path)
-		guard path.count < pathCapacity else { return nil }
-
-		let fd = socket(AF_UNIX, SOCK_STREAM, 0)
-		guard fd >= 0 else { return nil }
-		var noSignal: Int32 = 1
-		guard
-			setsockopt(
-				fd, SOL_SOCKET, SO_NOSIGPIPE, &noSignal, socklen_t(MemoryLayout<Int32>.size)) == 0
-		else {
-			Darwin.close(fd)
-			return nil
-		}
-
-		var address = sockaddr_un()
-		address.sun_family = sa_family_t(AF_UNIX)
-		address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
-		withUnsafeMutableBytes(of: &address.sun_path) { bytes in
-			path.withUnsafeBytes { bytes.copyBytes(from: $0) }
-			bytes[path.count] = 0
-		}
-		let length = socklen_t(MemoryLayout<sockaddr_un>.size)
-		let connected = withUnsafePointer(to: &address) { pointer in
-			pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { socketAddress in
-				Darwin.connect(fd, socketAddress, length) == 0
-			}
-		}
-		let flags = fcntl(fd, F_GETFL)
-		guard connected, flags >= 0, fcntl(fd, F_SETFL, flags | O_NONBLOCK) == 0 else {
-			Darwin.close(fd)
-			return nil
-		}
-		return fd
+		stream?.cancel()
+		stream = nil
 	}
 
 	private static func handshakeFrame(
