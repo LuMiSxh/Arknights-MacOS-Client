@@ -7450,7 +7450,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出同时会停止正在运行的游戏。"
+            "value" : "退出时也会停止正在运行的游戏。"
           }
         }
       }
@@ -7467,7 +7467,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查阅安装、启动与显示常见问题的解决方法。"
+            "value" : "查阅安装、游戏启动与显示常见问题的解决方法。"
           }
         }
       }
@@ -7705,7 +7705,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新启动启动器，使所有菜单和窗口切换至所选语言。"
+            "value" : "重启启动器，使所有菜单和窗口切换至所选语言。"
           }
         }
       }
@@ -7909,7 +7909,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "移除两项缓存。下次启动游戏会变慢。"
+            "value" : "清除这两项缓存。下次启动游戏会变慢。"
           }
         }
       }
@@ -8232,7 +8232,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 后刷新"
+            "value" : "%@后刷新"
           }
         }
       }
@@ -8572,7 +8572,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重新运行设置…"
+            "value" : "重新运行设置引导…"
           }
         }
       }
@@ -8810,7 +8810,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存启动器与游戏日志以及你的显示设置。日志已脱敏隐藏主文件夹路径与 URL 查询参数，不会上传任何内容。分享前请先检查文件内容。"
+            "value" : "保存启动器与游戏日志以及你的显示设置。日志会隐去主文件夹路径与 URL 查询参数，不会上传任何内容。分享前请先检查文件内容。"
           }
         }
       }
@@ -9048,7 +9048,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择并在搜索中使用此确切标题"
+            "value" : "请选中此完整标题并用于搜索"
           }
         }
       }
@@ -9184,7 +9184,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "配置来自 %2$@ 的 %1$@ 运行环境与游戏文件"
+            "value" : "为 %2$@ 运营的 %1$@ 配置运行环境与游戏文件"
           }
         }
       }
@@ -9337,7 +9337,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "适用于设置、引导和对话框。主界面保留独立控件。"
+            "value" : "适用于设置页面、设置引导和对话框。主界面保留独立控件。"
           }
         }
       }
@@ -9388,7 +9388,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置助手"
+            "value" : "设置引导"
           }
         }
       }
@@ -9405,7 +9405,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "配置将从下载停止的位置继续。"
+            "value" : "设置引导将从下载停止的位置继续。"
           }
         }
       }
@@ -9422,7 +9422,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置助手会帮你选择服务器、安装游戏并配置基本偏好。你可以随时在“设置 → 通用”中重新运行。"
+            "value" : "设置引导会帮你选择服务器、安装游戏并配置基本偏好。你可以随时在“设置 → 通用”中重新运行。"
           }
         }
       }
@@ -9711,7 +9711,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "游戏运行时，在你的 Discord 资料上显示游戏名称、所选服务器和游玩时长。"
+            "value" : "游戏运行时，在你的 Discord 个人资料上显示游戏名称、所选服务器和游玩时长。"
           }
         }
       }
@@ -9745,7 +9745,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在开始按钮上方显示已安装版本和更新检查入口。"
+            "value" : "在“开始游戏”按钮上方显示已安装版本和更新检查入口。"
           }
         }
       }
@@ -9847,7 +9847,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "跳过设置"
+            "value" : "跳过设置引导"
           }
         }
       }
@@ -10051,7 +10051,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "直接启动上次游玩的服务器，并在游戏关闭后退出。打开应用时按住 Option 键可进入启动器；有更新或配置需要处理时会自动打开启动器。"
+            "value" : "直接启动上次游玩的服务器，并在游戏关闭后退出。打开应用时按住 Option 键可进入启动器；有更新或设置引导需要处理时会自动打开启动器。"
           }
         }
       }
@@ -10799,7 +10799,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "显示在启动器后方的图片或视频，你也可以直接拖放文件到此处。"
+            "value" : "用作启动器背景的图片或视频。你也可以将文件拖放到此处。"
           }
         }
       }
@@ -11088,7 +11088,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "启动器会保持安装。"
+            "value" : "启动器会保留。"
           }
         }
       }
@@ -11785,7 +11785,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "卸载 %@ 的明日方舟？"
+            "value" : "卸载明日方舟 %@？"
           }
         }
       }
@@ -11989,7 +11989,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "配置前先更新"
+            "value" : "请先更新，再开始设置引导"
           }
         }
       }
@@ -12108,7 +12108,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "现在可以在“设置 → 更新”中跟随 Canary 渠道。请确认一次你的配置以继续。"
+            "value" : "现在可以在“设置 → 更新”中选择测试版渠道。请确认一次你的配置以继续。"
           }
         }
       }
@@ -12482,7 +12482,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新版本 %@ 已可用。请安装新版启动器并重新打开。配置会暂缓执行，以确保引导步骤与所用版本匹配。"
+            "value" : "新版本 %@ 已可用。请安装新版启动器并重新打开。设置引导会暂缓进行，以确保步骤与你使用的版本匹配。"
           }
         }
       }
@@ -12499,7 +12499,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1.0 版本改为单独下载游戏运行环境，并支持全新的 ARM64 运行环境。设置助手会一次性安装它。你的服务器、游戏位置与设置保持不变。"
+            "value" : "1.0 版本改为单独下载游戏运行环境，并支持全新的 ARM64 运行环境。设置引导会安装运行环境，此操作只需进行一次。你的服务器、游戏位置与设置保持不变。"
           }
         }
       }
@@ -12754,7 +12754,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请等待存储移动完成。"
+            "value" : "请等待存储位置迁移完成。"
           }
         }
       }
@@ -12822,7 +12822,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "欢迎使用 Arknights Client。请选择你的服务器以开始配置。"
+            "value" : "欢迎使用 Arknights Client。请选择你的服务器以开始设置引导。"
           }
         }
       }
@@ -13162,7 +13162,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "系统将在启动器更新检查完成后立即检查你的 Mac。"
+            "value" : "启动器更新检查完成后，会立即检查你的 Mac。"
           }
         }
       }
