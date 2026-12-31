@@ -13,6 +13,7 @@ struct DownloadStatusLine: View {
 	let rate: String?
 	let accessibilityValue: String
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+	@Environment(\.launcherTheme) private var theme
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: LauncherTokens.Spacing.compact) {
@@ -69,7 +70,7 @@ struct DownloadStatusLine: View {
 		if let detail {
 			Text(detail)
 				.font(.caption)
-				.foregroundStyle(.secondary)
+				.foregroundStyle(theme.textSecondary)
 				.monospacedDigit()
 				.frame(
 					minWidth: AppConstants.HUD.downloadProgressDetailMinWidth,
@@ -90,7 +91,7 @@ struct DownloadStatusLine: View {
 					alignment: alignment
 				)
 				.font(.caption)
-				.foregroundStyle(.secondary)
+				.foregroundStyle(theme.textSecondary)
 				.lineLimit(1)
 				.accessibilityElement(children: .combine)
 		}

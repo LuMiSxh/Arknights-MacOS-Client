@@ -52,6 +52,36 @@ private func accentInkContrast(accent: SIMD3<Double>, mode: Mode) {
 	#expect(ratio >= 4.5, "contrast \(ratio)")
 }
 
+@MainActor
+@Test("Danger text reaches 4.5:1 on the danger button surface", arguments: Mode.all)
+private func dangerTextContrast(mode: Mode) {
+	let theme = LauncherTheme(
+		accent: .blue,
+		colorScheme: mode.colorScheme, isActive: mode.isActive,
+		increasedContrast: false, reduceTransparency: false)
+	let ink = theme.dangerText.resolve(in: EnvironmentValues())
+	let inkLuminance = luminance(
+		RGB(Double(ink.linearRed), Double(ink.linearGreen), Double(ink.linearBlue)))
+	let surfaceLuminance = luminance(linear(dangerButtonSurface(mode: mode)))
+
+	let ratio =
+		(max(inkLuminance, surfaceLuminance) + 0.05)
+		/ (min(inkLuminance, surfaceLuminance) + 0.05)
+
+	#expect(ratio >= 4.5, "contrast \(ratio)")
+}
+
+/// The danger button: the neutral base tinted with danger at 36% in dark mode and 40% in light mode.
+private func dangerButtonSurface(mode: Mode) -> RGB {
+	let isDark = mode.colorScheme == .dark
+	return switch (isDark, mode.isActive) {
+	case (true, true): RGB(107, 46, 56)
+	case (true, false): RGB(107, 107, 107)
+	case (false, true): RGB(223, 170, 181)
+	case (false, false): RGB(223, 223, 225)
+	}
+}
+
 private func surface(accent: RGB, mode: Mode) -> RGB {
 	let isDark = mode.colorScheme == .dark
 	// The dark active value is measured on macOS 27.

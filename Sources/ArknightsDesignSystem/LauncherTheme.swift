@@ -43,7 +43,7 @@ package struct LauncherTheme: Equatable, Sendable {
 	package let danger: Color
 	/// Label on a danger button: near-white pink in dark mode, so it stays readable on the red glass.
 	let dangerInk: Color
-	/// Danger text on neutral surfaces. Light mode uses the darkened `dangerInk` red.
+	/// Danger text on neutral surfaces. Light mode darkens the hue to 4.5:1 on the danger button.
 	package let dangerText: Color
 	/// Solid fill for destructive HUD and icon controls.
 	let dangerSurface: Color
@@ -133,7 +133,10 @@ package struct LauncherTheme: Equatable, Sendable {
 			isDark
 			? Self.darkInk(from: fill, on: fill)
 			: Self.legibleInk(
-				fill, on: Self.tintedSurfaceLuminance(of: fill, isDark: false), lightening: false)
+				fill,
+				on: Self.tintedSurfaceLuminance(
+					of: fill, isDark: false, share: Self.accentGlassShare),
+				lightening: false)
 		accentGlassTint = fill.opacity(Glass.tintOpacity)
 		accentGlassStroke = fill.opacity(Glass.strokeOpacity)
 		footerGlassTint = isDark ? fill.opacity(Glass.tintOpacity) : Color.white.opacity(0.80)
@@ -141,6 +144,7 @@ package struct LauncherTheme: Equatable, Sendable {
 		self.danger = danger
 		dangerInk =
 			isDark ? tone(hue: Self.dangerHue, saturation: 0.22, brightness: 1) : danger
+		let dangerGlassShare = isDark ? 0.36 : 0.40
 		// Red reads darker than the accents on the glass backplate, so it needs a stronger tint.
 		dangerText =
 			isDark
@@ -148,9 +152,13 @@ package struct LauncherTheme: Equatable, Sendable {
 				from: increasedContrast
 					? Self.dangerForegroundHighContrast : Self.dangerForeground,
 				on: danger)
-			: danger
+			: Self.legibleInk(
+				danger,
+				on: Self.tintedSurfaceLuminance(
+					of: danger, isDark: false, share: dangerGlassShare),
+				lightening: false)
 		dangerSurface = Self.dangerSurfaceRGB
-		dangerGlassTint = danger.opacity(isDark ? 0.36 : 0.40)
+		dangerGlassTint = danger.opacity(dangerGlassShare)
 		dangerGlassStroke = danger.opacity(Glass.strokeOpacity)
 		// Warning and success surfaces keep their brand values. Only the ink adapts to the mode.
 		warning = Self.warningRGB
@@ -208,13 +216,16 @@ package struct LauncherTheme: Equatable, Sendable {
 			+ 0.0722 * Double(resolved.linearBlue)
 	}
 
-	/// Luminance of a control surface: the mode's neutral base mixed with the accent fill.
-	private static func tintedSurfaceLuminance(of fill: Color, isDark: Bool) -> Double {
-		// Matches macOS 27 glass, where accent rgb(88,92,214) measures rgb(54,56,100) in dark mode
-		// and about 3.4:1 against itself in light mode.
-		let accentShare = 0.365
+	/// Accent share of the control surface. Matches macOS 27 glass, where accent rgb(88,92,214)
+	/// measures rgb(54,56,100) in dark mode and about 3.4:1 against itself in light mode.
+	private static let accentGlassShare = 0.365
+
+	/// Luminance of a control surface: the mode's neutral base mixed with the fill at `share`.
+	private static func tintedSurfaceLuminance(
+		of fill: Color, isDark: Bool, share: Double
+	) -> Double {
 		let base = encodedRGB(of: hex(isDark ? 0x232323 : 0xF9F9FC))
-		return luminance(of: color(base + (encodedRGB(of: fill) - base) * accentShare))
+		return luminance(of: color(base + (encodedRGB(of: fill) - base) * share))
 	}
 
 	/// Moves a color towards white, or lowers its brightness, only as far as needed for
@@ -252,7 +263,9 @@ package struct LauncherTheme: Equatable, Sendable {
 	/// Lightens a color for dark-mode text on a control surface tinted with `fill`.
 	private static func darkInk(from color: Color, on fill: Color) -> Color {
 		legibleInk(
-			color, on: tintedSurfaceLuminance(of: fill, isDark: true), lightening: true)
+			color,
+			on: tintedSurfaceLuminance(of: fill, isDark: true, share: accentGlassShare),
+			lightening: true)
 	}
 
 	/// Darkens a semantic color for text on the light sheet.
