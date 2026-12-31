@@ -40,6 +40,7 @@ struct LauncherActivityStatusView: View {
 				PlainStatusText(verbatimTitle: statusTitle)
 			}
 		}
+		.launcherAnimation(.state, value: lifecycle.state.presentation.status)
 	}
 
 	private var statusTitle: String {

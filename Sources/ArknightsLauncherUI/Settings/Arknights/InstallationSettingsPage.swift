@@ -14,6 +14,7 @@ struct InstallationSettingsPage: View {
 	let actions: any LauncherInstallationActions
 	let maintenance: any LauncherSettingsActions
 	@State private var confirmation: InstallationConfirmation?
+	@State private var isConfirmingRepair = false
 
 	var body: some View {
 		SettingsPage(
@@ -73,8 +74,8 @@ struct InstallationSettingsPage: View {
 					CapsuleActionButton(
 						title: "Repair",
 						systemImage: "wrench.and.screwdriver",
-						tone: .neutral,
-						action: actions.repairGame
+						tone: .warning,
+						action: { isConfirmingRepair = true }
 					)
 					.disabled(!installation.isInstalled || !installation.canInstall)
 				}
@@ -96,8 +97,8 @@ struct InstallationSettingsPage: View {
 							CapsuleActionButton(
 								title: "Repair",
 								systemImage: "wrench.and.screwdriver",
-								tone: .neutral,
-								action: actions.repairGame
+								tone: .warning,
+								action: { isConfirmingRepair = true }
 							)
 							.disabled(!installation.canInstall)
 						}
@@ -107,6 +108,9 @@ struct InstallationSettingsPage: View {
 					SettingsFootnote("Install the game before you verify or repair it.")
 				}
 			}
+			.repairGameConfirmation(
+				$isConfirmingRepair, confirm: actions.repairGame, cancel: {}
+			)
 
 			DangerZonePanel {
 				InstallationConfirmationRow(

@@ -118,3 +118,32 @@ extension View {
 		}
 	}
 }
+
+/// The repair question. Settings and the failure window ask it, so both share these strings.
+enum RepairGameConfirmation {
+	static let title: LocalizedStringResource = "Repair game files?"
+	static let message: LocalizedStringResource =
+		"Every game file for this server will be checked. Missing or damaged files will be downloaded again and may use substantial data. Launcher settings and the game environment stay as they are."
+	static let confirmTitle: LocalizedStringResource = "Start Repair"
+}
+
+extension View {
+	/// Asks before a repair starts. `cancel` runs only when the user chooses **Cancel**.
+	func repairGameConfirmation(
+		_ isPresented: Binding<Bool>,
+		confirm: @escaping @MainActor () -> Void,
+		cancel: @escaping @MainActor () -> Void
+	) -> some View {
+		confirmationDialog(
+			RepairGameConfirmation.title,
+			isPresented: isPresented,
+			titleVisibility: .visible
+		) {
+			Button(RepairGameConfirmation.confirmTitle, action: confirm)
+			Button("Cancel", role: .cancel, action: cancel)
+				.keyboardShortcut(.defaultAction)
+		} message: {
+			Text(RepairGameConfirmation.message)
+		}
+	}
+}

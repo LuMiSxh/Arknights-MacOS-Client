@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Quitting Arknights Client while the game runs now asks you to choose **Quit** or **Cancel**. Logging out, restarting, or shutting down the Mac never asks.
 - **Cancel** is now the default button in dialogs that confirm a deletion, a reset, or another risky change. **Rebuild game environment** in **Settings → Help → Troubleshooting** now uses the warning color, because it keeps game files and logins.
 - On Home, the downloaded size, speed, and time left now sit next to the action buttons.
+- **Repair** in **Settings → Installation** now asks before it starts, because it may download a lot of data.
 - Titles in **Settings**, in setup, and in the launcher's own dialogs now use the Oswald typeface. In a Chinese interface, Chinese titles use Glow Sans SC Condensed.
 - Messages about game service, gallery service, and damaged download failures now say what to check before you try again. More preset gallery, artwork, and app icon failures now show a support code and **Get Help**.
 - The preset gallery and **Settings → Storage** now say "artwork" everywhere instead of mixing it with "wallpaper".
@@ -55,7 +56,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A gallery download that fails halfway no longer replaces the saved gallery, and a failed artwork import no longer blocks the official artwork.
 - **Help → Save Diagnostics…** now includes crash reports of Wine and the game, and keeps the end of a large log instead of the start. It also redacts tokens and IDs inside escaped text.
 - Hovered rows in **Settings → About** are now readable in light mode.
-- Text and icons in the accent color, such as **Play**, are now readable with every artwork, in dark and light mode.
+- Text and icons in the accent color, such as **Play**, are now readable with every artwork, in dark and light mode. Red buttons in light mode and the download details on Home are also easier to read.
+- With **Reduce Motion** on, the selection in segmented controls now fades instead of sliding.
 - VoiceOver can now switch servers in the daily reset list on Home, and names the setting that each control in **Settings** belongs to.
 - Long names in the preset gallery no longer push their picture out of line.
 - Short notices and the **Launcher Update** dialog no longer scroll when all their text fits.

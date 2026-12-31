@@ -93,9 +93,10 @@ package struct ContentView: View {
 			}
 			.environment(\.decorativeMotionEnabled, homeLayerMotionEnabled)
 		}
-		.disabled(updateOverlayIsPresented)
-		.allowsHitTesting(!updateOverlayIsPresented)
-		.accessibilityHidden(updateOverlayIsPresented)
+		// The overlays attach below this container, so they stay live while Home is inert.
+		.disabled(isHomeInert)
+		.allowsHitTesting(!isHomeInert)
+		.accessibilityHidden(isHomeInert)
 		.background(LauncherVisuals.opaqueDim)
 		// Home artwork stays dark. The wordmark and its scrim follow brandingColorScheme; the HUD
 		// pills and the settings button follow homeColorScheme.
@@ -163,18 +164,9 @@ package struct ContentView: View {
 			.confirmsRosettaInstallation(
 				isPresented: rosettaConfirmationBinding, install: installRosetta
 			)
-			.confirmationDialog(
-				"Repair game files?",
-				isPresented: repairConfirmationBinding,
-				titleVisibility: .visible
-			) {
-				Button("Start Repair", action: confirmRepair)
-				Button("Cancel", role: .cancel, action: cancelRepair)
-			} message: {
-				Text(
-					"Every game file for this server will be checked. Missing or damaged files will be downloaded again and may use substantial data. Launcher settings and the game environment stay as they are."
-				)
-			}
+			.repairGameConfirmation(
+				repairConfirmationBinding, confirm: confirmRepair, cancel: cancelRepair
+			)
 			.aceWarningConfirmation(model: model)
 			.installDirectoryConfirmation(model.arknights.installation)
 			.onAppear {
@@ -263,11 +255,14 @@ package struct ContentView: View {
 		}
 	}
 
-	@ViewBuilder
 	private var initialArtworkCover: some View {
-		if !model.customization.hasCompletedInitialArtworkLoad {
-			LauncherVisuals.opaqueDim.ignoresSafeArea()
-		}
+		let isCovered = !model.customization.hasCompletedInitialArtworkLoad
+		return LauncherVisuals.opaqueDim
+			.ignoresSafeArea()
+			.opacity(isCovered ? 1 : 0)
+			.allowsHitTesting(isCovered)
+			.accessibilityHidden(true)
+			.launcherAnimation(.state, value: isCovered)
 	}
 
 	var sheetPresentation: Binding<LauncherPresentationDestination?> {
@@ -299,6 +294,9 @@ package struct ContentView: View {
 		Binding(
 			get: { isRepairConfirmationPending },
 			set: { if !$0 { confirmation = nil } })
+	}
+	var isHomeInert: Bool {
+		updateOverlayIsPresented || onboardingIsPresentable
 	}
 	var onboardingIsPresentable: Bool {
 		presentation.showsOnboarding(isOnboardingPresented: onboarding.isPresented)

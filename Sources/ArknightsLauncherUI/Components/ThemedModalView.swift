@@ -119,7 +119,6 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 		.onChange(of: fittingHeight) { _, height in fittingHeightChange(height) }
 		.frame(width: modalSize.width, height: modalSize.height)
 		.launcherSurface(.modal)
-		.modifier(ModalEntrance(hasEntered: hasEntered, reduceMotion: reduceMotion))
 		.transition(
 			reduceMotion
 				? .opacity
@@ -174,18 +173,5 @@ struct ThemedModalView<Content: View, Actions: View>: View {
 		available: CGFloat
 	) -> CGFloat {
 		min(max(preferred, minimum), max(0, available))
-	}
-}
-
-// Lets modal content settle in after the native sheet lifecycle has placed the window.
-private struct ModalEntrance: ViewModifier {
-	let hasEntered: Bool
-	let reduceMotion: Bool
-
-	func body(content: Content) -> some View {
-		let entered = hasEntered || reduceMotion
-		content
-			.opacity(entered ? 1 : 0)
-			.scaleEffect(entered ? 1 : 0.97)
 	}
 }
