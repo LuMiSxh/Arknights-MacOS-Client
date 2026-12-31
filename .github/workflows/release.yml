@@ -135,15 +135,6 @@ jobs:
           test -n "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Restore the SwiftPM build directory
-        uses: actions/cache@v6.1.0
-        with:
-          path: ${{ github.workspace }}/.build
-          key: ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-${{ hashFiles('Package.swift', 'Package.resolved', 'Sources/**', 'Tests/**') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ runner.arch }}-swiftpm-${{ steps.swift.outputs.version }}-
-            ${{ runner.os }}-${{ runner.arch }}-swiftpm-
-
       - name: Restore the SwiftPM cache
         uses: actions/cache@v6.1.0
         with:
