@@ -43,8 +43,7 @@ extension View {
 		)
 	}
 
-	/// Uses the readable chromatic foreground only while the control is enabled. Disabled
-	/// colors retain their semantic hue and opacity instead of being normalized by contrastTint.
+	/// Uses `tint` while the control is enabled, and `disabledTint` otherwise.
 	package func adaptiveControlForeground(
 		_ tint: Color,
 		disabledTint: Color? = nil,
@@ -219,7 +218,7 @@ private struct AdaptiveControlForegroundModifier: ViewModifier {
 
 	func body(content: Content) -> some View {
 		if isEnabled && !isDisabled {
-			content.adaptiveTintForeground(tint)
+			content.foregroundStyle(tint)
 		} else {
 			content.foregroundStyle(disabledTint ?? tint)
 		}
