@@ -36,6 +36,12 @@
             "state" : "translated",
             "value" : "Copyright © 2026 LuMiSxh. Arknights belongs to Hypergryph and Yostar."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版权所有 © 2026 LuMiSxh。明日方舟归鹰角网络（Hypergryph）与悠星（Yostar）所有。"
+          }
         }
       }
     },
@@ -47,6 +53,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arknights uses local networking while the Windows game is running."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行 Windows 版明日方舟时，需要使用本地网络。"
           }
         }
       }
