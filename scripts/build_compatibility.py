@@ -22,6 +22,7 @@ from lib.common import (
     sha256_file,
 )
 from lib.console import child_output, info, make_app, success
+from lib.project_config import load_project_configuration
 
 SUPPORT_ROOT = PROJECT_DIR / "RuntimeSupport"
 MANIFEST = SUPPORT_ROOT / "support.toml"
@@ -99,7 +100,9 @@ def load_components() -> list[Component]:
         fail(f"unable to read compatibility manifest: {error}")
 
 
-def compile_artifact(source: Path, destination: Path, artifact: Artifact) -> None:
+def compile_artifact(
+    source: Path, destination: Path, artifact: Artifact, macos_version: str
+) -> None:
     kind = artifact["kind"]
     arguments = artifact.get("arguments", [])
     match kind:
@@ -124,6 +127,7 @@ def compile_artifact(source: Path, destination: Path, artifact: Artifact) -> Non
                     "arm64",
                     "-O2",
                     "-dynamiclib",
+                    f"-mmacosx-version-min={macos_version}",
                     *arguments,
                     *frameworks,
                     source,
@@ -150,24 +154,25 @@ def compiler_versions() -> tuple[str, ...]:
     )
 
 
-def components_key(compilers: tuple[str, ...]) -> str:
-    """Return the cache name for the current sources, this script, and `compilers`."""
+def components_key(compilers: tuple[str, ...], macos_version: str) -> str:
+    """Return the cache name for the current sources, this script, `compilers`, and the minimum macOS version."""
     sources = sorted(path for path in SUPPORT_ROOT.rglob("*") if path.is_file())
     inputs = (
         sha256_file(Path(__file__)),
         *(f"{path.relative_to(SUPPORT_ROOT)} {sha256_file(path)}" for path in sources),
         *compilers,
+        f"macos-version {macos_version}",
     )
     return hashlib.sha256("\n".join(inputs).encode()).hexdigest()
 
 
-def build(build_directory: Path) -> Path:
+def build(build_directory: Path, macos_version: str) -> Path:
     """Return the directory with the compiled components.
 
-    They are compiled only when a source, this script, a compiler, or the SDK changed.
+    They are compiled only when a source, this script, a compiler, the SDK, or the minimum macOS version changed.
     """
     cache = build_directory.resolve() / CACHE_DIRECTORY_NAME
-    destination = cache / components_key(compiler_versions())
+    destination = cache / components_key(compiler_versions(), macos_version)
     if destination.is_dir():
         info("Using the game compatibility components from the local cache")
         return destination
@@ -184,7 +189,7 @@ def build(build_directory: Path) -> Path:
                 # Zig writes a .pdb file next to its output, and only the artifact may reach the app.
                 compiled = scratch / artifact["output"]
                 child_output(f"Compiling {artifact['output']}")
-                compile_artifact(source, compiled, artifact)
+                compile_artifact(source, compiled, artifact, macos_version)
                 compiled.replace(staged / directory / artifact["output"])
         staged.replace(destination)
     return destination
@@ -200,10 +205,12 @@ def main(
         typer.Option("--show-key", help="Print the cache key without building."),
     ] = False,
 ) -> None:
+    configuration = load_project_configuration()
+    macos_version = configuration.package.macos_version
     if show_key:
-        print(components_key(compiler_versions()))
+        print(components_key(compiler_versions(), macos_version))
         return
-    success(f"Components are ready in {build(BUILD_DIR)}")
+    success(f"Components are ready in {build(BUILD_DIR, macos_version)}")
 
 
 if __name__ == "__main__":

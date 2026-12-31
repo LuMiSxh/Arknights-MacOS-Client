@@ -58,7 +58,10 @@ def test_components_compile_again_only_after_an_input_changed(
     compiled: list[str] = []
 
     def compile_with_side_file(
-        source: Path, destination: Path, artifact: build_compatibility.Artifact
+        source: Path,
+        destination: Path,
+        artifact: build_compatibility.Artifact,
+        macos_version: str,
     ) -> None:
         compiled.append(source.name)
         destination.write_bytes(b"MZ")
@@ -67,19 +70,22 @@ def test_components_compile_again_only_after_an_input_changed(
     monkeypatch.setattr(build_compatibility, "compile_artifact", compile_with_side_file)
     build_directory = tmp_path / "build"
 
-    first = build_compatibility.build(build_directory)
+    first = build_compatibility.build(build_directory, "15.0")
     files = [path.relative_to(first) for path in first.rglob("*") if path.is_file()]
     assert files == [Path("Example/example.exe")]
-    assert build_compatibility.build(build_directory) == first
+    assert build_compatibility.build(build_directory, "15.0") == first
     assert compiled == ["example.c"]
 
     (support_root / "Shared/Common.h").write_text("#define VALUE 2\n")
-    assert build_compatibility.build(build_directory) != first
+    assert build_compatibility.build(build_directory, "15.0") != first
     assert compiled == ["example.c", "example.c"]
 
     monkeypatch.setattr(build_compatibility, "compiler_versions", lambda: ("zig 2",))
-    build_compatibility.build(build_directory)
+    build_compatibility.build(build_directory, "15.0")
     assert compiled == ["example.c", "example.c", "example.c"]
+
+    build_compatibility.build(build_directory, "16.0")
+    assert compiled == ["example.c", "example.c", "example.c", "example.c"]
 
 
 def test_failed_build_is_not_reused(
@@ -90,7 +96,10 @@ def test_failed_build_is_not_reused(
     compiler_works = False
 
     def compile_or_fail(
-        source: Path, destination: Path, artifact: build_compatibility.Artifact
+        source: Path,
+        destination: Path,
+        artifact: build_compatibility.Artifact,
+        macos_version: str,
     ) -> None:
         destination.write_bytes(b"MZ")
         if not compiler_works:
@@ -99,8 +108,8 @@ def test_failed_build_is_not_reused(
 
     monkeypatch.setattr(build_compatibility, "compile_artifact", compile_or_fail)
     with pytest.raises(ScriptError, match="compiler stopped"):
-        build_compatibility.build(tmp_path / "build")
+        build_compatibility.build(tmp_path / "build", "15.0")
 
     compiler_works = True
-    build_compatibility.build(tmp_path / "build")
+    build_compatibility.build(tmp_path / "build", "15.0")
     assert compiled == ["example.c"]

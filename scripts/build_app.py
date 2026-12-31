@@ -325,7 +325,10 @@ def build(
 
         compatibility = resources / "Compatibility"
         helpers = copy_compatibility_helpers(
-            build_compatibility(build_directory), compatibility
+            build_compatibility(
+                build_directory, project_configuration.package.macos_version
+            ),
+            compatibility,
         )
         for helper in (path for path in helpers if path.suffix == ".dylib"):
             sign_code(helper)
