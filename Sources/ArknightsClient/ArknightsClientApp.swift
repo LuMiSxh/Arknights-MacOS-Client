@@ -87,6 +87,13 @@ struct ArknightsClientApp: App {
 			registerWindowActions()
 		}
 		.commands {
+			CommandGroup(replacing: .appSettings) {
+				Button("Settings…") {
+					registerWindowActions()
+					appDelegate.openLauncherSettings()
+				}
+				.keyboardShortcut(",", modifiers: .command)
+			}
 			CommandMenu("Game") {
 				Button("Play") {
 					model.actions.launch()

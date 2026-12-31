@@ -350,7 +350,6 @@ package struct ContentView: View {
 					minWidth: LauncherTokens.Control.minimumHitTarget,
 					minHeight: LauncherTokens.Control.minimumHitTarget
 				)
-				.keyboardShortcut(",", modifiers: .command)
 				.accessibilityHint(Text("Open launcher settings"))
 				.help("Open launcher settings")
 			}

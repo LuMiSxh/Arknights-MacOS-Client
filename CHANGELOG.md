@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - The launcher is now available in Simplified Chinese. **Launcher language** in **Settings → General → Language** lets you choose a language or follow **System Default**.
+- **Arknights Client → Settings…** (⌘,) opens the launcher settings from the menu bar.
 - **Game → Play** (⌘R) and **Game → Stop Game** (⇧⌘.) start and stop the game from the menu bar.
 - Home and setup now show the time left of a download. Setup now also shows the speed.
 - The **Install** step in setup now also shows the free space, and warns you when the drive is too small.
@@ -53,6 +54,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A gallery download that fails halfway no longer replaces the saved gallery, and a failed artwork import no longer blocks the official artwork.
 - **Help → Save Diagnostics…** now includes crash reports of Wine and the game, and keeps the end of a large log instead of the start. It also redacts tokens and IDs inside escaped text.
 - Hovered rows in **Settings → About** are now readable in light mode.
+- Text and icons in the accent color, such as **Play**, are now readable with every artwork, in dark and light mode.
+- VoiceOver can now switch servers in the daily reset list on Home, and names the setting that each control in **Settings** belongs to.
+- Long names in the preset gallery no longer push their picture out of line.
 - Short notices and the **Launcher Update** dialog no longer scroll when all their text fits.
 
 ### Removed

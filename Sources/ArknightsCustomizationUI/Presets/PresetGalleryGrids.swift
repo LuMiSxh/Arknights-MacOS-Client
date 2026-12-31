@@ -84,7 +84,8 @@ struct PresetAvatarGrid: View {
 							y: AvatarGridMetrics.shadowYOffset)
 						Text(avatar.name)
 							.font(.caption.weight(.medium))
-							.lineLimit(2)
+							.multilineTextAlignment(.center)
+							.lineLimit(2, reservesSpace: true)
 							.truncationMode(.tail)
 							.foregroundStyle(isApplying ? theme.accentInk : theme.textPrimary)
 							.frame(maxWidth: AvatarGridMetrics.labelWidth)
@@ -174,7 +175,7 @@ struct PresetWallpaperGrid: View {
 							theme.trackFill, in: .rect(cornerRadius: thumbnailRadius))
 						Text(wp.displayTitle)
 							.font(.caption.weight(.medium))
-							.lineLimit(2)
+							.lineLimit(2, reservesSpace: true)
 							.truncationMode(.tail)
 							.foregroundStyle(isApplying ? theme.accentInk : theme.textPrimary)
 					}
