@@ -56,6 +56,8 @@ The **Scan for untagged wallpapers** workflow (`wallpaper-tag-scan.yml`) runs mo
 
 `LauncherRefreshController` starts the game configuration and branding requests for the current server independently, each with a UUID generation. It accepts branding only when the refresh ID and active server still match, so a slow response from a previous server cannot replace current artwork, notices, or readiness. A late official image never replaces user-selected artwork.
 
+`OfficialLogoStore` loads the server logo on its own, because its address needs no branding response. It retries a failed request a few times, and drops results for a server that is no longer selected.
+
 > [!IMPORTANT]
 > Every asynchronous remote result needs an ownership check before it mutates observable state. Cancellation alone is not enough: a request can complete between cancellation and its callback.
 

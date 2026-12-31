@@ -19,8 +19,8 @@ package enum LauncherMotion {
 		case morph
 		/// Modals, popovers, and onboarding entering and leaving.
 		case present, dismiss
-		/// Artwork fading in over the previous artwork, which stays opaque until the fade ends.
-		case artwork
+		/// The black startup cover leaving over Home.
+		case reveal
 
 		/// `hops` applies to `select` only: each skipped item adds 40 ms, capped at 0.36 s.
 		package func animation(hops: Int = 1) -> Animation {
@@ -35,7 +35,7 @@ package enum LauncherMotion {
 			case .morph: .spring(duration: 0.44, bounce: 0.08)
 			case .present: .spring(duration: 0.34, bounce: 0)
 			case .dismiss: .timingCurve(0.4, 0, 1, 1, duration: LauncherMotion.dismissDuration)
-			case .artwork: .easeInOut(duration: 0.35)
+			case .reveal: .easeInOut(duration: 0.25)
 			}
 		}
 	}
@@ -89,6 +89,23 @@ package enum LauncherMotion {
 		static let indeterminateGlintLength = 0.14
 	}
 
+	/// Transitions that Core Animation plays. SwiftUI steps its animations on the main actor, so
+	/// they stop while it is busy; these keep moving.
+	package enum LayerTransition {
+		/// The old artwork softens, the new one appears soft, then sharp. Each step is a range of
+		/// the whole duration, and the steps overlap so the picture never rests on a blur.
+		package static let artworkDuration: TimeInterval = 0.50
+		package static let artworkSoftening = 0.0...0.40
+		package static let artworkBlending = 0.10...0.75
+		package static let artworkSharpening = 0.40...1.0
+		/// The letters of one server logo flowing into the next.
+		package static let wordmarkDuration: TimeInterval = 0.45
+		/// Plain fade for Reduce Motion and for changes that are not a switch.
+		package static let fadeDuration = LauncherMotion.reducedFadeDuration
+		/// Frames per second of baked transitions, which matches the fastest Mac displays.
+		package static let framesPerSecond = 120.0
+	}
+
 	static let staggerStep = 0.045
 	private static let dismissDuration: TimeInterval = 0.16
 	private static let reducedFadeDuration: TimeInterval = 0.20
@@ -99,12 +116,6 @@ package enum LauncherMotion {
 	package static let subtlePressedScale: CGFloat = 0.97
 	package static func animation(_ curve: Curve, reduceMotion: Bool) -> Animation? {
 		reduceMotion ? nil : curve.animation
-	}
-
-	/// Length of the quick fade that a view leaves with. A view that replaces it waits this long,
-	/// so the two are never readable together.
-	package static func leaveDuration(reduceMotion: Bool) -> TimeInterval {
-		reduceMotion ? reducedFadeDuration : dismissDuration
 	}
 
 	/// Resolves a role for the Reduce Motion setting. Reduce Motion swaps every role for one short fade.

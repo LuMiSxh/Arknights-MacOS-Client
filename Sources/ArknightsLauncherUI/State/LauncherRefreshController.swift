@@ -108,7 +108,7 @@ final class LauncherRefreshController {
 		guard installation.selectRegion(newRegion) else { return false }
 		lifecycle.state.refresh = .checking(requestID: nil)
 		branding = nil
-		customization.restoreOfficialLogo(for: newRegion)
+		customization.officialLogo.load(for: newRegion)
 		communication.resetPresentedNotice()
 		lifecycle.setStatus(.checking)
 		log.info(.settings, "server-switched", ["server": newRegion.rawValue])
@@ -122,6 +122,7 @@ final class LauncherRefreshController {
 		guard isCurrentRefresh(refreshID, token) else { return }
 		log.debug(.refresh, "started", ["server": installation.region.rawValue])
 		let region = installation.region
+		customization.officialLogo.load(for: region)
 		await installation.updateInstalledState().value
 		guard isCurrentRefresh(refreshID, token) else { return }
 		if lifecycle.activity == .idle { lifecycle.setStatus(.checking) }
@@ -248,16 +249,6 @@ final class LauncherRefreshController {
 		let customArtworkWasPersisted = customization.hasPersistedCustomArtwork
 		guard isCurrentBrandingAssetLoad(token, region: region) else { return }
 		let artworkCache = customization.artworkCache
-		let logoTask = Task<Data?, Never> { [artworkCache, log] in
-			do {
-				return try await artworkCache.officialLogoData(for: region)
-			} catch {
-				log.warning(
-					.customization, "logo-load-failed", ["server": region.rawValue],
-					error: error)
-				return nil
-			}
-		}
 		let artworkTask = Task { [artworkCache, log] in
 			guard !customArtworkWasPersisted else { return nil as Data? }
 			do {
@@ -271,15 +262,6 @@ final class LauncherRefreshController {
 				return nil
 			}
 		}
-		let logoData = await withTaskCancellationHandler {
-			await logoTask.value
-		} onCancel: {
-			logoTask.cancel()
-		}
-		guard isCurrentBrandingAssetLoad(token, region: region) else {
-			artworkTask.cancel()
-			return
-		}
 		let artworkData = await withTaskCancellationHandler {
 			await artworkTask.value
 		} onCancel: {
@@ -288,10 +270,6 @@ final class LauncherRefreshController {
 		guard
 			isCurrentBrandingAssetLoad(token, region: region)
 		else { return }
-		if let logoData, let logo = await CustomizationImageIO.decodeImage(logoData) {
-			guard isCurrentBrandingAssetLoad(token, region: region) else { return }
-			customization.officialLogo = NSImage(cgImage: logo, size: .zero)
-		}
 		guard canApplyBrandingArtwork(customArtworkGeneration, region: region) else { return }
 		if let artworkData,
 			let decodedArtwork = await CustomizationImageIO.decodeImage(artworkData),

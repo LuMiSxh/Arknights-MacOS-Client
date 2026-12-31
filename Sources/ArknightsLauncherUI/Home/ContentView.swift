@@ -257,13 +257,13 @@ package struct ContentView: View {
 	}
 
 	private var initialArtworkCover: some View {
-		let isCovered = !model.customization.hasCompletedInitialArtworkLoad
+		let isCovered = model.customization.isInitialArtworkPending
 		return LauncherVisuals.opaqueDim
 			.ignoresSafeArea()
 			.opacity(isCovered ? 1 : 0)
 			.allowsHitTesting(isCovered)
 			.accessibilityHidden(true)
-			.launcherAnimation(.state, value: isCovered)
+			.launcherAnimation(.reveal, value: isCovered)
 	}
 
 	var sheetPresentation: Binding<LauncherPresentationDestination?> {
@@ -323,12 +323,11 @@ package struct ContentView: View {
 	private var topBar: some View {
 		HStack(alignment: .top) {
 			if model.settings.showsBranding {
+				let region = model.arknights.installation.region
 				ArknightsWordmark(
-					logo: model.customization.officialLogo,
-					region: model.arknights.installation.region
+					logo: model.customization.officialLogo.state(for: region), region: region
 				).padding(.top, LauncherTokens.Layout.homeTopBarTopPadding)
 					.environment(\.colorScheme, brandingColorScheme)
-					.launcherAnimation(.state, value: brandingColorScheme)
 			}
 			Spacer()
 			HStack(alignment: .center, spacing: LauncherTokens.Spacing.control) {

@@ -6,41 +6,34 @@ import Testing
 
 @MainActor
 struct ArtworkLayerStackTests {
-	@Test
-	func replacingKeepsOnlyTheNewLayer() {
-		let first = ArtworkLayer(content: .fallback)
-		let second = ArtworkLayer(content: .fallback)
-		var stack = ArtworkLayerStack()
-		stack.replace(with: first)
-		stack.replace(with: second)
-		#expect(stack.layers.map(\.id) == [second.id])
+	private struct Layer: Identifiable {
+		let id: Int
 	}
 
 	@Test
-	func settlingTheNewestLayerDropsTheLayersBeneathIt() {
-		let base = ArtworkLayer(content: .fallback)
-		let top = ArtworkLayer(content: .fallback)
-		var stack = ArtworkLayerStack()
-		stack.replace(with: base)
-		stack.push(top)
-		stack.settle(base.id)
-		#expect(stack.layers.map(\.id) == [base.id, top.id])
-		stack.settle(top.id)
-		#expect(stack.layers.map(\.id) == [top.id])
+	func aChangeKeepsTheOldLayerUntilTheNewOneSettles() {
+		var stack = ArtworkLayerStack<Layer>()
+		stack.push(Layer(id: 1))
+		stack.push(Layer(id: 2))
+		#expect(stack.layers.map(\.id) == [1, 2])
+
+		let settled = stack.settle(2)
+		#expect(settled?.top.id == 2)
+		#expect(settled?.dropped.map(\.id) == [1])
+		#expect(stack.layers.map(\.id) == [2])
 	}
 
 	@Test
-	func aFadeThatEndsWhileANewerLayerIsFadingInKeepsTheNewerLayer() {
-		let first = ArtworkLayer(content: .fallback)
-		let second = ArtworkLayer(content: .fallback)
-		let third = ArtworkLayer(content: .fallback)
-		var stack = ArtworkLayerStack()
-		stack.replace(with: first)
-		stack.push(second)
-		stack.push(third)
-		stack.settle(second.id)
-		#expect(stack.layers.map(\.id) == [first.id, second.id, third.id])
-		stack.settle(third.id)
-		#expect(stack.layers.map(\.id) == [third.id])
+	func aChangeThatEndsUnderANewerOneDropsNothing() {
+		var stack = ArtworkLayerStack<Layer>()
+		stack.push(Layer(id: 1))
+		stack.push(Layer(id: 2))
+		stack.push(Layer(id: 3))
+		let early = stack.settle(2)
+		#expect(early == nil)
+		#expect(stack.layers.map(\.id) == [1, 2, 3])
+
+		let settled = stack.settle(3)
+		#expect(settled?.dropped.map(\.id) == [1, 2])
 	}
 }

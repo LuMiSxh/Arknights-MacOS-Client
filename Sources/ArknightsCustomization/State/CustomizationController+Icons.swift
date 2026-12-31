@@ -69,13 +69,15 @@ extension CustomizationController {
 				setHasCustomAppIcon(false)
 				return false
 			}
-			guard launcherIconManager.apply(image) else {
+			// Set before the bundle write, so a theme change during it cannot replace this icon.
+			setHasCustomAppIcon(true)
+			let outcome = await launcherIconManager.apply(image)
+			guard ownsIconRestore(token) else { return false }
+			guard outcome != .rejected else {
 				log.error(.customization, "saved-icon-apply-failed")
 				setHasCustomAppIcon(false)
 				return false
 			}
-			guard ownsIconRestore(token) else { return false }
-			setHasCustomAppIcon(true)
 			return true
 		} catch {
 			guard ownsIconRestore(token) else { return false }
@@ -155,11 +157,12 @@ extension CustomizationController {
 					using: self.iconCommitter,
 					log: log
 				)
-				guard self.launcherIconManager.apply(icons.launcher) else {
-					throw CustomizationError.cannotSetAppIcon
-				}
+				// The files are published, whatever happens to this task during the bundle write.
 				self.setHasCustomAppIcon(true)
 				self.setHasCustomGameIcon(true)
+				guard await self.launcherIconManager.apply(icons.launcher) != .rejected else {
+					throw CustomizationError.cannotSetAppIcon
+				}
 			} catch {
 				guard self.ownsPassiveIconRefresh(token) else { return }
 				if (error as? CocoaError)?.code == .fileReadNoSuchFile { return }
@@ -257,11 +260,12 @@ extension CustomizationController {
 				using: iconCommitter,
 				log: log
 			)
-			guard launcherIconManager.apply(icons.launcher) else {
-				throw CustomizationError.cannotSetAppIcon
-			}
+			// The files are published, whatever happens to this operation during the bundle write.
 			setHasCustomAppIcon(true)
 			setHasCustomGameIcon(true)
+			guard await launcherIconManager.apply(icons.launcher) != .rejected else {
+				throw CustomizationError.cannotSetAppIcon
+			}
 		} catch {
 			guard operatorIconOperationID == id else { return }
 			lifecycle.show(error)
@@ -306,10 +310,10 @@ extension CustomizationController {
 			}
 			try CustomizationImageIO.commit(staged, to: destination)
 			if isAppIcon {
-				guard launcherIconManager.apply(image) else {
+				setHasCustomAppIcon(true)
+				guard await launcherIconManager.apply(image) != .rejected else {
 					throw CustomizationError.cannotSetAppIcon
 				}
-				setHasCustomAppIcon(true)
 			} else {
 				setHasCustomGameIcon(true)
 			}

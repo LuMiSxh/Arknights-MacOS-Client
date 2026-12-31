@@ -29,7 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Quitting Arknights Client while the game runs now asks you to choose **Quit** or **Cancel**. Logging out, restarting, or shutting down the Mac never asks.
 - **Cancel** is now the default button in dialogs that confirm a deletion, a reset, or another risky change. **Rebuild game environment** in **Settings → Help → Troubleshooting** now uses the warning color, because it keeps game files and logins.
 - On Home, the downloaded size, speed, and time left now sit next to the action buttons.
-- New artwork now fades in over the old one without a dark dip, and the Arknights logo is revealed with a short wipe when you switch servers.
+- New artwork now melts in over the old one, and the Arknights logo morphs into the logo of the next server when you switch servers. The server name in plain text appears only when the logo cannot be loaded.
 - **Repair** in **Settings → Installation** now asks before it starts, because it may download a lot of data.
 - Titles in **Settings**, in setup, and in the launcher's own dialogs now use the Oswald typeface. In a Chinese interface, Chinese titles use Glow Sans SC Condensed.
 - Messages about game service, gallery service, and damaged download failures now say what to check before you try again. More preset gallery, artwork, and app icon failures now show a support code and **Get Help**.
@@ -53,6 +53,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A failure or a launcher update prompt is no longer lost when both appear together. After a failed **Stop**, **Show Details** opens the failure again so you can retry.
 - Reset reminders now stop after you uninstall the last game, and an empty **Servers** selection stays empty.
 - **Run Setup Again…** now keeps your **Override in-game display settings** choice.
+- Home no longer stutters for up to a second when you change the artwork or switch servers.
 - A new background video with the same first frame as the old one now appears without a relaunch.
 - A gallery download that fails halfway no longer replaces the saved gallery, and a failed artwork import no longer blocks the official artwork.
 - **Help → Save Diagnostics…** now includes crash reports of Wine and the game, and keeps the end of a large log instead of the start. It also redacts tokens and IDs inside escaped text.

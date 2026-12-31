@@ -1,23 +1,25 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import AppKit
+import Synchronization
 import Testing
 
 @testable import ArknightsCustomization
 
 @MainActor
 @Test
-func developmentMarkShowsOnTheRunningIconAndNeverReachesTheBundle() throws {
-	let artwork = NSImage(size: NSSize(width: 100, height: 100), flipped: false) { rect in
+func developmentMarkShowsOnTheRunningIconAndNeverReachesTheBundle() async throws {
+	let artwork = NSImage(size: NSSize(width: 100, height: 100), flipped: false) { @Sendable rect in
 		NSColor(srgbRed: 0, green: 0, blue: 1, alpha: 1).setFill()
 		rect.fill()
 		return true
 	}
-	var bundleIcons: [NSImage?] = []
+	let bundleIcon = Mutex<RenderedIcon?>(nil)
 	var runningIcon: NSImage?
 	let manager = LauncherIconManager(
 		setBundleIcon: {
-			bundleIcons.append($0)
+			let icon = $0.map(RenderedIcon.init)
+			bundleIcon.withLock { $0 = icon }
 			return true
 		},
 		setRunningIcon: { runningIcon = $0 },
@@ -25,8 +27,8 @@ func developmentMarkShowsOnTheRunningIconAndNeverReachesTheBundle() throws {
 		developmentMarkColor: NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)
 	)
 
-	manager.apply(artwork)
-	#expect(bundleIcons.last == .some(artwork))
+	#expect(await manager.apply(artwork) == .written)
+	#expect(try markAndCenterRed(of: bundleIcon.withLock { $0 }?.image) == [0, 0])
 	#expect(try markAndCenterRed(of: runningIcon) == [1, 0])
 	#expect(try markAndCenterRed(of: manager.currentIcon) == [1, 0])
 

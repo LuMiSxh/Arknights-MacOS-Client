@@ -66,8 +66,8 @@ The launcher must feel like a current macOS app first, and an Arknights launcher
 - Titles of Settings pages, setup pages, and the launcher's own dialogs use the bundled Oswald Medium. Characters that Oswald lacks, such as CJK, use the medium system fallback. In a Chinese interface, `PageTitle` draws Chinese characters in Glow Sans SC Condensed Bold, and the semibold system font draws any character outside that subset. macOS draws alert and confirmation titles. Everything else uses the system font.
 - Only the digits inside a large playtime value have tighter tracking. Units and other scripts keep the default.
 - Animate with `.launcherAnimation(_:value:)`, which applies Reduce Motion itself.
-- New artwork fades in over the old one, which stays opaque until the fade ends. Nothing scales or moves.
-- A server switch reveals the wordmark with one hard-edged wipe from the leading edge, after the old wordmark fades out.
+- New artwork melts in over the old one: the old picture blurs, and the new one appears out of the blur. The old one stays opaque until the end. Nothing scales or moves.
+- A server switch morphs the old wordmark into the new one, once. At startup and with Reduce Motion, the wordmark only fades. The server name appears in its place only after loading the logo failed.
 - Springs bounce at most 0.15. A hovered control changes its surface or opacity, never its scale or position.
 - Use the `.replace` symbol effect, never `.magic`.
 

@@ -87,21 +87,13 @@ import ArknightsGameRuntime
 
 		func loadDeveloperArtwork() async {
 			let region = arknights.installation.region
+			customization.officialLogo.load(for: region)
 			if await customization.loadCustomArtwork() { return }
 			let artworkCache = customization.artworkCache
 			do {
 				let currentBranding = try await api.branding(region: region)
 				guard isDeveloperMode, arknights.installation.region == region else { return }
 				refreshController.branding = currentBranding
-				do {
-					let logoData = try await artworkCache.officialLogoData(for: region)
-					var logo: CGImage?
-					if let logoData { logo = await CustomizationImageIO.decodeImage(logoData) }
-					guard arknights.installation.region == region else { return }
-					customization.officialLogo = logo.map { NSImage(cgImage: $0, size: .zero) }
-				} catch {
-					log.warning(.customization, "developer-logo-load-failed", error: error)
-				}
 				do {
 					if let imageData = try await artworkCache.imageData(
 						for: currentBranding,

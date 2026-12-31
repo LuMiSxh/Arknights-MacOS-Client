@@ -200,7 +200,7 @@ func makeCustomizationController(
 	iconPublicationPreparer: CustomizationController.IconPublicationPreparer? = nil,
 	accentExtractor: CustomizationController.AccentExtractor? = nil,
 	dynamicIconRenderer: CustomizationController.DynamicIconRenderer? = nil,
-	setBundleIcon: @escaping (NSImage?) -> Bool = { _ in true },
+	setBundleIcon: @escaping BundleIconWriter.Setter = { _ in true },
 	setRunningIcon: @escaping (NSImage?) -> Void = { _ in }
 ) throws -> (
 	controller: CustomizationController,

@@ -1,36 +1,31 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import ArknightsCore
+import ArknightsCustomization
 import ArknightsDesignSystem
 import ArknightsGameInstallation
 import SwiftUI
 
+/// The official logo of a server, or the server name in text when the logo does not load.
 struct ArknightsWordmark: View {
-	let logo: NSImage?
+	let logo: OfficialLogoStore.State
 	let region: GameRegion
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 	@Environment(\.colorScheme) private var colorScheme
 
 	var body: some View {
-		ZStack(alignment: .leading) {
-			wordmark
-				.id(region)
-				.transition(regionTransition)
-		}
+		WordmarkLayerHost(
+			wordmark: WordmarkLayerView.Wordmark(
+				region: region, logo: logo, text: fallbackText,
+				ink: colorScheme == .light ? .black : .white),
+			reduceMotion: reduceMotion
+		)
 		.frame(
 			width: LauncherTokens.Layout.wordmarkWidth,
-			height: LauncherTokens.Layout.wordmarkHeight,
-			alignment: .leading
-		)
-		.shadow(
-			color: LauncherVisuals.Shade.wordmarkShadow,
-			radius: LauncherTokens.Layout.wordmarkShadowRadius,
-			y: LauncherTokens.Layout.wordmarkShadowYOffset
+			height: LauncherTokens.Layout.wordmarkHeight
 		)
 		.padding(.trailing, LauncherTokens.Spacing.page)
-		.launcherAnimation(.present, value: region)
-		.launcherAnimation(.state, value: logo != nil)
-		.accessibilityElement(children: .ignore)
+		.accessibilityElement()
 		.accessibilityLabel(
 			Text(
 				"Arknights \(region.displayName) macOS client",
@@ -40,21 +35,7 @@ struct ArknightsWordmark: View {
 		)
 	}
 
-	private var isLightScheme: Bool { colorScheme == .light }
-
-	/// The logo source color depends on the publisher. Invert it when that color differs from the
-	/// home scheme's foreground: white on the dark home, black on the light home.
-	@ViewBuilder
-	private func officialLogo(_ logo: NSImage) -> some View {
-		let image = Image(nsImage: logo).resizable().scaledToFit()
-		if (region.publisher != .yostar) != isLightScheme {
-			image.colorInvert()
-		} else {
-			image
-		}
-	}
-
-	private var wordmarkFallback: String {
+	private var fallbackText: String {
 		switch region {
 		case .global: "ARKNIGHTS · GLOBAL"
 		case .japan: "ARKNIGHTS · JAPAN"
@@ -64,49 +45,22 @@ struct ArknightsWordmark: View {
 		case .chinaBilibili: "ARKNIGHTS · CHINA · BILIBILI"
 		}
 	}
-
-	@ViewBuilder
-	private var wordmark: some View {
-		if let logo {
-			officialLogo(logo)
-		} else {
-			Text(wordmarkFallback)
-				.font(LauncherTokens.Typography.wordmark)
-				.minimumScaleFactor(0.7)
-				.lineLimit(1)
-		}
-	}
-
-	/// A new server is revealed by one wipe once the old wordmark has faded out. Reduce Motion
-	/// keeps only the fades.
-	private var regionTransition: AnyTransition {
-		let reveal = LauncherMotion.animation(for: .present, reduceMotion: reduceMotion)
-			.delay(LauncherMotion.leaveDuration(reduceMotion: reduceMotion))
-		let entrance: AnyTransition =
-			reduceMotion
-			? .opacity
-			: .modifier(active: LeadingWipe(progress: 0), identity: LeadingWipe(progress: 1))
-		return .asymmetric(
-			insertion: entrance.animation(reveal),
-			removal: .opacity.animation(
-				LauncherMotion.animation(for: .dismiss, reduceMotion: reduceMotion))
-		)
-	}
 }
 
-/// Reveals content from its leading edge through a hard edge. `progress` is the revealed fraction.
-private struct LeadingWipe: ViewModifier, Animatable {
-	var progress: CGFloat
+private struct WordmarkLayerHost: NSViewRepresentable {
+	let wordmark: WordmarkLayerView.Wordmark
+	let reduceMotion: Bool
 
-	var animatableData: CGFloat {
-		get { progress }
-		set { progress = newValue }
+	func makeNSView(context: Context) -> WordmarkLayerView {
+		WordmarkLayerView()
 	}
 
-	func body(content: Content) -> some View {
-		content.mask(alignment: .leading) {
-			Rectangle().scaleEffect(x: progress, anchor: .leading)
-		}
+	func updateNSView(_ view: WordmarkLayerView, context: Context) {
+		view.show(wordmark, reduceMotion: reduceMotion)
+	}
+
+	static func dismantleNSView(_ view: WordmarkLayerView, coordinator: Void) {
+		view.stop()
 	}
 }
 

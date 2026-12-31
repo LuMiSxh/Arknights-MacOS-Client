@@ -15,7 +15,7 @@ package final class CustomizationController {
 		@Sendable ([URL], UUID, LauncherLog) async throws
 		-> CustomizationImageIO.PreparedPublication
 	typealias AccentExtractor = @MainActor @Sendable (NSImage) async -> ExtractedAccent?
-	typealias DynamicIconRenderer = @MainActor (Double) -> NSImage?
+	typealias DynamicIconRenderer = @Sendable (Double) async -> RenderedIcon?
 
 	let lifecycle: LauncherLifecycleStore
 	package let paths: AppPaths
@@ -36,9 +36,10 @@ package final class CustomizationController {
 	/// Shown while no hero background is set, and decoded only then.
 	@ObservationIgnored package private(set) lazy var fallbackArtwork =
 		AppIconRenderer.bundledImage(.fallbackArtwork, log: log)
-	package var officialLogo: NSImage?
+	package let officialLogo: OfficialLogoStore
 	package private(set) var hasCustomAppIcon = false
 	package private(set) var hasCompletedInitialArtworkLoad = false
+	private var hasArtworkOnScreen = false
 	package private(set) var hasCustomGameIcon = false
 	// Flips once `restoreInitialArtwork(for:)` finishes, so the launcher window can stay
 	// hidden until it has real wallpaper/logo to show instead of a placeholder.
@@ -68,11 +69,11 @@ package final class CustomizationController {
 	@ObservationIgnored var artworkMutationInFlight = false
 	@ObservationIgnored var themeOperationID: UUID?
 	@ObservationIgnored let homeSchemeSlot = TaskSlot()
+	@ObservationIgnored let dynamicIconSlot = TaskSlot()
 	@ObservationIgnored var operatorIconOperationID: UUID?
 	@ObservationIgnored let passiveIconRefresh = TaskSlot()
 	@ObservationIgnored var iconMutationInFlight = false
 	@ObservationIgnored let iconRestore = TaskSlot()
-	@ObservationIgnored let officialLogoLoad = TaskSlot()
 
 	func customArtworkDidChange() {
 		customArtworkGeneration &+= 1
@@ -92,8 +93,20 @@ package final class CustomizationController {
 
 	package func markInitialArtworkLoadComplete() {
 		hasCompletedInitialArtworkLoad = true
-		// This flag is the only gate on the black startup cover in `ContentView`.
 		StartupTimeline.shared.mark("presented")
+	}
+
+	/// The view prepares the first artwork off the main actor, so it is there a little later than
+	/// the load completes.
+	package func markArtworkOnScreen() {
+		guard !hasArtworkOnScreen else { return }
+		hasArtworkOnScreen = true
+	}
+
+	/// Whether the black startup cover in `ContentView` hides Home.
+	package var isInitialArtworkPending: Bool {
+		guard hasCompletedInitialArtworkLoad else { return true }
+		return !hasArtworkOnScreen && (heroArtwork ?? fallbackArtwork) != nil
 	}
 
 	package convenience init(
@@ -141,7 +154,15 @@ package final class CustomizationController {
 		self.paths = paths
 		self.preferences = preferences
 		self.log = log ?? lifecycle.log
-		self.artworkCache = artworkCache ?? ArtworkCache(directory: paths.artworkCache)
+		let artworkCache = artworkCache ?? ArtworkCache(directory: paths.artworkCache)
+		self.artworkCache = artworkCache
+		self.officialLogo = OfficialLogoStore(
+			loader: { region in
+				guard let data = try await artworkCache.officialLogoData(for: region),
+					let logo = await CustomizationImageIO.decodeImage(data)
+				else { throw LauncherError.invalidResponse }
+				return logo
+			}, log: self.log)
 		self.launcherIconManager = launcherIconManager
 		self.region = region
 		self.usesDynamicTheme = usesDynamicTheme
@@ -158,7 +179,7 @@ package final class CustomizationController {
 		let iconLog = self.log
 		self.dynamicIconRenderer =
 			dynamicIconRenderer
-			?? { AppIconRenderer.tintedDefaultIcon(for: $0, log: iconLog) }
+			?? { await AppIconRenderer.tintedDefaultIcon(for: $0, log: iconLog) }
 	}
 
 	package static func officialThemeCacheKey(

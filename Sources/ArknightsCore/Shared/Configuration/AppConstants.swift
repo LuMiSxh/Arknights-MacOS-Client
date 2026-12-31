@@ -112,6 +112,10 @@ package enum AppConstants {
 		package static let squircleDimension: CGFloat = 412
 		/// Pixels per point for rendered icons, fixed so output never depends on the focused screen.
 		package static let renderScale: CGFloat = 2
+		/// Sizes in points of a macOS icon file. Each one also exists at twice the pixels.
+		package static let familyDimensions: [CGFloat] = [16, 32, 128, 256, 512]
+		/// Points on the long edge of the icon that the running process shows, the largest Dock size.
+		package static let runningIconDimension: CGFloat = 128
 		package static let squircleCornerRadius: CGFloat = 92.3
 		/// Hue of the glow in `AppIconTintSource.png`; Dynamic Theme rotates from it.
 		package static let baseCyanHue: Double = 0.544
@@ -362,6 +366,11 @@ package enum AppConstants {
 		// Server artwork that fails transiently waits this long before the first retry, then doubles.
 		package static let transientRetryLimit = 3
 		package static let transientRetryBaseDelay: Duration = .seconds(4)
+		// Home shows the server name when a logo takes longer than this. A logo is about 20 KB, so
+		// this leaves room for two lost connection attempts, which macOS repeats after 1 and 2 s.
+		package static let logoLoadTimeout: Duration = .seconds(5)
+		// Home keeps the previous server's logo this long while the next one loads.
+		package static let wordmarkHoldLimit: Duration = .seconds(1)
 	}
 
 	package enum Timeouts {

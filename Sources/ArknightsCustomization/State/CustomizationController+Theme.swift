@@ -89,26 +89,33 @@ extension CustomizationController {
 		}
 	}
 
-	func updateDynamicAppIcon(hue: Double?) {
-		guard !hasCustomAppIcon else { return }
-		if usesDynamicTheme(), let hue {
-			let persisted = preferences.lastAppliedDynamicIcon()
-			let bundleIconIsStale =
-				persisted?.build != appBuild || !Self.hueIsUnchanged(hue, from: persisted?.hue)
-			// Always render: the initial `currentIcon` comes from Finder, which may return the
-			// bundle's custom icon inside the system's legacy-icon frame at a reduced size.
-			guard let tinted = dynamicIconRenderer(hue) else {
-				resetDynamicLauncherIcon()
+	@discardableResult
+	func updateDynamicAppIcon(hue: Double?) -> Task<Void, Never>? {
+		guard !hasCustomAppIcon else {
+			dynamicIconSlot.invalidate()
+			return nil
+		}
+		return dynamicIconSlot.replace { [weak self] token in
+			guard let self else { return }
+			guard self.usesDynamicTheme(), let hue else {
+				self.preferences.clearLastAppliedDynamicIcon()
+				await self.resetDynamicLauncherIcon()
 				return
 			}
-			applyDynamicLauncherIcon(tinted, persistToBundle: bundleIconIsStale)
-			if bundleIconIsStale {
-				preferences.setLastAppliedDynamicIcon(hue: hue, build: appBuild)
+			// Always render: the initial `currentIcon` comes from Finder, which may return the
+			// bundle's custom icon inside the system's legacy-icon frame at a reduced size.
+			let tinted = await self.dynamicIconRenderer(hue)
+			guard self.ownsDynamicIcon(token) else { return }
+			guard let tinted else {
+				await self.resetDynamicLauncherIcon()
+				return
 			}
-		} else {
-			resetDynamicLauncherIcon()
-			preferences.clearLastAppliedDynamicIcon()
+			await self.applyDynamicLauncherIcon(tinted.image, hue: hue, token: token)
 		}
+	}
+
+	private func ownsDynamicIcon(_ token: TaskSlot.Token) -> Bool {
+		dynamicIconSlot.owns(token) && !hasCustomAppIcon
 	}
 
 	private static func hueIsUnchanged(_ hue: Double, from previous: Double?) -> Bool {
@@ -122,13 +129,27 @@ extension CustomizationController {
 		accent = extracted
 	}
 
-	private func applyDynamicLauncherIcon(_ image: NSImage, persistToBundle: Bool) {
-		guard !launcherIconManager.apply(image, persistToBundle: persistToBundle) else { return }
-		log.error(.customization, "dynamic-icon-persist-failed")
+	/// Saves the icon to the bundle only when the bundle has another hue or comes from another build.
+	private func applyDynamicLauncherIcon(
+		_ image: NSImage, hue: Double, token: TaskSlot.Token
+	) async {
+		let persisted = preferences.lastAppliedDynamicIcon()
+		guard persisted?.build != appBuild || !Self.hueIsUnchanged(hue, from: persisted?.hue)
+		else {
+			await launcherIconManager.show(image)
+			return
+		}
+		// Until the write is done the bundle holds an unknown icon. With no record, a quit or a
+		// newer hue in between always leads to another write.
+		preferences.clearLastAppliedDynamicIcon()
+		let outcome = await launcherIconManager.apply(image)
+		if outcome == .rejected { log.error(.customization, "dynamic-icon-persist-failed") }
+		guard outcome == .written, ownsDynamicIcon(token) else { return }
+		preferences.setLastAppliedDynamicIcon(hue: hue, build: appBuild)
 	}
 
-	private func resetDynamicLauncherIcon() {
-		guard !launcherIconManager.reset() else { return }
+	private func resetDynamicLauncherIcon() async {
+		guard await launcherIconManager.resetIfNeeded() == .rejected else { return }
 		log.error(.customization, "bundled-icon-restore-failed")
 	}
 }

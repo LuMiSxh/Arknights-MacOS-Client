@@ -1,35 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 
 import AVFoundation
-import AppKit
-import SwiftUI
 
 // Draws the custom background video. Pausing holds the current frame and resuming continues from
 // it. The poster underneath is only the placeholder until the layer draws its first frame.
-struct LauncherVideoBackground: NSViewRepresentable {
-	let url: URL
-	let isPlaying: Bool
-
-	func makeNSView(context: Context) -> LauncherVideoLayerView {
-		let view = LauncherVideoLayerView(url: url)
-		view.setPlaying(isPlaying)
-		return view
-	}
-
-	func updateNSView(_ view: LauncherVideoLayerView, context: Context) {
-		view.setPlaying(isPlaying)
-	}
-
-	static func dismantleNSView(_ view: LauncherVideoLayerView, coordinator: Void) {
-		view.stop()
-	}
-}
-
-@MainActor
-final class LauncherVideoLayerView: NSView {
+final class LauncherVideoBackground {
+	let layer: AVPlayerLayer
 	private let player: AVQueuePlayer
 	private let looper: AVPlayerLooper
-	private let playerLayer: AVPlayerLayer
 	private var isPlaying = false
 
 	init(url: URL) {
@@ -42,18 +20,8 @@ final class LauncherVideoLayerView: NSView {
 		player.automaticallyWaitsToMinimizeStalling = false
 		self.player = player
 		looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: url))
-		playerLayer = AVPlayerLayer(player: player)
-		playerLayer.videoGravity = .resizeAspectFill
-		super.init(frame: .zero)
-		wantsLayer = true
-	}
-
-	required init?(coder: NSCoder) {
-		fatalError("init(coder:) has not been implemented")
-	}
-
-	override func makeBackingLayer() -> CALayer {
-		playerLayer
+		layer = AVPlayerLayer(player: player)
+		layer.videoGravity = .resizeAspectFill
 	}
 
 	func setPlaying(_ playing: Bool) {
