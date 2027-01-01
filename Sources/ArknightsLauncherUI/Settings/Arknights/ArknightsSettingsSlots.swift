@@ -14,7 +14,7 @@ struct ArknightsServerCountdownRow: View {
 		SettingsHairline()
 		SettingsActionRow(
 			title: "Server time and reset countdown",
-			detail: "Shows the server clock and the time until its next daily reset."
+			detail: "Shows the server time and a countdown to the next daily reset."
 		) {
 			SettingsToggle(
 				"Server time and reset countdown",

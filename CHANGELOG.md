@@ -37,6 +37,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Titles in **Settings**, in setup, and in the launcher's own dialogs now use the Oswald typeface. In a Chinese interface, Chinese titles use Glow Sans SC Condensed.
 - Messages about game service, gallery service, and damaged download failures now say what to check before you try again. More preset gallery, artwork, and app icon failures now show a support code and **Get Help**.
 - The preset gallery and **Settings → Storage** now say "artwork" everywhere instead of mixing it with "wallpaper".
+- In **Settings → Appearance**, **Branding** is now **Logo** and **Branding colors** is now **Logo colors**. In **Settings → Storage**, **Sign-in window data** is now **Sign-in window cache**.
 - **Version** in **Settings → Runtime** now shows the version number, also for an outdated runtime. Before, an outdated runtime showed **Not installed**.
 - The changelog, release notes, and announcements in the launcher now show nested lists. Each version heading in the changelog links to its release.
 - **MPL-2.0 License** and **Third-Party Notices** now appear as plain, fixed-width text. The notices group the components by origin, with clickable links and each license text right after its component.

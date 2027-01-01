@@ -69,7 +69,7 @@ struct ScreenshotsSettingsPanel: View {
 			SettingsHairline()
 			SettingsActionRow(
 				title: "Notify when saved",
-				detail: "Shows a banner with a Show in Finder button."
+				detail: "Shows a notification with a Show in Finder button."
 			) {
 				SettingsToggle("Notify when saved", isOn: $settings.screenshotNotifies)
 			}
