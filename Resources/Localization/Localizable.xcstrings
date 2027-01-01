@@ -1027,28 +1027,6 @@
         }
       }
     },
-    "Branding" : {
-      "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Branding"
-          }
-        }
-      }
-    },
-    "Branding colors" : {
-      "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Branding colors"
-          }
-        }
-      }
-    },
     "Browse ready-made artwork." : {
       "comment" : "Area: ArknightsOnboarding / OnboardingPreferencesView.swift",
       "localizations" : {
@@ -3590,6 +3568,17 @@
         }
       }
     },
+    "Logo" : {
+      "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logo"
+          }
+        }
+      }
+    },
     "Logo and backdrop in the top left corner. Automatic follows Home controls." : {
       "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
       "localizations" : {
@@ -3597,6 +3586,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Logo and backdrop in the top left corner. Automatic follows Home controls."
+          }
+        }
+      }
+    },
+    "Logo colors" : {
+      "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logo colors"
           }
         }
       }
@@ -6230,17 +6230,6 @@
         }
       }
     },
-    "Shows a banner with a Show in Finder button." : {
-      "comment" : "Area: ArknightsLauncherUI / ScreenshotsSettingsPanel.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows a banner with a Show in Finder button."
-          }
-        }
-      }
-    },
     "Shows a notification when a game download completes while the launcher is in the background." : {
       "comment" : "Area: ArknightsLauncherUI / IntegrationSettingsPage.swift",
       "localizations" : {
@@ -6248,6 +6237,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shows a notification when a game download completes while the launcher is in the background."
+          }
+        }
+      }
+    },
+    "Shows a notification with a Show in Finder button." : {
+      "comment" : "Area: ArknightsLauncherUI / ScreenshotsSettingsPanel.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows a notification with a Show in Finder button."
           }
         }
       }
@@ -6296,13 +6296,13 @@
         }
       }
     },
-    "Shows the game’s own name instead of Wine in the menu bar and Dock. Off restores Wine’s name." : {
+    "Shows the game’s own name instead of “Wine” in the menu bar and Dock. Off restores Wine’s name." : {
       "comment" : "Area: ArknightsLauncherUI / RuntimePatchSettingsPanel.swift",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows the game’s own name instead of Wine in the menu bar and Dock. Off restores Wine’s name."
+            "value" : "Shows the game’s own name instead of “Wine” in the menu bar and Dock. Off restores Wine’s name."
           }
         }
       }
@@ -6318,17 +6318,6 @@
         }
       }
     },
-    "Shows the server clock and the time until its next daily reset." : {
-      "comment" : "Area: ArknightsLauncherUI / ArknightsSettingsSlots.swift",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shows the server clock and the time until its next daily reset."
-          }
-        }
-      }
-    },
     "Shows the server logo and its backdrop in the top left corner." : {
       "comment" : "Area: ArknightsLauncherUI / AppearanceSettingsPage.swift",
       "localizations" : {
@@ -6340,13 +6329,24 @@
         }
       }
     },
-    "Sign-in window data" : {
+    "Shows the server time and a countdown to the next daily reset." : {
+      "comment" : "Area: ArknightsLauncherUI / ArknightsSettingsSlots.swift",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the server time and a countdown to the next daily reset."
+          }
+        }
+      }
+    },
+    "Sign-in window cache" : {
       "comment" : "Area: ArknightsLauncherUI / StorageOverviewPage.swift",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign-in window data"
+            "value" : "Sign-in window cache"
           }
         }
       }

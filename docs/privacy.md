@@ -30,7 +30,7 @@ The **Daily reset reminder** is off by default. When you turn it on, the app ask
 
 The **Download finished** notification is off by default. When you turn it on, the app asks macOS to show a local notification when an install or update ends while the launcher is in the background. The app sends no data to any server for this feature.
 
-The screenshot shortcut is off by default. When you use it, the app asks macOS for Screen Recording permission and saves a picture of the game window to a folder on your Mac. The app sends the picture nowhere. The banner after saving is a local macOS notification.
+The screenshot shortcut is off by default. When you use it, the app asks macOS for Screen Recording permission and saves a picture of the game window to a folder on your Mac. The app sends the picture nowhere. The message after saving is a local macOS notification.
 
 ### Hosts the app connects to
 

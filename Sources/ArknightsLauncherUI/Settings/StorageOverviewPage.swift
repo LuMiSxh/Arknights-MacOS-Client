@@ -75,7 +75,7 @@ package struct StorageOverviewPage: View {
 				if let usage = controller.usage(for: .browserCache) {
 					usageRow(
 						usage,
-						title: "Sign-in window data",
+						title: "Sign-in window cache",
 						detail: "Cached pages for the sign-in window. Recreated automatically."
 					)
 				}

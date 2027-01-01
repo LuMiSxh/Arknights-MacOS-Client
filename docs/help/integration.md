@@ -31,7 +31,7 @@ The launcher saves files to **Pictures/Arknights**. To use another folder, open 
 
 A file name looks like `Arknights Global 2026-11-02 at 21.14.05.png`. The launcher never replaces a file. It adds ` (2)` to the name when the file exists.
 
-Turn on **Notify when saved** to get a banner with a **Show in Finder** button. If no banner appears, turn on notifications for Arknights Client in macOS.
+Turn on **Notify when saved** to get a notification with a **Show in Finder** button. If no notification appears, turn on notifications for Arknights Client in macOS.
 
 ### Screen Recording is off
 

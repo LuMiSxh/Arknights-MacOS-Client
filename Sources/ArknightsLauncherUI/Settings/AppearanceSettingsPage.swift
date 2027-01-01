@@ -76,7 +76,7 @@ struct AppearanceSettingsPage<HomeScreenGameRows: View>: View {
 				}
 				SettingsHairline()
 				SettingsActionRow(
-					title: "Branding colors",
+					title: "Logo colors",
 					detail:
 						"Logo and backdrop in the top left corner. Automatic follows Home controls."
 				) {
@@ -90,11 +90,11 @@ struct AppearanceSettingsPage<HomeScreenGameRows: View>: View {
 			}
 			SettingsPanel(title: "Home screen") {
 				SettingsActionRow(
-					title: "Branding",
+					title: "Logo",
 					detail: "Shows the server logo and its backdrop in the top left corner."
 				) {
 					SettingsToggle(
-						"Branding",
+						"Logo",
 						isOn: $settings.showsBranding,
 					)
 				}
