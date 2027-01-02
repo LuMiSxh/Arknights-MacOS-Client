@@ -10,6 +10,18 @@
             "state" : "translated",
             "value" : "In the report, say whether another app used the launcher data folder."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고서에 다른 앱이 런처 데이터 폴더를 사용했는지 적어 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明是否有其他应用正在使用启动器数据文件夹。"
+          }
         }
       }
     },
@@ -21,6 +33,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Arknights and any app that uses the launcher data folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명일방주와 런처 데이터 폴더를 사용하는 모든 앱을 종료하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出明日方舟以及任何正在使用启动器数据文件夹的应用。"
           }
         }
       }
@@ -34,6 +58,18 @@
             "state" : "translated",
             "value" : "Confirm that your account can write to the folder."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정에 해당 폴더의 쓰기 권한이 있는지 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认你的账户对该文件夹拥有写入权限。"
+          }
         }
       }
     },
@@ -45,6 +81,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose **Retry**. If the error stays, open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**재시도**를 선택하세요. 오류가 계속되면 런처를 다시 여세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择**重试**。如果仍出现此错误，请重新打开启动器。"
           }
         }
       }
@@ -58,6 +106,18 @@
             "state" : "translated",
             "value" : "The launcher could not move its saved data to the current format."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 저장된 데이터를 현재 형식으로 옮기지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器无法将已保存的数据迁移至当前格式。"
+          }
         }
       }
     },
@@ -69,6 +129,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Launcher data migration failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처 데이터 마이그레이션 실패"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器数据迁移失败"
           }
         }
       }
@@ -82,6 +154,18 @@
             "state" : "translated",
             "value" : "In the report, give the volume type and say whether another location works."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 볼륨 유형과 다른 위치에서는 작동하는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中注明磁盘卷类型，并说明换用其他位置是否有效。"
+          }
         }
       }
     },
@@ -93,6 +177,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Arknights and any app that uses the affected folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명일방주와 문제가 발생한 폴더를 사용하는 앱을 모두 종료하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出明日方舟以及任何正在使用受影响文件夹的应用。"
           }
         }
       }
@@ -106,6 +202,18 @@
             "state" : "translated",
             "value" : "Confirm that your account owns the folder and that the volume is writable."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용 중인 계정이 폴더의 소유자인지, 볼륨에 쓸 수 있는지 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "确认你的账户拥有该文件夹，且所在磁盘卷可写入。"
+          }
         }
       }
     },
@@ -117,6 +225,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose another location when the launcher offers one."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처에서 다른 위치를 제안하면 다른 위치를 선택하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当启动器提示选择其他位置时，请改用其他位置。"
           }
         }
       }
@@ -130,6 +250,18 @@
             "state" : "translated",
             "value" : "The launcher could not finish a local file action."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 로컬 파일 작업을 완료하지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器无法完成本地文件操作。"
+          }
         }
       }
     },
@@ -141,6 +273,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local file action failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 파일 작업 실패"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地文件操作失败"
           }
         }
       }
@@ -154,6 +298,18 @@
             "state" : "translated",
             "value" : "In the report, say whether a window appeared and what happened before the exit."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 창이 나타났는지, 종료되기 전에 어떤 일이 있었는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明是否出现过游戏窗口，以及退出前发生了什么。"
+          }
         }
       }
     },
@@ -165,6 +321,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Close overlays and tools that change game processes."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 프로세스를 변경하는 오버레이와 도구를 닫으세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭可能修改游戏进程的悬浮窗和辅助工具。"
           }
         }
       }
@@ -178,6 +346,18 @@
             "state" : "translated",
             "value" : "If the code returns, see [The game does not start](../troubleshooting.md#the-game-does-not-start)."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드가 다시 나타나면 [게임이 시작되지 않는 경우](../troubleshooting.md#the-game-does-not-start)를 참조하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果该支持代码再次出现，请参阅[游戏无法启动](../troubleshooting.md#the-game-does-not-start)。"
+          }
         }
       }
     },
@@ -189,6 +369,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The game or Wine process ended unexpectedly."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 또는 Wine 프로세스가 예기치 않게 종료되었습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏或 Wine 进程意外结束。"
           }
         }
       }
@@ -202,6 +394,18 @@
             "state" : "translated",
             "value" : "Game closed unexpectedly"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임이 예기치 않게 종료됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏意外退出"
+          }
         }
       }
     },
@@ -213,6 +417,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether Arknights Client is listed and turned on under Screen Recording."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 화면 기록에 Arknights Client가 표시되고 켜져 있는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明录屏权限列表中是否包含并启用了 Arknights Client。"
           }
         }
       }
@@ -226,6 +442,18 @@
             "state" : "translated",
             "value" : "Open **System Settings → Privacy & Security → Screen & System Audio Recording**."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음**을 여세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开**系统设置 → 隐私与安全性 → 录屏与系统录音**。"
+          }
         }
       }
     },
@@ -237,6 +465,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on Arknights Client."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights Client를 켜세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启 Arknights Client。"
           }
         }
       }
@@ -250,6 +490,18 @@
             "state" : "translated",
             "value" : "Quit the launcher and open it again."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처를 종료한 다음 다시 여세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出启动器后重新打开。"
+          }
         }
       }
     },
@@ -261,6 +513,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher cannot take a screenshot because Screen Recording is off."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 기록이 꺼져 있어 런처에서 스크린샷을 찍을 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由于录屏权限未开启，启动器无法截图。"
           }
         }
       }
@@ -274,6 +538,18 @@
             "state" : "translated",
             "value" : "Screen Recording is off"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 기록이 꺼져 있음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "录屏权限未开启"
+          }
         }
       }
     },
@@ -285,6 +561,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether the game window was visible and which server was running."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 게임 창이 보였는지, 어느 서버를 실행 중이었는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明游戏窗口是否可见，以及当时正在运行哪个服务器。"
           }
         }
       }
@@ -298,6 +586,18 @@
             "state" : "translated",
             "value" : "Show the game window on the current Space."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 Space에 게임 창을 표시하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将游戏窗口显示在当前桌面空间中。"
+          }
         }
       }
     },
@@ -309,6 +609,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Take the screenshot again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스크린샷을 다시 찍으세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新截图。"
           }
         }
       }
@@ -322,6 +634,18 @@
             "state" : "translated",
             "value" : "The launcher found no visible game window to capture."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 캡처할 수 있는 게임 창을 찾지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器未找到可供截取的可见游戏窗口。"
+          }
         }
       }
     },
@@ -333,6 +657,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No game window to capture"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡처할 게임 창 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到可截取的游戏窗口"
           }
         }
       }
@@ -346,6 +682,18 @@
             "state" : "translated",
             "value" : "In the report, say whether this was the first launch after an update and whether a second attempt differed."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 업데이트 후 첫 실행이었는지, 두 번째 시도에서는 달랐는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明这是否是更新后的首次启动，以及第二次尝试是否有所不同。"
+          }
         }
       }
     },
@@ -357,6 +705,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wait until other large downloads and first-run macOS work finish."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 대용량 다운로드와 macOS의 첫 실행 작업이 끝날 때까지 기다리세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待其他大型下载和 macOS 首次运行任务完成。"
           }
         }
       }
@@ -370,6 +730,18 @@
             "state" : "translated",
             "value" : "If the game window is visible and only the sign-in or Notices window is blank, see [Sign-in or Notices stay blank](../ak/troubleshooting.md#sign-in-or-notices-stay-blank)."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 창은 보이지만 로그인 창이나 공지 창만 비어 있다면 [로그인 또는 공지 창이 비어 있는 경우](../ak/troubleshooting.md#sign-in-or-notices-stay-blank)를 참조하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果游戏窗口可见、仅登录窗口或公告窗口空白，请参阅[登录窗口或公告空白](../ak/troubleshooting.md#sign-in-or-notices-stay-blank)。"
+          }
         }
       }
     },
@@ -381,6 +753,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The game did not show a window within 90 seconds."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임이 90초 안에 창을 표시하지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏未在 90 秒内显示窗口。"
           }
         }
       }
@@ -394,6 +778,18 @@
             "state" : "translated",
             "value" : "No game window"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 창 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未出现游戏窗口"
+          }
         }
       }
     },
@@ -405,6 +801,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether another launcher copy was open."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 런처가 하나 더 열려 있었는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明是否同时打开了另一个启动器副本。"
           }
         }
       }
@@ -418,6 +826,18 @@
             "state" : "translated",
             "value" : "Wait for the other launcher process to finish."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 런처 프로세스가 끝날 때까지 기다리세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待另一个启动器进程完成。"
+          }
         }
       }
     },
@@ -429,6 +849,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If no other copy is open, restart the Mac. Then open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열려 있는 다른 런처가 없다면 Mac을 재시동하세요. 그런 다음 런처를 다시 여세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果没有打开其他副本，请重启 Mac，然后重新打开启动器。"
           }
         }
       }
@@ -442,6 +874,18 @@
             "state" : "translated",
             "value" : "Another launcher process is using the installation."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 런처 프로세스가 설치 파일을 사용하고 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个启动器进程正在使用此安装文件夹。"
+          }
         }
       }
     },
@@ -453,6 +897,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installation in use"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치 파일 사용 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装文件夹正在使用中"
           }
         }
       }
@@ -466,6 +922,18 @@
             "state" : "translated",
             "value" : "In the report, say whether a new local folder works. Give the volume type."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 새 로컬 폴더에서는 작동하는지 알려 주세요. 볼륨 유형도 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明新建的本地文件夹是否可用，并注明磁盘卷类型。"
+          }
         }
       }
     },
@@ -477,6 +945,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Arknights and any app that uses the folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명일방주와 이 폴더를 사용하는 앱을 모두 종료하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出明日方舟以及任何正在使用该文件夹的应用。"
           }
         }
       }
@@ -490,6 +970,18 @@
             "state" : "translated",
             "value" : "Choose a local folder that your account owns and that is not a symbolic link. Set it with the **Change…** menu in **Settings → Installation → Location**."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용 중인 계정이 소유하고 심볼릭 링크가 아닌 로컬 폴더를 선택하세요. **설정 → 설치 → 위치**의 **변경…** 메뉴에서 설정할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择一个归你账户所有且不是符号链接的本地文件夹。请在**设置 → 安装 → 位置**的**更改…**菜单中设置。"
+          }
         }
       }
     },
@@ -501,6 +993,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Do not change ownership or permissions across your home folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 폴더 전체의 소유권이나 권한을 변경하지 마세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不要批量更改整个主文件夹的所有权或权限。"
           }
         }
       }
@@ -514,6 +1018,18 @@
             "state" : "translated",
             "value" : "The install folder cannot be used safely."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치 폴더를 안전하게 사용할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法安全地使用此安装文件夹。"
+          }
         }
       }
     },
@@ -525,6 +1041,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install folder cannot be used"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치 폴더를 사용할 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法使用安装文件夹"
           }
         }
       }
@@ -538,6 +1066,18 @@
             "state" : "translated",
             "value" : "In the report, say whether Retry and Repair both failed. If the official client also cannot download the file, see [publisher support routing](../ak/README.md#publisher-support-routing)."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 재시도와 복구가 모두 실패했는지 알려 주세요. 공식 클라이언트에서도 파일을 다운로드할 수 없다면 [퍼블리셔 지원 안내](../ak/README.md#publisher-support-routing)를 참조하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明“重试”和“修复”是否均告失败。如果官方客户端也无法下载该文件，请参阅[发行商支持指南](../ak/README.md#publisher-support-routing)。"
+          }
         }
       }
     },
@@ -549,6 +1089,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check that the connection is stable."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결이 안정적인지 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查网络连接是否稳定。"
           }
         }
       }
@@ -562,6 +1114,18 @@
             "state" : "translated",
             "value" : "Check that no proxy rewrites downloads."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드 내용을 바꾸는 프록시가 없는지 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查是否有代理正在改写下载内容。"
+          }
         }
       }
     },
@@ -573,6 +1137,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A game file did not download completely or did not pass verification."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 파일이 완전히 다운로드되지 않았거나 검증을 통과하지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件未完整下载，或未通过校验。"
           }
         }
       }
@@ -586,6 +1162,18 @@
             "state" : "translated",
             "value" : "Download incomplete or damaged"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드가 불완전하거나 손상됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载不完整或文件已损坏"
+          }
         }
       }
     },
@@ -597,6 +1185,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, give the volume format and the free space that Finder and the launcher each show. Report only if Finder shows enough free space and the code remains."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 볼륨 포맷과 Finder 및 런처에 각각 표시되는 여유 공간을 알려 주세요. Finder에 여유 공간이 충분하다고 표시되는데도 코드가 계속 나타나는 경우에만 보고하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中注明磁盘卷格式，以及访达和启动器各自显示的可用空间。仅在访达显示空间充足但仍出现此代码时再提交报告。"
           }
         }
       }
@@ -610,6 +1210,18 @@
             "state" : "translated",
             "value" : "Free the space that the launcher shows, plus extra space for updates."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처에 표시된 공간과 업데이트용 추가 공간을 확보하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "释放启动器所示的所需空间，并为后续更新留出额外余量。"
+          }
         }
       }
     },
@@ -621,6 +1233,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empty the Trash if it holds a previous installation."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "휴지통에 이전 설치 파일이 있으면 휴지통을 비우세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果废纸篓中仍留有旧的安装文件，请清倒废纸篓。"
           }
         }
       }
@@ -634,6 +1258,18 @@
             "state" : "translated",
             "value" : "If needed, choose another local volume with the **Change…** menu in **Settings → Installation → Location**. This moves only the game files. The runtime and game environment always stay on the startup disk."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필요한 경우 **설정 → 설치 → 위치**의 **변경…** 메뉴에서 다른 로컬 볼륨을 선택하세요. 이 작업은 게임 파일만 옮깁니다. 런타임과 게임 환경은 항상 시동 디스크에 남습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如有需要，请在**设置 → 安装 → 位置**的**更改…**菜单中选择其他本地磁盘卷。此操作仅移动游戏文件，运行环境和游戏环境始终保留在启动磁盘上。"
+          }
         }
       }
     },
@@ -645,6 +1281,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The selected volume has too little free space."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 볼륨의 여유 공간이 부족합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选磁盘卷的可用空间不足。"
           }
         }
       }
@@ -658,6 +1306,18 @@
             "state" : "translated",
             "value" : "Not enough free disk space"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "디스크 여유 공간 부족"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "磁盘可用空间不足"
+          }
         }
       }
     },
@@ -669,6 +1329,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether the official client also rejects the release. If it does, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 공식 클라이언트에서도 해당 릴리스가 거부되는지 알려 주세요. 거부된다면 [퍼블리셔 지원 안내](../ak/README.md#publisher-support-routing)를 참조하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明官方客户端是否也拒绝此版本。如果是，请参阅[发行商支持指南](../ak/README.md#publisher-support-routing)。"
           }
         }
       }
@@ -682,6 +1354,18 @@
             "state" : "translated",
             "value" : "Check whether the official client is updating or in maintenance."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공식 클라이언트가 업데이트 중이거나 점검 중인지 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查官方客户端是否正在更新或维护。"
+          }
         }
       }
     },
@@ -693,6 +1377,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check for a launcher update. Install it if one is available."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처 업데이트를 확인하세요. 업데이트가 있으면 설치하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查启动器更新；如果有可用更新，请先安装。"
           }
         }
       }
@@ -706,6 +1402,18 @@
             "state" : "translated",
             "value" : "Wait for the publisher to publish a corrected file list. Then check again later."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "퍼블리셔가 수정된 파일 목록을 게시할 때까지 기다리세요. 그런 다음 나중에 다시 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待发行商发布修正后的文件列表，稍后再重新检查。"
+          }
         }
       }
     },
@@ -717,6 +1425,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Do not bypass this check or create the rejected path by hand."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 검사를 우회하거나 거부된 경로를 직접 만들지 마세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不要绕过此检查，也不要手动创建被拒绝的路径。"
           }
         }
       }
@@ -730,6 +1450,18 @@
             "state" : "translated",
             "value" : "The publisher file list contains an unsafe or conflicting path."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "퍼블리셔의 파일 목록에 안전하지 않거나 충돌하는 경로가 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发行商的文件列表包含不安全或冲突的路径。"
+          }
         }
       }
     },
@@ -741,6 +1473,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unsafe game file list"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안전하지 않은 게임 파일 목록"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件列表不安全"
           }
         }
       }
@@ -754,6 +1498,18 @@
             "state" : "translated",
             "value" : "In the report, say whether Repair completed."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 복구가 완료되었는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明“修复”是否已完成。"
+          }
         }
       }
     },
@@ -765,6 +1521,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit any app that changes the game folder, such as an official updater."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공식 업데이트 프로그램처럼 게임 폴더를 변경하는 앱을 모두 종료하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出任何会修改游戏文件夹的应用，例如官方更新器。"
           }
         }
       }
@@ -778,6 +1546,18 @@
             "state" : "translated",
             "value" : "Restart the Mac, then start the game again."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac을 재시동한 다음 게임을 다시 시작하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重启 Mac，然后重新启动游戏。"
+          }
         }
       }
     },
@@ -789,6 +1569,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Game files are missing when the game starts."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임을 시작할 때 게임 파일이 누락되어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动游戏时缺少游戏文件。"
           }
         }
       }
@@ -802,6 +1594,18 @@
             "state" : "translated",
             "value" : "Game files missing"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 파일 누락"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少游戏文件"
+          }
         }
       }
     },
@@ -813,6 +1617,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether another network connects."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 다른 네트워크에서는 연결되는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明切换其他网络后是否可以连接。"
           }
         }
       }
@@ -826,6 +1642,18 @@
             "state" : "translated",
             "value" : "Check that the Mac can open ordinary websites."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac에서 일반 웹사이트가 열리는지 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查 Mac 是否能正常打开普通网页。"
+          }
         }
       }
     },
@@ -837,6 +1665,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn off any VPN, proxy, or DNS filter, then try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN, 프록시, DNS 필터를 모두 끈 다음 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭所有 VPN、代理或 DNS 过滤器后重试。"
           }
         }
       }
@@ -850,6 +1690,18 @@
             "state" : "translated",
             "value" : "Try another network."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 네트워크에서 시도해 보세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尝试切换其他网络。"
+          }
         }
       }
     },
@@ -861,6 +1713,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher cannot connect to the server."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 서버에 연결할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器无法连接到服务器。"
           }
         }
       }
@@ -874,6 +1738,18 @@
             "state" : "translated",
             "value" : "No network connection"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크 연결 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无网络连接"
+          }
         }
       }
     },
@@ -885,6 +1761,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether other Wine apps were open."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 다른 Wine 앱이 열려 있었는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明当时是否打开了其他 Wine 应用。"
           }
         }
       }
@@ -898,6 +1786,18 @@
             "state" : "translated",
             "value" : "Quit other Wine apps."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 Wine 앱을 종료하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出其他 Wine 应用。"
+          }
         }
       }
     },
@@ -909,6 +1809,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restart the Mac. Then open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac을 재시동하세요. 그런 다음 런처를 다시 여세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重启 Mac，然后重新打开启动器。"
           }
         }
       }
@@ -922,6 +1834,18 @@
             "state" : "translated",
             "value" : "The Bilibili login window could not start."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilibili 로그인 창을 시작할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法启动 Bilibili 登录窗口。"
+          }
         }
       }
     },
@@ -933,6 +1857,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bilibili login unavailable"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilibili 로그인을 사용할 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilibili 登录不可用"
           }
         }
       }
@@ -946,6 +1882,18 @@
             "state" : "translated",
             "value" : "In the report, say which runtime you use, whether you run a macOS 27 beta, and whether Legacy Game Test Mode was on."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 어떤 런타임을 사용하는지, macOS 27 베타를 실행 중인지, 레거시 게임 테스트 모드가 켜져 있었는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明你使用的运行环境、是否运行 macOS 27 Beta，以及是否开启了 Legacy Game Test Mode。"
+          }
         }
       }
     },
@@ -957,6 +1905,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On macOS 28 or later, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**. See [Game runtime](../runtime.md#macos-support)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 28 이상에서는 **설정 → 런타임**의 **위험 구역**에서 **런타임 선택**을 **자동**으로 설정하세요. [게임 런타임](../runtime.md#macos-support)을 참조하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 28 或更高版本上，请在**设置 → 运行环境**的**危险操作**中将**运行环境选择**设为**自动**。请参阅[游戏运行环境](../runtime.md#macos-support)。"
           }
         }
       }
@@ -970,6 +1930,18 @@
             "state" : "translated",
             "value" : "On a macOS 27 beta, turn off Legacy Game Test Mode. Then restart the Mac. See [Game runtime](../runtime.md#legacy-game-test-mode-on-macos-27-beta)."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27 베타에서는 레거시 게임 테스트 모드를 끄세요. 그런 다음 Mac을 재시동하세요. [게임 런타임](../runtime.md#legacy-game-test-mode-on-macos-27-beta)을 참조하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27 Beta 上，请关闭 Legacy Game Test Mode，然后重启 Mac。请参阅[游戏运行环境](../runtime.md#legacy-game-test-mode-on-macos-27-beta)。"
+          }
         }
       }
     },
@@ -981,6 +1953,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install pending macOS updates and launcher updates."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기 중인 macOS 업데이트와 런처 업데이트를 설치하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装待处理的 macOS 更新和启动器更新。"
           }
         }
       }
@@ -994,6 +1978,18 @@
             "state" : "translated",
             "value" : "Rosetta 2 is not available on macOS 28 and later, or translation is disabled on a macOS 27 beta."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 28 이상에서는 Rosetta 2를 사용할 수 없거나, macOS 27 베타에서 변환이 비활성화되어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 28 及更高版本不再支持 Rosetta 2，或 macOS 27 Beta 已禁用转译。"
+          }
         }
       }
     },
@@ -1005,6 +2001,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intel translation blocked"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intel 변환 차단됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intel 转译已被阻止"
           }
         }
       }
@@ -1018,6 +2026,18 @@
             "state" : "translated",
             "value" : "In the report, say whether the app came from a release DMG or a local build. Do not attach runtime binaries."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 앱을 릴리스 DMG에서 설치했는지, 로컬에서 빌드했는지 알려 주세요. 런타임 바이너리는 첨부하지 마세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明应用来自发布版 DMG 还是本地构建。不要附加运行环境二进制文件。"
+          }
         }
       }
     },
@@ -1029,6 +2049,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Arknights Client."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights Client를 종료하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 Arknights Client。"
           }
         }
       }
@@ -1042,6 +2074,18 @@
             "state" : "translated",
             "value" : "Download the latest complete DMG from the project release page."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 릴리스 페이지에서 최신 전체 DMG를 다운로드하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从项目发布页面下载最新的完整 DMG。"
+          }
         }
       }
     },
@@ -1053,6 +2097,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응용 프로그램의 런처를 해당 사본으로 교체한 다음 여세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用该副本替换“应用程序”中的启动器，然后打开它。"
           }
         }
       }
@@ -1066,6 +2122,18 @@
             "state" : "translated",
             "value" : "Do not add Wine or DXMT files from an unverified package to the app bundle."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검증되지 않은 패키지의 Wine 또는 DXMT 파일을 앱 번들에 추가하지 마세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不要将未经校验的包中的 Wine 或 DXMT 文件添加到应用包内。"
+          }
         }
       }
     },
@@ -1077,6 +2145,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher cannot read its runtime information."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 런타임 정보를 읽을 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器无法读取其运行环境信息。"
           }
         }
       }
@@ -1090,6 +2170,18 @@
             "state" : "translated",
             "value" : "Runtime information missing or damaged"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런타임 정보가 없거나 손상됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行环境信息缺失或已损坏"
+          }
         }
       }
     },
@@ -1101,6 +2193,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether the second Repair failed. Attach no helper binaries."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 두 번째 복구도 실패했는지 알려 주세요. 보조 바이너리는 첨부하지 마세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明第二次“修复”是否仍失败。不要附加辅助二进制文件。"
           }
         }
       }
@@ -1114,6 +2218,18 @@
             "state" : "translated",
             "value" : "Quit Arknights and any official updater."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명일방주와 공식 업데이트 프로그램을 모두 종료하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出明日方舟及所有官方更新器。"
+          }
         }
       }
     },
@@ -1125,6 +2241,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Do not delete or rename the files the launcher added to the game folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 게임 폴더에 추가한 파일을 삭제하거나 이름을 바꾸지 마세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不要删除或重命名启动器添加到游戏文件夹中的文件。"
           }
         }
       }
@@ -1138,6 +2266,18 @@
             "state" : "translated",
             "value" : "If the code returns after Repair, restart the Mac. Then choose **Repair** in **Settings → Installation** again."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복구 후에도 코드가 다시 나타나면 Mac을 재시동하세요. 그런 다음 **설정 → 설치**에서 **복구**를 다시 선택하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果在“修复”后仍出现此代码，请重启 Mac，然后在**设置 → 安装**中再次选择**修复**。"
+          }
         }
       }
     },
@@ -1149,6 +2289,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher could not apply or restore a compatibility file in the game folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 게임 폴더의 호환성 파일을 적용하거나 복원하지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器无法在游戏文件夹中应用或恢复兼容性文件。"
           }
         }
       }
@@ -1162,6 +2314,18 @@
             "state" : "translated",
             "value" : "Game compatibility setup failed"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 호환성 설정 실패"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏兼容性设置失败"
+          }
         }
       }
     },
@@ -1173,6 +2337,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say which runtime you selected and whether the download started."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 어떤 런타임을 선택했는지, 다운로드가 시작되었는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明你选择的运行环境，以及下载是否已经开始。"
           }
         }
       }
@@ -1186,6 +2362,18 @@
             "state" : "translated",
             "value" : "On Home, choose **Set Up Runtime**. In setup, choose **Download and Continue**."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈에서 **런타임 설정**을 선택하세요. 초기 설정에서 **다운로드 후 계속**을 선택하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在主界面选择**配置运行环境**。在设置引导中选择**下载并继续**。"
+          }
         }
       }
     },
@@ -1197,6 +2385,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wait for the download to finish. Then start the game."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드가 끝날 때까지 기다리세요. 그런 다음 게임을 시작하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待下载完成，然后启动游戏。"
           }
         }
       }
@@ -1210,6 +2410,18 @@
             "state" : "translated",
             "value" : "If setup cannot download the runtime, install pending launcher updates and try again."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초기 설정에서 런타임을 다운로드할 수 없으면 대기 중인 런처 업데이트를 설치한 다음 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果设置引导无法下载运行环境，请安装待处理的启动器更新后重试。"
+          }
         }
       }
     },
@@ -1221,6 +2433,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The selected runtime is not installed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 런타임이 설치되어 있지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选的运行环境尚未安装。"
           }
         }
       }
@@ -1234,6 +2458,18 @@
             "state" : "translated",
             "value" : "Runtime not installed"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런타임이 설치되지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装运行环境"
+          }
         }
       }
     },
@@ -1245,6 +2481,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether the launcher offered Install Rosetta 2 and whether other Intel apps run."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 런처에 Rosetta 2 설치가 제안되었는지, 다른 Intel 앱은 실행되는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明启动器是否提供了“安装 Rosetta 2”选项，以及其他 Intel 应用能否正常运行。"
           }
         }
       }
@@ -1258,6 +2506,18 @@
             "state" : "translated",
             "value" : "If the launcher offers **Install Rosetta 2…**, choose it. Confirm the macOS prompt, then wait."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처에 **Rosetta 2 설치…**가 표시되면 선택하세요. macOS 확인 창에서 승인한 다음 기다리세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果启动器提供**安装 Rosetta 2…**，请选择该项，确认 macOS 提示后等待完成。"
+          }
         }
       }
     },
@@ -1269,6 +2529,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install pending macOS updates, restart the Mac, then open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기 중인 macOS 업데이트를 설치하고 Mac을 재시동한 다음 런처를 다시 여세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装待处理的 macOS 更新，重启 Mac，然后重新打开启动器。"
           }
         }
       }
@@ -1282,6 +2554,18 @@
             "state" : "translated",
             "value" : "Rosetta 2 is missing or disabled."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosetta 2가 없거나 비활성화되어 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosetta 2 缺失或已禁用。"
+          }
         }
       }
     },
@@ -1293,6 +2577,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rosetta 2 unavailable"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosetta 2를 사용할 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosetta 2 不可用"
           }
         }
       }
@@ -1306,6 +2602,18 @@
             "state" : "translated",
             "value" : "In the report, say whether another Wine process was open and which recovery step failed."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 다른 Wine 프로세스가 열려 있었는지, 어느 복구 단계가 실패했는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明是否打开了其他 Wine 进程，以及哪一步恢复操作失败。"
+          }
         }
       }
     },
@@ -1317,6 +2625,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit other Wine apps."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 Wine 앱을 종료하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出其他 Wine 应用。"
           }
         }
       }
@@ -1330,6 +2650,18 @@
             "state" : "translated",
             "value" : "Choose **Settings → Help → Troubleshooting → Rebuild…**, then start the game. This sets up the game environment again and deletes no files."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**설정 → 도움말 → 문제 해결 → 재구성…**을 선택한 다음 게임을 시작하세요. 게임 환경을 다시 설정하며 파일은 삭제하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择**设置 → 帮助 → 故障排查 → 重建…**，然后启动游戏。这会重新配置游戏环境，不会删除任何文件。"
+          }
         }
       }
     },
@@ -1341,6 +2673,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As a last resort, choose **Delete Environment…** in **Settings → Help → Danger zone**. This keeps your game files and signs you out. See [What cleanup removes](../storage.md#what-cleanup-removes)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최후의 수단으로 **설정 → 도움말 → 위험 구역**에서 **환경 삭제…**를 선택하세요. 게임 파일은 유지되지만 로그아웃됩니다. [정리 시 삭제되는 항목](../storage.md#what-cleanup-removes)을 참조하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果仍无法解决，可在**设置 → 帮助 → 危险操作**中选择**删除游戏环境…**。这会保留游戏文件，但会退出账号登录。请参阅[清理会移除的内容](../storage.md#what-cleanup-removes)。"
           }
         }
       }
@@ -1354,6 +2698,18 @@
             "state" : "translated",
             "value" : "The launcher could not set up the game runtime."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 게임 런타임을 설정하지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器无法配置游戏运行环境。"
+          }
         }
       }
     },
@@ -1365,6 +2721,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Runtime setup failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런타임 설정 실패"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行环境配置失败"
           }
         }
       }
@@ -1378,6 +2746,18 @@
             "state" : "translated",
             "value" : "In the report, say which runtime failed verification and whether the download completed."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 어떤 런타임이 검증에 실패했는지, 다운로드가 완료되었는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明哪个运行环境未通过校验，以及下载是否已完成。"
+          }
         }
       }
     },
@@ -1389,6 +2769,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose **Set Up Runtime** on Home. If you chose a runtime yourself, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈에서 **런타임 설정**을 선택하세요. 런타임을 직접 선택한 경우에는 **설정 → 런타임**의 **위험 구역**에서 **런타임 선택**을 **자동**으로 설정하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在主界面选择**配置运行环境**。如果你手动选择过运行环境，请在**设置 → 运行环境**的**危险操作**中将**运行环境选择**设为**自动**。"
           }
         }
       }
@@ -1402,6 +2794,18 @@
             "state" : "translated",
             "value" : "Wait for the download to finish again."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드가 다시 끝날 때까지 기다리세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待重新下载完成。"
+          }
         }
       }
     },
@@ -1413,6 +2817,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If verification fails again, install pending launcher updates and report the problem."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검증에 다시 실패하면 대기 중인 런처 업데이트를 설치하고 문제를 보고하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果校验再次失败，请安装待处理的启动器更新并报告该问题。"
           }
         }
       }
@@ -1426,6 +2842,18 @@
             "state" : "translated",
             "value" : "The downloaded runtime did not pass verification."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드한 런타임이 검증을 통과하지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载的运行环境未通过校验。"
+          }
         }
       }
     },
@@ -1437,6 +2865,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Runtime failed verification"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런타임 검증 실패"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行环境校验失败"
           }
         }
       }
@@ -1450,6 +2890,18 @@
             "state" : "translated",
             "value" : "In the report, say whether an update was available."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 사용 가능한 업데이트가 있었는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明是否有可用的启动器更新。"
+          }
         }
       }
     },
@@ -1461,6 +2913,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check for a launcher update. Install it if one is available."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처 업데이트를 확인하세요. 업데이트가 있으면 설치하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查启动器更新；如果有可用更新，请先安装。"
           }
         }
       }
@@ -1474,6 +2938,18 @@
             "state" : "translated",
             "value" : "If no update is available, wait, then check again later."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트가 없으면 기다렸다가 나중에 다시 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果没有可用更新，请等待一段时间，稍后再重新检查。"
+          }
         }
       }
     },
@@ -1485,6 +2961,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher received remote content that it cannot use."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 사용할 수 없는 원격 콘텐츠를 받았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器收到了无法使用的远程内容。"
           }
         }
       }
@@ -1498,6 +2986,18 @@
             "state" : "translated",
             "value" : "Remote content not usable"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원격 콘텐츠를 사용할 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远程内容不可用"
+          }
         }
       }
     },
@@ -1509,6 +3009,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether another network behaved differently. Do not add account details, response bodies, or private URLs. If the official service also fails, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 다른 네트워크에서는 다르게 동작했는지 알려 주세요. 계정 정보, 응답 본문, 비공개 URL은 추가하지 마세요. 공식 서비스에서도 실패한다면 [퍼블리셔 지원 안내](../ak/README.md#publisher-support-routing)를 참조하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明切换其他网络后情况是否不同。请勿附上账号详情、响应正文或私有 URL。如果官方服务也出现故障，请参阅[发行商支持指南](../ak/README.md#publisher-support-routing)。"
           }
         }
       }
@@ -1522,6 +3034,18 @@
             "state" : "translated",
             "value" : "Check that the Mac can open ordinary websites."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac에서 일반 웹사이트가 열리는지 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查 Mac 是否能正常打开普通网页。"
+          }
         }
       }
     },
@@ -1533,6 +3057,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If the game service is in maintenance, wait until it is available."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 서비스가 점검 중이면 이용할 수 있을 때까지 기다리세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果游戏服务正在维护，请等待维护结束。"
           }
         }
       }
@@ -1546,6 +3082,18 @@
             "state" : "translated",
             "value" : "Turn off any VPN, proxy, DNS filter, or network security tool."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN, 프록시, DNS 필터, 네트워크 보안 도구를 모두 끄세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭所有 VPN、代理、DNS 过滤器或网络安全工具。"
+          }
         }
       }
     },
@@ -1557,6 +3105,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Try another network."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 네트워크에서 시도해 보세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尝试切换其他网络。"
           }
         }
       }
@@ -1570,6 +3130,18 @@
             "state" : "translated",
             "value" : "The game service reported an error."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 서비스에서 오류를 보고했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏服务返回了错误。"
+          }
         }
       }
     },
@@ -1581,6 +3153,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Game service error"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 서비스 오류"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏服务错误"
           }
         }
       }
@@ -1594,6 +3178,18 @@
             "state" : "translated",
             "value" : "In the report, say whether the app came from a release DMG or a local build."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 앱을 릴리스 DMG에서 설치했는지, 로컬에서 빌드했는지 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明应用来自发布版 DMG 还是本地构建。"
+          }
         }
       }
     },
@@ -1605,6 +3201,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Arknights Client."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights Client를 종료하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出 Arknights Client。"
           }
         }
       }
@@ -1618,6 +3226,18 @@
             "state" : "translated",
             "value" : "Download the latest complete DMG from the project release page."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 릴리스 페이지에서 최신 전체 DMG를 다운로드하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从项目发布页面下载最新的完整 DMG。"
+          }
         }
       }
     },
@@ -1629,6 +3249,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응용 프로그램의 런처를 해당 사본으로 교체한 다음 여세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用该副本替换“应用程序”中的启动器，然后打开它。"
           }
         }
       }
@@ -1642,6 +3274,18 @@
             "state" : "translated",
             "value" : "The launcher cannot read one of its own files."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 자체 파일 중 하나를 읽을 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器无法读取自身的某个文件。"
+          }
         }
       }
     },
@@ -1653,6 +3297,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Launcher file missing or damaged"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처 파일이 없거나 손상됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器文件缺失或已损坏"
           }
         }
       }
@@ -1666,6 +3322,18 @@
             "state" : "translated",
             "value" : "In the report, say whether macOS kept the old icon. Do not attach the image unless a maintainer asks for it."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 macOS에 이전 아이콘이 계속 남아 있었는지 알려 주세요. 관리자가 요청하지 않는 한 이미지는 첨부하지 마세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明 macOS 是否仍保留旧图标。除非维护者要求，否则请勿附上图片。"
+          }
         }
       }
     },
@@ -1677,6 +3345,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose another image, then try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 이미지를 선택한 다음 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择另一张图片后重试。"
           }
         }
       }
@@ -1690,6 +3370,18 @@
             "state" : "translated",
             "value" : "If macOS keeps the old icon, restart the Mac."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS에 이전 아이콘이 계속 남아 있으면 Mac을 재시동하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果 macOS 仍保留旧图标，请重启 Mac。"
+          }
         }
       }
     },
@@ -1701,6 +3393,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The app icon could not be set or restored."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 아이콘을 설정하거나 복원할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法设置或恢复应用图标。"
           }
         }
       }
@@ -1714,6 +3418,18 @@
             "state" : "translated",
             "value" : "App icon not updated"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 아이콘이 업데이트되지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用图标未更新"
+          }
         }
       }
     },
@@ -1725,6 +3441,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether the file came from the gallery or from a file you chose. Do not attach the file unless a maintainer asks for it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 파일을 갤러리에서 가져왔는지, 직접 선택했는지 알려 주세요. 관리자가 요청하지 않는 한 파일은 첨부하지 마세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明该文件来自图库还是由你自行选择。除非维护者要求，否则请勿附上该文件。"
           }
         }
       }
@@ -1738,6 +3466,18 @@
             "state" : "translated",
             "value" : "Choose another file. Use a single still image, such as a PNG or JPEG, or a video."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 파일을 선택하세요. PNG나 JPEG 같은 단일 정지 이미지 또는 동영상을 사용하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择其他文件。请使用单张静态图片（如 PNG 或 JPEG）或视频。"
+          }
         }
       }
     },
@@ -1749,6 +3489,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use an image of 25 MB or less. It may have at most 16,384 pixels on each side and 120 million pixels in total."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25MB 이하의 이미지를 사용하세요. 각 변은 최대 16,384픽셀, 전체는 최대 1억 2천만 픽셀까지 가능합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图片大小不超过 25 MB，单边不超过 16,384 像素，总像素不超过 1.2 亿。"
           }
         }
       }
@@ -1762,6 +3514,18 @@
             "state" : "translated",
             "value" : "Use a video of 200 MB or less in an MP4 or MOV file with H.264 or HEVC video."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "200MB 이하의 H.264 또는 HEVC 동영상이 담긴 MP4나 MOV 파일을 사용하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视频大小不超过 200 MB，需为使用 H.264 或 HEVC 编码的 MP4 或 MOV 文件。"
+          }
         }
       }
     },
@@ -1773,6 +3537,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If a gallery image still fails, check for a launcher update, then try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "갤러리 이미지가 계속 실패하면 런처 업데이트를 확인한 다음 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果图库中的图片仍然失败，请检查启动器更新后重试。"
           }
         }
       }
@@ -1786,6 +3562,18 @@
             "state" : "translated",
             "value" : "The image or video cannot be used as launcher artwork."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 이미지 또는 동영상은 런처 아트워크로 사용할 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将该图片或视频用作启动器插画。"
+          }
         }
       }
     },
@@ -1797,6 +3585,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Artwork file not usable"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아트워크 파일을 사용할 수 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "插画文件不可用"
           }
         }
       }
@@ -1810,6 +3610,18 @@
             "state" : "translated",
             "value" : "In the report, say which stage failed: check, download, or install. Say whether the release page shows a newer version."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 확인, 다운로드, 설치 중 어느 단계에서 실패했는지 알려 주세요. 릴리스 페이지에 더 새로운 버전이 있는지도 알려 주세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在报告中说明失败的阶段：检查、下载或安装，并说明发布页面是否显示了更高版本。"
+          }
         }
       }
     },
@@ -1821,6 +3633,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check your connection. Then check for an update again later."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결 상태를 확인하세요. 그런 다음 나중에 업데이트를 다시 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查网络连接，稍后再次检查更新。"
           }
         }
       }
@@ -1834,6 +3658,18 @@
             "state" : "translated",
             "value" : "If the update keeps failing, download the latest DMG from the project release page. Replace the launcher in Applications with that copy."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트가 계속 실패하면 프로젝트 릴리스 페이지에서 최신 DMG를 다운로드하세요. 응용 프로그램의 런처를 해당 사본으로 교체하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果更新持续失败，请从项目发布页面下载最新的 DMG，并用该副本替换“应用程序”中的启动器。"
+          }
         }
       }
     },
@@ -1845,6 +3681,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher could not check for or install an update."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 업데이트를 확인하거나 설치하지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器无法检查或安装更新。"
           }
         }
       }
@@ -1858,6 +3706,18 @@
             "state" : "translated",
             "value" : "Launcher update failed"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처 업데이트 실패"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动器更新失败"
+          }
         }
       }
     },
@@ -1869,6 +3729,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Report the problem"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제 보고하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题"
           }
         }
       }
@@ -1882,6 +3754,18 @@
             "state" : "translated",
             "value" : "What you can do"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해결 방법"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你可以尝试以下操作"
+          }
         }
       }
     },
@@ -1893,6 +3777,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관리자가 진단 파일을 요청할 수 있습니다. 그럴 때는 **도움말 → 진단 정보 저장…**을 선택하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "维护者可能会向你索要诊断文件。届时请选择**帮助 → 保存诊断信息…**。"
           }
         }
       }
@@ -1906,6 +3802,18 @@
             "state" : "translated",
             "value" : "If the steps do not help, select **Repair**. Repair checks the installed game files and asks you to confirm before it changes them."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위 단계로 해결되지 않으면 **복구**를 선택하세요. 복구는 설치된 게임 파일을 검사하고, 변경하기 전에 확인을 요청합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果以上步骤无效，请选择**修复**。“修复”会检查已安装的游戏文件，并在进行任何更改前向你确认。"
+          }
         }
       }
     },
@@ -1918,6 +3826,18 @@
             "state" : "translated",
             "value" : "Choose **Help → Report a Problem…** if these steps do not solve the problem. The report adds the code, the launcher version, and your Mac details."
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위 단계로 문제가 해결되지 않으면 **도움말 → 문제 보고…**를 선택하세요. 보고서에는 코드, 런처 버전, Mac 정보가 추가됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果这些步骤未能解决问题，请选择**帮助 → 报告问题…**。报告会附带支持代码、启动器版本和你的 Mac 详情。"
+          }
         }
       }
     },
@@ -1929,6 +3849,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select **Retry** after you finish these steps. Retry repeats the failed operation. It keeps valid downloads and game files."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위 단계를 마친 후 **재시도**를 선택하세요. 재시도는 실패한 작업을 반복합니다. 정상적인 다운로드 파일과 게임 파일은 유지됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成以上步骤后请选择**重试**。“重试”会重复失败的操作，并保留有效的下载和游戏文件。"
           }
         }
       }
