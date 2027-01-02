@@ -11,6 +11,12 @@
             "value" : "In the report, say whether another app used the launcher data folder."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고서에 다른 앱이 런처 데이터 폴더를 사용했는지 적어 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27,6 +33,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Arknights and any app that uses the launcher data folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명일방주와 런처 데이터 폴더를 사용하는 모든 앱을 종료하세요."
           }
         },
         "zh-Hans" : {
@@ -47,6 +59,12 @@
             "value" : "Confirm that your account can write to the folder."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정에 해당 폴더의 쓰기 권한이 있는지 확인하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63,6 +81,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose **Retry**. If the error stays, open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**재시도**를 선택하세요. 오류가 계속되면 런처를 다시 여세요."
           }
         },
         "zh-Hans" : {
@@ -83,6 +107,12 @@
             "value" : "The launcher could not move its saved data to the current format."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 저장된 데이터를 현재 형식으로 옮기지 못했습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -99,6 +129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Launcher data migration failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처 데이터 마이그레이션 실패"
           }
         },
         "zh-Hans" : {
@@ -119,6 +155,12 @@
             "value" : "In the report, give the volume type and say whether another location works."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 볼륨 유형과 다른 위치에서는 작동하는지 알려 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -135,6 +177,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Arknights and any app that uses the affected folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명일방주와 문제가 발생한 폴더를 사용하는 앱을 모두 종료하세요."
           }
         },
         "zh-Hans" : {
@@ -155,6 +203,12 @@
             "value" : "Confirm that your account owns the folder and that the volume is writable."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용 중인 계정이 폴더의 소유자인지, 볼륨에 쓸 수 있는지 확인하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -171,6 +225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose another location when the launcher offers one."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처에서 다른 위치를 제안하면 다른 위치를 선택하세요."
           }
         },
         "zh-Hans" : {
@@ -191,6 +251,12 @@
             "value" : "The launcher could not finish a local file action."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 로컬 파일 작업을 완료하지 못했습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -207,6 +273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Local file action failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 파일 작업 실패"
           }
         },
         "zh-Hans" : {
@@ -227,6 +299,12 @@
             "value" : "In the report, say whether a window appeared and what happened before the exit."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 창이 나타났는지, 종료되기 전에 어떤 일이 있었는지 알려 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -243,6 +321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Close overlays and tools that change game processes."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 프로세스를 변경하는 오버레이와 도구를 닫으세요."
           }
         },
         "zh-Hans" : {
@@ -263,6 +347,12 @@
             "value" : "If the code returns, see [The game does not start](../troubleshooting.md#the-game-does-not-start)."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드가 다시 나타나면 [게임이 시작되지 않는 경우](../troubleshooting.md#the-game-does-not-start)를 참조하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -279,6 +369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The game or Wine process ended unexpectedly."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 또는 Wine 프로세스가 예기치 않게 종료되었습니다."
           }
         },
         "zh-Hans" : {
@@ -299,6 +395,12 @@
             "value" : "Game closed unexpectedly"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임이 예기치 않게 종료됨"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -315,6 +417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether Arknights Client is listed and turned on under Screen Recording."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 화면 기록에 Arknights Client가 표시되고 켜져 있는지 알려 주세요."
           }
         },
         "zh-Hans" : {
@@ -335,6 +443,12 @@
             "value" : "Open **System Settings → Privacy & Security → Screen & System Audio Recording**."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음**을 여세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -351,6 +465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on Arknights Client."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights Client를 켜세요."
           }
         },
         "zh-Hans" : {
@@ -371,6 +491,12 @@
             "value" : "Quit the launcher and open it again."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처를 종료한 다음 다시 여세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -387,6 +513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher cannot take a screenshot because Screen Recording is off."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 기록이 꺼져 있어 런처에서 스크린샷을 찍을 수 없습니다."
           }
         },
         "zh-Hans" : {
@@ -407,6 +539,12 @@
             "value" : "Screen Recording is off"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 기록이 꺼져 있음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -423,6 +561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether the game window was visible and which server was running."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 게임 창이 보였는지, 어느 서버를 실행 중이었는지 알려 주세요."
           }
         },
         "zh-Hans" : {
@@ -443,6 +587,12 @@
             "value" : "Show the game window on the current Space."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 Space에 게임 창을 표시하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -459,6 +609,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Take the screenshot again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스크린샷을 다시 찍으세요."
           }
         },
         "zh-Hans" : {
@@ -479,6 +635,12 @@
             "value" : "The launcher found no visible game window to capture."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 캡처할 수 있는 게임 창을 찾지 못했습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -495,6 +657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No game window to capture"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡처할 게임 창 없음"
           }
         },
         "zh-Hans" : {
@@ -515,6 +683,12 @@
             "value" : "In the report, say whether this was the first launch after an update and whether a second attempt differed."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 업데이트 후 첫 실행이었는지, 두 번째 시도에서는 달랐는지 알려 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -531,6 +705,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wait until other large downloads and first-run macOS work finish."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 대용량 다운로드와 macOS의 첫 실행 작업이 끝날 때까지 기다리세요."
           }
         },
         "zh-Hans" : {
@@ -551,6 +731,12 @@
             "value" : "If the game window is visible and only the sign-in or Notices window is blank, see [Sign-in or Notices stay blank](../ak/troubleshooting.md#sign-in-or-notices-stay-blank)."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 창은 보이지만 로그인 창이나 공지 창만 비어 있다면 [로그인 또는 공지 창이 비어 있는 경우](../ak/troubleshooting.md#sign-in-or-notices-stay-blank)를 참조하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -567,6 +753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The game did not show a window within 90 seconds."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임이 90초 안에 창을 표시하지 않았습니다."
           }
         },
         "zh-Hans" : {
@@ -587,6 +779,12 @@
             "value" : "No game window"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 창 없음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -603,6 +801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether another launcher copy was open."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 런처가 하나 더 열려 있었는지 알려 주세요."
           }
         },
         "zh-Hans" : {
@@ -623,6 +827,12 @@
             "value" : "Wait for the other launcher process to finish."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 런처 프로세스가 끝날 때까지 기다리세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -639,6 +849,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If no other copy is open, restart the Mac. Then open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열려 있는 다른 런처가 없다면 Mac을 재시동하세요. 그런 다음 런처를 다시 여세요."
           }
         },
         "zh-Hans" : {
@@ -659,6 +875,12 @@
             "value" : "Another launcher process is using the installation."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 런처 프로세스가 설치 파일을 사용하고 있습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -675,6 +897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installation in use"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치 파일 사용 중"
           }
         },
         "zh-Hans" : {
@@ -695,6 +923,12 @@
             "value" : "In the report, say whether a new local folder works. Give the volume type."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 새 로컬 폴더에서는 작동하는지 알려 주세요. 볼륨 유형도 알려 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -711,6 +945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Arknights and any app that uses the folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명일방주와 이 폴더를 사용하는 앱을 모두 종료하세요."
           }
         },
         "zh-Hans" : {
@@ -731,6 +971,12 @@
             "value" : "Choose a local folder that your account owns and that is not a symbolic link. Set it with the **Change…** menu in **Settings → Installation → Location**."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용 중인 계정이 소유하고 심볼릭 링크가 아닌 로컬 폴더를 선택하세요. **설정 → 설치 → 위치**의 **변경…** 메뉴에서 설정할 수 있습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -747,6 +993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Do not change ownership or permissions across your home folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈 폴더 전체의 소유권이나 권한을 변경하지 마세요."
           }
         },
         "zh-Hans" : {
@@ -767,6 +1019,12 @@
             "value" : "The install folder cannot be used safely."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치 폴더를 안전하게 사용할 수 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -783,6 +1041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install folder cannot be used"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치 폴더를 사용할 수 없음"
           }
         },
         "zh-Hans" : {
@@ -803,6 +1067,12 @@
             "value" : "In the report, say whether Retry and Repair both failed. If the official client also cannot download the file, see [publisher support routing](../ak/README.md#publisher-support-routing)."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 재시도와 복구가 모두 실패했는지 알려 주세요. 공식 클라이언트에서도 파일을 다운로드할 수 없다면 [퍼블리셔 지원 안내](../ak/README.md#publisher-support-routing)를 참조하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819,6 +1089,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check that the connection is stable."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결이 안정적인지 확인하세요."
           }
         },
         "zh-Hans" : {
@@ -839,6 +1115,12 @@
             "value" : "Check that no proxy rewrites downloads."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드 내용을 바꾸는 프록시가 없는지 확인하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -855,6 +1137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A game file did not download completely or did not pass verification."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 파일이 완전히 다운로드되지 않았거나 검증을 통과하지 못했습니다."
           }
         },
         "zh-Hans" : {
@@ -875,6 +1163,12 @@
             "value" : "Download incomplete or damaged"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드가 불완전하거나 손상됨"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -891,6 +1185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, give the volume format and the free space that Finder and the launcher each show. Report only if Finder shows enough free space and the code remains."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 볼륨 포맷과 Finder 및 런처에 각각 표시되는 여유 공간을 알려 주세요. Finder에 여유 공간이 충분하다고 표시되는데도 코드가 계속 나타나는 경우에만 보고하세요."
           }
         },
         "zh-Hans" : {
@@ -911,6 +1211,12 @@
             "value" : "Free the space that the launcher shows, plus extra space for updates."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처에 표시된 공간과 업데이트용 추가 공간을 확보하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -927,6 +1233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empty the Trash if it holds a previous installation."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "휴지통에 이전 설치 파일이 있으면 휴지통을 비우세요."
           }
         },
         "zh-Hans" : {
@@ -947,6 +1259,12 @@
             "value" : "If needed, choose another local volume with the **Change…** menu in **Settings → Installation → Location**. This moves only the game files. The runtime and game environment always stay on the startup disk."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필요한 경우 **설정 → 설치 → 위치**의 **변경…** 메뉴에서 다른 로컬 볼륨을 선택하세요. 이 작업은 게임 파일만 옮깁니다. 런타임과 게임 환경은 항상 시동 디스크에 남습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -963,6 +1281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The selected volume has too little free space."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 볼륨의 여유 공간이 부족합니다."
           }
         },
         "zh-Hans" : {
@@ -983,6 +1307,12 @@
             "value" : "Not enough free disk space"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "디스크 여유 공간 부족"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -999,6 +1329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether the official client also rejects the release. If it does, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 공식 클라이언트에서도 해당 릴리스가 거부되는지 알려 주세요. 거부된다면 [퍼블리셔 지원 안내](../ak/README.md#publisher-support-routing)를 참조하세요."
           }
         },
         "zh-Hans" : {
@@ -1019,6 +1355,12 @@
             "value" : "Check whether the official client is updating or in maintenance."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공식 클라이언트가 업데이트 중이거나 점검 중인지 확인하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1035,6 +1377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check for a launcher update. Install it if one is available."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처 업데이트를 확인하세요. 업데이트가 있으면 설치하세요."
           }
         },
         "zh-Hans" : {
@@ -1055,6 +1403,12 @@
             "value" : "Wait for the publisher to publish a corrected file list. Then check again later."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "퍼블리셔가 수정된 파일 목록을 게시할 때까지 기다리세요. 그런 다음 나중에 다시 확인하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1071,6 +1425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Do not bypass this check or create the rejected path by hand."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 검사를 우회하거나 거부된 경로를 직접 만들지 마세요."
           }
         },
         "zh-Hans" : {
@@ -1091,6 +1451,12 @@
             "value" : "The publisher file list contains an unsafe or conflicting path."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "퍼블리셔의 파일 목록에 안전하지 않거나 충돌하는 경로가 있습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1107,6 +1473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unsafe game file list"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안전하지 않은 게임 파일 목록"
           }
         },
         "zh-Hans" : {
@@ -1127,6 +1499,12 @@
             "value" : "In the report, say whether Repair completed."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 복구가 완료되었는지 알려 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1143,6 +1521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit any app that changes the game folder, such as an official updater."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공식 업데이트 프로그램처럼 게임 폴더를 변경하는 앱을 모두 종료하세요."
           }
         },
         "zh-Hans" : {
@@ -1163,6 +1547,12 @@
             "value" : "Restart the Mac, then start the game again."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac을 재시동한 다음 게임을 다시 시작하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1179,6 +1569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Game files are missing when the game starts."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임을 시작할 때 게임 파일이 누락되어 있습니다."
           }
         },
         "zh-Hans" : {
@@ -1199,6 +1595,12 @@
             "value" : "Game files missing"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 파일 누락"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1215,6 +1617,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether another network connects."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 다른 네트워크에서는 연결되는지 알려 주세요."
           }
         },
         "zh-Hans" : {
@@ -1235,6 +1643,12 @@
             "value" : "Check that the Mac can open ordinary websites."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac에서 일반 웹사이트가 열리는지 확인하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1251,6 +1665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn off any VPN, proxy, or DNS filter, then try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN, 프록시, DNS 필터를 모두 끈 다음 다시 시도하세요."
           }
         },
         "zh-Hans" : {
@@ -1271,6 +1691,12 @@
             "value" : "Try another network."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 네트워크에서 시도해 보세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1287,6 +1713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher cannot connect to the server."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 서버에 연결할 수 없습니다."
           }
         },
         "zh-Hans" : {
@@ -1307,6 +1739,12 @@
             "value" : "No network connection"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크 연결 없음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1323,6 +1761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether other Wine apps were open."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 다른 Wine 앱이 열려 있었는지 알려 주세요."
           }
         },
         "zh-Hans" : {
@@ -1343,6 +1787,12 @@
             "value" : "Quit other Wine apps."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 Wine 앱을 종료하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1359,6 +1809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restart the Mac. Then open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac을 재시동하세요. 그런 다음 런처를 다시 여세요."
           }
         },
         "zh-Hans" : {
@@ -1379,6 +1835,12 @@
             "value" : "The Bilibili login window could not start."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilibili 로그인 창을 시작할 수 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1395,6 +1857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bilibili login unavailable"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilibili 로그인을 사용할 수 없음"
           }
         },
         "zh-Hans" : {
@@ -1415,6 +1883,12 @@
             "value" : "In the report, say which runtime you use, whether you run a macOS 27 beta, and whether Legacy Game Test Mode was on."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 어떤 런타임을 사용하는지, macOS 27 베타를 실행 중인지, 레거시 게임 테스트 모드가 켜져 있었는지 알려 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1431,6 +1905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On macOS 28 or later, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**. See [Game runtime](../runtime.md#macos-support)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 28 이상에서는 **설정 → 런타임**의 **위험 구역**에서 **런타임 선택**을 **자동**으로 설정하세요. [게임 런타임](../runtime.md#macos-support)을 참조하세요."
           }
         },
         "zh-Hans" : {
@@ -1451,6 +1931,12 @@
             "value" : "On a macOS 27 beta, turn off Legacy Game Test Mode. Then restart the Mac. See [Game runtime](../runtime.md#legacy-game-test-mode-on-macos-27-beta)."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27 베타에서는 레거시 게임 테스트 모드를 끄세요. 그런 다음 Mac을 재시동하세요. [게임 런타임](../runtime.md#legacy-game-test-mode-on-macos-27-beta)을 참조하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1467,6 +1953,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install pending macOS updates and launcher updates."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기 중인 macOS 업데이트와 런처 업데이트를 설치하세요."
           }
         },
         "zh-Hans" : {
@@ -1487,6 +1979,12 @@
             "value" : "Rosetta 2 is not available on macOS 28 and later, or translation is disabled on a macOS 27 beta."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 28 이상에서는 Rosetta 2를 사용할 수 없거나, macOS 27 베타에서 변환이 비활성화되어 있습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1503,6 +2001,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intel translation blocked"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intel 변환 차단됨"
           }
         },
         "zh-Hans" : {
@@ -1523,6 +2027,12 @@
             "value" : "In the report, say whether the app came from a release DMG or a local build. Do not attach runtime binaries."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 앱을 릴리스 DMG에서 설치했는지, 로컬에서 빌드했는지 알려 주세요. 런타임 바이너리는 첨부하지 마세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1539,6 +2049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Arknights Client."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights Client를 종료하세요."
           }
         },
         "zh-Hans" : {
@@ -1559,6 +2075,12 @@
             "value" : "Download the latest complete DMG from the project release page."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 릴리스 페이지에서 최신 전체 DMG를 다운로드하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1575,6 +2097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응용 프로그램의 런처를 해당 사본으로 교체한 다음 여세요."
           }
         },
         "zh-Hans" : {
@@ -1595,6 +2123,12 @@
             "value" : "Do not add Wine or DXMT files from an unverified package to the app bundle."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검증되지 않은 패키지의 Wine 또는 DXMT 파일을 앱 번들에 추가하지 마세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1611,6 +2145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher cannot read its runtime information."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 런타임 정보를 읽을 수 없습니다."
           }
         },
         "zh-Hans" : {
@@ -1631,6 +2171,12 @@
             "value" : "Runtime information missing or damaged"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런타임 정보가 없거나 손상됨"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1647,6 +2193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether the second Repair failed. Attach no helper binaries."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 두 번째 복구도 실패했는지 알려 주세요. 보조 바이너리는 첨부하지 마세요."
           }
         },
         "zh-Hans" : {
@@ -1667,6 +2219,12 @@
             "value" : "Quit Arknights and any official updater."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "명일방주와 공식 업데이트 프로그램을 모두 종료하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1683,6 +2241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Do not delete or rename the files the launcher added to the game folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 게임 폴더에 추가한 파일을 삭제하거나 이름을 바꾸지 마세요."
           }
         },
         "zh-Hans" : {
@@ -1703,6 +2267,12 @@
             "value" : "If the code returns after Repair, restart the Mac. Then choose **Repair** in **Settings → Installation** again."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복구 후에도 코드가 다시 나타나면 Mac을 재시동하세요. 그런 다음 **설정 → 설치**에서 **복구**를 다시 선택하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1719,6 +2289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher could not apply or restore a compatibility file in the game folder."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 게임 폴더의 호환성 파일을 적용하거나 복원하지 못했습니다."
           }
         },
         "zh-Hans" : {
@@ -1739,6 +2315,12 @@
             "value" : "Game compatibility setup failed"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 호환성 설정 실패"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1755,6 +2337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say which runtime you selected and whether the download started."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 어떤 런타임을 선택했는지, 다운로드가 시작되었는지 알려 주세요."
           }
         },
         "zh-Hans" : {
@@ -1775,6 +2363,12 @@
             "value" : "On Home, choose **Set Up Runtime**. In setup, choose **Download and Continue**."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈에서 **런타임 설정**을 선택하세요. 초기 설정에서 **다운로드 후 계속**을 선택하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1791,6 +2385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wait for the download to finish. Then start the game."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드가 끝날 때까지 기다리세요. 그런 다음 게임을 시작하세요."
           }
         },
         "zh-Hans" : {
@@ -1811,6 +2411,12 @@
             "value" : "If setup cannot download the runtime, install pending launcher updates and try again."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "초기 설정에서 런타임을 다운로드할 수 없으면 대기 중인 런처 업데이트를 설치한 다음 다시 시도하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1827,6 +2433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The selected runtime is not installed."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 런타임이 설치되어 있지 않습니다."
           }
         },
         "zh-Hans" : {
@@ -1847,6 +2459,12 @@
             "value" : "Runtime not installed"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런타임이 설치되지 않음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1863,6 +2481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether the launcher offered Install Rosetta 2 and whether other Intel apps run."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 런처에 Rosetta 2 설치가 제안되었는지, 다른 Intel 앱은 실행되는지 알려 주세요."
           }
         },
         "zh-Hans" : {
@@ -1883,6 +2507,12 @@
             "value" : "If the launcher offers **Install Rosetta 2…**, choose it. Confirm the macOS prompt, then wait."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처에 **Rosetta 2 설치…**가 표시되면 선택하세요. macOS 확인 창에서 승인한 다음 기다리세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1899,6 +2529,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install pending macOS updates, restart the Mac, then open the launcher again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기 중인 macOS 업데이트를 설치하고 Mac을 재시동한 다음 런처를 다시 여세요."
           }
         },
         "zh-Hans" : {
@@ -1919,6 +2555,12 @@
             "value" : "Rosetta 2 is missing or disabled."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosetta 2가 없거나 비활성화되어 있습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1935,6 +2577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rosetta 2 unavailable"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosetta 2를 사용할 수 없음"
           }
         },
         "zh-Hans" : {
@@ -1955,6 +2603,12 @@
             "value" : "In the report, say whether another Wine process was open and which recovery step failed."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 다른 Wine 프로세스가 열려 있었는지, 어느 복구 단계가 실패했는지 알려 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1971,6 +2625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit other Wine apps."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 Wine 앱을 종료하세요."
           }
         },
         "zh-Hans" : {
@@ -1991,6 +2651,12 @@
             "value" : "Choose **Settings → Help → Troubleshooting → Rebuild…**, then start the game. This sets up the game environment again and deletes no files."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**설정 → 도움말 → 문제 해결 → 재구성…**을 선택한 다음 게임을 시작하세요. 게임 환경을 다시 설정하며 파일은 삭제하지 않습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2007,6 +2673,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "As a last resort, choose **Delete Environment…** in **Settings → Help → Danger zone**. This keeps your game files and signs you out. See [What cleanup removes](../storage.md#what-cleanup-removes)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최후의 수단으로 **설정 → 도움말 → 위험 구역**에서 **환경 삭제…**를 선택하세요. 게임 파일은 유지되지만 로그아웃됩니다. [정리 시 삭제되는 항목](../storage.md#what-cleanup-removes)을 참조하세요."
           }
         },
         "zh-Hans" : {
@@ -2027,6 +2699,12 @@
             "value" : "The launcher could not set up the game runtime."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 게임 런타임을 설정하지 못했습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2043,6 +2721,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Runtime setup failed"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런타임 설정 실패"
           }
         },
         "zh-Hans" : {
@@ -2063,6 +2747,12 @@
             "value" : "In the report, say which runtime failed verification and whether the download completed."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 어떤 런타임이 검증에 실패했는지, 다운로드가 완료되었는지 알려 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2079,6 +2769,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose **Set Up Runtime** on Home. If you chose a runtime yourself, set **Runtime choice** to **Automatic** in the **Danger zone** of **Settings → Runtime**."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "홈에서 **런타임 설정**을 선택하세요. 런타임을 직접 선택한 경우에는 **설정 → 런타임**의 **위험 구역**에서 **런타임 선택**을 **자동**으로 설정하세요."
           }
         },
         "zh-Hans" : {
@@ -2099,6 +2795,12 @@
             "value" : "Wait for the download to finish again."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드가 다시 끝날 때까지 기다리세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2115,6 +2817,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If verification fails again, install pending launcher updates and report the problem."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검증에 다시 실패하면 대기 중인 런처 업데이트를 설치하고 문제를 보고하세요."
           }
         },
         "zh-Hans" : {
@@ -2135,6 +2843,12 @@
             "value" : "The downloaded runtime did not pass verification."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드한 런타임이 검증을 통과하지 못했습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2151,6 +2865,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Runtime failed verification"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런타임 검증 실패"
           }
         },
         "zh-Hans" : {
@@ -2171,6 +2891,12 @@
             "value" : "In the report, say whether an update was available."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 사용 가능한 업데이트가 있었는지 알려 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2187,6 +2913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check for a launcher update. Install it if one is available."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처 업데이트를 확인하세요. 업데이트가 있으면 설치하세요."
           }
         },
         "zh-Hans" : {
@@ -2207,6 +2939,12 @@
             "value" : "If no update is available, wait, then check again later."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트가 없으면 기다렸다가 나중에 다시 확인하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2223,6 +2961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher received remote content that it cannot use."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 사용할 수 없는 원격 콘텐츠를 받았습니다."
           }
         },
         "zh-Hans" : {
@@ -2243,6 +2987,12 @@
             "value" : "Remote content not usable"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원격 콘텐츠를 사용할 수 없음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2259,6 +3009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether another network behaved differently. Do not add account details, response bodies, or private URLs. If the official service also fails, see [publisher support routing](../ak/README.md#publisher-support-routing)."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 다른 네트워크에서는 다르게 동작했는지 알려 주세요. 계정 정보, 응답 본문, 비공개 URL은 추가하지 마세요. 공식 서비스에서도 실패한다면 [퍼블리셔 지원 안내](../ak/README.md#publisher-support-routing)를 참조하세요."
           }
         },
         "zh-Hans" : {
@@ -2279,6 +3035,12 @@
             "value" : "Check that the Mac can open ordinary websites."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac에서 일반 웹사이트가 열리는지 확인하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2295,6 +3057,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If the game service is in maintenance, wait until it is available."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 서비스가 점검 중이면 이용할 수 있을 때까지 기다리세요."
           }
         },
         "zh-Hans" : {
@@ -2315,6 +3083,12 @@
             "value" : "Turn off any VPN, proxy, DNS filter, or network security tool."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN, 프록시, DNS 필터, 네트워크 보안 도구를 모두 끄세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2331,6 +3105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Try another network."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 네트워크에서 시도해 보세요."
           }
         },
         "zh-Hans" : {
@@ -2351,6 +3131,12 @@
             "value" : "The game service reported an error."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 서비스에서 오류를 보고했습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2367,6 +3153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Game service error"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "게임 서비스 오류"
           }
         },
         "zh-Hans" : {
@@ -2387,6 +3179,12 @@
             "value" : "In the report, say whether the app came from a release DMG or a local build."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 앱을 릴리스 DMG에서 설치했는지, 로컬에서 빌드했는지 알려 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2403,6 +3201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Arknights Client."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights Client를 종료하세요."
           }
         },
         "zh-Hans" : {
@@ -2423,6 +3227,12 @@
             "value" : "Download the latest complete DMG from the project release page."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 릴리스 페이지에서 최신 전체 DMG를 다운로드하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2439,6 +3249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replace the launcher in Applications with that copy, then open it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "응용 프로그램의 런처를 해당 사본으로 교체한 다음 여세요."
           }
         },
         "zh-Hans" : {
@@ -2459,6 +3275,12 @@
             "value" : "The launcher cannot read one of its own files."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 자체 파일 중 하나를 읽을 수 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2475,6 +3297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Launcher file missing or damaged"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처 파일이 없거나 손상됨"
           }
         },
         "zh-Hans" : {
@@ -2495,6 +3323,12 @@
             "value" : "In the report, say whether macOS kept the old icon. Do not attach the image unless a maintainer asks for it."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 macOS에 이전 아이콘이 계속 남아 있었는지 알려 주세요. 관리자가 요청하지 않는 한 이미지는 첨부하지 마세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2511,6 +3345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose another image, then try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 이미지를 선택한 다음 다시 시도하세요."
           }
         },
         "zh-Hans" : {
@@ -2531,6 +3371,12 @@
             "value" : "If macOS keeps the old icon, restart the Mac."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS에 이전 아이콘이 계속 남아 있으면 Mac을 재시동하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2547,6 +3393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The app icon could not be set or restored."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 아이콘을 설정하거나 복원할 수 없습니다."
           }
         },
         "zh-Hans" : {
@@ -2567,6 +3419,12 @@
             "value" : "App icon not updated"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 아이콘이 업데이트되지 않음"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2583,6 +3441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the report, say whether the file came from the gallery or from a file you chose. Do not attach the file unless a maintainer asks for it."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 파일을 갤러리에서 가져왔는지, 직접 선택했는지 알려 주세요. 관리자가 요청하지 않는 한 파일은 첨부하지 마세요."
           }
         },
         "zh-Hans" : {
@@ -2603,6 +3467,12 @@
             "value" : "Choose another file. Use a single still image, such as a PNG or JPEG, or a video."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 파일을 선택하세요. PNG나 JPEG 같은 단일 정지 이미지 또는 동영상을 사용하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2619,6 +3489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use an image of 25 MB or less. It may have at most 16,384 pixels on each side and 120 million pixels in total."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25MB 이하의 이미지를 사용하세요. 각 변은 최대 16,384픽셀, 전체는 최대 1억 2천만 픽셀까지 가능합니다."
           }
         },
         "zh-Hans" : {
@@ -2639,6 +3515,12 @@
             "value" : "Use a video of 200 MB or less in an MP4 or MOV file with H.264 or HEVC video."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "200MB 이하의 H.264 또는 HEVC 동영상이 담긴 MP4나 MOV 파일을 사용하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2655,6 +3537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If a gallery image still fails, check for a launcher update, then try again."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "갤러리 이미지가 계속 실패하면 런처 업데이트를 확인한 다음 다시 시도하세요."
           }
         },
         "zh-Hans" : {
@@ -2675,6 +3563,12 @@
             "value" : "The image or video cannot be used as launcher artwork."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 이미지 또는 동영상은 런처 아트워크로 사용할 수 없습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2691,6 +3585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Artwork file not usable"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아트워크 파일을 사용할 수 없음"
           }
         },
         "zh-Hans" : {
@@ -2711,6 +3611,12 @@
             "value" : "In the report, say which stage failed: check, download, or install. Say whether the release page shows a newer version."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고할 때 확인, 다운로드, 설치 중 어느 단계에서 실패했는지 알려 주세요. 릴리스 페이지에 더 새로운 버전이 있는지도 알려 주세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2727,6 +3633,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check your connection. Then check for an update again later."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결 상태를 확인하세요. 그런 다음 나중에 업데이트를 다시 확인하세요."
           }
         },
         "zh-Hans" : {
@@ -2747,6 +3659,12 @@
             "value" : "If the update keeps failing, download the latest DMG from the project release page. Replace the launcher in Applications with that copy."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트가 계속 실패하면 프로젝트 릴리스 페이지에서 최신 DMG를 다운로드하세요. 응용 프로그램의 런처를 해당 사본으로 교체하세요."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2763,6 +3681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The launcher could not check for or install an update."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처가 업데이트를 확인하거나 설치하지 못했습니다."
           }
         },
         "zh-Hans" : {
@@ -2783,6 +3707,12 @@
             "value" : "Launcher update failed"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "런처 업데이트 실패"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2799,6 +3729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Report the problem"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문제 보고하기"
           }
         },
         "zh-Hans" : {
@@ -2819,6 +3755,12 @@
             "value" : "What you can do"
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해결 방법"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2835,6 +3777,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A maintainer can ask for a diagnostics file. Then choose **Help → Save Diagnostics…**."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관리자가 진단 파일을 요청할 수 있습니다. 그럴 때는 **도움말 → 진단 정보 저장…**을 선택하세요."
           }
         },
         "zh-Hans" : {
@@ -2855,6 +3803,12 @@
             "value" : "If the steps do not help, select **Repair**. Repair checks the installed game files and asks you to confirm before it changes them."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위 단계로 해결되지 않으면 **복구**를 선택하세요. 복구는 설치된 게임 파일을 검사하고, 변경하기 전에 확인을 요청합니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2873,6 +3827,12 @@
             "value" : "Choose **Help → Report a Problem…** if these steps do not solve the problem. The report adds the code, the launcher version, and your Mac details."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위 단계로 문제가 해결되지 않으면 **도움말 → 문제 보고…**를 선택하세요. 보고서에는 코드, 런처 버전, Mac 정보가 추가됩니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2889,6 +3849,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select **Retry** after you finish these steps. Retry repeats the failed operation. It keeps valid downloads and game files."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위 단계를 마친 후 **재시도**를 선택하세요. 재시도는 실패한 작업을 반복합니다. 정상적인 다운로드 파일과 게임 파일은 유지됩니다."
           }
         },
         "zh-Hans" : {
