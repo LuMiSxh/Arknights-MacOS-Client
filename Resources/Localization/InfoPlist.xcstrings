@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Arknights Client"
           }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights Client"
+          }
         }
       },
       "shouldTranslate" : false
@@ -19,6 +25,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arknights Client"
+          }
+        },
+        "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arknights Client"
@@ -37,6 +49,12 @@
             "value" : "Copyright © 2027 LuMiSxh. Arknights belongs to Hypergryph and Yostar."
           }
         },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copyright © 2027 LuMiSxh. 명일방주의 권리는 Hypergryph와 Yostar에 있습니다."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53,6 +71,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arknights uses local networking while the Windows game is running."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows 게임이 실행되는 동안 명일방주는 로컬 네트워크를 사용합니다."
           }
         },
         "zh-Hans" : {
